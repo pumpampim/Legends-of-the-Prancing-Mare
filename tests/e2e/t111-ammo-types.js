@@ -26,18 +26,35 @@ const S = require('./setup');
   check(/Экипировка/.test(card) && /В руках:\s*Фалмерский лук/.test(card) && /На поясе:\s*Колчан для стрел/.test(card), 'на карточке фалмера: лук в руках, колчан на поясе');
   const wdF = await gm.evaluate(e => StBonuses.collectEnemyAttackBonuses(e), f);
   check(wdF.ammo === 7 && wdF.total === f.weaponDmg + 7 + f.dex, 'выстрел фалмера = оружие ' + f.weaponDmg + ' + стрела 7 + ЛОВ ' + f.dex + ' = ' + wdF.total);
+  // Ждём и запись транзакции, и отрисовку её снимка перед следующим действием.
+  async function synced(qty) {
+    await S.until('счётчик ' + qty, () => H.store[sk].doc.enemies[0].ammo.qty === qty);
+    await gm.waitForFunction(([id, qty]) => {
+      const field = document.querySelector('[data-enemy-id="' + id + '"] input[onchange^="setEnemyAmmo"]');
+      return field && Number(field.value) === qty;
+    }, [f.id, qty]);
+  }
+  async function setCount(qty) {
+    await gm.evaluate(([id, n]) => setEnemyAmmo(id, n), [f.id, qty]);
+    await synced(qty);
+  }
   let shot;
-  for (let i = 0; i < 15; i++) { shot = await S.gmAttack(gm, f.id, 'p1', 'weapon', { once: true }); if (shot[0].hit) break; await gm.evaluate(id => setEnemyAmmo(id, 12), f.id); await wait(500); }
+  for (let i = 0; i < 15; i++) {
+    shot = await S.gmAttack(gm, f.id, 'p1', 'weapon', { once: true });
+    await synced(11);
+    if (shot[0].hit) break;
+    await setCount(12);
+  }
   check(shot[0].hit && new RegExp('Базовый урон: ' + wdF.total + ' .*\\(оружие ' + f.weaponDmg + ' \\+ стрела 7 \\+ ЛОВ').test(shot[0].t), 'в попадании урон стрелы учтён: ' + (shot[0].t.match(/Базовый урон[^(]*\([^)]*\)/) || [shot[0].t.slice(0, 160)])[0]);
-  await gm.evaluate(id => setEnemyAmmo(id, 12), f.id); await wait(600);
+  await setCount(12);
   await S.gmAttack(gm, f.id, 'p1', 'weapon', { once: true, applyMiss: true });
-  await wait(800);
+  await synced(11);
   f = H.store[sk].doc.enemies[0];
   check(f.ammo.qty === 11, 'выстрел потратил стрелу: осталось ' + f.ammo.qty);
-  await gm.evaluate(id => setEnemyAmmo(id, 0), f.id); await wait(800);
+  await setCount(0);
   const r = await S.gmAttack(gm, f.id, 'p1', 'weapon', { once: true, applyMiss: true });
   check(/кончились/.test(r[0].t) && /СИЛ/.test(r[0].t + (r[0].hit ? '' : ' СИЛ')), 'пустой колчан — удар вблизи: ' + r[0].t.slice(0, 120));
-  await gm.evaluate(id => setEnemyAmmo(id, 5), f.id); await wait(800);
+  await setCount(5);
   const loot = await gm.evaluate(e => gmWithQuiverLoot({ gold: 3, items: [{ name: 'Фалмерская стрела', qty: 7 }, { name: 'Ухо фалмера' }] }, e), H.store[sk].doc.enemies[0]);
   const arr = loot.items.filter(i => i.name === 'Фалмерская стрела');
   check(arr.length === 1 && arr[0].qty === 5 && /Стрел/.test(arr[0].category) && loot.items.some(i => i.name === 'Колчан для стрел'), 'в добыче колчан и остаток стрел (5), без второй пачки: ' + JSON.stringify(loot.items.map(i => i.name + (i.qty ? '×' + i.qty : ''))));

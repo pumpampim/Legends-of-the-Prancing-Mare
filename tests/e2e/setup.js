@@ -2,11 +2,19 @@
 const H = require('./lib');
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
+async function until(label, condition, timeout = 20000) {
+  const end = Date.now() + timeout;
+  while (!await condition()) {
+    if (Date.now() >= end) throw new Error('Не дождались состояния: ' + label);
+    await wait(100);
+  }
+}
+
 async function setupSession(opts = {}) {
   await H.launch();
   const gm = await H.openPage('gm.html', { uid: 'gm1', email: 'gm@x', displayName: 'Мастер' }, { tag: 'GM' });
   await gm.evaluate(() => window.createSession());
-  await wait(1500);
+  await gm.waitForFunction(() => !!localStorage.getItem('ttrpg_gm_session_code'));
   const code = await gm.evaluate(() => localStorage.getItem('ttrpg_gm_session_code'));
   const players = [];
   for (const p of (opts.players || [{ uid: 'p1', name: 'Бьорн', race: 'nord', sign: 'warrior', stats: { str: 16, dex: 12, con: 14, int: 10, wis: 10, cha: 10 } }])) {
@@ -19,9 +27,10 @@ async function setupSession(opts = {}) {
       for (const k in p.stats) { const el = document.getElementById('stat-' + k); el.setAttribute('data-raw-stat', p.stats[k]); }
       updateAll(); saveLocalStorage(true);
     }, p);
-    await wait(300);
+    await until('лист ' + p.uid, () => H.store['characters/' + p.uid]?.doc.name === p.name);
     await pg.evaluate((code) => { document.getElementById('session-code-input').value = code; window.joinSession(); }, code);
-    await wait(1200);
+    await pg.waitForFunction(uid => CloudSync.getSessionData()?.participants?.[uid]?.name, p.uid);
+    await gm.waitForFunction(name => document.getElementById('gm-party-list').textContent.includes(name), p.name);
     players.push(pg);
   }
   return { gm, players, code, H, wait };
@@ -40,7 +49,7 @@ async function sheet(pg) {
   });
 }
 
-module.exports = { setupSession, sheet, wait };
+module.exports = { setupSession, sheet, wait, until };
 
 async function gmAddEnemy(gm, name, overrides) {
   const selected = await gm.evaluate(([name, ov]) => {

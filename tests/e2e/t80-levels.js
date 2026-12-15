@@ -19,7 +19,8 @@ const S = require('./setup');
     applyCharacterData(d);
     return { lvl: characterLevel, prog: levelUpProgress, pts: perkPointsAvailable, summary: document.getElementById('level-summary').innerText, ready: document.getElementById('levelup-ready-block').style.display };
   });
-  await wait(800);
+  const migrationNotice = () => pl.__dialogs.some(t => t.includes('Шкала уровней изменилась'));
+  await S.until('сообщение о росте уровня', migrationNotice);
   out.upDialogs = pl.__dialogs.splice(0);
   out.applied = await pl.evaluate(() => {
     let n = 0; while (document.getElementById('levelup-ready-block').style.display === 'block' && n < 100) { applyLevelUp(); n++; }
@@ -42,7 +43,7 @@ const S = require('./setup');
     const chk = id => document.getElementById(id).checked;
     return { lvl: characterLevel, prog: levelUpProgress, pts: perkPointsAvailable, perks: [chk('perk-0-0-1'), chk('perk-0-0-2'), chk('perk-0-3-3')], ready: document.getElementById('levelup-ready-block').style.display, summary: document.getElementById('level-summary').innerText };
   });
-  await wait(600); out.downDialogs = pl.__dialogs.splice(0);
+  await S.until('сообщение о снижении уровня', migrationNotice); out.downDialogs = pl.__dialogs.splice(0);
   // 5) мастер: готовый уровень после пересчёта не сгорает при выдаче уровня мастером
   await pl.evaluate(() => { const d = JSON.parse(window.__old20); applyCharacterData(d); });
   await wait(1500); pl.__dialogs.splice(0);
@@ -51,8 +52,18 @@ const S = require('./setup');
   await wait(1200);
   out.gmText = await gm.evaluate(() => document.getElementById('inv-level-progress').textContent);
   await gm.evaluate(() => { document.getElementById('inv-level-stat-choice').value = 'str'; window.grantLevelUp(); });
-  await wait(2000);
+  await pl.waitForFunction(lvl => characterLevel === lvl + 1, before.lvl);
   out.gm = { before, after: await pl.evaluate(() => ({ lvl: characterLevel, prog: levelUpProgress, pts: perkPointsAvailable })) };
+  const assert = require('node:assert/strict');
+  assert.equal(out.applied.savedScheme, 2);
+  assert.equal(out.applied.savedLvl, 27);
+  assert.equal(out.again.lvl, out.applied.lvl);
+  assert.equal(out.again.prog, out.applied.prog);
+  assert.equal(out.again.pts, out.applied.pts);
+  assert.equal(out.againDialogs.length, 0);
+  assert.equal(out.low.lvl, 4);
+  assert.equal(out.down.lvl, 65);
+  assert.equal(out.gm.after.prog, before.prog - out.unit.need[5]);
   console.log(JSON.stringify(out, null, 1));
   console.log('issues', JSON.stringify(H.issues).slice(0, 2000));
   await H.close();

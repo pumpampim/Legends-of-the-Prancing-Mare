@@ -50,8 +50,14 @@ test('Свободное подключение нескольких игрок�
 
 test('Старый код и участники, явный вход после смены режима, закрытие', async () => {
   const gm = randomUUID(), old = randomUUID(), player = randomUUID(), waiting = randomUUID();
-  const code = 'A' + randomUUID().replace(/[^a-f]/g, '').toUpperCase().padEnd(5, 'X').slice(0, 5);
-  const legacy = { gmUid: gm, status: 'active', partyGold: 17, participants: { [old]: { name: 'Ясень', curHp: 45 } } };
+  const code = 'ABC2XY';
+  const legacy = {
+    gmUid: gm, status: 'active', partyGold: 17,
+    partyStash: [{ name: 'Книга', count: 2 }],
+    combatLog: [{ ts: 1, text: 'Начало' }], gameDayByUid: { [old]: 8 },
+    kicked: { retired: { name: 'Сосна', ts: 1 } },
+    participants: { [old]: { name: 'Ясень', curHp: 45, pendingStatusEffects: [{ id: 'effect' }] } }
+  };
   await session(code).create(legacy);
   assert.equal((await join(old, code)).status, 'accepted');
   assert.equal((await join(player, code)).status, 'pending');
@@ -62,11 +68,15 @@ test('Старый код и участники, явный вход после 
   await admission(db, gm, { action: 'close', code });
   const saved = await data(code);
   assert.equal(saved.status, 'closed');
-  assert.equal(saved.partyGold, 17);
+  for (const field of ['partyGold', 'partyStash', 'combatLog', 'gameDayByUid', 'kicked', 'gmUid']) {
+    assert.deepEqual(saved[field], legacy[field], field);
+  }
   assert.deepEqual(saved.participants[old], legacy.participants[old]);
   assert.equal(saved.participants[waiting], undefined);
   const result = await db.doc('joinResults/' + waiting + '/codes/' + code).get();
   assert.equal(result.data().status, 'closed');
+  assert.equal((await join(waiting, code)).status, 'unavailable');
+  assert.deepEqual(await data(code), saved);
 });
 
 test('Синтетический счётчик попыток и код с ведущими нулями', async () => {
@@ -76,4 +86,42 @@ test('Синтетический счётчик попыток и код с ве
   await db.doc('joinLimits/' + uid).set({ attempts: Array(5).fill(now) });
   assert.equal((await join(uid, code)).status, 'limited');
   assert.equal((await admission(db, uid, { action: 'join', code }, now + 61000)).status, 'accepted');
+});
+
+test('Запоздалый ответ не заменяет новую заявку после разрешения мастера', async () => {
+  const gm = randomUUID(), player = randomUUID();
+  const { code } = await admission(db, gm, { action: 'create', requestId: randomUUID() });
+  const first = await join(player, code);
+  const decide = (action, requestId) => admission(db, gm, { action, requestId, code, target: player });
+  assert.equal((await decide('reject', first.requestId)).status, 'rejected');
+  assert.equal((await join(player, code)).status, 'rejected');
+  assert.equal((await decide('reset', first.requestId)).status, 'reset');
+  const second = await join(player, code);
+  assert.notEqual(second.requestId, first.requestId);
+  assert.equal((await decide('accept', first.requestId)).status, 'unavailable');
+  assert.deepEqual((await data(code)).participants, {});
+  assert.equal((await decide('accept', second.requestId)).status, 'accepted');
+  assert.deepEqual(Object.keys((await data(code)).participants), [player]);
+});
+
+test('Некорректный формат и ошибка при записи не приводят к частичному входу', async () => {
+  const gm = randomUUID(), player = randomUUID();
+  const { code } = await admission(db, gm, { action: 'create', requestId: randomUUID() });
+  const initial = await data(code);
+  assert.equal((await join(player, '123')).status, 'unavailable');
+  assert.equal((await join(player, 123456)).status, 'unavailable');
+  // Throw once the transaction has staged writes, before Firestore commits them.
+  const interrupted = {
+    collection: name => db.collection(name),
+    runTransaction: fn => db.runTransaction(async tx => {
+      const result = await fn(tx);
+      if (result?.status === 'pending') throw new Error('test interruption');
+      return result;
+    })
+  };
+  await assert.rejects(admission(interrupted, player, { action: 'join', code }), /test interruption/);
+  assert.deepEqual(await data(code), initial);
+  assert.deepEqual((await db.doc('joinQueues/' + code).get()).data().requests, {});
+  assert.equal((await db.doc('joinResults/' + player + '/codes/' + code).get()).exists, false);
+  assert.equal((await join(player, code)).status, 'pending');
 });

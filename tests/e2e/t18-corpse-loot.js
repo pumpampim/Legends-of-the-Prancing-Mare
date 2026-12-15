@@ -27,6 +27,7 @@ const S = require('./setup');
   console.log('  селектор', JSON.stringify(await card(ids[0])));
   let g1 = gold('p1'), g2 = gold('p2');
   console.log('  ', JSON.stringify(await loot(ids[0])));
+  await S.until('первая выдача', () => gold('p2') === g2 + 50);
   check(gold('p2') === g2 + 50 && gold('p1') === g1, 'добыча убийце p2: p1 ' + g1 + '→' + gold('p1') + ', p2 ' + g2 + '→' + gold('p2'));
 
   // 2. мастер выбирает p1 для бандита 1 (добил p2)
@@ -34,6 +35,7 @@ const S = require('./setup');
   await gm.evaluate((id) => gmSetCorpseLootTo(id, 'p1'), ids[1]);
   g1 = gold('p1'); g2 = gold('p2');
   await loot(ids[1]);
+  await S.until('выдача p1', () => gold('p1') === g1 + 50);
   check(gold('p1') === g1 + 50 && gold('p2') === g2, 'выбор мастера p1: p1 ' + g1 + '→' + gold('p1'));
 
   // 3. p2 ранил, добил мастер массовым уроном → p2 (последний ранивший)
@@ -48,6 +50,7 @@ const S = require('./setup');
   check(!(await card(ids[2])).some(t => /Лидия/.test(t)), 'павшей нет в списке');
   g1 = gold('p1'); g2 = gold('p2');
   await loot(ids[2]);
+  await S.until('выдача p1', () => gold('p1') === g1 + 50);
   check(gold('p1') === g1 + 50 && gold('p2') === g2, 'убийца пал → живому p1');
   // павший сам обыскать не может
   const selfLoot = await p2.evaluate(async (id) => { try { await window.CloudSync.lootCorpseForSelf(id); return 'взял'; } catch (e) { return e.message; } }, ids[3]);

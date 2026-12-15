@@ -4,32 +4,79 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-audit --no-fund
-      - run: npx playwright install --with-deps chromium
+      - run: npm ci --no-audit --no-fund
       - name: Проверка синтаксиса
-        run: for f in *.js js/*.js; do node --check "$f" || exit 1; done
-      - name: Версии подключений (?v=)
-        run: node tools/bump-versions.js --check
-      - name: gm.js собран из gm-src
-        run: node tools/build-gm.js --check
-      - name: Юнит-тесты (tests.js)
-        run: npm run test:unit
-      - name: Сценарии стенда (игрок + мастер)
-        run: npm run test:e2e
-        env:
-          PAR: 3
-      - name: Логи стенда
-        if: always()
-        uses: actions/upload-artifact@v4
+        run: for f in *.js js/*.js gm-src/*.js admission/*.js tests/firestore/*.cjs tests/e2e/*.js; do node --check "$f" || exit 1; done
+      - run: npm run versions:check
+      - run: node tools/build-gm.js --check
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:unit
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
         with:
-          name: e2e-logs
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        env:
+          PAR: 1
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ strategy.job-total }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-logs-${{ matrix.shard }}
           path: tests/e2e/out/
+          retention-days: 7
+
+  firebase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI: 'true'
+      FIREBASE_CLI_DISABLE_UPDATE_CHECK: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci --no-audit --no-fund
+      - run: npm --prefix admission ci --no-audit --no-fund
+      - run: npm --prefix tests/firestore ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Штатные операции с текущими правилами
+        run: npm --prefix tests/firestore test
+      - name: Роли, подключение, перенос данных и браузер с эмуляторами
+        run: npm run test:admission

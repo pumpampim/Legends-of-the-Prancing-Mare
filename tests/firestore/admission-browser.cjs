@@ -57,11 +57,27 @@ async function scenario(browser) {
     return code;
   }
   const code = await create();
+  // One deliberately unavailable HTTP response. No write should be issued or
+  // automatically repeated by the client when the service is unavailable.
+  let calls = 0;
+  const outage = async route => {
+    calls++;
+    await route.fulfill({ status: 503, headers: { 'Access-Control-Allow-Origin': origin } });
+  };
+  await player.route(endpoint, outage);
+  await join(code);
+  await message('Проверь сеть');
+  assert.equal(calls, 1);
+  assert.equal(await player.isEnabled('#join-session-btn'), true);
+  assert.equal(await player.evaluate(() => CloudSync.isInSession() || CloudSync.getSessionData() !== null), false);
+  await player.unroute(endpoint, outage);
+  console.log('OK service unavailable, no partial membership');
   await join(code);
   await message('Ждём');
   await player.reload();
   await message('Ждём');
   assert.equal(await player.evaluate(() => CloudSync.getSessionData()), null);
+  await gm.reload();
   await gm.getByRole('button', { name: 'Отклонить', exact: true }).click();
   await message('отклонил');
   await player.reload();
@@ -89,6 +105,10 @@ async function scenario(browser) {
   await message('Сессия недоступна');
   assert.equal(await player.evaluate(() => CloudSync.getSessionData()), null);
   await join(openCode);
+  await connected();
+  assert.equal(await player.textContent('#session-code-display'), openCode);
+  assert.deepEqual(errors, []);
+  await player.reload();
   await connected();
   assert.equal(await player.textContent('#session-code-display'), openCode);
   assert.deepEqual(errors, []);

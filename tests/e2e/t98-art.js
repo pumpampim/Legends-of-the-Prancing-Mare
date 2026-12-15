@@ -1,7 +1,7 @@
 // Рисованные аватары врагов и иконки предметов (art-data.js, img/): у каждого слага есть файл,
 // мастер видит картинку врага вместо SVG, в сумке на телефоне иконки грузятся.
 const fs = require('fs'), path = require('path');
-const { setupSession, wait } = require('./setup');
+const { setupSession, wait, gmAddEnemy } = require('./setup');
 (async () => {
   const SITE = path.join(__dirname, '..', '..');
   global.window = {}; require(path.join(SITE, 'art-data.js'));
@@ -17,12 +17,9 @@ const { setupSession, wait } = require('./setup');
 
   const { gm, players, H } = await setupSession();
   const pl = players[0];
-  await gm.evaluate(async () => {
-    for (const nm of ['Бандит', 'Фалмер (шаман)', 'Волк']) {
-      const idx = window.enemiesData.findIndex(e => e.name === nm); window.gmSelectEnemyDb(idx); window.addEnemy();
-    }
-  });
-  await wait(2000);
+  for (const name of ['Бандит', 'Фалмер (шаман)', 'Волк']) await gmAddEnemy(gm, name);
+  await gm.waitForFunction(() => document.querySelectorAll('img.enemy-avatar').length >= 3);
+  await pl.waitForFunction(() => document.querySelectorAll('#enemies-list img').length >= 3);
   const av = await gm.evaluate(async () => {
     const imgs = [...document.querySelectorAll('img.enemy-avatar')];
     await Promise.all(imgs.map(i => i.decode().catch(() => {})));

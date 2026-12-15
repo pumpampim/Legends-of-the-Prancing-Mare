@@ -105,7 +105,10 @@ function serve(port) {
       const ext = path.extname(f);
       const ct = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png' }[ext] || 'application/octet-stream';
       resp.writeHead(200, { 'content-type': ct }); fs.createReadStream(f).pipe(resp);
-    }).listen(port, () => res());
+    }).listen(port, () => {
+      process.env.PORT = String(server.address().port);
+      res();
+    });
   });
 }
 
@@ -121,12 +124,14 @@ async function openPage(file, user, opts = {}) {
   await ctx.route(/gstatic\.com\/firebasejs\//, r => r.fulfill({ contentType: 'application/javascript', body: '' }));
   await ctx.route(/gstatic\.com\/firebasejs\/.*firebase-app-compat\.js/, r => r.fulfill({ contentType: 'application/javascript', body: FAKE }));
   const page = await ctx.newPage();
+  page.__dialogs = [];
   const tag = opts.tag || user.uid;
   page.on('pageerror', e => issues.push({ kind: 'pageerror', page: tag, text: String(e && e.stack || e).slice(0, 600) }));
   page.on('console', m => { if (m.type() === 'error') issues.push({ kind: 'console.error', page: tag, text: m.text().slice(0, 600) }); });
   page.on('dialog', d => { (page.__dialogs = page.__dialogs || []).push(d.type() + ': ' + d.message()); if (opts.onDialog) opts.onDialog(d); else if (d.type() === 'prompt') { const q = page.__answers || []; d.accept(q.length ? String(q.shift()) : (page.__promptAnswer || '')); } else if (d.type() === 'confirm') { const q = page.__confirms || []; if (q.length && q.shift() === false) d.dismiss(); else d.accept(); } else d.accept(); });
   await page.goto('http://localhost:' + (process.env.PORT || 8765) + '/' + file, { waitUntil: 'load' });
-  await page.waitForTimeout(1500);
+  if (file === 'index.html' && user) await page.waitForFunction(() => window.CloudSync?.isDataReady());
+  else await page.waitForTimeout(1500);
   return page;
 }
 

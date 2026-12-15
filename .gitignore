@@ -1,6 +1,5 @@
 node_modules/
 tests/e2e/out/
-package-lock.json
 firebase-debug*.log
 firestore-debug*.log
 ui-debug*.log

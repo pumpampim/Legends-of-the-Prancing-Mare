@@ -9,7 +9,7 @@ const path = require('path'); const fs = require('fs');
   const out = path.join(__dirname, 'out'); fs.mkdirSync(out, { recursive: true });
   // Проверка вкладки печати: число страниц, переполнение, текст.
   async function inspect(pg, shot) {
-    await pg.waitForSelector('.page', { timeout: 8000 });
+    await pg.locator('.page').first().waitFor({ state: 'visible' });
     await pg.evaluate(() => document.fonts && document.fonts.ready);
     const r = await pg.evaluate(() => {
       const pages = [...document.querySelectorAll('.page')];
@@ -28,7 +28,7 @@ const path = require('path'); const fs = require('fs');
     document.getElementById('char-backstory').value = 'Сын кузнеца из Вайтрана, ушёл в Соратники.';
     updateAll(); saveLocalStorage(true);
   });
-  await wait(500);
+  await S.until('лист для печати', () => Number(H.store['characters/p1'].doc.gold) === 321);
   const ctx = p1.context();
   ctx.on('page', pg => pg.addInitScript(() => { window.print = () => { window.__printed = true; }; }));
   const [tab] = await Promise.all([ctx.waitForEvent('page'), p1.evaluate(() => stPrintSheet())]);
@@ -65,7 +65,7 @@ const path = require('path'); const fs = require('fs');
   });
   const bctx = await H.browser.newContext();
   const bp = await bctx.newPage();
-  await bp.goto('http://localhost:' + (process.env.PORT || 8765) + '/index.html', { waitUntil: 'domcontentloaded' }).catch(() => { });
+  await bp.goto('http://localhost:' + (process.env.PORT || 8765) + '/index.html', { waitUntil: 'domcontentloaded' });
   await bp.setContent(await p1.evaluate(d => StSheetPrint.html(d, '<base href="' + location.origin + '/"><link rel="stylesheet" href="vendor/fonts.css"><link rel="stylesheet" href="sheet-print.css">'), big));
   await wait(800);
   const b = await inspect(bp, 'sheet-big');
