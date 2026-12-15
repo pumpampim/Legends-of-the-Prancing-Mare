@@ -96,7 +96,7 @@ async function plAttack(pl, targetId, action, opts = {}) {
       const pa = pendingPlayerAttack;
       if (pa) { window.attackStepNext(); const prev = document.getElementById('attack-preview-line').textContent; return { hit: true, t, dmg: pa.dmg, dmgType: pa.dmgType, pen: pa.penetrationPct, trueDmg: pa.trueDmg, prev, log: pa.logText }; }
       return { hit: false, t };
-    }, [targetId, action, opts]);
+    }, [targetId, action, { power: opts.power, sneak: opts.sneak, enhanced: opts.enhanced }]);
     out.push(r);
     if (r.err) break;
     if (r.hit) {
