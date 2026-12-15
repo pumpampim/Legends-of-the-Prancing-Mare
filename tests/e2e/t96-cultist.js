@@ -87,19 +87,30 @@ const S = require('./setup');
     c.lastOffer = (parseInt(gameYear) || 0) * 360 + (parseInt(gameMonth) || 0) * 30 + (parseInt(gameDayNum) || 0);
     document.getElementById('cur-hp').value = 10; document.getElementById('char-gold').value = 99999;
     const sel = document.getElementById('attack-target-select'); if (!sel.querySelector('option[value="' + id + '"]')) { const o = document.createElement('option'); o.value = id; o.textContent = 'w'; sel.appendChild(o); }
-    sel.value = id; cuUse(idx); await new Promise(r => setTimeout(r, 1500));
+    sel.value = id; cuUse(idx);
+    if (god === 'molag') {
+      const deadline = Date.now() + 15000;
+      while (parseInt(document.getElementById('cur-hp').value) <= 10 && Date.now() < deadline)
+        await new Promise(r => setTimeout(r, 100));
+    }
     return { hp: parseInt(document.getElementById('cur-hp').value), used: !!powersUsedToday['cu' + idx] || (c.weekUsed && c.weekUsed[idx] != null && c.weekUsed[idx] !== undefined), al: (window.__alerts || []).slice(-2) };
     function clearAll_(c) { c.weekUsed = {}; }
   }, [god, idx, id]);
-  const hp0 = hpOf(1);
-  out.mor = await useOn('peryite', 0, ids[1]); await wait(1000);
+  await pl.waitForFunction(ids => ids.every(id => CloudSync.getSessionData().enemies.some(e => e.id === id)), ids);
+  out.mor = await useOn('peryite', 0, ids[1]);
+  await S.until('оба эффекта Мора', () => {
+    const effects = H.store[sk].doc.enemies[1].statusEffects || [];
+    return effects.some(e => /^Мор Периайт/.test(e.name)) && effects.some(e => /^Замедление/.test(e.name));
+  });
   const st1 = (H.store[sk].doc.enemies[1].statusEffects || []).map(x => x.name + ':' + (x.dotHp || ''));
   chk(out.mor.used && st1.some(x => /^Мор Периайт:\d+/.test(x)) && st1.some(x => /^Замедление/.test(x)), '«Мор»: яд-DoT и замедление на враге ' + JSON.stringify(st1));
   const hp1 = hpOf(2);
-  out.drain = await useOn('molag', 0, ids[2]); await wait(1000);
+  out.drain = await useOn('molag', 0, ids[2]);
+  await S.until('урон Господства', () => hpOf(2) < hp1);
   chk(out.drain.used && hpOf(2) < hp1 && out.drain.hp > 10, '«Господство»: враг теряет HP, игрок лечится ' + JSON.stringify([hp1, hpOf(2), out.drain.hp]));
   const hp2 = hpOf(0);
-  out.boom = await useOn('mehrunes', 3, ids[0]); await wait(1000);
+  out.boom = await useOn('mehrunes', 3, ids[0]);
+  await S.until('урон Рассвета', () => hpOf(0) < hp2);
   chk(out.boom.used && hpOf(0) < hp2, '«Рассвет»: взрыв наносит урон цели ' + JSON.stringify([hp2, hpOf(0)]));
   // перегрузка панелей: все 16 Принцев рисуются без ошибок, все кнопки дара — без исключений
   out.panels = await pl.evaluate(() => {
