@@ -41,7 +41,9 @@ const S = require('./setup');
   await wait(600); out.againDialogs = pl.__dialogs.splice(0);
   // 3) низкий уровень (4, прогресс 3) — без изменений и без сообщения
   out.low = await pl.evaluate(() => { const d = JSON.parse(window.__old20); d.characterLevel = 4; d.levelUpProgress = 3; applyCharacterData(d); return { lvl: characterLevel, prog: levelUpProgress, ready: document.getElementById('levelup-ready-block').style.display }; });
-  await wait(600); out.lowDialogs = pl.__dialogs.splice(0);
+  await pl.evaluate(() => saveLocalStorage(true));
+  await savedLevel(4);
+  out.lowDialogs = pl.__dialogs.splice(0);
   // 4) падение: 80 ур. от мастера, 1 свободное очко, 3 взятые ступени перков → 65, снимаются 14 перков-очков
   out.down = await pl.evaluate(() => {
     const d = JSON.parse(window.__old20); d.characterLevel = 80; d.levelUpProgress = 0; d.perkPointsAvailable = 1;
