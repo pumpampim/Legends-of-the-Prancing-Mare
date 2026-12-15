@@ -21,12 +21,12 @@ const S = require('./setup');
   await pl.evaluate(() => { document.getElementById('max-mp').value = 9999; document.getElementById('cur-mp').value = 9999; }); // промах + повтор раньше упирался в ману
   const rr = await S.plAttack(pl, b, act, { tries: 12 }); const last = rr[rr.length - 1];
   await pl.evaluate(() => document.getElementById('cur-mp').value = 999);
-  await wait(1200);
+  await S.until('урон стрелы', () => en()[1].curHp !== 230);
   console.log('atk', JSON.stringify(last).slice(0, 400));
   check(last.dmgType === 'fire' && 230 - en()[1].curHp === Math.round(last.dmg * 1.33), 'стрела: урон ' + last.dmg + ' → hp ' + en()[1].curHp);
   // 3. мастер: массовый урон огнём 30 по третьему
   await gm.evaluate((c) => { window.confirm = () => true; window.alert = () => {}; gmToggleEnemySel(c, true); document.getElementById('gm-bulk-n').value = 30; document.getElementById('gm-bulk-type').value = 'fire'; gmBulkDamage(); }, c);
-  await wait(1500);
+  await S.until('массовый урон по третьей цели', () => en()[2].curHp !== 230);
   check(en()[2].curHp === 190, 'мастер огонь 30 → −40: hp ' + en()[2].curHp);
   const pv = await gm.evaluate(() => JSON.stringify(window.StCombat.previewDamage({ resist: { fire: -33 } }, 100, 'fire', 0)));
   console.log('preview', pv);

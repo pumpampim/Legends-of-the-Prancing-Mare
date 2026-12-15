@@ -1,7 +1,7 @@
 // 2026-11-13: оборотень изгоев (характеристики медведя-оборотня, фракция изгоев), вервольф с перками, пиявка (25 фт., все болезни).
 const S = require('./setup');
 (async () => {
-  const { gm, code, H, wait } = await S.setupSession();
+  const { gm, players, code, H, wait } = await S.setupSession();
   let ok = true; const check = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) ok = false; };
   const sk = 'sessions/' + code;
   const t = await gm.evaluate(() => {
@@ -21,12 +21,12 @@ const S = require('./setup');
   check(lc.speed === 25 && lc.maxHp === 250 && lc.weaponDmg === 29, 'пиявка: 250 ХП, 25 фт., 29 урона');
   let r;
   for (let i = 0; i < 15; i++) { r = await S.gmAttack(gm, lc.id, 'p1', 'weapon', { once: true }); if (r[0].hit) break; }
-  // Применение урона и сохранение эффектов завершаются асинхронно.
-  const deadline = Date.now() + 15000;
-  while (r[0].hit && Date.now() < deadline) {
-    const effects = H.store['characters/p1']?.doc?.activeTimedEffects || [];
-    if (effects.filter(x => x && /^Болезнь: /.test(x.effectName)).length >= 8) break;
-    await wait(100);
+  if (r[0].hit) {
+    // Завершение записи мастером, применение игроком и сохранение листа — три разных события.
+    await gm.waitForFunction(() => document.getElementById('gm-attack-roll-result').style.display === 'none');
+    await players[0].waitForFunction(() => activeTimedEffects.filter(e => e?.effectName?.startsWith('Болезнь: ')).length >= 8);
+    await S.until('сохранение болезней в листе', () =>
+      H.store['characters/p1'].doc.activeTimedEffects?.filter(e => e?.effectName?.startsWith('Болезнь: ')).length >= 8);
   }
   if (!r[0].hit) console.log('Последняя попытка', r[0]);
   const eff = ((H.store['characters/p1'] || {}).doc || {}).activeTimedEffects || [];

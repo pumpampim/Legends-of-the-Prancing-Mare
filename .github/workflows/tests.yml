@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -24,12 +24,12 @@ jobs:
         run: for f in *.js js/*.js gm-src/*.js admission/*.js tests/firestore/*.cjs tests/e2e/*.js; do node --check "$f" || exit 1; done
       - run: npm run versions:check
       - run: node tools/build-gm.js --check
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install chromium --only-shell
       - run: node --test tests/runner.cjs
       - run: npm run test:unit
 
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -43,7 +43,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --no-audit --no-fund
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install chromium --only-shell
       - run: npm run test:e2e
         env:
           PAR: 1
@@ -57,7 +57,7 @@ jobs:
           retention-days: 7
 
   firebase:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
       CI: 'true'
@@ -76,7 +76,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm --prefix admission ci --no-audit --no-fund
       - run: npm --prefix tests/firestore ci --no-audit --no-fund
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install chromium --only-shell
       - name: Штатные операции с текущими правилами
         run: npm --prefix tests/firestore test
       - name: Роли, подключение, перенос данных и браузер с эмуляторами
