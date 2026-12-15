@@ -57,6 +57,9 @@
     doc: (p) => new DocRef(p),
     runTransaction: async function (fn) {
       for (let attempt = 0; attempt < 5; attempt++) {
+        // Как в SDK, после конфликта версии даём завершиться конкурирующим записям.
+        // Бюджет транзакции остаётся прежним. Ошибки callback не перехватываются.
+        if (attempt) await new Promise(resolve => setTimeout(resolve, 50 * 2 ** (attempt - 1)));
         const ops = []; const reads = {};
         const tx = {
           get: (ref) => call('get', { path: ref.path, withVer: true }).then(r => { reads[ref.path] = r ? r.ver : 0; return snap(ref.path, r ? r.doc : null); }),

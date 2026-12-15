@@ -25,6 +25,7 @@ jobs:
       - run: npm run versions:check
       - run: node tools/build-gm.js --check
       - run: npx playwright install --with-deps chromium
+      - run: node --test tests/runner.cjs
       - run: npm run test:unit
 
   browser:

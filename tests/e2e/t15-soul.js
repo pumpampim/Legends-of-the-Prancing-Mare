@@ -70,6 +70,16 @@ const S = require('./setup');
   let ok = true; const check = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) ok = false; };
 
   // 1. метка на живого, убивает мастер
+  // Регрессия: раньше через 1200 мс мастер менял здоровье до сохранения метки.
+  // Задерживаем одну запись, оставляя исходную транзакцию и все проверки.
+  await pl.evaluate(() => {
+    const original = CloudSync.markSoulTrapTarget;
+    CloudSync.markSoulTrapTarget = async function (...args) {
+      CloudSync.markSoulTrapTarget = original;
+      await new Promise(resolve => setTimeout(resolve, 1800));
+      return original.apply(this, args);
+    };
+  });
   await mark(ids[0]);
   check(/Крохотный камень душ×4/.test(await inv()), 'камень не тронут до смерти: ' + await inv());
   await setHp(ids[0], 0, H.store[sk].doc.sessionTurnCounter || 0);
@@ -84,7 +94,7 @@ const S = require('./setup');
   await mark(ids[1]);
   await setHp(ids[1], 1);
   await nextTurn();
-  await S.plAttack(pl, ids[1], 'melee', { tries: 10 }); await waitFilled(2);
+  await S.plAttack(pl, ids[1], 'melee', { tries: 10, nextTurn }); await waitFilled(2);
   check(/Заполненный крохотный камень душ×2/.test(await inv()), 'после удара игрока: ' + await inv());
 
   // 3. метка истекла: умер через 6 ходов
@@ -108,7 +118,7 @@ const S = require('./setup');
   await waitFilled(3);
   check(/Заполненный крохотный камень душ×3/.test(await inv()), 'после перезагрузки: ' + await inv());
   console.log('log', JSON.stringify(H.store[sk].doc.combatLog.slice(-6).map(x => x.text)));
-  console.log('issues', JSON.stringify(H.issues).slice(0, 1500));
+  check(!H.issues.length, 'ошибки стенда: ' + JSON.stringify(H.issues).slice(0, 1500));
   console.log(ok ? 'ALL OK' : 'HAS FAILS');
   await H.close();
 })();

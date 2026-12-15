@@ -127,7 +127,7 @@ async function scenario(browser) {
     res.setHeader('Content-Type', mime[file.split('.').pop()] || 'application/octet-stream');
     if (path === '/firebase-config.js') return res.end(config);
     if (path === '/session-admission.js') return res.end(readFileSync(file, 'utf8')
-      .replace("const endpoint = ''", "const endpoint = '" + endpoint + "'"));
+      .replace(/const endpoint = '[^']*'/, "const endpoint = '" + endpoint + "'"));
     res.end(readFileSync(file));
   });
   const browser = await chromium.launch({ args: ['--no-sandbox'] });

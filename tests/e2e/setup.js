@@ -104,7 +104,8 @@ async function plAttack(pl, targetId, action, opts = {}) {
       break;
     }
     await pl.evaluate(() => { const b = document.getElementById('attack-step-btn'); if (b && b.style.display !== 'none') window.attackStepNext(); });
-    await pl.evaluate(() => window.nextTurn()); await wait(3300);
+    if (opts.nextTurn) await opts.nextTurn();
+    else { await pl.evaluate(() => window.nextTurn()); await wait(3300); }
   }
   return out;
 }

@@ -9,11 +9,16 @@ const S = require('./setup');
     let sum = 0; for (let l = 1; l < 65; l++) sum += getSkillUpsNeededForLevel(l);
     return { need, sum, oldMaxFrom1665: (() => { let L = 1; while ((L) * (L + 3) <= 1665) L++; return L; })() };
   });
-  const cnt = async () => pl.evaluate(() => Object.values(JSON.parse(localStorage.getItem('skyrim_ttrpg_save_v3_6')).perkStates).filter(Boolean).length);
+  async function savedLevel(level) {
+    await S.until('сохранение уровня ' + level, () => H.store['characters/p1'].doc.characterLevel === level);
+    await pl.waitForFunction(lvl => characterLevel === lvl &&
+      document.getElementById('st-save-badge').classList.contains('st-save-saved'), level);
+  }
+  await savedLevel(1);
   // 1) рост: старый лист 20 ур. + 5 прогресса
   out.up = await pl.evaluate(() => {
-    saveLocalStorage(true);
-    const d = JSON.parse(localStorage.getItem('skyrim_ttrpg_save_v3_6'));
+    // Снимок для фикстуры не должен отправлять в облако исходный первый уровень.
+    const d = stBuildSheet();
     delete d.levelScheme; d.characterLevel = 20; d.levelUpProgress = 5; d.perkPointsAvailable = 2;
     window.__old20 = JSON.stringify(d);
     applyCharacterData(d);
@@ -21,6 +26,7 @@ const S = require('./setup');
   });
   const migrationNotice = () => pl.__dialogs.some(t => t.includes('Шкала уровней изменилась'));
   await S.until('сообщение о росте уровня', migrationNotice);
+  await savedLevel(20);
   out.upDialogs = pl.__dialogs.splice(0);
   out.applied = await pl.evaluate(() => {
     let n = 0; while (document.getElementById('levelup-ready-block').style.display === 'block' && n < 100) { applyLevelUp(); n++; }
@@ -28,6 +34,7 @@ const S = require('./setup');
     const saved = JSON.parse(localStorage.getItem('skyrim_ttrpg_save_v3_6'));
     return { n, lvl: characterLevel, prog: levelUpProgress, pts: perkPointsAvailable, savedScheme: saved.levelScheme, savedLvl: saved.characterLevel };
   });
+  await savedLevel(27);
   pl.__dialogs.splice(0);
   // 2) повторная загрузка того же (уже пересчитанного) сейва — ничего не меняется
   out.again = await pl.evaluate(() => { const d = JSON.parse(localStorage.getItem('skyrim_ttrpg_save_v3_6')); applyCharacterData(d); return { lvl: characterLevel, prog: levelUpProgress, pts: perkPointsAvailable }; });
@@ -43,17 +50,23 @@ const S = require('./setup');
     const chk = id => document.getElementById(id).checked;
     return { lvl: characterLevel, prog: levelUpProgress, pts: perkPointsAvailable, perks: [chk('perk-0-0-1'), chk('perk-0-0-2'), chk('perk-0-3-3')], ready: document.getElementById('levelup-ready-block').style.display, summary: document.getElementById('level-summary').innerText };
   });
-  await S.until('сообщение о снижении уровня', migrationNotice); out.downDialogs = pl.__dialogs.splice(0);
+  await S.until('сообщение о снижении уровня', migrationNotice);
+  await savedLevel(65);
+  out.downDialogs = pl.__dialogs.splice(0);
   // 5) мастер: готовый уровень после пересчёта не сгорает при выдаче уровня мастером
   await pl.evaluate(() => { const d = JSON.parse(window.__old20); applyCharacterData(d); });
-  await wait(1500); pl.__dialogs.splice(0);
+  await S.until('повторное открытие старого листа', migrationNotice);
+  await savedLevel(20);
+  pl.__dialogs.splice(0);
   const before = await pl.evaluate(() => ({ lvl: characterLevel, prog: levelUpProgress }));
   await gm.evaluate(() => { const sel = document.getElementById('inv-player-select'); sel.value = 'p1'; window.loadPlayerInventoryForGm(); });
-  await wait(1200);
+  await pl.waitForFunction(() => document.getElementById('levelup-ready-block').style.display === 'block');
+  await gm.waitForFunction(() => document.getElementById('inv-level-progress').textContent.includes('166'));
   out.gmText = await gm.evaluate(() => document.getElementById('inv-level-progress').textContent);
   await gm.evaluate(() => { document.getElementById('inv-level-stat-choice').value = 'str'; window.grantLevelUp(); });
   await pl.waitForFunction(lvl => characterLevel === lvl + 1, before.lvl);
   out.gm = { before, after: await pl.evaluate(() => ({ lvl: characterLevel, prog: levelUpProgress, pts: perkPointsAvailable })) };
+  console.log(JSON.stringify(out, null, 1));
   const assert = require('node:assert/strict');
   assert.equal(out.applied.savedScheme, 2);
   assert.equal(out.applied.savedLvl, 27);
@@ -64,7 +77,6 @@ const S = require('./setup');
   assert.equal(out.low.lvl, 4);
   assert.equal(out.down.lvl, 65);
   assert.equal(out.gm.after.prog, before.prog - out.unit.need[5]);
-  console.log(JSON.stringify(out, null, 1));
   console.log('issues', JSON.stringify(H.issues).slice(0, 2000));
   await H.close();
 })();
