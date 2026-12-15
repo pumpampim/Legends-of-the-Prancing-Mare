@@ -1,0 +1,620 @@
+Вот объединённый HTML-файл, который включает все шесть частей календаря Тамриэля с сохранением оригинальных стилей и цветовых схем каждой секции:
+
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Полный календарь Тамриэля</title>
+    <style>
+        /* ----- Общие стили ----- */
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #0c0c0e;
+            color: #e2e2e7;
+            margin: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #141416;
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.8);
+            margin-bottom: 40px;
+        }
+
+        th,
+        td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #23232a;
+            font-size: 0.9em;
+        }
+
+        tr:hover {
+            background-color: #1f1f26;
+        }
+
+        .date-col {
+            font-weight: bold;
+            color: #e9c46a;
+            width: 15%;
+        }
+
+        .name-col {
+            font-weight: bold;
+            color: #ffffff;
+            width: 25%;
+        }
+
+        /* ----- Общие классы для тегов рас ----- */
+        .race-tag {
+            display: inline-block;
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-size: 0.75em;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tag-all {
+            background-color: #4a4e69;
+            color: #fff;
+        }
+        .tag-nord {
+            background-color: #0077b6;
+            color: #fff;
+        }
+        .tag-imperial {
+            background-color: #e76f51;
+            color: #fff;
+        }
+        .tag-breton {
+            background-color: #b5179e;
+            color: #fff;
+        }
+        .tag-altmer {
+            background-color: #e9c46a;
+            color: #121212;
+        }
+        .tag-redguard {
+            background-color: #8338ec;
+            color: #fff;
+        }
+        .tag-khajiit {
+            background-color: #f4a261;
+            color: #121212;
+        }
+        .tag-orc {
+            background-color: #134611;
+            color: #fff;
+        }
+        .tag-dunmer {
+            background-color: #7209b7;
+            color: #fff;
+        }
+        .tag-daedra {
+            background-color: #ae2012;
+            color: #fff;
+        }
+
+        /* ----- Текущий праздник (общий) ----- */
+        .current-holiday {
+            background-color: #43281c !important;
+            border: 2px solid #e9c46a;
+        }
+
+        .live-badge {
+            background-color: #e9c46a;
+            color: #121212;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-size: 0.7em;
+            font-weight: bold;
+            margin-left: 5px;
+            display: none;
+        }
+
+        /* ----- Стили для каждой части (секции) ----- */
+        /* Часть 1 */
+        .part1 h1 {
+            color: #d4a373;
+            border-bottom: 2px solid #d4a373;
+            text-align: center;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+        }
+        .part1 th {
+            background-color: #d4a373;
+            color: #0c0c0e;
+            text-transform: uppercase;
+            font-size: 0.8em;
+            letter-spacing: 1px;
+        }
+
+        /* Часть 2 */
+        .part2 h1 {
+            color: #2a9d8f;
+            border-bottom: 2px solid #2a9d8f;
+            text-align: center;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+        }
+        .part2 th {
+            background-color: #2a9d8f;
+            color: #0c0c0e;
+            text-transform: uppercase;
+            font-size: 0.8em;
+            letter-spacing: 1px;
+        }
+        .part2 .race-tag {
+            /* для строк без дополнительного класса используем этот фон */
+            background-color: #2a9d8f;
+            color: #0c0c0e;
+        }
+
+        /* Часть 3 */
+        .part3 h1 {
+            color: #f4a261;
+            border-bottom: 2px solid #f4a261;
+            text-align: center;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+        }
+        .part3 th {
+            background-color: #f4a261;
+            color: #0c0c0e;
+            text-transform: uppercase;
+            font-size: 0.8em;
+            letter-spacing: 1px;
+        }
+
+        /* Часть 4 */
+        .part4 h1 {
+            color: #2a9d8f;
+            border-bottom: 2px solid #2a9d8f;
+            text-align: center;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+        }
+        .part4 th {
+            background-color: #2a9d8f;
+            color: #0c0c0e;
+            text-transform: uppercase;
+            font-size: 0.8em;
+            letter-spacing: 1px;
+        }
+        .part4 .race-tag {
+            background-color: #2a9d8f;
+            color: #fff;
+        }
+
+        /* Часть 5 */
+        .part5 h1 {
+            color: #b5179e;
+            border-bottom: 2px solid #b5179e;
+            text-align: center;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+        }
+        .part5 th {
+            background-color: #b5179e;
+            color: #0c0c0e;
+            text-transform: uppercase;
+            font-size: 0.8em;
+            letter-spacing: 1px;
+        }
+
+        /* Часть 6 */
+        .part6 h1 {
+            color: #ae2012;
+            border-bottom: 2px solid #ae2012;
+            text-align: center;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+        }
+        .part6 th {
+            background-color: #ae2012;
+            color: #fff;
+            text-transform: uppercase;
+            font-size: 0.8em;
+            letter-spacing: 1px;
+        }
+        .part6 .race-tag {
+            background-color: #ae2012;
+            color: #fff;
+        }
+        /* Переопределяем для строки с tag-daedra (она уже имеет свой класс) */
+        .part6 .tag-daedra {
+            background-color: #ae2012;
+            color: #fff;
+        }
+
+        /* ----- Отступы между частями ----- */
+        .part-section {
+            margin-bottom: 50px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== ЧАСТЬ 1 ===== -->
+    <div class="part1 part-section">
+        <h1>Календарь Нирна. Часть 1: Зимние и Весенние торжества</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>Дата в Тамриэле</th>
+                    <th>Название праздника</th>
+                    <th>Культурная группа</th>
+                    <th>Традиции, обряды, кухня и лорное значение праздника</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr data-month="0" data-day="1">
+                    <td class="date-col">1 Утра звезды</td>
+                    <td class="name-col">Праздник Новой жизни<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag tag-all">Все расы</span></td>
+                    <td>Официальный Новый год. Во всех тавернах провинций алкоголь подается бесплатно за счет городской казны, объявляются амнистии и налоговые льготы. Норды прыгают в проруби и бегают голышом по снегу, каджиты едят сладкий пудинг.</td>
+                </tr>
+                <tr data-month="0" data-day="2">
+                    <td class="date-col">2 Утра звезды</td>
+                    <td class="name-col">День Стирания (Scour Day)<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag tag-breton">Бретоны</span></td>
+                    <td>Традиция Хай Рока. Масштабный день всеобщего очищения после бурных новогодних гуляний. Жители городов и деревень дружно отмывают общественные площади, таверны, ратуши и жилые дома.</td>
+                </tr>
+                <tr data-month="0" data-day="15">
+                    <td class="date-col">15 Утра звезды</td>
+                    <td class="name-col">Молитва Южного ветра<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag tag-imperial">Имперцы / Норды</span></td>
+                    <td>Религиозный день целителей в храмах Мары и Кинарет. Жрецы бесплатно исцеляют бедняков, наемников, рабочих и паломников от накопленных простуд, обморожений, лихорадок и других зимних хворей.</td>
+                </tr>
+                <tr data-month="0" data-day="16">
+                    <td class="date-col">16 Утра звезды</td>
+                    <td class="name-col">День Огней (Festival of Lights)<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag tag-nord">Норды</span></td>
+                    <td>Прибрежное торжество Скайрима. В Солитьюде, Данстаре и Виндхельме на берегах зажигают сотни факелов, костров и сигнальных ламп. Традиция призвана указывать безопасный путь домой кораблям и рыбакам сквозь суровые январские метели.</td>
+                </tr>
+                <tr data-month="11" data-day="25">
+                    <td class="date-col">25 Вечерней звезды</td>
+                    <td class="name-col">Сатуралия (Saturalia)<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag tag-imperial">Имперцы / Все</span></td>
+                    <td>Зимний веселый карнавал. Смертные обмениваются подарками, наряжают еловые ветки, готовят горячее вино со специями и носят традиционные сине-зеленые меховые шапки. На улицах поют шуточные песни, мелкие проступки прощаются.</td>
+                </tr>
+                <tr data-month="11" data-day="30">
+                    <td class="date-col">30 Вечерней звезды</td>
+                    <td class="name-col">Канун Новой жизни<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag tag-all">Все расы</span></td>
+                    <td>Финальный день года в Нирне. Время тотального возврата денежных долгов, примирения с соседями после годовых ссор, уборки рабочих мест и прощения прошлых обид ради вхождения в новый год с чистой душой.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ===== ЧАСТЬ 2 ===== -->
+    <div class="part2 part-section">
+        <h1>Календарь Нирна. Часть 2: Хозяйственные и Ремесленные праздники</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>Дата в Тамриэле</th>
+                    <th>Название праздника</th>
+                    <th>Культурная группа</th>
+                    <th>Традиции, обряды, кухня и лорное значение праздника</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr data-month="2" data-day="7">
+                    <td class="date-col">7 Первоцвета</td>
+                    <td class="name-col">День Первого сева (Общий)<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag tag-all">Все селяне</span></td>
+                    <td>Праздник свежих начинаний на полях. Соседи мирятся в земельных спорах, чтобы не навлечь неурожай. Храмы открывают бесплатные ветеринарные клиники для осмотра и лечения домашнего рабочего скота.</td>
+                </tr>
+                <tr data-month="2" data-day="25">
+                    <td class="date-col">25 Первоцвета</td>
+                    <td class="name-col">День Цветов (Flower Day)<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag tag-breton">Бретоны</span></td>
+                    <td>Весенний карнавал в провинции Хай Рок. Дети плетут венки из первых альпийских цветов, улицы городов украшаются гирляндами, а старшее поколение бретонцев приветствует тепло массовыми уличными танцами.</td>
+                </tr>
+                <tr data-month="2" data-day="26">
+                    <td class="date-col">26 Первоцвета</td>
+                    <td class="name-col">Фестиваль Клинков<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag tag-redguard">Редгарды</span></td>
+                    <td>Торжество пустыни Алик'р в Хаммерфелле. Посвящен исторической победе древних мастеров меча над расой гигантских гоблинов. По городам проходят масштабные военные парады, оружейники выставляют лучшие клинки.</td>
+                </tr>
+                <tr data-month="5" data-day="1">
+                    <td class="date-col">1 Середины года</td>
+                    <td class="name-col">Праздник Ткачей<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag tag-altmer">Альтмеры</span></td>
+                    <td>Изначально эльфийский день ткачества и гобеленов, где ценится тончайший шелк. В Скайриме практичные норды переняли эту дату, превратив ее в день массовой распродажи шкур медведей, саблезубов и волков.</td>
+                </tr>
+                <tr data-month="5" data-day="23">
+                    <td class="date-col">23 Середины года</td>
+                    <td class="name-col">День Танца (Dancing Day)<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag tag-breton">Бретоны / Все</span></td>
+                    <td>Торжество уличной музыки и танцев. Бродячие барды играют на площадях, а жители танцуют до самого рассвета. Это традиционное и самое популярное время для знакомств молодежи перед осенним сезоном свадеб.</td>
+                </tr>
+                <tr data-month="5" data-day="24">
+                    <td class="date-col">24 Середины года</td>
+                    <td class="name-col">Тибедета (Tibedetha)<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag tag-breton">Бретоны</span></td>
+                    <td>Грандиозный праздник в честь дня рождения Тайбера Септима (бога Талоса) на его исторической родине в Алькаире. Проходят пышные дворянские балы, рыцарские турниры тяжелой кавалерии и княжеские пиры.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ===== ЧАСТЬ 3 ===== -->
+    <div class="part3 part-section">
+        <h1>Календарь Нирна. Часть 3: Торговые и Профессиональные праздники</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>Дата в Тамриэле</th>
+                    <th>Название праздника</th>
+                    <th>Культурная группа</th>
+                    <th>Традиции, обряды, кухня и лорное значение праздника</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr data-month="6" data-day="10">
+                    <td class="date-col">10 Высокого солнца</td>
+                    <td class="name-col">Летний Фестиваль Купцов<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag tag-imperial">Торговцы</span></td>
+                    <td>Первый из двух главных коммерческих дней года. Торговцы разворачивают масштабные рынки под открытым небом во всех столицах провинций. Происходит массовый сбыт излишков весенних товаров по минимальным закупочным ценам [10].</td>
+                </tr>
+                <tr data-month="6" data-day="20">
+                    <td class="date-col">20 Высокого солнца</td>
+                    <td class="name-col">Праздник Солнца (Sun's Rest)<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag tag-all">Все расы</span></td>
+                    <td>Главный профессиональный день ремесленников, посвященный богу Зенитару. Любая работа в кузницах, шахтах, лавках и мастерских находится под строжайшим запретом. Нарушителей штрафуют, а рабочие уходят отдыхать к водоемам [10].</td>
+                </tr>
+                <tr data-month="9" data-day="10">
+                    <td class="date-col">10 Начала морозов</td>
+                    <td class="name-col">День Торговли (Bargain Day)<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag tag-imperial">Купцы / Каджиты</span></td>
+                    <td>Главный осенний праздник лавок и торговых гильдий под покровительством Зенитара. Абсолютно все купцы и караваны обязаны снижать цены на оружие, броню, ткани и зелья со скидкой от 20% до 50%. Храмы благословляют весы [10].</td>
+                </tr>
+                <tr data-month="10" data-day="20">
+                    <td class="date-col">20 Заката солнца</td>
+                    <td class="name-col">День Воина<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag tag-nord">Норды / Орки</span></td>
+                    <td>Главный профессиональный день для наемников, стражи, Соратников и кузнецов. Оружейники делают огромные скидки на заточку и ремонт стали. Воины молятся Стендарру и Талосу. В Йоррваскре проходят спарринги, победителей награждают мечами [10].</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ===== ЧАСТЬ 4 ===== -->
+    <div class="part4 part-section">
+        <h1>Календарь Нирна. Часть 4: Национальные нордические праздники Скайрима</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>Дата в Тамриэле</th>
+                    <th>Название праздника</th>
+                    <th>Культура</th>
+                    <th>Кулинарные блюда, обряды и традиции нордов</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr data-month="0" data-day="16">
+                    <td class="date-col">16 Утра звезды</td>
+                    <td class="name-col">День Огней (Festival of Lights)<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag">Норды</span></td>
+                    <td>Жители прибрежных городов Скайрима зажигают сотни факелов и костров вдоль береговой линии. Традиция призвана указывать безопасный путь домой кораблям и рыбакам сквозь суровые январские метели.</td>
+                </tr>
+                <tr data-month="2" data-day="13">
+                    <td class="date-col">13 Первоцвета</td>
+                    <td class="name-col">День Весеннего Очищения<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag">Норды</span></td>
+                    <td>Весенний праздник окончания зимней стужи. Повсеместно устраивается генеральная уборка. Норды выбрасывают и сжигают во дворах старый хлам, очищая южные владения перед началом полевых работ.</td>
+                </tr>
+                <tr data-month="3" data-day="7">
+                    <td class="date-col">7 Руки дождя</td>
+                    <td class="name-col">День Первого сева (Скайрим)<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag">Норды</span></td>
+                    <td>Начало сельскохозяйственного года. Крестьяне Рорикстеда и Вайтрана молятся Кинарет о плодородии земель. Заключаются сделки на покупку зерна, а в тавернах бесплатно наливают легкий свежий мед.</td>
+                </tr>
+                <tr data-month="5" data-day="16">
+                    <td class="date-col">16 Середины года</td>
+                    <td class="name-col">Фестиваль Середины года<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag">Норды</span></td>
+                    <td>Грандиозный праздник хмеля и силы. Пивоварни выставляют на площади бесплатные бочки «Меда Середины лета» с лавандой. Проводятся яростные кулачные бои за титул «Быка года» и шуточные коронации местных пьяниц.</td>
+                </tr>
+                <tr data-month="7" data-day="27">
+                    <td class="date-col">27 Последнего зерна</td>
+                    <td class="name-col">Благодарение за урожай<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag">Норды</span></td>
+                    <td>Конец лета и главный пир изобилия. Столы в тавернах ломятся от свежего хлеба, яблок, печеной козлятины и Сладких рулетов. В Вайтране открывается крупнейшая торговая ярмарка года.</td>
+                </tr>
+                <tr data-month="9" data-day="13">
+                    <td class="date-col">13 Начала морозов</td>
+                    <td class="name-col">День Ведьм<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag">Норды</span></td>
+                    <td>Мрачный праздник. Грань с Обливионом истончается. Обыватели запирают двери, вешают обереги из чертополоха от ведьм и некромантов, а в тавернах пьют горячий эль у камина. Маги используют ночь для усиления чар.</td>
+                </tr>
+                <tr data-month="10" data-day="19">
+                    <td class="date-col">19 Заката солнца</td>
+                    <td class="name-col">День Мертвых<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag">Норды</span></td>
+                    <td>Священный день памяти в Виндхельме. Норды собираются у Зала Мертвых, чтобы почтить память первых Пятисот Соратников Исграмора. Жрецы Аркея зачитывают вслух имена павших героев, ушедших в Совнгард. На столах преобладает жаркое из мамонта с можжевельником.</td>
+                </tr>
+                <tr data-month="11" data-day="18">
+                    <td class="date-col">18 Вечерней звезды</td>
+                    <td class="name-col">Освящение Сети<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag">Норды</span></td>
+                    <td>Зимнее торжество благодарения. Норды проверяют запасы в закромах и благодарят богов за то, что провизии достаточно для выживания в самую лютую и холодную фазу зимних метелей. Напиток дня — горячее вино со специями и корнем нирнрута.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ===== ЧАСТЬ 5 ===== -->
+    <div class="part5 part-section">
+        <h1>Календарь Нирна. Часть 5: Региональные, Городские и Мистические праздники</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>Дата в Тамриэле</th>
+                    <th>Название праздника</th>
+                    <th>Культурная группа</th>
+                    <th>Традиции, обряды, кухня и лорное значение праздника</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr data-month="4" data-day="15">
+                    <td class="date-col">15 Второго зерна</td>
+                    <td class="name-col">Сожжение короля Олафа<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag tag-nord">Норды (Солитьюд)</span></td>
+                    <td>Ежегодный карнавал Коллегии Бардов. Жители Солитьюда создают гигантское соломенное чучело короля-тирана Олафа Одноглазого, шумно проносят его под музыку по улицам и сжигают, празднуя свободу слова.</td>
+                </tr>
+                <tr data-month="4" data-day="20">
+                    <td class="date-col">20 Второго зерна</td>
+                    <td class="name-col">День Починки Верстака<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag tag-nord">Норды (Деревни)</span></td>
+                    <td>Локальный праздник ремесленников в Ривервуде. Лесопилки Скайрима полностью останавливают работу на одни сутки. Мастера точат пилы, смазывают топоры жиром хоркера и дарят друг другу резные фигурки.</td>
+                </tr>
+                <tr data-month="4" data-day="25">
+                    <td class="date-col">25 Второго зерна</td>
+                    <td class="name-col">Праздник Рыбацкой Сети<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag tag-nord">Норды (Рифтен)</span></td>
+                    <td>Отмечается в Рифтене сразу после таяния озерного льда. Рыбаки украшают лодки первыми цветами и соревнуются в ловле лосося. Тот, кто поймает самую крупную рыбу, освобождается от налогов на промысел на месяц.</td>
+                </tr>
+                <tr data-month="7" data-day="10">
+                    <td class="date-col">10 Последнего зерна</td>
+                    <td class="name-col">Ночь Сердечного камня<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag tag-dunmer">Данмеры (Солстхейм)</span></td>
+                    <td>Локальное обрядовое торжество эльфов Вороньей Скалы. В ночь, когда вулкан Красная гора проявляет повышенную активность, данмеры жгут ритуальные костры, сыплют пепел на угли и гадают по искрам о будущем.</td>
+                </tr>
+                <tr data-month="8" data-day="3">
+                    <td class="date-col">3 Огня очага</td>
+                    <td class="name-col">День Сказки (Tales & Tallows)<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag tag-dunmer">"День Мага" / Данмеры</span></td>
+                    <td>Ночь мистики, костров и устного фольклора. Жители Скайрима закрываются в тавернах у каминов, рассказывая жуткие легенды о вервольфах, вампирах и ведьмах. Алхимики дают скидку 50% на все товары.</td>
+                </tr>
+                <tr data-month="8" data-day="19">
+                    <td class="date-col">19 Огня очага</td>
+                    <td class="name-col">День Культа (Children's Day)<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag tag-all">Все расы</span></td>
+                    <td>Официальный семейный день, посвященный детям. Родители дарят сыновьям и дочерям резные деревянные игрушки, мечи и сладости. По закону дети полностью освобождаются от любых домашних обязанностей на одни сутки.</td>
+                </tr>
+                <tr data-month="10" data-day="1">
+                    <td class="date-col">1 Заката солнца</td>
+                    <td class="name-col">Праздник Диренни<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag tag-breton">Бретоны (Маркарт)</span></td>
+                    <td>Локальный день памяти эльфийской культуры Хай Рока, отмечаемый бретонской общиной в Маркарте и Пределе. Устраиваются закрытые вечера чтения эльфийской старинной поэзии Первой эры и философские лекции.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ===== ЧАСТЬ 6 ===== -->
+    <div class="part6 part-section">
+        <h1>Календарь Нирна. Часть 6: Официальные дни призыва Лордов Даэдра</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>Дата в Тамриэле</th>
+                    <th>Магический ритуал призыва</th>
+                    <th>Культурная группа</th>
+                    <th>Темные традиции, подношения, обряды и лорное значение ночи</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr data-month="0" data-day="1">
+                    <td class="date-col">1 Утра звезды</td>
+                    <td class="name-col">Призыв Клаваикуса Вайла<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag">Культы Даэдра</span></td>
+                    <td>Ночь Князя Сделок и Намеков. Чернокнижники и коварные маги приносят на алтари горы чистого золота, редкие артефакты и породистых псов ради заключения мистических контрактов и исполнения эгоистичных желаний.</td>
+                </tr>
+                <tr data-month="0" data-day="13">
+                    <td class="date-col">13 Утра звезды</td>
+                    <td class="name-col">Призыв Меридии<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag">Культы Даэдра</span></td>
+                    <td>День, когда Повелительница Бесконечной Энергии соглашается слушать смертных. Культисты очищают каменные алтари сиянием магии Восстановления и сжигают останки высшей нежити, вампиров, эктоплазму и прах.</td>
+                </tr>
+                <tr data-month="1" data-day="2">
+                    <td class="date-col">2 Восхода солнца</td>
+                    <td class="name-col">Призыв Шеогората<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag">Культы Даэдра</span></td>
+                    <td>Абсурдный и непредсказуемый ритуал призыва Безумного Бога. Поклонники устраивают странные пиры, едят «Душевные томаты», совершают хаотичные безумные поступки на улицах и читают случайные искаженные заклинания школы Изменения.</td>
+                </tr>
+                <tr data-month="2" data-day="2">
+                    <td class="date-col">2 Первоцвета</td>
+                    <td class="name-col">Призыв Хермеуса Моры<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag">Культы Даэдра</span></td>
+                    <td>Ночь запретных знаний. Одержимые ученые, маги и тайные еретики сжигают редкие чернила кальмаров, приносят на алтари старинные утерянные рукописи и расшифровывают темные свитки, стремясь услышать шепот Князя Судеб.</td>
+                </tr>
+                <tr data-month="3" data-day="5">
+                    <td class="date-col">5 Руки дождя</td>
+                    <td class="name-col">Призыв Азуры<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag">Культы Даэдра</span></td>
+                    <td>Священный обряд Королевы Заката и Рассвета. Проводится строго в предрассветные или закатные сумерки. Данмеры и астрологи приносят к статуям чистые светящиеся камни душ и молятся о получении пророческих видений.</td>
+                </tr>
+                <tr data-month="4" data-day="14">
+                    <td class="date-col">14 Второго зерна</td>
+                    <td class="name-col">Призыв Намиры (Ночь Намары)<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag tag-daedra">Культы Даэдра</span></td>
+                    <td>Жуткий праздник Повелительницы Гниения. Изгои, каннибалы, нищие и пораженные болезнями фанатики собираются глубоко в заброшенных курганах Скайрима на скрытые пиры, прославляя уродство вдали от городской стражи.</td>
+                </tr>
+                <tr data-month="6" data-day="10">
+                    <td class="date-col">10 Высокого солнца</td>
+                    <td class="name-col">Призыв Вермины<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag">Культы Даэдра</span></td>
+                    <td>Обряд Владычицы Кошмаров. Жрецы Вермины используют мистическое алхимическое зелье «Апатия Вермины» для погружения в глубокий коллективный транс. Жители окружающих деревень в эту ночь массово страдают от панических видений.</td>
+                </tr>
+                <tr data-month="7" data-day="11">
+                    <td class="date-col">11 Последнего зерна</td>
+                    <td class="name-col">Призыв Малаката<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag">Культы Даэдра</span></td>
+                    <td>День молитв Богу Проклятых. Орки-изгои в своих укрепленных крепостях приносят к ритуальным кострам жир хоркеров, сломанное железное оружие, кости врагов и кровь диких медведей, прося благословения на ярость и силу духа.</td>
+                </tr>
+                <tr data-month="8" data-day="8">
+                    <td class="date-col">8 Огня очага</td>
+                    <td class="name-col">Призыв Ноктюрнал<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag">Культы Даэдра</span></td>
+                    <td>Ночь Владычицы Теней. Профессиональные воры, карманники и Соловьи в Рифтене проводят этот тайный ритуал в абсолютной темноте, принося клятвы верности вечной ночи в обмен на мистическую удачу при взломах и скрытных налетах.</td>
+                </tr>
+                <tr data-month="9" data-day="13">
+                    <td class="date-col">13 Начала морозов</td>
+                    <td class="name-col">Призыв Мефалы<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag">Культы Даэдра</span></td>
+                    <td>Обряд Прядильщицы Сетей. Ритуал завязан на заговорах, предательствах близких людей и скрытных убийствах. Теневые убийцы из клана Мораг Тонг приносят ядовитые травы и кинжалы на алтари, покрытые густой паутиной.</td>
+                </tr>
+                <tr data-month="10" data-day="20">
+                    <td class="date-col">20 Заката солнца</td>
+                    <td class="name-col">Призыв Мехруна Дагона<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag">Культы Даэдра</span></td>
+                    <td>Ночь Князя Разрушения, Пожаров и Радикальных Изменений. Культисты ордена Мифического Рассвета устраивают поджоги, разрушают старые постройки. Ритуал требует пролития крови жертв и ритуального уничтожения трофейных мечей.</td>
+                </tr>
+                <tr data-month="11" data-day="20">
+                    <td class="date-col">20 Вечерней звезды</td>
+                    <td class="name-col">Призыв Молаг Бала<span class="live-badge">СЕГОДНЯ</span></td>
+                    <td><span class="race-tag">Культы Даэдра</span></td>
+                    <td>День почитания Бога Интриг и Короля Насилия. Высшие вампиры Скайрима и чистокровные некроманты проводят ритуалы осквернения святынь Аркея и Стендарра, запечатывая человеческие души в проклятые Черные камни душ.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        function highlightCurrentHoliday() {
+            const today = new Date();
+            const rows = document.querySelectorAll('tbody tr');
+            rows.forEach(row => {
+                if (today.getMonth() === parseInt(row.getAttribute('data-month')) &&
+                    today.getDate() === parseInt(row.getAttribute('data-day'))) {
+                    row.classList.add('current-holiday');
+                    const badge = row.querySelector('.live-badge');
+                    if (badge) badge.style.display = 'inline-block';
+                }
+            });
+        }
+        window.onload = highlightCurrentHoliday;
+    </script>
+
+</body>
+</html>
+```

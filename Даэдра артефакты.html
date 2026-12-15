@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Даэдрические артефакты – справочник для Скурим TTRPG</title>
+    <style>
+        /* ----- Общие стили (как в основном чарнике) ----- */
+        :root {
+            --bg-color: #151511;
+            --panel-bg: #24241d;
+            --panel-sub: #1b1b16;
+            --border-color: #4e4537;
+            --text-color: #decfae;
+            --accent-color: #bf944b;
+            --danger-color: #94291f;
+            --success-color: #1e8449;
+            --input-bg: #0d0d0a;
+        }
+        * { box-sizing: border-box; }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Georgia', serif;
+            margin: 0;
+            padding: 12px;
+            line-height: 1.35;
+        }
+        h1, h2, h3 {
+            color: var(--accent-color);
+            text-align: center;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 3px;
+            margin-top: 8px;
+        }
+        h1 { font-size: 22px; text-transform: uppercase; letter-spacing: 1px; }
+        .container { max-width: 1100px; margin: 0 auto; }
+        .panel {
+            background-color: var(--panel-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 5px rgba(0,0,0,0.6);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        th {
+            background-color: var(--panel-sub);
+            color: var(--accent-color);
+            padding: 6px 8px;
+            text-align: left;
+            border-bottom: 2px solid var(--border-color);
+        }
+        td {
+            padding: 6px 8px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: top;
+        }
+        .artefact-name { font-weight: bold; color: var(--accent-color); }
+        .artefact-patron { font-style: italic; color: #aaa; }
+        .artefact-effect { color: var(--success-color); font-size: 12px; }
+        .artefact-quest { color: #948b78; font-size: 11px; }
+        .tag {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 1px;
+        }
+        .tag-weapon { background: #94291f; color: #fff; }
+        .tag-armor { background: #1e8449; color: #fff; }
+        .tag-jewelry { background: #f1c40f; color: #151511; }
+        .tag-misc { background: #34495e; color: #fff; }
+        .btn {
+            background-color: var(--accent-color);
+            color: #151511;
+            border: none;
+            padding: 6px 10px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 6px;
+            font-family: 'Georgia', serif;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+        .btn:hover { background-color: #cca454; }
+        .btn-sm { width: auto; padding: 2px 10px; font-size: 10px; margin-top: 0; }
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .filter-bar select, .filter-bar input {
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 4px 6px;
+            border-radius: 4px;
+            font-family: 'Georgia', serif;
+            font-size: 12px;
+        }
+        .filter-bar .btn-sm { margin: 0; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📜 Даэдрические артефакты</h1>
+    <div class="panel">
+        <div class="filter-bar">
+            <select id="filter-patron" onchange="applyFilters()">
+                <option value="all">Все покровители</option>
+                <option value="Мефала">Мефала</option>
+                <option value="Вермина">Вермина</option>
+                <option value="Боэтия">Боэтия</option>
+                <option value="Периайт">Периайт</option>
+                <option value="Сангвин">Сангвин</option>
+                <option value="Молаг Бал">Молаг Бал</option>
+                <option value="Азура">Азура</option>
+                <option value="Малакат">Малакат</option>
+                <option value="Меридия">Меридия</option>
+                <option value="Мерунес Дагон">Мерунес Дагон</option>
+                <option value="Хермеус Мора">Хермеус Мора</option>
+                <option value="Хирсин">Хирсин</option>
+                <option value="Намира">Намира</option>
+                <option value="Клавикус Вайл">Клавикус Вайл</option>
+                <option value="Шеогорат">Шеогорат</option>
+                <option value="Ноктюрнал">Ноктюрнал</option>
+                <option value="Ситис">Ситис</option>
+            </select>
+            <select id="filter-type" onchange="applyFilters()">
+                <option value="all">Все типы</option>
+                <option value="weapon">Оружие</option>
+                <option value="armor">Броня</option>
+                <option value="jewelry">Ювелирка</option>
+                <option value="misc">Прочее</option>
+            </select>
+            <input type="text" id="filter-search" placeholder="Поиск по названию или эффекту..." oninput="applyFilters()">
+            <button class="btn btn-sm" onclick="resetFilters()">Сбросить</button>
+            <span style="margin-left:auto; font-size:12px; color:#aaa;">Показано: <span id="count-display">0</span></span>
+        </div>
+        <div id="artefact-table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Покровитель</th>
+                        <th>Тип</th>
+                        <th>Вес</th>
+                        <th>Цена</th>
+                        <th>Эффект</th>
+                        <th>Квест / Получение</th>
+                    </tr>
+                </thead>
+                <tbody id="artefact-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+// =====================================================================
+// 1. ДАННЫЕ (даэдрические артефакты)
+// =====================================================================
+const daedricData = [
+    {
+        name: "Кольцо Кхаджита",
+        patron: "Мефала",
+        type: "jewelry",
+        weight: 0.25,
+        price: 2837,
+        effect: "+2 к кубам на Скрытность. Раз в день активирует «Скрытый шаг» – полная невидимость на 2 хода, первая атака из неё гарантированно критическая.",
+        quest: "Квест «Мертвый узел» (Рейвин Имиан). Нужно внедриться в доверие к цели, раскрыть секрет и совершить удар в спину."
+    },
+    {
+        name: "Зеркало Квандри",
+        patron: "Вермина",
+        type: "armor",
+        weight: 2,
+        price: 4088,
+        effect: "При успешном блоке атакующий делает спасбросок Мудрости (СЛ 15) или впадает в «Ужас Вермины» на 2 хода (атакует союзников или бежит, нанося себе 1d10 урона разума в ход).",
+        quest: "В таверне «Замёрзший очаг» (Винтерхолд) Неласар просит погрузиться в кошмар клиента. Внутри – помеха -3 к кубам на Силу, Ловкость и Интеллект."
+    },
+    {
+        name: "Рубиновый Тронный Кинжал",
+        patron: "Боэтия",
+        type: "weapon",
+        weight: 2,
+        price: 3080,
+        effect: "Если атаковать цель, считающую вас союзником или не ожидающую атаки, урон умножается на 4.5. Каждое убийство восстанавливает 25 маны.",
+        quest: "В Солитьюде шепчут о заговоре легата. Подставьте невиновного, спровоцируйте дуэль и убейте победителя, обставив это как измену Империи."
+    },
+    {
+        name: "Кольцо Эпидемии",
+        patron: "Периайт",
+        type: "jewelry",
+        weight: 0.25,
+        price: 2624,
+        effect: "Иммунитет к негативным эффектам болезней. За каждую активную болезнь +5 к физ. урону и +1 к кубам на проверки характеристик. Раз в день – «Чумное облако» (СЛ Телосложения 14, иначе потеря 30 ХП за 3 хода).",
+        quest: "В Хьялмарке культ Периайта заразил ферму. Выбор: уничтожить заражённых или заразить себя тремя болезнями одновременно."
+    },
+    {
+        name: "Кубок Бесконечного Хмеля",
+        patron: "Сангвин",
+        type: "misc",
+        weight: 1,
+        price: 2418,
+        effect: "Действием во время боя можно сделать глоток: снимает замедление и помехи от холода, даёт +4 к Силе (и +4 к урону) на 3 хода, но -2 к кубам на Стрельбу и Магию.",
+        quest: "В «Гарцующей кобыле» (Вайтран) – игра в кости с бардом. После третьей кружки – клетка в Нижней кузнице с агрессивными волками. Нужно выполнить абсурдные поручения Сангвина."
+    },
+    {
+        name: "Топор Жатвы",
+        patron: "Молаг Бал",
+        type: "weapon",
+        weight: 14,
+        price: 3000,
+        effect: "Каждая атака крадёт у живого существа 15 ХП и 15 МП. Если цель погибает, её тело восстаёт как зомби (уровнем не выше 13) на 10 ходов без затрат маны.",
+        quest: "Раргал Хозяин Трэллов просит сломать паладина Стендарра: затащить в тюрьму, избить до смерти и провести ритуал с Чёрным камнем душ."
+    },
+    {
+        name: "Звезда Судьбы",
+        patron: "Азура",
+        type: "misc",
+        weight: 2,
+        price: 2571,
+        effect: "Раз в день можно перебросить любой куб 1d20 (свой или мастера). Если носитель убивает врага, оружие в руках бесплатно перезаряжается.",
+        quest: "Жрец Храма Аэдра или паломник-данмер. В Коллегии Винтерхолда Брелина Марион сообщает о попытке вампиров осквернить святилище Азуры. Засада в сумерках, враги используют невидимость."
+    },
+    {
+        name: "Оковы Отверженных",
+        patron: "Малакат",
+        type: "armor",
+        weight: 6,
+        price: 2982,
+        effect: "При силовой атаке двуручным оружием штраф куба нивелируется. Враг должен сделать спасбросок Телосложения (СЛ 15), иначе теряет равновесие и получает -2 к кубам на 3 хода.",
+        quest: "Дикий орк-охотник ищет славной смерти. Предатели из крепости Лоргашбур заключили сделку с Изгоями. Нужно прийти на руины и бросить вызов в честном кулачном бою (без магии и скрытности)."
+    },
+    {
+        name: "Кольцо Очищающего Света",
+        patron: "Меридия",
+        type: "jewelry",
+        weight: 0.25,
+        price: 2060,
+        effect: "Все атаки и заклинания наносят нежити двойной урон. Раз в день – «Вспышка Меридии»: нежить в радиусе 30 футов ослепляется и бежит 2 хода. Если носитель – вампир, получает 20 урона за ход.",
+        quest: "Библиотекарь Ураг гро-Шуб сообщает о драугр-повелителе в Саартале, который поднимает скелетов-магов. Меридия призывает выжечь скверну."
+    },
+    {
+        name: "Огненный Спектр Разрушения",
+        patron: "Мерунес Дагон",
+        type: "weapon",
+        weight: 6,
+        price: 2862,
+        effect: "Выпускает хаотическое пламя – 40 урона огнём по площади (15 футов). Цели горят 1d6 за ход в течение 4 ходов. 2% шанс мгновенной смерти цели (1 или 2 на 1d100).",
+        quest: "На Белом Берегу святилище Дагона. Кузнец Рустлейф нашёл древний чертеж. Нужно устроить хаос в Данстаре (поджечь лесопилку или спровоцировать стражу), чтобы выкрасть чертеж."
+    },
+    {
+        name: "Чернильное Око Провидца",
+        patron: "Хермеус Мора",
+        type: "jewelry",
+        weight: 2,
+        price: 2511,
+        effect: "+3 к Интеллекту. Раз в неделю можно изучить любое заклинание уровня Адепт без лекций. В бою раз в день показывает точные ХП, МП и уязвимости врага.",
+        quest: "Арнел Гейн или Энтир в Коллегии. В Альфтанде запертый двемерский ковчег. Мора даёт ключ в обмен на три испорченные книги из Залов мертвых (нужны Скрытность и Карманные кражи)."
+    },
+    {
+        name: "Шкура Спасителя",
+        patron: "Хирсин",
+        type: "armor",
+        weight: 4,
+        price: 2394,
+        effect: "20% резист к магии, 30% резист к ядам. Для вервольфа: время трансформации увеличивается до 6 часов, урон когтей +10. Броня не снимается во время трансформации.",
+        quest: "Эйла Охотница сообщает о снежном саблезубе-вожаке в Вечнозелёной роще. Хирсин объявляет «Великий Гон». Если есть вервольф – финальный удар должен быть в форме зверя, сердце съедено."
+    },
+    {
+        name: "Кольцо Намиры",
+        patron: "Намира",
+        type: "jewelry",
+        weight: 0.25,
+        price: 2529,
+        effect: "+50 ХП. После боя можно «полакомиться» трупом гуманоида – восстановить 50 ХП и получить +20 переносимого веса и +10% к физ. урону на 24 часа. Игнорирует голодание.",
+        quest: "В таверне «Серебряная Кровь» (Маркарт) слухи о пропаже тел из Зала мертвых. Намира просит защитить её святилище в Утесной пещере. Нужно заманить жителя Маркарта и устроить пиршество."
+    },
+    {
+        name: "Чаша Благословения",
+        patron: "Клавикус Вайл",
+        type: "misc",
+        weight: 1,
+        price: 2245,
+        effect: "Навсегда повышает самую большую характеристику на 5 и уменьшает самую маленькую на 5.",
+        quest: "В Фолкрите Лод просит найти его собаку. Пёс Барбас – спутник Клавикуса Вайла. В Пещере Хеймара Вайл предлагает убить Барбаса топором из Крепости Треснувший Бивень. Можно обмануть через Красноречие (СЛ 17)."
+    },
+    {
+        name: "Ваббаджек",
+        patron: "Шеогорат",
+        type: "weapon",
+        weight: 5,
+        price: 2433,
+        effect: "10 зарядов (заряжается 1 Большим камнем душ). При использовании – бросок 1d100: 1-25 → цель превращается в кролика/злокрыса на 3 хода; 26-50 → хаотический урон 50 случайной стихией; 51-75 → полное исцеление цели; 76-95 → превращается в центуриона под контролем мастера; 96-100 → мгновенная смерть, остаётся Сладкий рулет.",
+        quest: "В Солитьюде через бездомного Ностера или повара Одара. Нужно пробраться в крыло Пелагия III (взлом СЛ 17 или подкуп). Попадаете в разум императора, где Шеогорат предлагает решить безумные задачи (или бить кулаками по мане)."
+    },
+    {
+        name: "Серый Капюшон Ноктюрнал",
+        patron: "Ноктюрнал",
+        type: "armor",
+        weight: 2,
+        price: 2229,
+        effect: "При ношении – имя и личность стираются из памяти NPC, штрафы во всех владениях падают до 0. Постоянный +3 к кубам на Скрытность. Можно проходить сквозь врагов без провокации. Если снять на глазах у стражи – штрафы возвращаются.",
+        quest: "Карлия в Соловьином зале сообщает о предательстве рекрута, укравшего капюшон. Нужно вернуть его из Лощины Сломанный Шлем, пробившись через бандитов, и принести клятву на теневой арене."
+    },
+    {
+        name: "Камень Ситиса",
+        patron: "Ситис",
+        type: "misc",
+        weight: 1,
+        price: 2969,
+        effect: "Одноразовый артефакт. Если вся команда погибает, камень разбивается, воскрешая всех на месте боя с 50% ХП и 50% МП, бой перезапускается с того же хода.",
+        quest: "Скрытый квест. Активируется автоматически, когда у одного из игроков остаётся 1-2 свободные жизни. Во сне является вестник Ситиса. Нужно принести душу великого воина – убить Драугра-главного палача в Упокоище или Кургане Погребальный Огонь."
+    }
+];
+
+// =====================================================================
+// 2. ФУНКЦИИ ФИЛЬТРАЦИИ И ОТРИСОВКИ
+// =====================================================================
+
+function renderTable(filteredData) {
+    const tbody = document.getElementById('artefact-tbody');
+    tbody.innerHTML = '';
+    if (filteredData.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#666;">Ничего не найдено</td></tr>';
+        document.getElementById('count-display').textContent = '0';
+        return;
+    }
+    filteredData.forEach(item => {
+        const tr = document.createElement('tr');
+        const typeTag = `<span class="tag tag-${item.type}">${item.type}</span>`;
+        tr.innerHTML = `
+            <td class="artefact-name">${item.name}</td>
+            <td class="artefact-patron">${item.patron}</td>
+            <td>${typeTag}</td>
+            <td>${item.weight}</td>
+            <td>${item.price}</td>
+            <td class="artefact-effect">${item.effect}</td>
+            <td class="artefact-quest">${item.quest}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+    document.getElementById('count-display').textContent = filteredData.length;
+}
+
+function applyFilters() {
+    const patronFilter = document.getElementById('filter-patron').value;
+    const typeFilter = document.getElementById('filter-type').value;
+    const search = document.getElementById('filter-search').value.toLowerCase();
+
+    const filtered = daedricData.filter(item => {
+        if (patronFilter !== 'all' && item.patron !== patronFilter) return false;
+        if (typeFilter !== 'all' && item.type !== typeFilter) return false;
+        if (search && !item.name.toLowerCase().includes(search) && !item.effect.toLowerCase().includes(search)) return false;
+        return true;
+    });
+    renderTable(filtered);
+}
+
+function resetFilters() {
+    document.getElementById('filter-patron').value = 'all';
+    document.getElementById('filter-type').value = 'all';
+    document.getElementById('filter-search').value = '';
+    applyFilters();
+}
+
+// Инициализация
+applyFilters();
+</script>
+</body>
+</html>
