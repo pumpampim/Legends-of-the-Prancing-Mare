@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { initializeTestEnvironment } = require('@firebase/rules-unit-testing');
-const { doc, setDoc, getDoc, updateDoc, serverTimestamp } = require('firebase/firestore');
+const { collection, addDoc, doc, setDoc, getDoc, updateDoc, serverTimestamp } = require('firebase/firestore');
 
 let env;
 before(async () => {
@@ -38,4 +38,44 @@ test('Мастер создаёт сессию и закрывает её с с�
   const saved = (await getDoc(session)).data();
   assert.equal(saved.status, 'closed');
   assert.equal(saved.partyGold, 12);
+});
+
+test('Два владельца сохраняют отдельные листы при смене сессии', async () => {
+  const sheets = ['first', 'second'].map(uid =>
+    doc(env.authenticatedContext(uid).firestore(), 'characters', uid));
+  await Promise.all(sheets.map((sheet, i) =>
+    setDoc(sheet, { name: ['Липа', 'Сосна'][i], sessionCode: '010101' })));
+  await updateDoc(sheets[0], { sessionCode: '020202' });
+  assert.deepEqual((await getDoc(sheets[0])).data(), { name: 'Липа', sessionCode: '020202' });
+  assert.deepEqual((await getDoc(sheets[1])).data(), { name: 'Сосна', sessionCode: '010101' });
+});
+
+test('Закрытие одной партии сохраняет состояние другой у второго мастера', async () => {
+  const sessions = ['010101', '020202'].map(code =>
+    doc(env.authenticatedContext('gm-' + code).firestore(), 'sessions', code));
+  await Promise.all(sessions.map((session, i) => setDoc(session, {
+    gmUid: 'gm-' + session.id, status: 'active', createdAt: serverTimestamp(),
+    participants: {}, enemies: [], initiative: [], combatLog: [], partyGold: i + 1
+  })));
+  const before = (await getDoc(sessions[1])).data();
+  await updateDoc(sessions[0], { status: 'closed', closedAt: serverTimestamp() });
+  assert.equal((await getDoc(sessions[0])).data().status, 'closed');
+  assert.deepEqual((await getDoc(sessions[1])).data(), before);
+});
+
+test('Мастер сохраняет пресеты питомцев без замены подземелий', async () => {
+  const presets = doc(env.authenticatedContext('keeper').firestore(), 'gmPresets', 'keeper');
+  await setDoc(presets, { dungeons: [{ id: 'cave' }] });
+  await setDoc(presets, { pets: [{ id: 'fox' }] }, { merge: true });
+  assert.deepEqual((await getDoc(presets)).data(), {
+    dungeons: [{ id: 'cave' }], pets: [{ id: 'fox' }]
+  });
+});
+
+test('Игрок отправляет синтетическое сообщение об ошибке', async () => {
+  const db = env.authenticatedContext('reporter').firestore();
+  const entry = await addDoc(collection(db, 'errors'), {
+    uid: 'reporter', kind: 'manual', msg: 'demo', page: 'index.html', ts: serverTimestamp()
+  });
+  assert.equal(entry.parent.id, 'errors');
 });

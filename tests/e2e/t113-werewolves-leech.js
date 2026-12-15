@@ -21,7 +21,14 @@ const S = require('./setup');
   check(lc.speed === 25 && lc.maxHp === 250 && lc.weaponDmg === 29, 'пиявка: 250 ХП, 25 фт., 29 урона');
   let r;
   for (let i = 0; i < 15; i++) { r = await S.gmAttack(gm, lc.id, 'p1', 'weapon', { once: true }); if (r[0].hit) break; }
-  await wait(1200);
+  // Применение урона и сохранение эффектов завершаются асинхронно.
+  const deadline = Date.now() + 15000;
+  while (r[0].hit && Date.now() < deadline) {
+    const effects = H.store['characters/p1']?.doc?.activeTimedEffects || [];
+    if (effects.filter(x => x && /^Болезнь: /.test(x.effectName)).length >= 8) break;
+    await wait(100);
+  }
+  if (!r[0].hit) console.log('Последняя попытка', r[0]);
   const eff = ((H.store['characters/p1'] || {}).doc || {}).activeTimedEffects || [];
   const dis = eff.filter(x => x && /^Болезнь: /.test(x.effectName)).map(x => x.effectName.slice(9));
   check(r[0].hit && dis.length === 8 && !dis.some(d => /ликантроп|вампир/i.test(d)), 'укус пиявки: все 8 болезней — ' + dis.join(', '));

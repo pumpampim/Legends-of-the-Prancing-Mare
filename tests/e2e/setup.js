@@ -43,14 +43,17 @@ async function sheet(pg) {
 module.exports = { setupSession, sheet, wait };
 
 async function gmAddEnemy(gm, name, overrides) {
-  return gm.evaluate(async ([name, ov]) => {
+  const selected = await gm.evaluate(([name, ov]) => {
     const idx = window.enemiesData.findIndex(e => e.name === name);
     window.gmSelectEnemyDb(idx);
     if (ov) for (const k in ov) { const el = document.getElementById(k); if (el) el.value = ov[k]; }
     window.addEnemy();
-    await new Promise(r => setTimeout(r, 600));
     return idx;
   }, [name, overrides || null]);
+  // addEnemy очищает форму после записи. До этого следующая запись может потерять выбор из базы.
+  await gm.waitForFunction(() => document.getElementById('enemy-name-input').value === '', null,
+    { polling: 100, timeout: 15000 });
+  return selected;
 }
 async function gmGive(gm, itemName, count, opts = {}) {
   gm.__answers = ['1', String(count || 1)];

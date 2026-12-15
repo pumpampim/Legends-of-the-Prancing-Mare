@@ -6,8 +6,16 @@ const S = require('./setup');
   const pl = players[0];
   let ok = true; const check = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) ok = false; };
   const ck = 'characters/p1', sk = 'sessions/' + code;
+  // Подготовить баланс на листе игрока до внесения старого штрафа мастером.
+  await pl.evaluate(() => {
+    document.getElementById('char-gold').value = 500;
+    saveLocalStorage(true);
+  });
+  const deadline = Date.now() + 15000;
+  while (Date.now() < deadline && H.store[ck]?.doc?.gold !== 500) await wait(100);
+  if (H.store[ck]?.doc?.gold !== 500) throw new Error('Баланс игрока не сохранился');
   // старый лист: один штраф
-  await gm.evaluate(() => firebase.firestore().collection('characters').doc('p1').update({ gold: 500, crimeState: { fineAmount: 120, fineHold: 'Рифт', fineReason: 'драка', refused: false, inJail: false, jailHold: '', jailDaysRemaining: 0 } }));
+  await gm.evaluate(() => firebase.firestore().collection('characters').doc('p1').update({ crimeState: { fineAmount: 120, fineHold: 'Рифт', fineReason: 'драка', refused: false, inJail: false, jailHold: '', jailDaysRemaining: 0 } }));
   await wait(800);
   await gm.evaluate(() => { const sel = document.getElementById('inv-player-select'); sel.value = 'p1'; window.loadPlayerInventoryForGm(); });
   await wait(1500);

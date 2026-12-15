@@ -12,7 +12,18 @@ const S = require('./setup');
     for (let i = 0; i < 20; i++) out.forsworn.push((gmEnemyExtraFromDb(iz).perks || []).map(g => g.name + ' ' + g.rank).join(', '));
     document.getElementById('bandit-avg-level').value = 30;
     for (let i = 0; i < 120; i++) { generateBandit(); const b = gmLastBanditEnemy(); out.bandits.push({ n: (b.perks || []).reduce((a, g) => a + g.rank, 0), pts: EnemyPerks.pointsOf(b.level), atk: b.perkAtk || 0, ranged: b.isRanged, html: /🎖 Перки: /.test(document.getElementById('bandit-gen-result').innerHTML), auto: (b.perks || []).some(g => g.auto) }); }
-    document.getElementById('bandit-mage-avg-level').value = 40; generateMageBandit(); out.mage = document.getElementById('bandit-mage-gen-result').textContent;
+    // Случайный маг может получить только призывы и лечение. Здесь нужны стихии.
+    const allSpells = window.spellsData;
+    const elemental = Object.values(allSpells.destr).flat().filter(s => ['Ледяной шип', 'Огненная стрела'].includes(s.name));
+    if (elemental.length !== 2) throw new Error('Не найдены оба стихийных заклинания');
+    try {
+      window.spellsData = { destr: { 2: elemental } };
+      document.getElementById('bandit-mage-avg-level').value = 40;
+      generateMageBandit();
+      out.mage = document.getElementById('bandit-mage-gen-result').textContent;
+    } finally {
+      window.spellsData = allSpells;
+    }
     return out;
   });
   check(r.shadow.length === 0, 'драугры не носят броню теней (' + (r.shadow[0] || 'ни разу') + ')');

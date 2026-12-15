@@ -13,13 +13,17 @@ const files = fs.readdirSync(__dirname).filter(f => /^t\d.*\.js$/.test(f))
 const PAR = +(process.env.PAR || 4), TIMEOUT = +(process.env.TIMEOUT || 240) * 1000;
 const outDir = path.join(__dirname, 'out'); fs.mkdirSync(outDir, { recursive: true }); // сюда же пишут скриншоты сценариев
 let next = 0, port = 9100; const results = [];
-function runOne(f) {
+function runOne(f, retry = false) {
+  const log = path.join(outDir, f + '.log');
+  const first = path.join(outDir, f + '.first.log');
+  if (retry) fs.copyFileSync(log, first);
+  else fs.rmSync(first, { force: true });
   return new Promise(res => {
     const p = spawn(process.execPath, [path.join(__dirname, f)], { env: { ...process.env, PORT: String(port++) } });
     let out = ''; p.stdout.on('data', d => out += d); p.stderr.on('data', d => out += d);
     const t = setTimeout(() => { p.kill('SIGKILL'); out += '\nFAIL timeout'; }, TIMEOUT);
     p.on('close', code => {
-      clearTimeout(t); fs.writeFileSync(path.join(outDir, f + '.log'), out);
+      clearTimeout(t); fs.writeFileSync(log, out);
       const failLine = out.split('\n').find(l => /^FAIL/.test(l));
       const ok = code === 0 && !failLine;
       console.log((ok ? 'ok   ' : 'FAIL ') + f + (ok ? '' : '  — ' + (failLine || 'exit ' + code)));
@@ -33,7 +37,7 @@ function runOne(f) {
   const failed = results.filter(r => !r.ok).map(r => r.f);
   if (failed.length && !process.env.NO_RETRY) {
     console.log('\nПовтор упавших по одному: ' + failed.join(', '));
-    for (const f of failed) { const i = results.findIndex(r => r.f === f); results.splice(i, 1); await runOne(f); }
+    for (const f of failed) { const i = results.findIndex(r => r.f === f); results.splice(i, 1); await runOne(f, true); }
   }
   const bad = results.filter(r => !r.ok);
   console.log(`\n${results.length - bad.length}/${results.length} сценариев прошли. Логи: tests/e2e/out/`);

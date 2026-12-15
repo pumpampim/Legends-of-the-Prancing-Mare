@@ -16,7 +16,10 @@ const { setupSession, wait } = require('./setup');
   const phone = await H.openPage('index.html', { uid: 'p1', email: 'p1@x', displayName: 'Бьорн' }, { tag: 'p1-phone' });
   await wait(1500);
   for (let i = 0; i < 3; i++) { await phone.evaluate(() => nextDay()); await wait(1200); } // отдельные записи: ноутбук увидит только последнюю
-  await phone.evaluate(() => { document.getElementById('char-notes').value = 'с телефона'; saveLocalStorage(true); }); await wait(800);
+  await phone.evaluate(() => { document.getElementById('char-notes').value = 'с телефона'; saveLocalStorage(true); });
+  // Ноутбук должен проснуться только после последней записи телефона.
+  const deadline = Date.now() + 15000;
+  while (Date.now() < deadline && (cloud().gameDayNum !== day0 + 3 || cloud().notes !== 'с телефона')) await wait(100);
   const dayPhone = cloud().gameDayNum;
   check('телефон записал свои правки', dayPhone === day0 + 3 && cloud().notes === 'с телефона', 'day ' + dayPhone);
   // телефон убрали в карман (его листенер молчит), ноутбук просыпается и видит только последнюю запись телефона
