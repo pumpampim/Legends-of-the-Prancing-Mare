@@ -1416,9 +1416,9 @@
                 <p style="font-size:15px; opacity:.85;">Введи код сессии, который дал мастер, чтобы синхронизировать HP/MP, противников, инициативу и боевой журнал в реальном времени.</p>
                 <label>Код сессии</label>
                 <input type="text" id="session-code-input" placeholder="Например: A1B2C3" maxlength="8" style="text-transform:uppercase;">
-                <button class="btn-success" style="margin-top:8px;" onclick="joinSession()">Присоединиться</button>
+                <button class="btn-success" style="margin-top:8px;" id="join-session-btn" onclick="joinSession()">Присоединиться</button>
                 <p style="font-size:14px; opacity:.75; margin-top:12px;">Ты мастер? Открой <a href="gm.html" target="_blank" style="color:var(--accent-color);">gm.html</a> — там создаётся сессия и код для игроков.</p>
-                <div id="session-join-error" class="auth-error" style="display:none;"></div>
+                <div id="session-join-error" role="status" aria-live="polite" class="auth-error" style="display:none;"></div>
             </div>
 
             <div id="session-active-block" style="display:none;">
@@ -2180,10 +2180,11 @@
 
 <!-- Firebase: конфиг проекта + логика облачной синхронизации -->
 <script src="crime-core.js?v=600867f0"></script>
+<script src="session-admission.js?v=2bb0ef0c"></script>
 <script src="firebase-config.js?v=afb8108c"></script>
 <script src="combat-calc.js?v=6d3b7b7e"></script>
 <script src="grid-core.js?v=f68b550b"></script>
-<script src="cloud.js?v=4e26ac0a"></script>
+<script src="cloud.js?v=916647b1"></script>
 <script>
 /* ===== Эпик 6: UX (6.3 кубик, 6.5 поиск, 6.6 восстановление, 6.7 цифры вкладок) ===== */
 (function () {

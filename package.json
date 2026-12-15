@@ -9,7 +9,8 @@
     "test:slow": "node tests/e2e/run.js --slow",
     "build:gm": "node tools/build-gm.js",
     "versions": "node tools/bump-versions.js",
-    "versions:check": "node tools/bump-versions.js --check"
+    "versions:check": "node tools/bump-versions.js --check",
+    "test:admission": "FUNCTIONS_DISCOVERY_TIMEOUT=90 tests/firestore/node_modules/.bin/firebase emulators:exec --config firebase.admission.json --project demo-mare-local --only auth,firestore,functions \"node --test tests/firestore/admission.cjs && node tests/firestore/admission-browser.cjs\""
   },
   "devDependencies": {
     "playwright": "^1.48.2"

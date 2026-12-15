@@ -198,6 +198,16 @@
         auth.onAuthStateChanged(user => {
             authKnown = true;
             if (el('auth-checking')) el('auth-checking').style.display = 'none';
+            if (SessionAdmission.enabled) {
+                resetAdmission();
+                joinMessage('');
+                if (unsubSession) unsubSession();
+                unsubSession = null;
+                currentSessionCode = lastSessionData = null;
+                el('session-active-block').style.display = 'none';
+                el('session-join-block').style.display = 'block';
+                el('session-code-input').placeholder = 'Например 012345';
+            }
             currentUser = user;
             cloudDataReady = false;
             updateStatusBar();
@@ -205,7 +215,11 @@
                 showOverlay(false);
                 loadCharacterFromCloud(user.uid);
                 const savedCode = localStorage.getItem(SESSION_KEY);
-                if (savedCode) joinSessionInternal(savedCode, true);
+                const ticket = SessionAdmission.enabled && localStorage.getItem(ticketKey());
+                if (ticket) {
+                    try { watchAdmission(JSON.parse(ticket)); }
+                    catch { localStorage.removeItem(ticketKey()); }
+                } else if (savedCode) joinSessionInternal(savedCode, true);
             } else {
                 if (unsubSession) { unsubSession(); unsubSession = null; }
                 currentSessionCode = null;
@@ -1602,6 +1616,79 @@
 
     // ---------- Сессии ----------
 
+    const admissionMessages = {
+        pending: 'Заявка отправлена. Ждём решения мастера.',
+        rejected: 'Мастер отклонил заявку.',
+        reset: 'Мастер разрешил подать новую заявку.',
+        kicked: 'Мастер исключил тебя из сессии. Вернуться можно с его разрешения.',
+        closed: 'Мастер закрыл сессию.',
+        unavailable: 'Сессия недоступна. Проверь код или обратись к мастеру.',
+        limited: 'Слишком много попыток. Попробуй позже.',
+        full: 'Очередь заявок заполнена. Обратись к мастеру.'
+    };
+    let stopAdmission = null;
+    let admissionVersion = 0;
+    function resetAdmission() {
+        admissionVersion++;
+        if (stopAdmission) stopAdmission();
+        stopAdmission = null;
+        el('join-session-btn').disabled = false;
+    }
+    function joinMessage(text) {
+        const node = el('session-join-error');
+        node.style.color = '';
+        node.textContent = text;
+        node.style.display = text ? 'block' : 'none';
+    }
+    function ticketKey() { return 'mare.join.' + currentUser.uid; }
+    function watchAdmission(ticket) {
+        const version = admissionVersion;
+        const { code, requestId } = ticket;
+        el('session-code-input').value = code;
+        stopAdmission = db.collection('joinResults').doc(currentUser.uid).collection('codes').doc(code)
+            .onSnapshot({ includeMetadataChanges: true }, doc => {
+                if (version !== admissionVersion || doc.metadata.fromCache) return;
+                const result = doc.data();
+                if (!result || result.requestId !== requestId) {
+                    joinMessage(admissionMessages.unavailable);
+                    return;
+                }
+                if (result.status === 'accepted') {
+                    resetAdmission();
+                    joinMessage('Заявка принята. Подключаемся…');
+                    joinSessionInternal(code, false);
+                } else joinMessage(admissionMessages[result.status]);
+            }, () => joinMessage('Не удалось получить решение. Обнови страницу.'));
+    }
+    async function requestAdmission(code) {
+        if (!/^(?:[0-9]{6}|[A-HJ-NP-Z2-9]{6})$/.test(code)) {
+            joinMessage('Введи шесть цифр или прежний шестизначный код с буквами.');
+            return;
+        }
+        resetAdmission();
+        const version = admissionVersion;
+        el('join-session-btn').disabled = true;
+        joinMessage('Проверяем код…');
+        try {
+            const result = await SessionAdmission.call('join', { code, name: el('char-name').value });
+            if (version !== admissionVersion) return;
+            if (result.status === 'accepted') {
+                await joinSessionInternal(code, false);
+                return;
+            }
+            joinMessage(admissionMessages[result.status]);
+            if (result.requestId) {
+                const ticket = { code, requestId: result.requestId };
+                localStorage.setItem(ticketKey(), JSON.stringify(ticket));
+                watchAdmission(ticket);
+            }
+        } catch {
+            if (version === admissionVersion) joinMessage('Не удалось подключиться. Проверь сеть и повтори вход.');
+        } finally {
+            if (version === admissionVersion) el('join-session-btn').disabled = false;
+        }
+    }
+
     window.joinSession = function () {
         const code = (el('session-code-input').value || '').trim().toUpperCase();
         const errEl = el('session-join-error');
@@ -1612,11 +1699,16 @@
             errEl.style.display = 'block';
             return;
         }
+        if (SessionAdmission.enabled) return requestAdmission(code);
         joinSessionInternal(code, false);
     };
 
     function joinSessionInternal(code, silent) {
-        db.collection('sessions').doc(code).get().then(doc => {
+        const user = currentUser;
+        const version = admissionVersion;
+        const session = db.collection('sessions').doc(code);
+        return (SessionAdmission.enabled ? session.get({ source: 'server' }) : session.get()).then(doc => {
+            if (user !== currentUser || version !== admissionVersion) return;
             if (!doc.exists || doc.data().status !== 'active') {
                 if (!silent) {
                     const errEl = el('session-join-error');
@@ -1634,9 +1726,19 @@
                 errEl.style.display = 'block';
                 return;
             }
-            currentSessionCode = code;
-            localStorage.setItem(SESSION_KEY, code);
-            linkCharacterSession();
+            function rememberMembership() {
+                currentSessionCode = code;
+                localStorage.setItem(SESSION_KEY, code);
+                linkCharacterSession();
+            }
+            if (SessionAdmission.enabled) {
+                if (!Object.hasOwn(doc.data().participants || {}, currentUser.uid)) {
+                    localStorage.removeItem(SESSION_KEY);
+                    joinMessage(admissionMessages.unavailable);
+                    return;
+                }
+                joinMessage('');
+            } else rememberMembership();
 
             // Берём текущие показатели прямо из листа персонажа, чтобы не мигать нулями
             const curHp = Number((el('cur-hp') || {}).value) || 0;
@@ -1669,13 +1771,25 @@
             // Новый в сессии игрок стоит на текущем дне партии — от этой точки считаются его «Следующий день» (bumpGameDayCounter).
             if (!(doc.data().gameDayByUid || {}).hasOwnProperty(currentUser.uid)) patch['gameDayByUid.' + currentUser.uid] = parseInt(doc.data().gameDayPlayerMax) || 0;
 
-            db.collection('sessions').doc(code).update(patch).then(() => {
+            return session.update(patch).then(() => {
+                if (user !== currentUser || version !== admissionVersion) return;
+                if (SessionAdmission.enabled) {
+                    rememberMembership();
+                    localStorage.removeItem(ticketKey());
+                }
                 el('session-join-block').style.display = 'none';
                 el('session-active-block').style.display = 'block';
                 el('session-code-display').textContent = code;
                 subscribeToSession(code);
             });
-        }).catch(e => console.error('Ошибка входа в сессию:', e));
+        }).catch(e => {
+            if (user !== currentUser || version !== admissionVersion) return;
+            if (SessionAdmission.enabled && e.code === 'permission-denied') {
+                localStorage.removeItem(SESSION_KEY);
+                localStorage.removeItem(ticketKey());
+            }
+            joinMessage(admissionMessages.unavailable);
+        });
     }
 
     function showKickedNotice() {
@@ -1736,6 +1850,12 @@
                 return;
             }
             renderSession(doc.data());
+        }, error => {
+            if (!SessionAdmission.enabled || error.code !== 'permission-denied') return console.error(error);
+            if (currentSessionCode === code) {
+                window.leaveSession();
+                joinMessage('Доступ прекращён. Сессия закрыта или мастер исключил тебя.');
+            }
         });
     }
 

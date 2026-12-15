@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+    function owner(code) {
+      return signedIn() && get(/databases/$(database)/documents/sessions/$(code)).data.gmUid == request.auth.uid;
+    }
+    function participant(d, uid) {
+      return d.status == 'active' && uid in d.get('participants', {}) && !(uid in d.get('kicked', {}));
+    }
+    function managesSheet(uid) {
+      let code = resource.data.get('sessionCode', null);
+      return code is string && owner(code)
+        && participant(get(/databases/$(database)/documents/sessions/$(code)).data, uid);
+    }
+    match /characters/{uid} {
+      allow read, write: if signedIn() && (request.auth.uid == uid || managesSheet(uid));
+    }
+
+    // Приём в партию и создание доступны через сервер. Игрок может выйти сам.
+    match /sessions/{code} {
+      allow get: if signedIn() && (resource.data.gmUid == request.auth.uid || participant(resource.data, request.auth.uid));
+      allow list: if signedIn() && resource.data.gmUid == request.auth.uid;
+      allow update: if signedIn() && request.resource.data.gmUid == resource.data.gmUid && (
+        (resource.data.gmUid == request.auth.uid
+          && request.resource.data.get('joinMode', 'approval') in ['approval', 'open'])
+        || (participant(resource.data, request.auth.uid)
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['kicked', 'joinMode', 'status', 'createdAt'])
+          && request.resource.data.participants.diff(resource.data.participants).addedKeys().size() == 0
+          && request.resource.data.participants.diff(resource.data.participants).removedKeys().hasOnly([request.auth.uid]))
+      );
+      allow delete: if signedIn() && resource.data.gmUid == request.auth.uid && resource.data.status == 'closed';
+    }
+    match /joinQueues/{code} {
+      allow get: if owner(code);
+    }
+    match /joinResults/{uid}/codes/{code} {
+      allow get: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Мастера сайта: документ config/gms с полем uids (список UID мастеров). Создаётся и правится только вручную
+    // в консоли Firebase (из приложения писать в config нельзя). UID виден мастеру в «Базе предметов» на gm.html.
+    function isSiteGm() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/config/gms)
+        && request.auth.uid in get(/databases/$(database)/documents/config/gms).data.uids;
+    }
+    match /config/{doc} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // Общая база предметов (лут/ингредиенты и т.д.): читает любой вошедший, импортирует и правит только мастер
+    // из списка config/gms (gm.html, «База предметов»).
+    match /items/{itemId} {
+      allow read: if request.auth != null;
+      allow write: if isSiteGm();
+    }
+
+    // Справочник владений (holds.html) живёт в браузере, в облако ничего не пишет, поэтому коллекции holds_dungeons
+    // больше нет: правило убрано, всё не перечисленное Firestore запрещает.
+
+    // Пресеты данжей мастера (ТЗ-2, эпик 2): личные заготовки, переживают смену устройства.
+    // Читает и пишет только сам мастер — игрокам пресеты не нужны, они видят копию
+    // развёрнутого данжа в сессии (sessions/{code}.currentDungeon), а её покрывает правило сессий.
+    match /gmPresets/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Журнал ошибок сайта (js/00-error-log.js пишет, gm.html «Ошибки у игроков» читает и чистит).
+    // Создать запись можно только от своего имени и небольшого размера; менять нельзя.
+    match /errors/{id} {
+      allow read, delete: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().size() < 20
+        && request.resource.data.msg is string && request.resource.data.msg.size() <= 400;
+    }
+  }
+}

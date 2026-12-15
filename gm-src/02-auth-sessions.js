@@ -37,6 +37,8 @@
         db = firebase.firestore();
 
         auth.onAuthStateChanged(user => {
+            clearRequests();
+            el('gm-create-mode').hidden = !SessionAdmission.enabled;
             currentUser = user;
             try { const u = document.getElementById('gm-my-uid'); if (u) u.textContent = user.uid; } catch (e) { }
             updateStatusBar();
@@ -57,7 +59,7 @@
                         localStorage.removeItem(GM_SESSION_KEY);
                         el('no-session-block').style.display = 'block';
                     }
-                });
+                }).catch(() => { el('no-session-block').style.display = 'block'; });
             } else {
                 el('no-session-block').style.display = 'block';
             }
@@ -68,6 +70,7 @@
 
     window.createSession = function () {
         cleanupOldClosedSessions(); // не ждём завершения — не блокирует создание новой сессии
+        if (SessionAdmission.enabled) return createManagedSession();
         attemptCreate(0);
     };
 
@@ -181,7 +184,7 @@
         if (!currentCode) return;
         const nTr = Object.keys((lastData && lastData.trades) || {}).length;
         if (!confirm('Закрыть сессию? Игроки больше не смогут в неё зайти (текущие данные сохранятся).' + (nTr ? '\n\nНезавершённых обменов: ' + nTr + ' — вещи и золото из них вернутся владельцам.' : ''))) return;
-        gmSettleTradesBeforeClose().then(() => db.collection('sessions').doc(currentCode).update({ status: 'closed', closedAt: firebase.firestore.FieldValue.serverTimestamp(), currentDungeon: null /* ТЗ-2 2.5: данж закрывается вместе с сессией */ }).finally(() => {
+        gmSettleTradesBeforeClose().then(() => (SessionAdmission.enabled ? closeManagedSession() : db.collection('sessions').doc(currentCode).update({ status: 'closed', closedAt: firebase.firestore.FieldValue.serverTimestamp(), currentDungeon: null /* ТЗ-2 2.5: данж закрывается вместе с сессией */ })).then(() => {
             if (_gmHeartbeatTimer) { clearInterval(_gmHeartbeatTimer); _gmHeartbeatTimer = null; }
             if (unsubSession) { unsubSession(); unsubSession = null; }
             localStorage.removeItem(GM_SESSION_KEY);
@@ -195,6 +198,7 @@
 
     function enterSessionView(code) {
         currentCode = code;
+        if (SessionAdmission.enabled) watchRequests(code);
         rumFirst = true; _stocksSanitized = false;
     el('no-session-block').style.display = 'none';
     el('session-block').style.display = 'block';
@@ -207,6 +211,7 @@
     unsubSession = db.collection('sessions').doc(code).onSnapshot(doc => {
         if (!doc.exists) return;
         lastData = doc.data();
+        if (SessionAdmission.enabled) el('gm-active-mode').value = lastData.joinMode || 'approval';
         gmDropKickedParticipants(lastData);
         try { rumOnSnapshot(lastData); } catch (e) { console.error(e); }
         try { gmMaintainSession(lastData); } catch (e) { console.error(e); }

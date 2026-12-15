@@ -23,6 +23,7 @@
     <!-- window.onerror → баннер, та же защита что и у игрока — см. подробный комментарий
          в index.html. Мастер тем более часто смотрит экран с телефона/планшета во время игры. -->
     <style>
+        #gm-create-mode[hidden], #gm-admission[hidden] { display: none; }
         #js-error-banner { display:none; position:fixed; top:0; left:0; right:0; z-index:99999;
             background:#5c1a1a; color:#f5e6c8; padding:10px 16px; font-family:sans-serif; font-size:14px;
             box-shadow:0 2px 10px rgba(0,0,0,.5); }
@@ -116,10 +117,26 @@
     <div id="no-session-block" class="panel" style="display:none;">
         <h2>Начать сессию</h2>
         <p style="font-size:15px; opacity:.85;">Создай сессию и передай код игрокам.</p>
-        <button class="btn-success" onclick="createSession()">Создать новую сессию</button>
+        <label id="gm-create-mode" hidden>Вход в сессию
+            <select id="gm-join-mode">
+                <option value="approval">С подтверждением мастера</option>
+                <option value="open">Свободный по коду</option>
+            </select>
+        </label>
+        <button id="gm-create" class="btn-success" onclick="createSession()">Создать новую сессию</button>
     </div>
 
     <div id="session-block" style="display:none;">
+        <section id="gm-admission" class="panel" hidden>
+            <label>Вход в сессию
+                <select id="gm-active-mode">
+                    <option value="approval">С подтверждением мастера</option>
+                    <option value="open">Свободный по коду</option>
+                </select>
+            </label>
+            <p class="st-muted">Смена режима сохраняет участников и заявки. Для свободного входа ожидающий игрок может снова ввести код.</p>
+            <div id="gm-requests" aria-live="polite"></div>
+        </section>
         <div id="gm-wanted-banner" class="panel st-wanted-banner" style="display:none;"></div>
         <div class="panel">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -1436,6 +1453,7 @@
     </div>
 </div>
 
+<script src="session-admission.js?v=2bb0ef0c"></script>
 <script src="firebase-config.js?v=afb8108c"></script>
 <script src="js/gm-errors.js?v=61aa0b9e"></script>
 <script src="enemy-ranks.js?v=f00ae2fd"></script>
@@ -1473,7 +1491,7 @@
 <script src="enemy-perks.js?v=373a7daf"></script>
 <script src="grid-core.js?v=f68b550b"></script>
 <script defer src="dungeon-presets-data.js?v=c1ba5698"></script>
-<script src="gm.js?v=d4abc125"></script>
+<script src="gm.js?v=ca163a59"></script>
 <script src="js/17-icons.js?v=154e0c04"></script>
 <script src="js/gm-mobile.js?v=96805317"></script>
 <script src="gm-grid.js?v=648511df"></script>

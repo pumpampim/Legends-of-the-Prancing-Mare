@@ -1,0 +1,9 @@
+{
+  "name": "mare-admission",
+  "private": true,
+  "engines": { "node": "22" },
+  "dependencies": {
+    "firebase-admin": "^13.5.0",
+    "firebase-functions": "^6.5.0"
+  }
+}

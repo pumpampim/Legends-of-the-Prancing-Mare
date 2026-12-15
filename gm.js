@@ -155,6 +155,96 @@
         }
         return value;
     }
+    let stopRequests = null;
+    function clearRequests() {
+        if (stopRequests) stopRequests();
+        stopRequests = null;
+        el('gm-requests').replaceChildren();
+    }
+
+    async function createManagedSession() {
+        const button = el('gm-create');
+        if (button.disabled) return;
+        button.disabled = true;
+        try {
+            const inherited = await gmCollectInheritedStash();
+            const key = 'mare.create.' + currentUser.uid;
+            const requestId = sessionStorage.getItem(key) || crypto.randomUUID();
+            sessionStorage.setItem(key, requestId);
+            const result = await SessionAdmission.call('create', { joinMode: el('gm-join-mode').value, requestId });
+            if (!result.code) throw new Error(result.status === 'limited' ? 'Слишком много попыток. Попробуй позже.' : 'Не удалось создать сессию.');
+            const code = result.code;
+            localStorage.setItem(GM_SESSION_KEY, code);
+            sessionStorage.removeItem(key);
+            if (inherited.refs.length) {
+                const batch = db.batch();
+                batch.update(db.collection('sessions').doc(code), { partyGold: inherited.gold, partyStash: inherited.stash });
+                inherited.refs.forEach(ref => batch.update(ref, { stashInherited: true, stashInheritedTo: code }));
+                await batch.commit();
+                alert('Сундук перенесён из прошлой сессии.');
+            }
+            enterSessionView(code);
+        } catch (e) {
+            alert(e.message);
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    function watchRequests(code) {
+        clearRequests();
+        el('gm-admission').hidden = false;
+        const mode = el('gm-active-mode');
+        mode.onchange = async () => {
+            mode.disabled = true;
+            try {
+                await db.collection('sessions').doc(code).update({ joinMode: mode.value });
+            } catch {
+                mode.value = lastData.joinMode || 'approval';
+                alert('Не удалось изменить режим входа.');
+            } finally { mode.disabled = false; }
+        };
+        let seen = new Set();
+        const box = el('gm-requests');
+        stopRequests = db.collection('joinQueues').doc(code).onSnapshot(doc => {
+            if (currentCode !== code) return;
+            const entries = Object.entries(doc.data()?.requests || {}).sort((a, b) => a[1].at - b[1].at);
+            const pending = entries.filter(([, r]) => r.status === 'pending');
+            const fresh = pending.filter(([, r]) => !seen.has(r.requestId));
+            seen = new Set(pending.map(([, r]) => r.requestId));
+            box.textContent = pending.length ? '🔔 Заявки на вход (' + pending.length + ')' : 'Нет новых заявок';
+            if (fresh.length) gmNotify('Заявка на вход', 'Ожидают решения: ' + pending.length);
+            for (const [target, request] of entries) {
+                const row = document.createElement('div');
+                row.textContent = request.name + ' · ' + target.slice(-6) + ' ';
+                const button = (label, action) => {
+                    const b = document.createElement('button');
+                    b.textContent = label;
+                    b.style.width = 'auto';
+                    b.onclick = async () => {
+                        row.querySelectorAll('button').forEach(item => item.disabled = true);
+                        try {
+                            const result = await SessionAdmission.call(action, { code, target, requestId: request.requestId });
+                            if (result.status === 'unavailable') alert('Эта заявка уже недоступна.');
+                        } catch (e) { alert(e.message); }
+                        finally { row.querySelectorAll('button').forEach(item => item.disabled = false); }
+                    };
+                    row.append(b);
+                };
+                if (request.status === 'pending') {
+                    button('Принять', 'accept');
+                    button('Отклонить', 'reject');
+                } else button('Разрешить новую заявку', 'reset');
+                box.append(row);
+            }
+        }, () => { box.textContent = 'Не удалось загрузить заявки. Обнови страницу.'; });
+    }
+
+    async function closeManagedSession() {
+        const result = await SessionAdmission.call('close', { code: currentCode });
+        if (result.status !== 'closed') throw new Error('Сессия недоступна.');
+        clearRequests();
+    }
 
     // ---------- Авторизация ----------
 
@@ -194,6 +284,8 @@
         db = firebase.firestore();
 
         auth.onAuthStateChanged(user => {
+            clearRequests();
+            el('gm-create-mode').hidden = !SessionAdmission.enabled;
             currentUser = user;
             try { const u = document.getElementById('gm-my-uid'); if (u) u.textContent = user.uid; } catch (e) { }
             updateStatusBar();
@@ -214,7 +306,7 @@
                         localStorage.removeItem(GM_SESSION_KEY);
                         el('no-session-block').style.display = 'block';
                     }
-                });
+                }).catch(() => { el('no-session-block').style.display = 'block'; });
             } else {
                 el('no-session-block').style.display = 'block';
             }
@@ -225,6 +317,7 @@
 
     window.createSession = function () {
         cleanupOldClosedSessions(); // не ждём завершения — не блокирует создание новой сессии
+        if (SessionAdmission.enabled) return createManagedSession();
         attemptCreate(0);
     };
 
@@ -338,7 +431,7 @@
         if (!currentCode) return;
         const nTr = Object.keys((lastData && lastData.trades) || {}).length;
         if (!confirm('Закрыть сессию? Игроки больше не смогут в неё зайти (текущие данные сохранятся).' + (nTr ? '\n\nНезавершённых обменов: ' + nTr + ' — вещи и золото из них вернутся владельцам.' : ''))) return;
-        gmSettleTradesBeforeClose().then(() => db.collection('sessions').doc(currentCode).update({ status: 'closed', closedAt: firebase.firestore.FieldValue.serverTimestamp(), currentDungeon: null /* ТЗ-2 2.5: данж закрывается вместе с сессией */ }).finally(() => {
+        gmSettleTradesBeforeClose().then(() => (SessionAdmission.enabled ? closeManagedSession() : db.collection('sessions').doc(currentCode).update({ status: 'closed', closedAt: firebase.firestore.FieldValue.serverTimestamp(), currentDungeon: null /* ТЗ-2 2.5: данж закрывается вместе с сессией */ })).then(() => {
             if (_gmHeartbeatTimer) { clearInterval(_gmHeartbeatTimer); _gmHeartbeatTimer = null; }
             if (unsubSession) { unsubSession(); unsubSession = null; }
             localStorage.removeItem(GM_SESSION_KEY);
@@ -352,6 +445,7 @@
 
     function enterSessionView(code) {
         currentCode = code;
+        if (SessionAdmission.enabled) watchRequests(code);
         rumFirst = true; _stocksSanitized = false;
     el('no-session-block').style.display = 'none';
     el('session-block').style.display = 'block';
@@ -364,6 +458,7 @@
     unsubSession = db.collection('sessions').doc(code).onSnapshot(doc => {
         if (!doc.exists) return;
         lastData = doc.data();
+        if (SessionAdmission.enabled) el('gm-active-mode').value = lastData.joinMode || 'approval';
         gmDropKickedParticipants(lastData);
         try { rumOnSnapshot(lastData); } catch (e) { console.error(e); }
         try { gmMaintainSession(lastData); } catch (e) { console.error(e); }
