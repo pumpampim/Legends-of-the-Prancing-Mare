@@ -79,3 +79,32 @@ test('Игрок отправляет синтетическое сообщен�
   });
   assert.equal(entry.parent.id, 'errors');
 });
+
+const roles = [
+  ['Мастер', 'party-gm'],
+  ['Участник', 'party-member'],
+  ['Посторонний', 'party-other'],
+  ['Исключённый', 'party-former']
+];
+
+for (const [role, uid] of roles) {
+  test(role + ' сохраняет собственный лист и личные шаблоны', async () => {
+    const gm = env.authenticatedContext('party-gm').firestore();
+    const session = doc(gm, 'sessions', '030303');
+    await setDoc(session, {
+      gmUid: 'party-gm', status: 'active', createdAt: serverTimestamp(),
+      participants: { 'party-member': { name: 'Ива' } },
+      kicked: { 'party-former': { name: 'Сосна' } },
+      enemies: [], initiative: [], combatLog: [], partyGold: 0
+    });
+    const db = env.authenticatedContext(uid).firestore();
+    const sheet = doc(db, 'characters', uid);
+    const presets = doc(db, 'gmPresets', uid);
+    await setDoc(sheet, { name: 'Липа' });
+    await updateDoc(sheet, { name: 'Ясень' });
+    assert.equal((await getDoc(sheet)).data().name, 'Ясень');
+    const pets = [{ id: 'hare' }];
+    await setDoc(presets, { pets });
+    assert.deepEqual((await getDoc(presets)).data().pets, pets);
+  });
+}
