@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "scripts": {
+    "test": "firebase emulators:exec --config emulator.json --only firestore --project demo-mare-local \"node --test smoke.cjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.0",
+    "firebase": "^12.0.0",
+    "firebase-tools": "^14.0.0"
+  }
+}
