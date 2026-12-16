@@ -10,8 +10,12 @@ const S = require('./setup');
   await S.gmAddEnemy(gm, 'Бандит');
   const eid = H.store[sk].doc.enemies[0].id;
   // 1. игрок в сети, убит врагом
-  await pl.evaluate(() => { document.getElementById('cur-hp').value = 3; updateAll(); saveLocalStorage(true); }); await wait(2000);
-  await S.gmAttack(gm, eid, 'p1', 'weapon', { tries: 20 }); await wait(3000);
+  await pl.evaluate(() => { document.getElementById('cur-hp').value = 3; updateAll(); saveLocalStorage(true); });
+  await S.until('3 HP в листе и отряде', () => Number(H.store['characters/p1'].doc.vitals[0]) === 3 &&
+    H.store[sk].doc.participants.p1.curHp === 3);
+  await S.gmAttack(gm, eid, 'p1', 'weapon', { tries: 20 });
+  await pl.waitForFunction(() => deathState.fallen && document.getElementById('cur-hp').value === '0');
+  await S.until('падение видно мастеру', () => H.store[sk].doc.participants.p1.fallen === true);
   let s = await st(pl);
   check(s.fallen && s.hp === '0', 'игрок пал: ' + JSON.stringify(s));
   const deaths0 = s.deaths;

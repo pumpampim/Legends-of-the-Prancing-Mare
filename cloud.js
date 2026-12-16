@@ -54,6 +54,19 @@
     }
     function saveStampOf(d) { return (d && d.saveBy) ? (parseInt(d.saveSeq) || 0) + ':' + d.saveBy : null; }
 
+    // Только подтверждённые удары мастера по версии этой вкладки. Обычная установка
+    // ХП, лечение и чужой лист не являются уроном. Счётчик привязан к saveSeq/saveBy.
+    let seenDamage = null;
+    function damageFor(sheet) {
+        const d = sheet && sheet.gmHpDamage;
+        return d && sheet.saveBy === TAB_ID && d.stamp === saveStampOf(sheet) &&
+            Array.isArray(sheet.vitals) && Number(sheet.vitals[0]) === d.hp &&
+            Number.isFinite(d.total) && d.total > 0 ? d : null;
+    }
+    function newDamage(hit, seen) {
+        return hit ? Math.max(0, hit.total - (seen && seen.stamp === hit.stamp ? seen.total : 0)) : 0;
+    }
+
     // Код текущей сессии в листе персонажа (characters/{uid}.sessionCode): по нему правила Firestore пускают мастера
     // этой сессии писать в лист (выдать предмет, послать команду). Не часть листа: не попадает в saveHash и слияние.
     let linkedSessionCode;   // что уже записано в облако (undefined — ещё не писали)
@@ -247,7 +260,20 @@
             awaitingOwnDoc = false;
             if (cloudDataReady) checkStaleSheet(data, resumed);
             if (resumed && !sheetIsStale) window.CloudSync.flushSave();
-            if (window.applyGmControlledFields) window.applyGmControlledFields(data);
+            const hit = damageFor(data);
+            const delta = newDamage(hit, seenDamage);
+            seenDamage = hit;
+            let fields = data;
+            const hp = el('cur-hp');
+            // При задержке подтверждения предыдущей записи в форме уже может быть
+            // следующая правка. Удар относится к ней, а не к прежнему полному запасу.
+            if (hit && hp && (saveQueued || pendingSave || window._dirty)) {
+                const vitals = data.vitals.slice();
+                vitals[0] = Math.max(0, Number(hp.value) - delta);
+                fields = Object.assign({}, data, { vitals });
+            }
+            if (window.applyGmControlledFields) window.applyGmControlledFields(fields);
+            if (fields !== data && delta && pendingSave) window.stForceSave();
         }, e => console.error('Ошибка подписки на поля мастера:', e));
     }
 
@@ -424,6 +450,7 @@
         // ещё-старые данные из Firestore и своей записью (или наоборот, задержанной записью
         // игрока чуть позже) стирал только что залутанное золото/предметы.
         saveCharacter: function (data, immediate) {
+            const damageAtEdit = seenDamage;
             if (!currentUser || !db || !cloudDataReady || sheetIsStale) return;
             const doSave = () => {
                 if (sheetIsStale) return;
@@ -448,8 +475,17 @@
                 db.runTransaction(tx => tx.get(ref).then(doc => {
                     const cur = doc.exists ? doc.data() : null;
                     if (!(cur && cur.saveBy && cur.saveBy !== TAB_ID && saveStampOf(cur) !== base && cur.saveHash !== data.saveHash)) {
-                        tx.set(ref, data, { merge: true });
-                        return { wrote: data };
+                        // Транзакция может увидеть удар до подписки. При конфликте
+                        // пересчитываем из исходного листа, не меняя его между попытками.
+                        const delta = saveStampOf(cur) === base ? newDamage(damageFor(cur), damageAtEdit) : 0;
+                        let write = data;
+                        if (delta && Array.isArray(data.vitals)) {
+                            write = Object.assign({}, data, { vitals: data.vitals.slice() });
+                            write.vitals[0] = Math.max(0, Number(data.vitals[0]) - delta);
+                            write.saveHash = sheetHash(write);
+                        }
+                        tx.set(ref, write, { merge: true });
+                        return { wrote: write };
                     }
                     const m = mergeSheets(baseData, data, cur);
                     if (!m.changed) return { took: cur, lost: m.lost };
@@ -465,8 +501,8 @@
                     linkCharacterSession();
                     if (!saveQueued && !pendingSave) stSaveState('saved');
                     if (r.wrote && !r.merged) {
-                        if (syncedStamp === base) { syncedStamp = myStamp; syncedData = data; }
-                        syncSessionVitals(data);
+                        if (syncedStamp === base) { syncedStamp = myStamp; syncedData = r.wrote; }
+                        if (!saveQueued) syncSessionVitals(r.wrote);
                         if (saveQueued) { saveQueued = false; if (typeof window.stForceSave === 'function') window.stForceSave(); }
                         return;
                     }

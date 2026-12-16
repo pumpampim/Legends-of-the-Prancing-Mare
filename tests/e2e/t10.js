@@ -6,7 +6,11 @@ const H0 = require('./lib');
   pl.__confirms = [true]; await pl.evaluate(() => { creationState.done = true; updateAll(); });
   // fresh sheet creation check in separate player
   const fresh = await H.openPage('index.html', { uid: 'p2', email: 'p2@x', displayName: 'Новичок' }, { tag: 'p2' });
-  const cr = await fresh.evaluate(() => { try { dismissOnboarding && dismissOnboarding(); } catch (e) {} updateAll();
+  await fresh.evaluate(() => { window.dismissOnboarding?.(); updateAll(); });
+  // renderCreationPanel запланирован на следующий кадр.
+  await fresh.waitForFunction(() => ['creation-bg-main', 'creation-bg-second'].every(id =>
+    document.getElementById(id)?.options.length > 2));
+  const cr = await fresh.evaluate(() => {
     const box = document.getElementById('creation-panel');
     const r = { visible: !box.hidden, str: document.getElementById('stat-str').getAttribute('data-raw-stat'), hp: document.getElementById('cur-hp').value + '/' + document.getElementById('max-hp').value };
     for (let i = 0; i < 16; i++) creationStat('con', 1);
@@ -17,6 +21,9 @@ const H0 = require('./lib');
     r.sk = [0,1,2].map(i => document.getElementById('skill-' + i).getAttribute('data-raw-val'));
     r.hp2 = document.getElementById('cur-hp').value + '/' + document.getElementById('max-hp').value;
     return r; });
+  const assert = require('node:assert/strict');
+  assert.equal(cr.visible, true);
+  assert.deepEqual(cr.sk.map(Number), [40, 20, 15]);
   console.log('CREATION', JSON.stringify(cr), fresh.__dialogs);
   // argonian: bite option, disease res
   const ar = await pl.evaluate(() => { renderAttackActionSelect(); return { bite: Array.from(document.getElementById('attack-action-select').options).some(o => o.value === 'argbite'), res: computeTotalResistances() }; });

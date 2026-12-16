@@ -110,7 +110,8 @@
             const v = Array.isArray(data.vitals) ? data.vitals.slice() : [0, 0, 0, 0];
             while (v.length < 4) v.push(0);
             mutate(v, data);
-            tx.update(ref, Object.assign({ vitals: v }, extra || {}));
+            const patch = typeof extra === 'function' ? extra(data, v) : extra;
+            tx.update(ref, Object.assign({ vitals: v }, patch || {}));
         }));
     }
 
@@ -6052,6 +6053,13 @@
                     v[0] = Math.max(0, (parseInt(v[0]) || 0) - fdmg);
                     if (amp) { const mx = parseInt(v[3]) || 0, cu = parseInt(v[1]) || 0; v[1] = Math.max(cu, Math.min(mx, cu + amp)); }
                     if (bmp) v[1] = Math.max(0, (parseInt(v[1]) || 0) - bmp);
+                }, (sheet, next) => {
+                    // Сумма ударов с одной версии листа. Повтор транзакции читает её заново.
+                    if (!fdmg || !sheet.saveBy) return {};
+                    const stamp = sheet.saveSeq + ':' + sheet.saveBy;
+                    const prev = sheet.gmHpDamage;
+                    const carry = prev && prev.stamp === stamp && prev.hp === Number(sheet.vitals[0]) ? prev.total : 0;
+                    return { gmHpDamage: { stamp, total: carry + fdmg, hp: next[0] } };
                 }));
                 // Игроку с концентрационным заклинанием (Иллюзия/Колдовство) нужна проверка при каждом попадании — шлём команду в его очередь
                 // Сигнал «по тебе попали»: проверка концентрации + прокачка брони (как в Скайриме — за каждое попадание).

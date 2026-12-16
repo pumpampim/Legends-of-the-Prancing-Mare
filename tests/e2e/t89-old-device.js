@@ -70,6 +70,10 @@ const { setupSession, wait, until } = require('./setup');
   await until('обе правки на ноутбуке', async () => await notes(pc) === 'шум с телефона');
   check('одновременные правки разных полей обе сохранились', cloud().gameDayNum === dBefore + 1 && cloud().notes === 'шум с телефона', 'day ' + cloud().gameDayNum + ' notes ' + cloud().notes);
   check('оба устройства видят одно и то же', await date(pc) === dBefore + 1 && await date(phone) === dBefore + 1 && await notes(pc) === 'шум с телефона', 'pc ' + await date(pc) + ' phone ' + await date(phone));
+  await pc.reload();
+  await loadedDay(pc, dBefore + 1);
+  check('после перезагрузки обе правки в листе и в облаке',
+    await notes(pc) === 'шум с телефона' && cloud().notes === 'шум с телефона' && cloud().gameDayNum === dBefore + 1);
   check('без ошибок на страницах', !H.issues.length, JSON.stringify(H.issues).slice(0, 600));
   console.log(fails.length ? 'FAILED ' + fails.length : 'ALL OK');
   await H.close(); process.exit(fails.length ? 1 : 0);

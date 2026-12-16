@@ -105,7 +105,8 @@
             const v = Array.isArray(data.vitals) ? data.vitals.slice() : [0, 0, 0, 0];
             while (v.length < 4) v.push(0);
             mutate(v, data);
-            tx.update(ref, Object.assign({ vitals: v }, extra || {}));
+            const patch = typeof extra === 'function' ? extra(data, v) : extra;
+            tx.update(ref, Object.assign({ vitals: v }, patch || {}));
         }));
     }
 

@@ -1,0 +1,121 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { randomUUID } = require('node:crypto');
+const { opener, run } = require('./site.cjs');
+
+async function scenario(browser) {
+  const errors = [], open = opener(browser, errors);
+  const gm = await open('gm.html');
+  await gm.waitForSelector('#no-session-block');
+  await gm.evaluate(() => createSession());
+  await gm.waitForFunction(() => localStorage.getItem('ttrpg_gm_session_code'));
+  const code = await gm.evaluate(() => localStorage.getItem('ttrpg_gm_session_code'));
+  const id = randomUUID();
+  const ready = p => p.waitForFunction(() => CloudSync.isDataReady() && CloudSync.getSessionData()?.status === 'active');
+  async function join(name, login) {
+    const p = await open('index.html', login);
+    await p.waitForFunction(() => CloudSync.isDataReady());
+    await p.evaluate(name => {
+      document.getElementById('char-name').value = name;
+      document.getElementById('char-gold').value = 100;
+      // В режиме создания updateAll() восстанавливает HP и MP до максимума.
+      finishCreation();
+      updateAll();
+      saveLocalStorage(true);
+    }, name);
+    await p.waitForFunction(() => document.querySelector('#st-save-badge.st-save-saved'));
+    await p.evaluate(code => {
+      document.getElementById('session-code-input').value = code;
+      joinSession();
+    }, code);
+    await ready(p);
+    return p;
+  }
+  const pc = await join('Бьорн', id);
+  const second = await join('Лидия');
+  const uid = p => p.evaluate(() => firebase.auth().currentUser.uid);
+  const firstPath = 'characters/' + await uid(pc), secondPath = 'characters/' + await uid(second);
+  const session = 'sessions/' + code;
+  const read = path => gm.evaluate(async path =>
+    (await firebase.firestore().doc(path).get({ source: 'server' })).data(), path);
+  async function anotherDevice() {
+    const page = await open('index.html', id, true);
+    await page.waitForFunction(() => CloudSync.isDataReady() && document.getElementById('char-name').value === 'Бьорн');
+    await page.evaluate(code => {
+      document.getElementById('session-code-input').value = code;
+      joinSession();
+    }, code);
+    await ready(page);
+    return page;
+  }
+  const phone = await anotherDevice();
+  await pc.evaluate(() => firebase.firestore().disableNetwork());
+  const marks = [{ id: 'm1', name: 'Мост', x: 30, y: 40 }];
+  const initiative = [{ name: 'Лидия', roll: 19 }, { name: 'Бьорн', roll: 12 }];
+  const before = (await read(session)).partyGold || 0;
+  console.log('Connected', code);
+  await Promise.all([
+    gm.evaluate(([path, mapMarks, initiative]) => firebase.firestore().doc(path).update({ mapMarks, initiative }),
+      [session, marks, initiative]),
+    phone.evaluate(() => {
+      for (const [key, value] of Object.entries({ 'cur-hp': 21, 'cur-mp': 13, 'char-gold': 87, 'char-notes': 'Телефон' }))
+        document.getElementById(key).value = value;
+      addToInventory('Лаванда', 'Лаванда', 2, 0.1, 'Ингредиенты для алхимии');
+      saveLocalStorage(true);
+    }),
+    second.evaluate(() => {
+      document.getElementById('party-stash-gold-input').value = 17;
+      partyStashGold(1);
+    })
+  ]);
+  // Playwright 1.66 проверяет сам Promise до его разрешения. Ждём результата
+  // серверных чтений в Node. Действия игроков не повторяем, ошибки чтения не ловим.
+  const deadline = Date.now() + 20000;
+  for (;;) {
+    const [a, b, s] = await Promise.all([firstPath, secondPath, session].map(read));
+    if (a.notes === 'Телефон' && b.gold === 83 && s.partyGold === before + 17) break;
+    if (Date.now() >= deadline) {
+      assert.fail('Не подтверждено сохранение ' + JSON.stringify({
+        notes: a.notes, gold: b.gold, partyGold: s.partyGold, expectedPartyGold: before + 17
+      }));
+    }
+    await new Promise(resolve => setTimeout(resolve, 300));
+  }
+  function checkSheet(d) {
+    assert.equal(d.creationState.done, true);
+    assert.equal(d.notes, 'Телефон');
+    assert.deepEqual(d.vitals.slice(0, 2).map(Number), [21, 13]);
+    assert.equal(d.gold, 87);
+    assert.equal(d.inventory.find(i => i.name === 'Лаванда')?.count, 2);
+  }
+  function checkSession(s) {
+    assert.deepEqual(s.mapMarks, marks);
+    assert.deepEqual(s.initiative, initiative);
+    assert.equal(s.partyGold, before + 17);
+    assert.equal(s.combatLog.filter(e => e.text.includes('кладёт в сундук 17 зол.')).length, 1);
+  }
+  checkSheet(await read(firstPath));
+  checkSession(await read(session));
+  console.log('Saved before reconnect');
+  await pc.evaluate(() => firebase.firestore().enableNetwork());
+  const synced = p => p.waitForFunction(() => document.getElementById('char-notes').value === 'Телефон'
+    && CloudSync.getSessionData()?.initiative?.[0]?.roll === 19, null, { timeout: 20000 });
+  await synced(pc);
+  await pc.evaluate(() => saveLocalStorage(true));
+  await pc.waitForFunction(() => document.querySelector('#st-save-badge.st-save-saved'));
+  await Promise.all([gm, pc, second, phone].map(p => p.reload()));
+  await gm.waitForFunction(() => document.getElementById('gm-party-list').textContent.includes('Лидия'));
+  const fresh = await anotherDevice();
+  for (const p of [pc, phone, fresh, second]) {
+    await ready(p);
+    checkSession(await p.evaluate(() => CloudSync.getSessionData()));
+    if (p === second) assert.equal(await p.inputValue('#char-gold'), '83');
+    else checkSheet(await p.evaluate(() => stBuildSheet()));
+  }
+  checkSheet(await read(firstPath));
+  assert.equal((await read(secondPath)).gold, 83);
+  checkSession(await read(session));
+  assert.deepEqual(errors, []);
+  console.log('OK reconnect, fresh device, vitals, inventory, gold, stash, map, initiative and combat log');
+}
+run(scenario).catch(e => { console.error(e); process.exitCode = 1; });

@@ -77,6 +77,8 @@ jobs:
       - run: npm --prefix admission ci --no-audit --no-fund
       - run: npm --prefix tests/firestore ci --no-audit --no-fund
       - run: npx playwright install chromium --only-shell
+      - name: Синхронизация после разрыва связи
+        run: npm run test:sync
       - name: Штатные операции с текущими правилами
         run: npm --prefix tests/firestore test
       - name: Роли, подключение, перенос данных и браузер с эмуляторами
