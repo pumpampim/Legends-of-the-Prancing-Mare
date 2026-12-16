@@ -632,6 +632,15 @@
         _gmLastCloud[key] = sig;
         return was === undefined || was !== sig;
     }
+    // После выдачи мастером игрок может сразу потратить ровно выданную сумму.
+    // Равенство с прежним локальным JSON тогда не означает, что запись уже в облаке.
+    window.stSetCloudGold = function (amount) {
+        const field = document.getElementById('char-gold');
+        if (!field || field.value == amount) return false;
+        field.value = amount;
+        _lastLocalSaveHash = '';
+        return true;
+    };
     function applyGmControlledFields(data) {
         if (!data) return;
         let changed = false; // true, если за этот вызов реально что-то поменялось — updateAll()
@@ -690,8 +699,7 @@
             if (vNew && curMpEl && curMpEl.value != data.vitals[1]) { curMpEl.value = data.vitals[1]; changed = true; }
         }
         if (typeof data.gold !== 'undefined' && cloudFieldChanged('gold', data.gold)) {
-            const goldEl = document.getElementById('char-gold');
-            if (goldEl && goldEl.value != data.gold) { goldEl.value = data.gold; changed = true; }
+            if (window.stSetCloudGold(data.gold)) changed = true;
         }
         // Прогресс к уровню мастер обнуляет вместе с выдачей/снятием уровня — раньше лист игрока это поле не подхватывал
         // и следующим автосохранением возвращал старое значение.

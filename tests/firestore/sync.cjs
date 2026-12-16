@@ -115,6 +115,35 @@ async function scenario(browser) {
   checkSheet(await read(firstPath));
   assert.equal((await read(secondPath)).gold, 83);
   checkSession(await read(session));
+  // Мастер выдаёт ровно цену досок. Прежняя сумма в форме не должна
+  // помешать записи покупки обратно в Firestore.
+  await gm.evaluate(() => {
+    document.getElementById('gm-estate-preset').value = 'lakeview';
+    gmEstateCreate();
+  });
+  await second.waitForFunction(() => Object.keys(CloudSync.getSessionData().estates || {}).length > 0);
+  await second.evaluate(() => { document.getElementById('tab17-btn').click(); Estate.enter(); });
+  await second.waitForFunction(() => /Ты на клетке/.test(document.getElementById('estate-info').textContent));
+  const buyer = await uid(second);
+  await gm.evaluate(uid => gmAddGold(uid, 480), buyer);
+  await second.waitForFunction(() => document.getElementById('char-gold').value === '563');
+  await second.evaluate(() => {
+    const input = document.getElementById('estbuy-sawmill-plank');
+    input.value = 60;
+    Estate.buyMat('plank', input.id);
+  });
+  const end = Date.now() + 20000;
+  for (;;) {
+    const [buyerSheet, party] = await Promise.all([read(secondPath), read(session)]);
+    if (buyerSheet.gold === 83 && Object.values(party.estates)[0].stock.plank === 60) break;
+    if (Date.now() >= end) assert.fail('Покупка не подтверждена в листе и на складе');
+    await new Promise(resolve => setTimeout(resolve, 300));
+  }
+  await second.reload();
+  await ready(second);
+  assert.equal(await second.inputValue('#char-gold'), '83');
+  assert.equal(Object.values((await read(session)).estates)[0].stock.plank, 60);
+  console.log('OK 480 gold granted and spent, 60 planks after reload');
   assert.deepEqual(errors, []);
   console.log('OK reconnect, fresh device, vitals, inventory, gold, stash, map, initiative and combat log');
 }

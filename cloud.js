@@ -54,6 +54,36 @@
     }
     function saveStampOf(d) { return (d && d.saveBy) ? (parseInt(d.saveSeq) || 0) + ':' + d.saveBy : null; }
 
+    // Подтверждённое золото и изменение, уже учтённое в форме до отправки.
+    // Мастер меняет баланс без смены saveSeq. Его прибавку/списание учитываем
+    // ровно один раз независимо от порядка снимка и ответа транзакции.
+    let goldBase = null, goldWrite = null;
+    function goldOf(sheet) {
+        return sheet && sheet.gold != null && sheet.gold !== '' && Number.isFinite(Number(sheet.gold))
+            ? { stamp: saveStampOf(sheet), amount: Number(sheet.gold) } : null;
+    }
+    function receiveGold(sheet) {
+        const next = goldOf(sheet), field = el('char-gold');
+        if (!next || !field) return;
+        const prev = goldBase;
+        const own = goldWrite && goldWrite.stamp === next.stamp;
+        const local = parseInt(field.value) || 0;
+        if (sheet.saveBy === TAB_ID && !own && prev && prev.stamp !== next.stamp) return local;
+        goldBase = next;
+        if (!own && (!prev || prev.stamp !== next.stamp)) return;
+        // Возвращённая собственная запись уже была применена локально. Более
+        // свежие покупки остаются в форме, даже если ответ пришёл после них.
+        const expected = own ? goldWrite.amount : prev.amount;
+        if (own) goldWrite = null;
+        const change = next.amount - expected;
+        if (goldWrite && goldWrite.base === next.stamp) goldWrite.amount += change;
+        if (own || saveInFlight || pendingSave || window._dirty || !change) {
+            const adjusted = Math.max(0, local + change);
+            if (window.stSetCloudGold(adjusted)) window.scheduleUpdateAll();
+            return adjusted;
+        }
+    }
+
     // Только подтверждённые удары мастера по версии этой вкладки. Обычная установка
     // ХП, лечение и чужой лист не являются уроном. Счётчик привязан к saveSeq/saveBy.
     let seenDamage = null;
@@ -221,6 +251,7 @@
                 el('session-join-block').style.display = 'block';
                 el('session-code-input').placeholder = 'Например 012345';
             }
+            goldBase = goldWrite = null;
             currentUser = user;
             cloudDataReady = false;
             updateStatusBar();
@@ -272,8 +303,11 @@
                 vitals[0] = Math.max(0, Number(hp.value) - delta);
                 fields = Object.assign({}, data, { vitals });
             }
+            const adjustedHp = fields !== data;
+            const gold = receiveGold(data);
+            if (gold !== undefined) fields = Object.assign({}, fields, { gold });
             if (window.applyGmControlledFields) window.applyGmControlledFields(fields);
-            if (fields !== data && delta && pendingSave) window.stForceSave();
+            if (adjustedHp && delta && pendingSave) window.stForceSave();
         }, e => console.error('Ошибка подписки на поля мастера:', e));
     }
 
@@ -282,7 +316,9 @@
     let staleActs = [];
     function checkStaleSheet(data, resumed) {
         const st = saveStampOf(data);
-        if (!st || st === lastSaveStamp || data.saveBy === TAB_ID || sheetIsStale) return;
+        // После перезагрузки TAB_ID новый. Правка мастера у подтверждённой версии
+        // не означает, что другая вкладка сохранила весь лист поверх нашей записи.
+        if (!st || st === lastSaveStamp || st === syncedStamp || data.saveBy === TAB_ID || sheetIsStale) return;
         // тот же самый лист (другая вкладка просто пересохранила его) — только запоминаем метку
         if (data.saveHash && data.saveHash === lastSaveHash && !(!resumed && (pendingSave || window._dirty))) { lastSaveStamp = syncedStamp = st; syncedData = data; lastSaveSeq = Math.max(lastSaveSeq, parseInt(data.saveSeq) || 0); return; }
         // Предохранитель: если вкладки почему-то перекидываются листом без конца — останавливаемся и просим закрыть лишние.
@@ -310,6 +346,7 @@
     }
     // Взять лист из облака вместо своего (его изменили на другом устройстве) — без записи обратно в облако.
     function takeCloudSheet(data, lostEdits, merged, base) {
+        goldBase = goldOf(data);
         lastSaveHash = data.saveHash || null;
         console.warn('Лист персонажа изменён на другом устройстве — подтягиваем свежую версию.');
         if (!window.applyCharacterData) return;
@@ -379,6 +416,7 @@
         db.collection('characters').doc(uid).get().then(doc => {
             if (doc.exists) { lastSaveStamp = syncedStamp = saveStampOf(doc.data()); syncedData = doc.data(); lastSaveSeq = parseInt(doc.data().saveSeq) || 0; lastSaveHash = doc.data().saveHash || null; }
             if (doc.exists && window.applyCharacterData) {
+                goldBase = goldOf(doc.data());
                 window.applyCharacterData(doc.data());
                 if (window.updateAll) window.updateAll();
             }
@@ -451,6 +489,7 @@
         // игрока чуть позже) стирал только что залутанное золото/предметы.
         saveCharacter: function (data, immediate) {
             const damageAtEdit = seenDamage;
+            const goldAtEdit = goldBase;
             if (!currentUser || !db || !cloudDataReady || sheetIsStale) return;
             const doSave = () => {
                 if (sheetIsStale) return;
@@ -470,6 +509,9 @@
                 if (saveInFlight) { saveQueued = true; return; }
                 saveInFlight = true; stSaveState('saving');
                 const base = syncedStamp, baseData = syncedData, myStamp = lastSaveStamp;
+                const start = goldAtEdit && goldAtEdit.stamp === base ? goldAtEdit : null;
+                const offset = start && goldBase && goldBase.stamp === base ? goldBase.amount - start.amount : 0;
+                goldWrite = { stamp: myStamp, base, amount: data.gold + offset };
                 const ref = db.collection('characters').doc(currentUser.uid);
                 clearTimeout(saveRetryTimer);
                 db.runTransaction(tx => tx.get(ref).then(doc => {
@@ -482,6 +524,11 @@
                         if (delta && Array.isArray(data.vitals)) {
                             write = Object.assign({}, data, { vitals: data.vitals.slice() });
                             write.vitals[0] = Math.max(0, Number(data.vitals[0]) - delta);
+                            write.saveHash = sheetHash(write);
+                        }
+                        const balance = goldOf(cur);
+                        if (start && balance && balance.stamp === base && balance.amount !== start.amount) {
+                            write = Object.assign({}, write, { gold: Math.max(0, data.gold + balance.amount - start.amount) });
                             write.saveHash = sheetHash(write);
                         }
                         tx.set(ref, write, { merge: true });
@@ -501,11 +548,14 @@
                     linkCharacterSession();
                     if (!saveQueued && !pendingSave) stSaveState('saved');
                     if (r.wrote && !r.merged) {
+                        // Ответ может опередить подписку. Повторный снимок даст нулевую разницу.
+                        if (goldWrite && goldWrite.stamp === myStamp) receiveGold(r.wrote);
                         if (syncedStamp === base) { syncedStamp = myStamp; syncedData = r.wrote; }
                         if (!saveQueued) syncSessionVitals(r.wrote);
-                        if (saveQueued) { saveQueued = false; if (typeof window.stForceSave === 'function') window.stForceSave(); }
+                        if (saveQueued || pendingSave) { saveQueued = false; if (typeof window.stForceSave === 'function') window.stForceSave(); }
                         return;
                     }
+                    goldWrite = null;
                     const doc = r.wrote || r.took;
                     lastSaveSeq = Math.max(lastSaveSeq, parseInt(doc.saveSeq) || 0);
                     lastSaveStamp = syncedStamp = saveStampOf(doc); syncedData = doc;
@@ -514,7 +564,7 @@
                     if (r.merged) syncSessionVitals(doc);
                 }).catch(e => {
                     // Нет сети — транзакция не проходит. Повторим чуть позже последней версией листа (новая правка отменит повтор).
-                    saveInFlight = false; saveQueued = false;
+                    saveInFlight = false; saveQueued = false; goldWrite = null;
                     stSaveState(navigator.onLine === false || /offline|unavailable/i.test(String(e && (e.code || e.message))) ? 'offline' : 'error');
                     console.error('Ошибка сохранения в облако:', e);
                     if (!sheetIsStale) saveRetryTimer = setTimeout(() => { if (typeof window.stForceSave === 'function') window.stForceSave(); }, 5000);
