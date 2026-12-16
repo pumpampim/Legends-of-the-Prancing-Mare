@@ -127,7 +127,7 @@
         const box = document.getElementById('craft-queue-list'); if (!box) return;
         box.innerHTML = craftQueue.length ? '<div style="font-size:13px; opacity:.8;">⏳ Сварится за ночь:</div>' + craftQueue.map(q => `<div class="stat-block" style="align-items:center;"><span style="font-size:13px;">${escHtml(q.params.ingredients.join(' + '))}</span><button type="button" style="width:auto; padding:1px 7px; font-size:12px;" onclick="removeFromCraftQueue('${jsq(q.id)}')">✕</button></div>`).join('') : '';
     }
-    // Вызывается из nextDay. Использует настоящую brewPotion (подставляя выбор в селекты), поэтому все перки/расход/рецепты — те же, что при ручной варке.
+    // Состав и тип берём из задания независимо от текущих фильтров листа.
     window.processCraftQueue = function () {
         const queued = craftQueue.filter(q => q.status === 'queued');
         if (!queued.length) return null;
@@ -138,12 +138,8 @@
                 const ings = q.params.ingredients;
                 const lack = ings.find(n => countInInventory(n) <= 0);
                 if (lack) { q.status = 'fail'; fail++; failNotes.push('не хватило «' + lack + '»'); return; }
-                renderAlchIngredientSelects();
-                [0, 1, 2].forEach(i => { document.getElementById('alch-ing-' + i).value = ings[i] || ''; });
-                if (q.params.mode) { const m = document.getElementById('alch-brew-mode'); if (m) m.value = q.params.mode; }
-                brewPotion();
-                const res = (document.getElementById('alch-brew-result') || {}).textContent || '';
-                if (res.indexOf('Получилось') !== -1) { q.status = 'done'; ok++; } else { q.status = 'fail'; fail++; failNotes.push('варево не получилось'); }
+                const outcome = brewFromIngredients(ings, q.params.mode);
+                if (outcome.ok) { q.status = 'done'; ok++; } else { q.status = 'fail'; fail++; failNotes.push('варево не получилось'); }
             });
         } finally { window._suppressHabits = false; }
         craftQueue = [];
