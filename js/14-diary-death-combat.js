@@ -616,7 +616,11 @@
     function inventoryFingerprint(inv) {
         if (!Array.isArray(inv)) return 0;
         let h = inv.length;
-        for (const i of inv) h = (h * 31 + (i.count || 0) + (i.itemId || '').length) | 0;
+        for (const i of inv) {
+            const id = String(i.itemId || '');
+            h = (h * 31 + (i.count || 0)) | 0;
+            for (let j = 0; j < id.length; j++) h = (h * 31 + id.charCodeAt(j)) | 0;
+        }
         return h;
     }
 
@@ -723,12 +727,13 @@
             });
         }
         if (Array.isArray(data.inventory) && cloudFieldChanged('inv', inventoryFingerprint(data.inventory)) && inventoryFingerprint(data.inventory) !== inventoryFingerprint(playerInventory)) {
+            _lastLocalSaveHash = '';
             playerInventory = data.inventory;
             playerInventory.forEach(enrichItemFromDb);
             const _healed = healInventoryIds(playerInventory);
             const _gone = unequipVanishedItems(); // мастер мог забрать/удалить надетую вещь
             if (_healed || _gone.length) setTimeout(() => { try { saveLocalStorage(); } catch (e) { /* не критично */ } }, 0);
-            if (typeof renderInventoryList === 'function') renderInventoryList();
+            refreshInventoryViews();
             // Раньше не обновлялось здесь — предмет, выданный мастером ПОСЛЕ загрузки страницы,
             // появлялся в инвентаре, но не появлялся в выборе "что зачаровать" вообще (сам пункт
             // списка отсутствовал), пока игрок не перезагружал страницу.

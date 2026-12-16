@@ -434,7 +434,6 @@
         if (!confirm(`Вложить 500 золотых в лавку «${target.label}»? Запас золота торговца навсегда вырастет на 500.`)) return;
         const uid = window.CloudSync.getCurrentUid(), nm = (document.getElementById('char-name') || {}).value || 'Игрок';
         window.CloudSync.investInMerchantStock(target.key, 500, uid, nm).then(() => {
-            goldEl.value = (parseInt(goldEl.value) || 0) - 500;
             updateAll(); saveLocalStorage(true); renderSellList();
             alert(`Вложено 500 золотых в лавку «${target.label}».` + (isPerkChecked('Скупщик') ? ' Теперь этот торговец берёт у тебя краденое («Скупщик»).' : ''));
         }).catch(e => alert('Не удалось вложиться: ' + e.message));

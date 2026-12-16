@@ -325,31 +325,12 @@
         }
         const qty = Math.max(1, Math.min(maxQty, parseInt(qtyArg) || 1));
         const total = price * qty;
-        // Золото списываем сразу (по текущему значению), при ошибке возвращаем. Раньше списание шло после ответа сервера
-        // и от устаревшего значения — двойной клик «Купить» давал две вещи за цену одной.
         const goldNow = parseInt(goldInput.value) || 0;
         if (total > goldNow) { alert('Не хватает золота.'); return; }
-        goldInput.value = goldNow - total; saveLocalStorage(true);
-        const halfBuyUsed = cuHalfBuyApplies(it.price); cuConsumeHalfBuy(it.price);
-        window.CloudSync.buyFromMerchantStock(key, idx, total, qty, { name: it.name, sig: it.sig || '', price: it.price }).catch(e => { goldInput.value = (parseInt(goldInput.value) || 0) + total; if (halfBuyUsed) cuRestoreHalfBuy(); updateAll(); saveLocalStorage(true); throw e; }).then(() => {
+        const halfBuyUsed = cuHalfBuyApplies(it.price);
+        window.CloudSync.buyFromMerchantStock(key, idx, total, qty, { name: it.name, sig: it.sig || '', price: it.price }, null, halfBuyUsed).then(() => {
+            if (halfBuyUsed) cuConsumeHalfBuy(it.price);
             noteMarketBuy(it.name, qty, price);
-            if (it.playerItem) { // вещь, которую игрок сам продал торговцу, — возвращается со всеми прежними свойствами (чары, улучшения)
-                const pi = Object.assign({}, it.playerItem);
-                const pid = pi.itemId || it.name;
-                delete pi.itemId; delete pi.name; delete pi.count; delete pi.weight; delete pi.category; delete pi.effect;
-                addToInventory(pid, it.name, qty, it.weight || 0, it.category || '', it.effect || '', pi);
-            } else {
-                const isStaffB = it.type === 'staff' || it.category === 'Посохи';
-                addToInventory(it.name, it.name, qty, it.weight || 0, it.category || '', it.effect || '', Object.assign({ slot: isStaffB ? 'ranged' : it.slot, armorValue: it.armor, weaponDmg: it.dmg, price: it.price, capacity: it.capacity, thrown: it.thrown, throwKind: it.throwKind }, isStaffB ? { isStaff: true } : {}));
-            }
-            { // цена покупки едет с самой вещью: при передаче другому игроку или заточке потолок перепродажи сохраняется
-                const bought = playerInventory.find(x => x.itemId === (it.playerItem ? (it.playerItem.itemId || it.name) : it.name));
-                if (bought) {
-                    const prevN = Math.max(0, (bought.count || 0) - qty), prevU = parseFloat(bought.boughtUnit) || 0;
-                    bought.boughtUnit = prevU && prevN ? (prevU * prevN + price * qty) / (prevN + qty) : price;
-                    bought.boughtQty = Math.min(bought.count || qty, (parseInt(bought.boughtQty) || 0) + qty);
-                }
-            }
             const speechSuccesses = trackSpeechTrade(total, true, false);
             renderInventoryList();
             updateAll();
@@ -365,9 +346,9 @@
         const goldNow = parseInt(goldInput.value) || 0;
         if (price > goldNow) { alert('Не хватает золота.'); return; }
         const petName = (name || '').trim() || it.name;
-        goldInput.value = goldNow - price; saveLocalStorage(true);
-        window.CloudSync.buyFromMerchantStock(key, idx, price, 1, { name: it.name, sig: it.sig || '', price: it.price }).catch(e => { goldInput.value = (parseInt(goldInput.value) || 0) + price; updateAll(); saveLocalStorage(true); throw e; }).then(() => {
-            playerPets.push(makePetFromTemplate(it.pet, petName));
+        const pet = makePetFromTemplate(it.pet, petName);
+        window.CloudSync.buyFromMerchantStock(key, idx, price, 1, { name: it.name, sig: it.sig || '', price: it.price }, pet).then(() => {
+            if (!playerPets.some(p => p.id === pet.id)) playerPets.push(pet);
             const speechSuccesses = trackSpeechTrade(price, true, false);
             updateAll(); saveLocalStorage(true); window.renderPetsPanel();
             const nm = (document.getElementById('char-name') || {}).value || 'Игрок';
@@ -535,12 +516,13 @@
         const total = mg.total;
         const isOffProfile = (merchantType !== 'pawnbroker' && merchantType !== 'fence') && !isSellProfileMatch(item, merchantType);
 
-        let removedEarly = false;
         const finishSale = () => {
             consumeMarketBought(item, qty);
-            if (!removedEarly) removeFromInventoryByName(itemId, qty);
-            const goldInput = document.getElementById('char-gold');
-            goldInput.value = (parseInt(goldInput.value) || 0) + total;
+            if (!target.stock) {
+                removeFromInventoryByName(itemId, qty);
+                const goldInput = document.getElementById('char-gold');
+                goldInput.value = (parseInt(goldInput.value) || 0) + total;
+            }
             const speechSuccesses = trackSpeechTrade(total, false, isOffProfile);
             renderSellList();
             renderInventoryList();
@@ -563,14 +545,7 @@
         if (typeof item.armorValue === 'number') entry.armor = item.armorValue;
         if (item.slot) entry.slot = item.slot;
         if (typeof item.capacity === 'number') entry.capacity = item.capacity;
-        // Вещь убираем у себя сразу (двойной клик раньше продавал одну вещь дважды — двойная оплата), при ошибке возвращаем.
-        const cur = playerInventory.find(i => i.itemId === itemId);
-        if (!cur || cur.count < qty) { alert('Столько у тебя уже нет.'); return; }
-        const backup = JSON.parse(JSON.stringify(cur));
-        removeFromInventoryByName(itemId, qty); removedEarly = true; renderSellList(); renderInventoryList();
         window.CloudSync.sellToMerchantStock(target.key, entry, qty, total).then(finishSale, e => {
-            const ex = Object.assign({}, backup); ['itemId', 'name', 'count', 'weight', 'category', 'effect'].forEach(k => delete ex[k]);
-            addToInventory(backup.itemId, backup.name, qty, backup.weight, backup.category, backup.effect, ex); saveLocalStorage();
             alert('Не удалось продать: ' + e.message);
         });
     };

@@ -233,7 +233,7 @@
             // char-level больше не восстанавливается отдельно — его выставит updateAll() из characterLevel
             document.getElementById('char-lives').value = (data.lives === undefined || data.lives === null || data.lives === '') ? 50 : data.lives;
             playerDiary = Array.isArray(data.diary) ? data.diary : []; renderDiary();
-            tradesDone = (data.tradesDone && typeof data.tradesDone === 'object') ? data.tradesDone : {}; tradesReady = true;
+            tradesDone = (data.tradesDone && typeof data.tradesDone === 'object') ? data.tradesDone : {};
             marketBought = (data.marketBought && typeof data.marketBought === 'object' && !Array.isArray(data.marketBought)) ? data.marketBought : {};
             restState = (data.restState && typeof data.restState === 'object' && !Array.isArray(data.restState)) ? data.restState : { key: '', n: 0, acts: {} };
             if (typeof renderForageBars === 'function') renderForageBars();

@@ -426,21 +426,22 @@
     // ---------------- транзакции и общая часть ----------------
     const Tx = { runner: null };
     const FIELDS = ['day', 'found', 'build', 'roof', 'plan', 'planSeq', 'furn', 'stock', 'store', 'staff', 'visitor', 'log', 'wings', 'wingsLocked', 'dayBase', 'floors', 'orders', 'built', 'wingSlot', 'used', 'shellV2'];
-    function mutate(id, fn, fields, level) {
+    function mutate(id, fn, fields, level, cost = 0, transfer) {
         level = Number(level) || 0; if (level && fields) fields = fields.concat(['floors']);
         const runner = Tx.runner || (window.CloudSync && window.CloudSync.estateTx);
         if (!runner) return Promise.reject(new Error('Не в сессии.'));
         let result = null;
-        return runner(session => {
+        return runner((session, draft) => {
             const src = session.estates && session.estates[id]; if (!src) fail('Поместье не найдено.');
             const e = clone(src); e._counter = parseInt(session.gameDayCounter) || 0;
             ['found', 'build', 'roof', 'plan', 'furn', 'stock', 'store', 'staff', 'cells', 'tokens'].forEach(f => { e[f] = e[f] || {}; });
             e.floors = e.floors || {}; e.orders = e.orders || []; e.built = e.built || {}; e.wingSlot = e.wingSlot || {}; e.used = e.used || {};
             e.wings = e.wings || []; e.day = e.day || 0; e.planSeq = e.planSeq || 0; e.log = e.log || [];
             result = level ? withLevel(e, level, () => fn(e)) : fn(e); const patch = {};
+            if (transfer) transfer(draft, e);
             (fields || FIELDS).forEach(f => { patch['estates.' + id + '.' + f] = e[f] === undefined ? firebase.firestore.FieldValue.delete() : clone(e[f]); });
             result = { ret: result, est: e }; return patch;
-        }).then(() => result);
+        }, cost, !!transfer).then(() => result);
     }
     const nowSession = () => (UI.data || {});
     const $ = id => document.getElementById(id);
@@ -456,8 +457,6 @@
     function curEstate() { return myEstates().find(e => e.id === UI.sel) || null; }
     function namesOf() { const out = {}, p = (UI.data && UI.data.participants) || {}; Object.keys(p).forEach(u => { out[u] = p[u].name || p[u].charName || ''; }); return out; }
     const gold = () => parseInt(($('char-gold') || {}).value) || 0;
-    function spend(n) { if (n > gold()) return false; $('char-gold').value = gold() - n; try { saveLocalStorage(true); } catch (e) { } return true; }
-    function refund(n) { $('char-gold').value = gold() + n; try { saveLocalStorage(true); } catch (e) { } }
     function say(t, bad) { const i = $('estate-msg'); if (i) { i.textContent = t; i.style.color = bad ? '#e74c3c' : 'var(--accent-color)'; } }
     function run(p) { UI.busy = true; return p.catch(e => { say(e.message || String(e), true); throw e; }).finally(() => { UI.busy = false; }); }
 
@@ -644,8 +643,8 @@
         order(id) {
             const est = curEstate(); if (!est) return; const PL = PLN(), price = PL.priceOf(est, id);
             if (!confirm(PL.nameOf(id) + ': ' + price + ' золота, строится ' + PL.PKG[id].days + ' дн. партии. Заказать?')) return;
-            if (!spend(price)) { say('Не хватает золота: нужно ' + price + '.', true); return; }
-            run(mutate(est.id, e => R.order(e, id), ['orders', 'log'])).then(() => say('Заказано: ' + PL.nameOf(id) + '. Управляющий построит за ' + PL.PKG[id].days + ' дн. партии.')).catch(() => refund(price));
+            if (price > gold()) { say('Не хватает золота: нужно ' + price + '.', true); return; }
+            run(mutate(est.id, e => R.order(e, id), ['orders', 'log'], 0, price)).then(() => say('Заказано: ' + PL.nameOf(id) + '. Управляющий построит за ' + PL.PKG[id].days + ' дн. партии.')).catch(() => { });
         },
         useWing(w) {
             const est = curEstate(), me = myUid(); if (!est || !me) return; const I = D().WING_INFO[w], t = est.tokens && est.tokens[me];
@@ -662,9 +661,9 @@
         cellAction(est, cell) {
             const id = est.id;
             if (UI.mode === 'furn') {
-                const F = D().FURN[UI.arg]; if (!F) return;
-                if (!spend(F.gold)) { say('Не хватает золота: нужно ' + F.gold + '.', true); return; }
-                run(mutate(id, e => R.furn(e, UI.arg, cell.x, cell.y), undefined, UI.lv)).then(() => say('Поставлено: ' + F.name + '.')).catch(() => refund(F.gold));
+                const kind = UI.arg, F = D().FURN[kind]; if (!F) return;
+                if (F.gold > gold()) { say('Не хватает золота: нужно ' + F.gold + '.', true); return; }
+                run(mutate(id, e => R.furn(e, kind, cell.x, cell.y), undefined, UI.lv, F.gold)).then(() => say('Поставлено: ' + F.name + '.')).catch(() => { });
             } else if (UI.mode === 'plant') {
                 run(mutate(id, e => R.plant(e, cell.x, cell.y, UI.arg), undefined, UI.lv)).then(() => say('Посажено: ' + UI.arg + '. Созреет через ' + D().GROW_DAYS + ' дней.')).catch(() => { });
             } else if (UI.mode === 'harvest') {
@@ -679,8 +678,8 @@
         },
         buyMat(mat, inputId) {
             const est = curEstate(); if (!est) return; const q = Math.max(1, parseInt(($(inputId) || {}).value) || 0), M = D().MATERIALS[mat], cost = M.price * q;
-            if (!spend(cost)) { say('Не хватает золота: нужно ' + cost + '.', true); return; }
-            run(mutate(est.id, e => R.buy(e, mat, q), ['stock'])).then(() => say('Куплено: ' + M.name + ' ×' + q + ' за ' + cost + ' зол. (на складе поместья).')).catch(() => refund(cost));
+            if (cost > gold()) { say('Не хватает золота: нужно ' + cost + '.', true); return; }
+            run(mutate(est.id, e => R.buy(e, mat, q), ['stock'], 0, cost)).then(() => say('Куплено: ' + M.name + ' ×' + q + ' за ' + cost + ' зол. (на складе поместья).')).catch(() => { });
         },
         pickWings() {
             const est = curEstate(); if (!est) return; const list = Array.prototype.map.call(document.querySelectorAll('.est-wing:checked'), c => c.value);
@@ -690,25 +689,27 @@
         putItem() {
             const est = curEstate(); if (!est) return; const id = ($('est-put-item') || {}).value, q = Math.max(1, parseInt(($('est-put-qty') || {}).value) || 1); if (!id) return;
             const it = playerInventory.find(i => i.itemId === id); if (!it || (it.count || 1) < q) { say('В сумке столько нет.', true); return; }
-            const rec = { itemId: it.itemId, name: it.name || it.itemId, category: it.category || '', weight: it.weight || 0 };
-            removeFromInventoryByName(id, q);
-            run(mutate(est.id, e => R.put(e, rec, q), ['store'])).then(() => say('Положено в хранилище: ' + rec.name + ' ×' + q + '.')).catch(() => addToInventory(rec.itemId, rec.name, q, rec.weight, rec.category));
+            run(mutate(est.id, () => {}, ['store'], 0, 0, (draft, e) => {
+                R.put(e, draft.take(id, q), q);
+            })).then(() => say('Положено в хранилище: ' + it.name + ' ×' + q + '.')).catch(() => { });
         },
         takeItem(k) {
             const est = curEstate(); if (!est) return; const have = est.store[k]; if (!have) return;
             const q = Math.min(have.count, parseInt(prompt('Сколько взять? (есть ' + have.count + ')', '1')) || 0); if (q < 1) return;
-            run(mutate(est.id, e => R.take(e, k, q), ['store'])).then(r => { const t = r.est.taken; addToInventory(t.itemId || t.name, t.name, q, t.weight || 0.1, t.category || ''); say('Взято: ' + t.name + ' ×' + q + '.'); }).catch(() => { });
+            run(mutate(est.id, e => R.take(e, k, q), ['store'], 0, 0, (draft, e) => {
+                draft.add({ ...e.taken, itemId: e.taken.itemId || e.taken.name }, q);
+            })).then(() => say('Взято: ' + have.name + ' ×' + q + '.')).catch(() => { });
         },
         brew() { const est = curEstate(); if (!est) return; run(mutate(est.id, e => R.brew(e), ['store'])).then(() => say('Сварили медовуху.')).catch(() => { }); },
         hireStaff(role) {
             const est = curEstate(); if (!est) return; const S = D().STAFF[role], kind = role === 'trader' ? ($('est-trader-kind') || {}).value : undefined;
-            if (!spend(S.wage)) { say('Не хватает золота на первый месяц: ' + S.wage + '.', true); return; }
-            run(mutate(est.id, e => R.hire(e, role, kind), ['staff'])).then(() => say('Нанят: ' + S.name + '.')).catch(() => refund(S.wage));
+            if (S.wage > gold()) { say('Не хватает золота на первый месяц: ' + S.wage + '.', true); return; }
+            run(mutate(est.id, e => R.hire(e, role, kind), ['staff'], 0, S.wage)).then(() => say('Нанят: ' + S.name + '.')).catch(() => { });
         },
         payStaff(role) {
             const est = curEstate(); if (!est) return; const S = D().STAFF[role];
-            if (!spend(S.wage)) { say('Не хватает золота: ' + S.wage + '.', true); return; }
-            run(mutate(est.id, e => R.pay(e, role), ['staff'])).then(() => say('Жалованье продлено на месяц.')).catch(() => refund(S.wage));
+            if (S.wage > gold()) { say('Не хватает золота: ' + S.wage + '.', true); return; }
+            run(mutate(est.id, e => R.pay(e, role), ['staff'], 0, S.wage)).then(() => say('Жалованье продлено на месяц.')).catch(() => { });
         },
         fireStaff(role) { const est = curEstate(); if (!est || !confirm('Уволить?')) return; run(mutate(est.id, e => R.fire(e, role), ['staff'])).catch(() => { }); }
     };

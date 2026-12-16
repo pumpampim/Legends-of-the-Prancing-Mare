@@ -11,7 +11,7 @@
     "versions": "node tools/bump-versions.js",
     "versions:check": "node tools/bump-versions.js --check",
     "test:admission": "FUNCTIONS_DISCOVERY_TIMEOUT=90 tests/firestore/node_modules/.bin/firebase emulators:exec --config firebase.admission.json --project demo-mare-local --only auth,firestore,functions \"node --test --test-concurrency=1 tests/firestore/admission.cjs tests/firestore/roles.cjs && node tests/firestore/admission-browser.cjs\"",
-    "test:sync": "tests/firestore/node_modules/.bin/firebase emulators:exec --config firebase.sync.json --project demo-mare-local --only auth,firestore \"node tests/firestore/sync.cjs\"",
+    "test:sync": "tests/firestore/node_modules/.bin/firebase emulators:exec --config firebase.sync.json --project demo-mare-local --only auth,firestore \"node tests/firestore/sync.cjs && node tests/firestore/resources.cjs\"",
     "measure:pages": "tests/firestore/node_modules/.bin/firebase emulators:exec --config firebase.sync.json --project demo-mare-local --only auth,firestore \"node tests/firestore/performance.cjs\""
   },
   "devDependencies": {

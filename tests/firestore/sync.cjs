@@ -127,6 +127,37 @@ async function scenario(browser) {
   const buyer = await uid(second);
   await gm.evaluate(uid => gmAddGold(uid, 480), buyer);
   await second.waitForFunction(() => document.getElementById('char-gold').value === '563');
+  // Закрываем страницу между подготовкой обеих записей и фиксацией SDK.
+  // В этот момент покупка не должна изменить ни лист, ни склад.
+  await second.evaluate(() => {
+    const db = firebase.firestore(), run = db.runTransaction;
+    db.runTransaction = function (fn) {
+      return run.call(db, async tx => {
+        const paths = [];
+        const update = tx.update.bind(tx);
+        tx.update = (ref, ...args) => { paths.push(ref.path); return update(ref, ...args); };
+        const result = await fn(tx);
+        if (paths.some(path => path.startsWith('sessions/'))) {
+          window.purchasePaths = paths;
+          await new Promise(() => {});
+        }
+        return result;
+      });
+    };
+    const input = document.getElementById('estbuy-sawmill-plank');
+    input.value = 60;
+    Estate.buyMat('plank', input.id);
+  });
+  await second.waitForFunction(() => window.purchasePaths);
+  assert.deepEqual((await second.evaluate(() => window.purchasePaths)).sort(), [secondPath, session]);
+  await second.reload();
+  await ready(second);
+  assert.equal((await read(secondPath)).gold, 563);
+  assert.equal(await second.inputValue('#char-gold'), '563');
+  assert.equal(Object.values((await read(session)).estates)[0].stock.plank || 0, 0);
+  console.log('OK interrupted purchase, no debit or delivery');
+  await second.evaluate(() => { document.getElementById('tab17-btn').click(); Estate.render(); });
+  await second.waitForSelector('#estbuy-sawmill-plank', { state: 'attached' });
   await second.evaluate(() => {
     const input = document.getElementById('estbuy-sawmill-plank');
     input.value = 60;

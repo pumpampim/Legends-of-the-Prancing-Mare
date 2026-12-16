@@ -923,18 +923,15 @@
     // Предложение лежит в session.trades[id]: { id, from, fromName, to, toName, give:{items:[...], gold}, want:{gold, note},
     // status: pending|accepted|declined|cancelled, ts, fromApplied, toApplied }. Предметы/золото отправителя уходят в «залог»
     // (в само предложение) сразу при отправке; получатель принимает — и получает их, отказывает/отменяют — залог возвращается.
-    // Каждый клиент применяет свою часть ровно один раз (ключи в tradesDone, сохраняются вместе с персонажем).
+    // Флаг каждой стороны фиксируется с её листом. tradesDone читается для старых обменов.
     let tradeDraft = { items: [], gold: 0 };
     let tradesDone = {};
-    let tradesReady = false;
-    setTimeout(() => { tradesReady = true; }, 4000); // страховка, если персонаж не пришёл из облака (новый лист)
     let _lastTrades = {};
     const TRADE_STATUS_RU = { pending: 'ждёт ответа', accepted: 'принято', declined: 'отклонено', cancelled: 'отменено' };
 
     function tradeMyUid() { return window.CloudSync && window.CloudSync.getCurrentUid ? window.CloudSync.getCurrentUid() : null; }
     function tradeName() { return (document.getElementById('char-name') || {}).value || 'Игрок'; }
     function tradeGoldNow() { return parseInt(document.getElementById('char-gold').value) || 0; }
-    function tradeSetGold(v) { document.getElementById('char-gold').value = Math.max(0, Math.round(v)); }
     function tradeLog(text) { if (window.CloudSync && window.CloudSync.postCombatLog) window.CloudSync.postCombatLog(text, tradeName()); }
     function tradeItemsText(items) { return (items || []).map(i => '«' + i.name + '»' + (i.count > 1 ? ' ×' + i.count : '')).join(', '); }
     function tradeOfferText(o) {
@@ -944,13 +941,6 @@
         return parts.join(' + ');
     }
     function tradeClone(x) { return JSON.parse(JSON.stringify(x)); }
-
-    function tradeAddItemToMe(it) {
-        const c = Object.assign({}, it);
-        const itemId = c.itemId, name = c.name, count = c.count || 1, weight = c.weight, category = c.category, effect = c.effect;
-        ['itemId', 'name', 'count', 'weight', 'category', 'effect'].forEach(k => delete c[k]);
-        addToInventory(itemId, name, count, weight, category, effect, c);
-    }
 
     // ---- черновик предложения ----
     window.tradeItemToPlayer = function (itemId, qtyArg) { // кнопка «→» у предмета: добавить в предложение (из стопки — с выбором количества)
@@ -1011,23 +1001,13 @@
         const id = 't' + Date.now() + Math.random().toString(36).slice(2, 6);
         const toName = ((session.participants || {})[to] || {}).name || '?';
         const trade = { id, from: myUid, fromName: tradeName(), to, toName, give: { items, gold: giveGold }, want: { gold: wantGold, note }, status: 'pending', ts: Date.now() };
-        // залог: убираем предметы/золото у себя сразу
-        tradeDraft.items.forEach(d => removeFromInventoryByName(d.itemId, d.qty));
-        if (giveGold) tradeSetGold(tradeGoldNow() - giveGold);
-        tradesDone[id + ':escrow'] = 1;
-        refreshInventoryViews();
-        saveLocalStorage(true);
         window.CloudSync.createTrade(id, trade).then(() => {
             say('📨 Предложение отправлено игроку ' + toName + ': отдаёшь ' + (tradeOfferText(trade.give) || '—') + (wantGold || note ? ', просишь ' + [wantGold ? wantGold + ' зол.' : '', note].filter(Boolean).join(' · ') : '') + '. Пока он не ответит, вещи лежат в предложении; отменить можно в любой момент.', true);
             tradeLog('🤝 ' + tradeName() + ' предлагает ' + toName + ' обмен: отдаёт ' + tradeOfferText(trade.give) + (wantGold ? ', хочет ' + wantGold + ' зол.' : '') + (note ? ' («' + note + '»)' : '') + '.');
             tradeDraft = { items: [], gold: 0 };
             document.getElementById('trade-gold-amount').value = 0; document.getElementById('trade-want-gold').value = 0; document.getElementById('trade-want-note').value = '';
             renderTradeDraft();
-        }).catch(e => { // не вышло — возвращаем залог
-            trade.give.items.forEach(tradeAddItemToMe);
-            if (giveGold) tradeSetGold(tradeGoldNow() + giveGold);
-            delete tradesDone[id + ':escrow'];
-            saveLocalStorage(true);
+        }).catch(e => {
             say('Не удалось отправить: ' + e.message);
         });
     };
@@ -1041,6 +1021,7 @@
         Object.keys(_lastTrades || {}).forEach(k => { const o = _lastTrades[k]; if (o && o.id !== id && o.to === tradeMyUid() && o.status === 'accepted' && !o.toApplied && !tradesDone[k + ':to']) reserved += (o.want && o.want.gold) || 0; });
         if ((t.want.gold || 0) > tradeGoldNow() - reserved) { alert('У тебя не хватает золота: просят ' + t.want.gold + (reserved ? ' (ещё ' + reserved + ' занято под другие принятые обмены)' : '') + '.'); return; }
         window.CloudSync.respondTrade(id, ['pending'], 'accepted').then(() => {
+            alert('🎁 Обмен завершён: ' + tradeOfferText(t.give));
             tradeLog('🤝 ' + tradeName() + ' принял(а) обмен от ' + t.fromName + '.');
         }).catch(e => alert(e.message));
     };
@@ -1054,49 +1035,33 @@
     };
 
     // ---- применение (каждая сторона один раз) ----
-    window.processTrades = function (trades, force) {
+    const settlingTrades = new Set();
+    window.processTrades = function (trades) {
         trades = trades || {};
         _lastTrades = trades;
         const myUid = tradeMyUid();
         if (!myUid) return;
-        const ready = force || tradesReady || (window.CloudSync && window.CloudSync.isDataReady && window.CloudSync.isDataReady());
+        const ready = window.CloudSync?.isDataReady?.();
         if (ready) {
-            let changed = false;
-            const msgs = [];
-            Object.keys(trades).forEach(id => {
-                const t = trades[id]; if (!t) return;
-                const kFrom = id + ':from', kTo = id + ':to';
-                if (t.from === myUid && !tradesDone[kFrom] && !t.fromApplied) {
-                    if (t.status === 'accepted') {
-                        tradesDone[kFrom] = 1; changed = true;
-                        if (t.want.gold) tradeSetGold(tradeGoldNow() + t.want.gold);
-                        msgs.push('✅ ' + t.toName + ' принял(а) твой обмен' + (t.want.gold ? ': получено ' + t.want.gold + ' зол.' : '') + '.');
-                        window.CloudSync.flagTrade(id, 'fromApplied').catch(() => { });
-                    } else if (t.status === 'declined' || t.status === 'cancelled') {
-                        tradesDone[kFrom] = 1; changed = true;
-                        (t.give.items || []).forEach(tradeAddItemToMe);
-                        if (t.give.gold) tradeSetGold(tradeGoldNow() + t.give.gold);
-                        msgs.push((t.status === 'declined' ? '❌ ' + t.toName + ' отклонил(а) обмен' : '↩️ Обмен отменён') + ' — вещи и золото вернулись к тебе.');
-                        window.CloudSync.flagTrade(id, 'fromApplied').catch(() => { });
-                    }
-                }
-                if (t.to === myUid && t.status === 'accepted' && !tradesDone[kTo] && !t.toApplied) {
-                    tradesDone[kTo] = 1; changed = true;
-                    (t.give.items || []).forEach(tradeAddItemToMe);
-                    tradeSetGold(tradeGoldNow() + (t.give.gold || 0) - Math.min(tradeGoldNow() + (t.give.gold || 0), t.want.gold || 0));
-                    msgs.push('🎁 Обмен с ' + t.fromName + ' завершён: получено ' + (tradeOfferText(t.give) || '—') + (t.want.gold ? ', отдано ' + t.want.gold + ' зол.' : '') + '.');
-                    window.CloudSync.flagTrade(id, 'toApplied').catch(() => { });
-                }
-            });
-            if (changed) { refreshInventoryViews(); updateAll(); saveLocalStorage(true); }
-            if (msgs.length) setTimeout(() => alert(msgs.join('\n')), 50);
+            for (const [id, t] of Object.entries(trades)) {
+                if (!t || t.status === 'pending' || settlingTrades.has(id)) continue;
+                const from = t.from === myUid;
+                if (from ? t.fromApplied : t.to !== myUid || t.status !== 'accepted' || t.toApplied) continue;
+                settlingTrades.add(id);
+                window.CloudSync.settleTrade(id).then(applied => {
+                    if (!applied) return;
+                    if (from) alert(t.status === 'accepted' ? 'Обмен принят: ' + t.toName : 'Залог возвращён.');
+                    else alert('Обмен завершён: ' + tradeOfferText(t.give));
+                }).catch(e => console.error('Ошибка завершения обмена:', e))
+                  .finally(() => settlingTrades.delete(id));
+            }
             // уборка: когда обе стороны применили итог — запись удаляем
             Object.keys(trades).forEach(id => {
                 const t = trades[id]; if (!t || t.status === 'pending') return;
                 if (t.from !== myUid && t.to !== myUid) return;
                 const needTo = t.status === 'accepted';
-                const fromOk = t.fromApplied || (t.from === myUid && tradesDone[id + ':from']);
-                const toOk = !needTo || t.toApplied || (t.to === myUid && tradesDone[id + ':to']);
+                const fromOk = t.fromApplied;
+                const toOk = !needTo || t.toApplied;
                 if (fromOk && toOk) window.CloudSync.deleteTrade(id).catch(() => { });
             });
         }
@@ -1213,18 +1178,13 @@
         const worn = Object.keys(equippedSlots).some(k => equippedSlots[k] === itemId);
         if (worn) { alert('«' + item.name + '» надет(а) — сначала сними.'); return; }
         const doPut = n => {
-            // Сначала списываем у себя (синхронно), потом пишем в сундук; при ошибке возвращаем.
-            // Раньше списание шло ПОСЛЕ ответа сервера — двойной клик клал в сундук две штуки из одной.
             const cur = playerInventory.find(i => i.itemId === itemId);
             n = Math.max(1, Math.floor(n) || 1);
             if (!cur || cur.count < n) { alchToast('Столько у тебя уже нет.'); return; }
             const snapshot = JSON.parse(JSON.stringify(cur));
-            adjustInventoryQty(itemId, -n); saveLocalStorage();
             window.CloudSync.stashItem(snapshot, n, stashMyName()).then(() => {
                 alchToast('🎒 В сундук: ' + escHtml(snapshot.name) + (n > 1 ? ' ×' + n : ''));
             }).catch(e => {
-                const extra = Object.assign({}, snapshot); ['itemId', 'name', 'count', 'weight', 'category', 'effect'].forEach(k => delete extra[k]);
-                addToInventory(snapshot.itemId, snapshot.name, n, snapshot.weight, snapshot.category, snapshot.effect, extra); saveLocalStorage();
                 alert('Не удалось положить: ' + e.message);
             });
         };
@@ -1237,9 +1197,6 @@
         if (!it) { alchToast('Этого уже нет в сундуке.'); return; }
         const doTake = n => {
             window.CloudSync.takeFromStash(itemId, n, stashMyName()).then(taken => {
-                const extra = Object.assign({}, taken); ['itemId', 'name', 'count', 'weight', 'category', 'effect'].forEach(k => delete extra[k]);
-                addToInventory(taken.itemId, taken.name, n, taken.weight, taken.category, taken.effect, extra);
-                saveLocalStorage();
                 alchToast('🎒 Взято: ' + escHtml(taken.name) + (n > 1 ? ' ×' + n : ''));
             }).catch(e => alert(e.message));
         };
@@ -1252,14 +1209,7 @@
         const goldEl = document.getElementById('char-gold');
         const mine = parseInt(goldEl.value) || 0;
         if (sign > 0 && n > mine) { alert('У тебя только ' + mine + ' золота.'); return; }
-        // Кладём: списываем сразу (двойной клик раньше удваивал золото в сундуке), при ошибке возвращаем.
-        if (sign > 0) { goldEl.value = mine - n; updateAll(); saveLocalStorage(true); }
-        window.CloudSync.changeStashGold(sign * n, stashMyName()).then(() => {
-            if (sign < 0) { goldEl.value = (parseInt(goldEl.value) || 0) + n; updateAll(); saveLocalStorage(true); }
-        }).catch(e => {
-            if (sign > 0) { goldEl.value = (parseInt(goldEl.value) || 0) + n; updateAll(); saveLocalStorage(true); }
-            alert(e.message);
-        });
+        window.CloudSync.changeStashGold(sign * n, stashMyName()).catch(e => alert(e.message));
     };
 
     // ========================================================================

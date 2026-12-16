@@ -19,6 +19,7 @@
     let saveTimer = null;
     let pendingSave = null; // отложенная запись, ещё не ушедшая в облако (для flushSave)
     let saveRetryTimer = null; // повтор записи, не прошедшей из-за сети
+    let sheetWrite = null;
     let saveInFlight = false, saveQueued = false; // запись в облако в пути / за ней ждёт следующая
     // Добыча с трупа и карманов на листе игрока — из той же полной базы, что у мастера
     // (items-data + кузница, блюда, зелья, свитки, книги, уникальное оружие), иначе вместо вещей выпадали заглушки.
@@ -458,6 +459,7 @@
             }
             cloudDataReady = true;
             updateStatusBar();
+            if (lastSessionData?.status === 'active' && window.processTrades) window.processTrades(lastSessionData.trades || {});
             if (lastSessionData) processMyPendingEffects(lastSessionData); // эффекты, пришедшие до загрузки персонажа
             if (lastSessionData && typeof window.syncSessionTurns === 'function') window.syncSessionTurns(lastSessionData, currentSessionCode);
         }).catch(e => {
@@ -517,6 +519,84 @@
     window.addEventListener('offline', () => stSaveState('offline'));
     window.addEventListener('online', () => { stSaveState('pending'); if (typeof window.stForceSave === 'function') window.stForceSave(); });
 
+    // Новый черновик на каждую попытку Firestore. Никаких изменений формы
+    // или сохранений вне транзакции при повторном чтении после конфликта.
+    function resourceDraft(sheet, cost) {
+        const patch = {};
+        const inventory = sheet.inventory || [];
+        function check(qty) {
+            if (!Number.isSafeInteger(qty) || qty < 1) throw new Error('Некорректное количество.');
+        }
+        return {
+            cost, patch, stolen: 0,
+            take(id, qty) {
+                check(qty);
+                const i = inventory.findIndex(it => it.itemId === id);
+                if (i < 0 || !(inventory[i].count >= qty)) throw new Error('В сумке уже нет такого количества.');
+                const item = inventory[i], taken = { ...item, count: qty };
+                item.count -= qty;
+                if (!item.count) inventory.splice(i, 1);
+                patch.inventory = inventory;
+                return taken;
+            },
+            add(item, qty) {
+                check(qty);
+                if (!item.itemId) throw new Error('У предмета нет идентификатора.');
+                if (item.stolen) this.stolen += qty;
+                const existing = window.findSameStack(inventory, item);
+                const stack = existing || { ...item, count: 0 };
+                if (!existing) inventory.push(stack);
+                stack.count += qty;
+                patch.inventory = inventory;
+                return stack;
+            }
+        };
+    }
+
+    // Цена и результат операции фиксируются вместе. Поле золота в форме
+    // обновляет обычная подписка листа, в том числе при закрытии до ответа.
+    async function sessionPayment(cost, patchFor, withItems = false) {
+        const code = currentSessionCode, uid = currentUser && currentUser.uid;
+        if (!db || !uid || !code || !cloudDataReady || sheetIsStale || awaitingOwnDoc)
+            throw new Error('Сначала дождись синхронизации листа.');
+        if (!Number.isSafeInteger(cost)) throw new Error('Некорректная сумма.');
+        const balance = () => Number(el('char-gold').value);
+        // Локальную правку до покупки сохраняем отдельно, без списания цены.
+        if (saveInFlight) await sheetWrite;
+        if (currentSessionCode !== code || currentUser?.uid !== uid || sheetIsStale || awaitingOwnDoc)
+            throw new Error('Сессия или лист изменились.');
+        if (!goldBase || goldBase.amount !== balance() || (withItems && (pendingSave || window._dirty))) {
+            window.stForceSave();
+            await sheetWrite;
+        }
+        if (currentSessionCode !== code || currentUser?.uid !== uid || sheetIsStale || awaitingOwnDoc ||
+            !goldBase || goldBase.amount !== balance()) throw new Error('Дождись сохранения золота.');
+        const session = db.collection('sessions').doc(code);
+        const character = db.collection('characters').doc(uid);
+        const committed = await db.runTransaction(async tx => {
+            const party = (await tx.get(session)).data();
+            const sheet = (await tx.get(character)).data();
+            if (party?.status !== 'active' || !party.participants?.[uid]) throw new Error('Нет активной сессии.');
+            if (!sheet) throw new Error('Лист недоступен.');
+            const draft = resourceDraft(sheet, cost);
+            const patch = patchFor(party, draft, sheet, uid);
+            if (!patch) return;
+            if (!Object.keys(patch).length) throw new Error('Операция отменена.');
+            const amount = goldOf(sheet)?.amount;
+            if (!Number.isSafeInteger(draft.cost) || !Number.isSafeInteger(amount) ||
+                !Number.isSafeInteger(amount - draft.cost)) throw new Error('Не удалось проверить баланс.');
+            if (amount < draft.cost) throw new Error('Не хватает золота: нужно ' + draft.cost + '.');
+            if (draft.cost) draft.patch.gold = amount - draft.cost;
+            if (Object.keys(draft.patch).length) tx.update(character, stripUndefinedForCloud(draft.patch));
+            tx.update(session, patch);
+            return { stolen: draft.stolen };
+        });
+        if (committed?.stolen && currentUser?.uid === uid && window.plCountTheft) {
+            try { window.plCountTheft(committed.stolen); } catch (e) { console.error(e); }
+        }
+        return !!committed;
+    }
+
     window.CloudSync = {
         // immediate:true — обходит обычную задержку 800мс и пишет сразу. Нужно для действий,
         // после которых мастер может СРАЗУ ЖЕ что-то записать поверх (обыск трупа игроком,
@@ -551,7 +631,7 @@
                 goldWrite = { stamp: myStamp, base, amount: data.gold + offset };
                 const ref = db.collection('characters').doc(currentUser.uid);
                 clearTimeout(saveRetryTimer);
-                db.runTransaction(tx => tx.get(ref).then(doc => {
+                sheetWrite = db.runTransaction(tx => tx.get(ref).then(doc => {
                     const cur = doc.exists ? doc.data() : null;
                     if (!(cur && cur.saveBy && cur.saveBy !== TAB_ID && saveStampOf(cur) !== base && cur.saveHash !== data.saveHash)) {
                         // Транзакция может увидеть удар до подписки. При конфликте
@@ -1034,7 +1114,9 @@
             return db.collection('sessions').doc(currentSessionCode).update(patch);
         },
         // Транзакция над документом сессии для поместья: fn(данные сессии) возвращает patch с точечными путями или бросает Error.
-        estateTx: function (fn) {
+        estateTx: function (fn, cost = 0, withItems = false) {
+            if (cost < 0) return Promise.reject(new Error('Некорректная цена.'));
+            if (cost !== 0 || withItems) return sessionPayment(cost, fn, withItems);
             if (!currentSessionCode || !db) return Promise.reject(new Error('Не в сессии.'));
             const ref = db.collection('sessions').doc(currentSessionCode);
             return db.runTransaction(tx => tx.get(ref).then(doc => { const patch = fn(doc.data() || {}); if (patch && Object.keys(patch).length) tx.update(ref, patch); }));
@@ -1249,38 +1331,53 @@
         // штучный, не бесконечный) и добавляет цену к золоту торговца в сессии.
         // expect = { name, sig, price } выбранного товара: если другой игрок успел купить вещь выше по списку,
         // номера сдвинулись — тогда ищем товар по имени, а не списываем соседний.
-        buyFromMerchantStock: function (key, itemIdx, price, qty, expect) {
+        buyFromMerchantStock: function (key, itemIdx, price, qty, expect, pet, halfPrice = false) {
             if (!currentSessionCode || !db) return Promise.reject(new Error('Не в сессии.'));
-            const ref = db.collection('sessions').doc(currentSessionCode);
-            // ТРАНЗАКЦИЯ: иначе два одновременных покупателя (или двойной клик) получали одну и ту же вещь дважды.
-            return db.runTransaction(tx => tx.get(ref).then(doc => {
-                if (!doc.exists) throw new Error('Сессия не найдена.');
-                const data = doc.data();
+            return sessionPayment(price, (data, draft, sheet) => {
                 const stocks = Object.assign({}, data.merchantStocks || {});
                 const stock = stocks[key];
                 if (!stock || !Array.isArray(stock.items)) throw new Error('Товар уже не в наличии.');
                 const same = i => i && i.name === expect.name && (i.sig || '') === (expect.sig || '') && i.price === expect.price;
-                if (expect && !same(stock.items[itemIdx])) itemIdx = stock.items.findIndex(same);
-                if (!stock.items[itemIdx]) throw new Error('Товар уже не в наличии — обнови список.');
+                const index = expect && !same(stock.items[itemIdx]) ? stock.items.findIndex(same) : itemIdx;
+                if (!stock.items[index]) throw new Error('Товар уже не в наличии — обнови список.');
+                if (halfPrice) {
+                    if (!sheet.supernaturalState?.cult?.halfBuy) throw new Error('Скидка уже использована.');
+                    draft.patch['supernaturalState.cult.halfBuy'] = false;
+                }
+                const source = stock.items[index];
                 const items = stock.items.slice();
                 const want = Math.max(1, parseInt(qty) || 1);
-                const have = items[itemIdx].qty || 1;
+                const have = items[index].qty || 1;
                 if (have < want) throw new Error('У торговца осталось только ' + have + ' шт.');
-                if (have > want) items[itemIdx] = Object.assign({}, items[itemIdx], { qty: have - want });
-                else items.splice(itemIdx, 1);
+                if (have > want) items[index] = Object.assign({}, items[index], { qty: have - want });
+                else items.splice(index, 1);
                 stocks[key] = Object.assign({}, stock, { items: items, gold: (stock.gold || 0) + (price || 0) });
-                tx.update(ref, { merchantStocks: stocks });
-            }));
+                if (source.pet) {
+                    if (!pet) throw new Error('Не выбрано животное.');
+                    draft.patch.pets = [...(sheet.pets || []), pet];
+                } else {
+                    const staff = source.type === 'staff' || source.category === 'Посохи';
+                    const entry = source.playerItem || {
+                        itemId: source.name, name: source.name, weight: source.weight || 0,
+                        category: source.category || '', effect: source.effect || '', price: source.price,
+                        slot: staff ? 'ranged' : source.slot, armorValue: source.armor,
+                        weaponDmg: source.dmg, capacity: source.capacity, thrown: source.thrown,
+                        throwKind: source.throwKind, isStaff: staff || undefined
+                    };
+                    const bought = draft.add(entry, want);
+                    const prevN = bought.count - want, prevU = Number(bought.boughtUnit) || 0;
+                    bought.boughtUnit = prevU && prevN ? (prevU * prevN + price) / bought.count : price / want;
+                    bought.boughtQty = Math.min(bought.count, (Number(bought.boughtQty) || 0) + want);
+                }
+                return { merchantStocks: stocks };
+            }, true);
         },
 
         // Продажа ЖИВОМУ торговцу: вещь попадает в его общий ассортимент (её можно сразу выкупить),
         // золото торговца уменьшается на сумму сделки; не хватает золота — сделка отклоняется.
         sellToMerchantStock: function (key, entry, qty, total) {
             if (!currentSessionCode || !db) return Promise.reject(new Error('Не в сессии.'));
-            const ref = db.collection('sessions').doc(currentSessionCode);
-            return db.runTransaction(tx => tx.get(ref).then(doc => {
-                if (!doc.exists) throw new Error('Сессия не найдена.');
-                const data = doc.data();
+            return sessionPayment(-total, (data, draft) => {
                 const stocks = Object.assign({}, data.merchantStocks || {});
                 const stock = stocks[key];
                 if (!stock) throw new Error('Торговец уже уехал — обнови список.');
@@ -1291,18 +1388,22 @@
                 if (idx >= 0) items[idx] = Object.assign({}, items[idx], { qty: (items[idx].qty || 1) + qty });
                 else items.push(Object.assign({}, entry, { qty: qty }));
                 stocks[key] = Object.assign({}, stock, { items: items, gold: (stock.gold || 0) - total });
-                tx.update(ref, { merchantStocks: stripUndefinedForCloud(stocks) });
-            }));
+                const id = entry.playerItem.itemId;
+                draft.take(id, qty);
+                const rest = draft.patch.inventory.find(i => i.itemId === id);
+                if (rest && rest.boughtQty) {
+                    rest.boughtQty = Math.max(0, rest.boughtQty - qty);
+                    if (!rest.boughtQty) { delete rest.boughtQty; delete rest.boughtUnit; }
+                }
+                return { merchantStocks: stripUndefinedForCloud(stocks) };
+            }, true);
         },
 
         // Перк «Вкладчик»: игрок вкладывает золото в лавку — запас золота торговца растёт навсегда,
         // а сам игрок записывается в investors (для «Скупщика»: такой торговец берёт у него краденое).
         investInMerchantStock: function (key, amount, uid, name) {
             if (!currentSessionCode || !db) return Promise.reject(new Error('Не в сессии.'));
-            const ref = db.collection('sessions').doc(currentSessionCode);
-            return db.runTransaction(tx => tx.get(ref).then(doc => {
-                if (!doc.exists) throw new Error('Сессия не найдена.');
-                const data = doc.data();
+            return sessionPayment(amount, data => {
                 const stocks = Object.assign({}, data.merchantStocks || {});
                 const stock = stocks[key];
                 if (!stock) throw new Error('Торговец уже уехал — обнови список.');
@@ -1310,11 +1411,11 @@
                 if (investors.indexOf(uid) !== -1) throw new Error('Ты уже вложился в эту лавку.');
                 investors.push(uid);
                 stocks[key] = Object.assign({}, stock, { gold: (stock.gold || 0) + amount, investors: investors });
-                tx.update(ref, {
+                return {
                     merchantStocks: stripUndefinedForCloud(stocks),
                     combatLog: firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: name || 'Игрок', text: `💰 ${name || 'Игрок'} вкладывает ${amount} золота в лавку «${stock.label || 'Торговец'}» (перк «Вкладчик»)` })
-                });
-            }));
+                };
+            }, true);
         },
 
         // Задача I.1: игрок пишет свой результат группового броска — прямо в сессию, чтобы
@@ -1512,30 +1613,25 @@
         },
         stashItem: function (item, qty, authorName) {
             if (!currentSessionCode || !db) return Promise.reject(new Error('Не в сессии.'));
-            const ref = db.collection('sessions').doc(currentSessionCode);
             qty = Math.max(1, parseInt(qty) || 1);
-            return db.runTransaction(tx => tx.get(ref).then(doc => {
-                if (!doc.exists) throw new Error('Сессия не найдена.');
-                if ((doc.data() || {}).status !== 'active') throw new Error('Сессия закрыта мастером — сундук недоступен.');
-                const stash = window.CloudSync._mergeStash(Array.isArray((doc.data() || {}).partyStash) ? doc.data().partyStash : []);
-                const ex = typeof window.findSameStack === 'function' ? window.findSameStack(stash, item) : stash.find(s => s.itemId === item.itemId);
+            return sessionPayment(0, (party, draft) => {
+                const stored = draft.take(item.itemId, qty);
+                const stash = window.CloudSync._mergeStash(Array.isArray(party.partyStash) ? party.partyStash : []);
+                const ex = typeof window.findSameStack === 'function' ? window.findSameStack(stash, stored) : stash.find(s => s.itemId === item.itemId);
                 if (ex) ex.count = (ex.count || 0) + qty;
-                else stash.push(Object.assign({}, stripUndefinedForCloud(item), { count: qty }));
-                tx.update(ref, {
+                else stash.push(Object.assign({}, stripUndefinedForCloud(stored), { count: qty }));
+                return {
                     partyStash: stash,
                     combatLog: firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: authorName || 'Игрок', text: '🎒 ' + (authorName || 'Игрок') + ' кладёт в сундук отряда: ' + item.name + (qty > 1 ? ' ×' + qty : '') + '.' })
-                });
-            }));
+                };
+            }, true);
         },
         takeFromStash: function (itemId, qty, authorName) {
             if (!currentSessionCode || !db) return Promise.reject(new Error('Не в сессии.'));
-            const ref = db.collection('sessions').doc(currentSessionCode);
             qty = Math.max(1, parseInt(qty) || 1);
-            let taken = null;
-            return db.runTransaction(tx => tx.get(ref).then(doc => {
-                if (!doc.exists) throw new Error('Сессия не найдена.');
-                if ((doc.data() || {}).status !== 'active') throw new Error('Сессия закрыта мастером — сундук недоступен.');
-                const raw = Array.isArray((doc.data() || {}).partyStash) ? doc.data().partyStash : [];
+            let taken;
+            return sessionPayment(0, (party, draft) => {
+                const raw = Array.isArray(party.partyStash) ? party.partyStash : [];
                 const want = raw.find(s => s.itemId === itemId);
                 const key = want && typeof window.alchemyStackKey === 'function' ? window.alchemyStackKey(want) : null;
                 const stash = window.CloudSync._mergeStash(raw);
@@ -1543,28 +1639,26 @@
                 if (idx === -1 || (stash[idx].count || 0) < qty) throw new Error('Этого уже нет в сундуке (кто-то успел раньше).');
                 taken = Object.assign({}, stash[idx], { count: qty });
                 if (stash[idx].count - qty <= 0) stash.splice(idx, 1); else stash[idx] = Object.assign({}, stash[idx], { count: stash[idx].count - qty });
-                tx.update(ref, {
+                draft.add(taken, qty);
+                return {
                     partyStash: stash,
                     combatLog: firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: authorName || 'Игрок', text: '🎒 ' + (authorName || 'Игрок') + ' берёт из сундука: ' + taken.name + (qty > 1 ? ' ×' + qty : '') + '.' })
-                });
-            })).then(() => taken);
+                };
+            }, true).then(() => taken);
         },
         // delta > 0 — положить золото, delta < 0 — взять (нельзя взять больше, чем есть)
         changeStashGold: function (delta, authorName) {
             if (!currentSessionCode || !db) return Promise.reject(new Error('Не в сессии.'));
-            const ref = db.collection('sessions').doc(currentSessionCode);
             delta = parseInt(delta) || 0;
             if (!delta) return Promise.resolve(0);
-            return db.runTransaction(tx => tx.get(ref).then(doc => {
-                if (!doc.exists) throw new Error('Сессия не найдена.');
-                if ((doc.data() || {}).status !== 'active') throw new Error('Сессия закрыта мастером — сундук недоступен.');
-                const cur = parseInt((doc.data() || {}).partyGold) || 0;
+            return sessionPayment(delta, party => {
+                const cur = parseInt(party.partyGold) || 0;
                 if (cur + delta < 0) throw new Error('В сундуке только ' + cur + ' золота.');
-                tx.update(ref, {
+                return {
                     partyGold: cur + delta,
                     combatLog: firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: authorName || 'Игрок', text: '💰 ' + (authorName || 'Игрок') + (delta > 0 ? ' кладёт в сундук ' : ' берёт из сундука ') + Math.abs(delta) + ' зол.' })
-                });
-            })).then(() => delta);
+                };
+            }).then(() => delta);
         },
 
         // ---------- OOC-чат (эпик 3.3): отдельное поле oocChat, с боевым журналом не смешивается ----------
@@ -1725,24 +1819,48 @@
         // хранится в sessions/{код}.trades.{id}; предметы отправителя лежат в нём (залог), пока получатель не ответит.
         isDataReady: function () { return !!cloudDataReady; },
         createTrade: function (id, trade) {
-            if (!db || !currentSessionCode) return Promise.reject(new Error('Нет активной сессии.'));
-            return db.collection('sessions').doc(currentSessionCode).update({ ['trades.' + id]: stripUndefinedForCloud(trade) });
+            return sessionPayment(trade.give.gold, (party, draft, sheet, uid) => {
+                if (trade.from !== uid || !party.participants[trade.to] || party.trades?.[id])
+                    throw new Error('Проверь получателя и предложение.');
+                const items = trade.give.items.map(it => draft.take(it.itemId, it.count));
+                const offer = { ...trade, give: { ...trade.give, items } };
+                return { ['trades.' + id]: stripUndefinedForCloud(offer) };
+            }, true);
         },
-        // Меняет статус, только если он сейчас один из fromStatuses (транзакция — чтобы «принято» и «отменено» не столкнулись).
         respondTrade: function (id, fromStatuses, newStatus) {
-            if (!db || !currentSessionCode) return Promise.reject(new Error('Нет активной сессии.'));
-            const ref = db.collection('sessions').doc(currentSessionCode);
-            return db.runTransaction(tx => tx.get(ref).then(doc => {
-                const t = ((doc.data() || {}).trades || {})[id];
-                if (!t) throw new Error('Это предложение уже недоступно.');
-                if (fromStatuses.indexOf(t.status) < 0) throw new Error('Предложение уже закрыто (' + t.status + ').');
-                tx.update(ref, { ['trades.' + id + '.status']: newStatus });
-                return t;
-            }));
+            return sessionPayment(0, (party, draft, sheet, uid) => {
+                const t = party.trades?.[id];
+                if (!t || !fromStatuses.includes(t.status)) throw new Error('Предложение уже закрыто.');
+                if (uid !== (newStatus === 'cancelled' ? t.from : t.to)) throw new Error('Предложение недоступно.');
+                const patch = { ['trades.' + id + '.status']: newStatus };
+                if (newStatus === 'accepted') {
+                    if (Number(sheet.gold) < t.want.gold) throw new Error('Не хватает золота.');
+                    draft.cost = t.want.gold - t.give.gold;
+                    for (const it of t.give.items || []) draft.add(it, it.count);
+                    patch['trades.' + id + '.toApplied'] = true;
+                }
+                return patch;
+            }, true);
         },
-        flagTrade: function (id, field) {
-            if (!db || !currentSessionCode) return Promise.resolve();
-            return db.collection('sessions').doc(currentSessionCode).update({ ['trades.' + id + '.' + field]: true });
+        // Отправитель может быть вне сети. До зачисления или возврата залог
+        // остаётся в предложении. Старые принятые предложения также дочитываем.
+        settleTrade: function (id) {
+            return sessionPayment(0, (party, draft, sheet, uid) => {
+                const t = party.trades?.[id];
+                if (!t || t.status === 'pending') return;
+                const from = uid === t.from;
+                if (!from && (uid !== t.to || t.status !== 'accepted')) return;
+                const field = from ? 'fromApplied' : 'toApplied';
+                if (t[field]) return;
+                if (!sheet.tradesDone?.[id + (from ? ':from' : ':to')]) {
+                    if (from && t.status === 'accepted') draft.cost = -t.want.gold;
+                    else {
+                        draft.cost = (from ? 0 : t.want.gold) - t.give.gold;
+                        for (const it of t.give.items || []) draft.add(it, it.count);
+                    }
+                }
+                return { ['trades.' + id + '.' + field]: true };
+            }, true);
         },
         deleteTrade: function (id) {
             if (!db || !currentSessionCode) return Promise.resolve();
