@@ -144,6 +144,37 @@ async function scenario(browser) {
   assert.equal(await second.inputValue('#char-gold'), '83');
   assert.equal(Object.values((await read(session)).estates)[0].stock.plank, 60);
   console.log('OK 480 gold granted and spent, 60 planks after reload');
+  // Остановить отправку уже собранного листа до чтения в транзакции.
+  // В это время мастер добавляет ещё две единицы в ту же стопку.
+  await second.evaluate(() => {
+    const db = firebase.firestore(), run = db.runTransaction;
+    db.runTransaction = async function (...args) {
+      db.runTransaction = run;
+      await new Promise(resolve => { window.sendSheet = resolve; });
+      return run.apply(db, args);
+    };
+    addToInventory('Лаванда', 'Лаванда', 3, 0.1, 'Ингредиенты для алхимии');
+    stForceSave();
+  });
+  await second.waitForFunction(() => typeof window.sendSheet === 'function');
+  await gm.evaluate(async path => {
+    const db = firebase.firestore(), ref = db.doc(path);
+    await db.runTransaction(async tx => {
+      const inventory = (await tx.get(ref)).data().inventory || [];
+      inventory.push({ itemId: 'Лаванда', name: 'Лаванда', count: 2, weight: 0.1, category: 'Ингредиенты для алхимии' });
+      tx.update(ref, { inventory });
+    });
+  }, secondPath);
+  const checkStack = n => second.waitForFunction(n => playerInventory.some(i => i.itemId === 'Лаванда' && i.count === n), n);
+  await checkStack(2);
+  await second.evaluate(() => window.sendSheet());
+  await checkStack(5);
+  await second.waitForFunction(() => document.querySelector('#st-save-badge.st-save-saved'));
+  assert.deepEqual((await read(secondPath)).inventory.filter(i => i.itemId === 'Лаванда').map(i => i.count), [5]);
+  await second.reload();
+  await ready(second);
+  await checkStack(5);
+  console.log('OK inventory 3 + 2, one stack after reload');
   assert.deepEqual(errors, []);
   console.log('OK reconnect, fresh device, vitals, inventory, gold, stash, map, initiative and combat log');
 }

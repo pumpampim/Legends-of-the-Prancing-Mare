@@ -257,6 +257,7 @@ select {
 
 /* ---------- СТАТ-БЛОКИ ---------- */
 
+.hero-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .stat-block {
     display: flex;
     align-items: center;
@@ -2382,12 +2383,12 @@ body.st-game-ui.st-tab3 .st-dock-tofight { display: none; }
 .st-gm-topbar, .st-gm-toc { display: none; }
 body.st-gm-mobile { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 body.st-gm-mobile.gm-in-session .st-gm-topbar { display: flex; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 901; padding: 6px 10px;
-    background: rgba(12,10,7,.96); border-bottom: 1px solid var(--border-color); margin: 0 -8px; }
+    background: rgba(12,10,7,.96); border-bottom: 1px solid var(--border-color); margin: 0 0; }
 body.st-gm-mobile .st-gm-topbar .session-code-badge { font-size: 18px; letter-spacing: 3px; padding: 2px 8px; }
 body.st-gm-mobile .st-gm-topbar .st-gm-code-l { opacity: .7; font-size: 13px; }
 body.st-gm-mobile .st-gm-topbar button { width: auto; margin: 0 0 0 auto; min-height: 36px; padding: 4px 12px; font-size: 14px; }
 body.st-gm-mobile.gm-in-session .st-gm-toc { display: flex; gap: 6px; overflow-x: auto; position: sticky; top: 49px; z-index: 900; padding: 6px 2px;
-    background: rgba(12,10,7,.92); margin: 0 -8px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    background: rgba(12,10,7,.92); margin: 0 0; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 body.st-gm-mobile .st-gm-toc::-webkit-scrollbar { display: none; }
 .st-gm-toc-chip { flex: 0 0 auto; width: auto; margin: 0; min-height: 34px; padding: 4px 12px; font-size: 13px; border-radius: 16px;
     background: #1d1912; border: 1px solid var(--border-color); color: var(--text-bright, #f2e8cf); white-space: nowrap; }
@@ -2537,3 +2538,18 @@ body.st-newview .st-tb .st-tb-ico { width: 30px; height: 30px; }
 body.st-newview.st-game-ui.st-creating.st-tab1 .st-wiz-nav { left: 50%; right: auto; width: min(1000px, calc(100% - 16px)); transform: translateX(-50%); }
 .st-newview-btn { background: linear-gradient(180deg, #2b2418, #1a160f); border: 1px solid var(--border-bright, #8a6f3f); color: var(--text-bright, #f2e8cf); border-radius: 8px; cursor: pointer; text-transform: none; letter-spacing: .3px; clip-path: none; }
 body.st-newview .st-newview-btn-top { position: fixed; top: 8px; right: 12px; z-index: 8700; margin: 0; }
+
+@media (max-width: 900px) {
+    body.st-game-ui :is(#sell-charm-active, #in-town-check),
+    body.st-gm-mobile input[data-ck] { width: 24px; height: 24px; flex: 0 0 24px; }
+    body.st-game-ui #tab12 label:has(input[type=checkbox]),
+    body.st-gm-mobile label:has(input[data-ck]) { min-height: 44px; display: flex; align-items: center; }
+    body.st-game-ui .st-bag-chip, body.st-gm-mobile .st-gm-toc-chip { min-height: 40px; }
+    body.st-gm-mobile #gm-dashboard .dash-btn[data-gm-tab] { white-space: normal; overflow-wrap: anywhere; line-height: 1.1; }
+}
+
+@media (max-width: 900px) {
+    .hero-stat-grid {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+    }
+}

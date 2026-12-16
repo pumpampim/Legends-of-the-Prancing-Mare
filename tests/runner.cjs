@@ -13,9 +13,9 @@ function harness(t) {
   return {
     add(name, source) { writeFileSync(join(dir, name), source); },
     read(name) { return readFileSync(join(dir, name), 'utf8'); },
-    run(shard = 1, total = 1) {
-      const result = spawnSync(process.execPath, ['run.js'], {
-        cwd: dir, encoding: 'utf8', env: { ...process.env, SHARD: shard, SHARDS: total, PAR: '1' }
+    run(shard = 1, total = 1, args = [], env = {}) {
+      const result = spawnSync(process.execPath, ['run.js', ...args], {
+        cwd: dir, encoding: 'utf8', env: { ...process.env, SHARD: shard, SHARDS: total, PAR: '1', ...env }
       });
       if (result.error) throw result.error;
       return result;
@@ -67,4 +67,25 @@ test('Конфликт транзакций ограничен пятью поп
   await assert.rejects(db.runTransaction(() => { calls++; throw Error('write failed'); }), /write failed/);
   assert.equal(calls, 1);
   assert.equal(commits, 5);
+});
+
+test('Длительный сценарий получает отдельный лимит, TIMEOUT сохраняет приоритет', t => {
+  const h = harness(t);
+  h.add('t1.js', "console.log('OK');");
+  h.add('t52-fuzz.js', "console.log('OK');");
+  // Наблюдаем реальный таймер родительского процесса без ожидания таймаута.
+  h.add('observe.cjs', `
+    if (process.argv[1].endsWith('run.js')) {
+      const timer = global.setTimeout;
+      global.setTimeout = (fn, ms, ...args) => {
+        console.log('timer', ms);
+        return timer(fn, ms, ...args);
+      };
+    }
+  `);
+  for (const [TIMEOUT, expected] of [['', [240000, 1200000]], ['9', [9000, 9000]]]) {
+    const result = h.run(1, 1, ['--slow'], { NODE_OPTIONS: '--require ./observe.cjs', TIMEOUT });
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(Array.from(result.stdout.matchAll(/^timer (\d+)$/gm), m => Number(m[1])), expected);
+  }
 });

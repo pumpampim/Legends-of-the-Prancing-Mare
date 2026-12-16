@@ -10,7 +10,7 @@ const slow = args.includes('--slow');
 const filter = args.find(a => !a.startsWith('--'));
 const all = fs.readdirSync(__dirname).filter(f => /^t\d.*\.js$/.test(f))
   .filter(f => !filter || f.includes(filter)).filter(f => slow || !SLOW.has(f)).sort();
-const PAR = +(process.env.PAR || 3), TIMEOUT = +(process.env.TIMEOUT || 240) * 1000;
+const PAR = +(process.env.PAR || 3);
 const shard = Number(process.env.SHARD || 1), total = Number(process.env.SHARDS || 1);
 if (![PAR, shard, total].every(n => Number.isSafeInteger(n) && n > 0) || shard > total) throw Error('Invalid parallelism or shard');
 const files = all.filter((_, i) => i % total === shard - 1);
@@ -18,11 +18,13 @@ if (!files.length) throw Error('No matching scenarios');
 const outDir = path.join(__dirname, 'out'); fs.mkdirSync(outDir, { recursive: true }); // сюда же пишут скриншоты сценариев
 let next = 0; const results = [];
 function runOne(f) {
+  // Только 1866 пауз мастера в t52 занимают 280 с, затем идёт лист игрока.
+  const seconds = Number(process.env.TIMEOUT || (SLOW.has(f) ? 1200 : 240));
   const log = path.join(outDir, f + '.log');
   return new Promise(res => {
     const p = spawn(process.execPath, [path.join(__dirname, f)], { env: { ...process.env, PORT: '0' } });
     let out = ''; p.stdout.on('data', d => out += d); p.stderr.on('data', d => out += d);
-    const t = setTimeout(() => { p.kill('SIGKILL'); out += '\nFAIL timeout'; }, TIMEOUT);
+    const t = setTimeout(() => { p.kill('SIGKILL'); out += '\nFAIL timeout ' + seconds + 's'; }, seconds * 1000);
     p.on('close', code => {
       clearTimeout(t); fs.writeFileSync(log, out);
       const failLine = out.split('\n').find(l => /^FAIL/.test(l));

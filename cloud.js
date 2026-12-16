@@ -54,6 +54,13 @@
     }
     function saveStampOf(d) { return (d && d.saveBy) ? (parseInt(d.saveSeq) || 0) + ':' + d.saveBy : null; }
 
+    let inventoryBase = null;
+    // Отдельная копия до обогащения предметов и локальных изменений счётчиков.
+    function inventoryOf(sheet) {
+        return sheet && Array.isArray(sheet.inventory)
+            ? { stamp: saveStampOf(sheet), items: stripUndefinedForCloud(sheet.inventory) } : null;
+    }
+
     // Подтверждённое золото и изменение, уже учтённое в форме до отправки.
     // Мастер меняет баланс без смены saveSeq. Его прибавку/списание учитываем
     // ровно один раз независимо от порядка снимка и ответа транзакции.
@@ -251,6 +258,7 @@
                 el('session-join-block').style.display = 'block';
                 el('session-code-input').placeholder = 'Например 012345';
             }
+            inventoryBase = null;
             goldBase = goldWrite = null;
             currentUser = user;
             cloudDataReady = false;
@@ -287,6 +295,7 @@
         unsubSelfGmFields = db.collection('characters').doc(uid).onSnapshot(doc => {
             if (!doc.exists) { awaitingOwnDoc = false; return; }
             const data = doc.data();
+            inventoryBase = inventoryOf(data);
             const resumed = awaitingOwnDoc;
             awaitingOwnDoc = false;
             if (cloudDataReady) checkStaleSheet(data, resumed);
@@ -346,6 +355,7 @@
     }
     // Взять лист из облака вместо своего (его изменили на другом устройстве) — без записи обратно в облако.
     function takeCloudSheet(data, lostEdits, merged, base) {
+        inventoryBase = inventoryOf(data);
         goldBase = goldOf(data);
         lastSaveHash = data.saveHash || null;
         console.warn('Лист персонажа изменён на другом устройстве — подтягиваем свежую версию.');
@@ -376,6 +386,31 @@
         if (Array.isArray(v)) return '[' + v.map(stableJson).join(',') + ']';
         return '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + stableJson(v[k])).join(',') + '}';
     }
+    // Для разных стопок сохраняем обе правки. При одновременном изменении
+    // количества одной стопки прибавляем разницу к новому остатку в облаке.
+    function mergeInventory(before, local, remote) {
+        const index = items => new Map(items.map(item => [item.itemId, item]));
+        const base = index(before), mine = index(local), cloud = index(remote);
+        // Старые листы с повторными идентификаторами нельзя сворачивать в Map.
+        if ([before, local, remote].some(items => items.some(i => !i.itemId)) ||
+            base.size !== before.length || mine.size !== local.length || cloud.size !== remote.length) {
+            return stableJson(before) === stableJson(local) ? remote : local;
+        }
+        const result = [];
+        for (const id of new Set([...mine.keys(), ...cloud.keys()])) {
+            const a = base.get(id), b = mine.get(id), c = cloud.get(id);
+            if (stableJson(a) === stableJson(c)) {
+                if (b) result.push(b);
+            } else if (stableJson(a) === stableJson(b)) {
+                if (c) result.push(c);
+            } else {
+                const count = Number(b?.count || 0) + Number(c?.count || 0) - Number(a?.count || 0);
+                if (count > 0) result.push({ ...(b || c), count });
+            }
+        }
+        return result;
+    }
+
     function mergeSheets(base, mine, cloud) {
         const patch = {}, lost = []; let changed = false;
         if (!base) return { patch, lost: ['весь лист'], changed: false }; // не знаем, на чём построен наш лист — верим облаку
@@ -416,6 +451,7 @@
         db.collection('characters').doc(uid).get().then(doc => {
             if (doc.exists) { lastSaveStamp = syncedStamp = saveStampOf(doc.data()); syncedData = doc.data(); lastSaveSeq = parseInt(doc.data().saveSeq) || 0; lastSaveHash = doc.data().saveHash || null; }
             if (doc.exists && window.applyCharacterData) {
+                inventoryBase = inventoryOf(doc.data());
                 goldBase = goldOf(doc.data());
                 window.applyCharacterData(doc.data());
                 if (window.updateAll) window.updateAll();
@@ -489,6 +525,7 @@
         // игрока чуть позже) стирал только что залутанное золото/предметы.
         saveCharacter: function (data, immediate) {
             const damageAtEdit = seenDamage;
+            const inventoryAtEdit = inventoryBase;
             const goldAtEdit = goldBase;
             if (!currentUser || !db || !cloudDataReady || sheetIsStale) return;
             const doSave = () => {
@@ -526,6 +563,18 @@
                             write.vitals[0] = Math.max(0, Number(data.vitals[0]) - delta);
                             write.saveHash = sheetHash(write);
                         }
+                        // Мастер меняет стопки без смены saveSeq. Сравниваем с состоянием
+                        // на момент правки, а не с подпиской, которая уже могла получить выдачу.
+                        if (inventoryAtEdit && inventoryAtEdit.stamp === base && saveStampOf(cur) === base &&
+                            Array.isArray(cur?.inventory) && Array.isArray(data.inventory)) {
+                            const before = inventoryAtEdit.items;
+                            const remote = cur.inventory;
+                            if (stableJson(before) !== stableJson(remote)) {
+                                const inventory = mergeInventory(before, data.inventory, remote);
+                                write = Object.assign({}, write, { inventory });
+                                write.saveHash = sheetHash(write);
+                            }
+                        }
                         const balance = goldOf(cur);
                         if (start && balance && balance.stamp === base && balance.amount !== start.amount) {
                             write = Object.assign({}, write, { gold: Math.max(0, data.gold + balance.amount - start.amount) });
@@ -549,6 +598,7 @@
                     if (!saveQueued && !pendingSave) stSaveState('saved');
                     if (r.wrote && !r.merged) {
                         // Ответ может опередить подписку. Повторный снимок даст нулевую разницу.
+                        if (inventoryBase?.stamp === base || !inventoryBase) inventoryBase = inventoryOf(r.wrote);
                         if (goldWrite && goldWrite.stamp === myStamp) receiveGold(r.wrote);
                         if (syncedStamp === base) { syncedStamp = myStamp; syncedData = r.wrote; }
                         if (!saveQueued) syncSessionVitals(r.wrote);

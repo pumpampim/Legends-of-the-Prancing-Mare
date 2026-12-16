@@ -117,7 +117,7 @@ async function launch() { await serve(+(process.env.PORT || 8765)); browser = aw
 
 // host: use 'localhost' or '127.0.0.1' etc. to separate localStorage; each call = new context.
 async function openPage(file, user, opts = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+  const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1400, height: 900 }, hasTouch: !!opts.touch, isMobile: !!opts.touch });
   await ctx.exposeBinding('__fsCall', async ({ page }, op, a) => handle(page, op, a));
   await ctx.addInitScript(`window.__FAKE_USER = ${JSON.stringify(user)};`);
   await ctx.route(/^https?:\/\/(?!localhost)/, r => r.fulfill({ status: 204, body: '' }));

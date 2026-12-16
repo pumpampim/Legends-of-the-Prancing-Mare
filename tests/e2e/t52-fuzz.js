@@ -19,9 +19,9 @@ const SKIP = /close|reset|delete|leave|logout|signOut|end|remove|clear|wipe|drop
       const before = H.issues.length;
       try {
         await pg.evaluate((i) => { const e = document.querySelector('[data-fz="' + i + '"]'); if (!e) return; try { (new Function('event', e.getAttribute('onclick'))).call(e, { target: e, currentTarget: e, stopPropagation() {}, preventDefault() {} }); } catch (er) { console.error('THROW ' + er.message + ' @ ' + (er.stack || '').split('\n')[1]); } }, i);
-      } catch (e) { console.log('EVALFAIL', c, e.message.slice(0, 100)); }
+      } catch (e) { console.log('FAIL EVALFAIL', c, e.message.slice(0, 100)); }
       await wait(150);
-      if (H.issues.length > before) H.issues.slice(before).forEach(x => console.log('!!', tag, c, '=>', x.text.slice(0, 260).replace(/\n/g, ' ')));
+      if (H.issues.length > before) H.issues.slice(before).forEach(x => console.log('FAIL !!', tag, c, '=>', x.text.slice(0, 260).replace(/\n/g, ' ')));
     }
   }
   await H.close();
