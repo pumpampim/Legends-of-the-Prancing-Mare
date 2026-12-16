@@ -53,7 +53,9 @@
         if (aEl) {
             const q = alchNorm((document.getElementById('alch-recipe-search') || {}).value);
             const mode = (document.getElementById('alch-recipe-group') || {}).value || 'effect';
-            const keys = Object.keys(knownBrewRecipes).sort().filter(k => {
+            const keys = Object.keys(knownBrewRecipes).sort((a, b) =>
+                Number(!!knownBrewRecipes[b].favorite) - Number(!!knownBrewRecipes[a].favorite) || a.localeCompare(b, 'ru')
+            ).filter(k => {
                 if (!q) return true;
                 const r = knownBrewRecipes[k];
                 return alchNorm(r.itemName).indexOf(q) !== -1 || r.ingredients.some(n => alchNorm(n).indexOf(q) !== -1) || (r.effects || []).some(e => alchNorm(e).indexOf(q) !== -1);
@@ -65,6 +67,7 @@
                 return `<div class="party-row" style="display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; padding:4px 8px;">
                     <span style="flex:0 1 240px; min-width:0;"><strong>${skipEffect ? escHtml(kind) : escHtml(r.itemName)}</strong>${skipEffect && others.length ? `<br><span style="font-size:12px; opacity:.7;">также: ${others.map(escHtml).join(', ')}</span>` : ''}</span>
                     <span style="flex:1 1 200px; min-width:0; font-size:13px; opacity:.85;">${r.ingredients.map(escHtml).join(' + ')}</span>
+                    <button type="button" style="width:auto; margin:0;" aria-label="Избранное: ${escHtml(r.itemName)}" aria-pressed="${!!r.favorite}" onclick="toggleBrewFavorite('${jsq(k)}')">${r.favorite ? '★' : '☆'}</button>
                     <button style="width:auto; padding:3px 12px; margin:0;" onclick="loadBrewRecipe('${jsq(k)}')">Загрузить</button>
                 </div>`;
             };
@@ -105,6 +108,14 @@
         renderKitchenPot();
         const res = document.getElementById('kitchen-result');
         if (res) res.innerHTML = lacking.length ? `<span style="color:#e67e22;">Рецепт «${escHtml(name)}» загружен не полностью — не хватает: ${lacking.map(escHtml).join(', ')}.</span>` : `<span style="color:#2ecc71;">Рецепт «${escHtml(name)}» загружен в котёл.</span>`;
+    };
+
+    window.toggleBrewFavorite = function (key) {
+        const recipe = knownBrewRecipes[key];
+        if (!recipe) return;
+        recipe.favorite = !recipe.favorite;
+        renderKnownRecipes();
+        saveLocalStorage(true);
     };
 
     // Выбирает три ингредиента рецепта в списках варки (если они есть в инвентаре).

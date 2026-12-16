@@ -274,6 +274,7 @@
             resultEl.innerHTML = `<div style="opacity:.8;">Съел «${escHtml(name)}». Все свойства этого ингредиента уже были известны.</div>${effectNote}`;
         }
         renderAlchEatSelect();
+        renderAlchIngredientSelects();
         renderKnownIngredients();
         updateAll();
         saveLocalStorage();
@@ -316,18 +317,19 @@
         return (el && el.value === 'poison') ? 'poison' : 'potion';
     }
 
-    function computeBrewEffects(modeOverride) {
-        const name1 = document.getElementById('alch-ing-0').value;
-        const name2 = document.getElementById('alch-ing-1').value;
-        const name3 = document.getElementById('alch-ing-2').value;
-        // Каждый ингредиент в вареве — только один раз, без повторов.
-        const picked = [name1, name2, name3].filter(Boolean);
-        const hasDuplicate = new Set(picked).size !== picked.length;
-        if (!name1 || !name2 || hasDuplicate) return { effects: [], name1, name2, name3, mode: modeOverride || getBrewMode() };
-        const names = getSharedAlchemyEffects(name1, name2, name3);
+    function brewSelection() {
+        const [first, second, third] = [0, 1, 2].map(i => document.getElementById('alch-ing-' + i).value);
+        const picked = [first, second, third].filter(Boolean);
+        if (!first || !second) return { error: 'Выбери минимум 2 ингредиента.' };
+        if (new Set(picked).size !== picked.length) return { error: 'Один и тот же ингредиент выбран дважды — выбери разные.' };
+        if (picked.some(n => countInInventory(n) <= 0)) return { error: 'Каких-то из выбранных ингредиентов уже не хватает в инвентаре.' };
+        return { picked, key: picked.slice().sort().join('|') };
+    }
+
+    function computeBrewEffects(names) {
         // Зелье или яд — решает игрок (если среди свойств есть и хорошие, и плохие); только хорошие → зелье, только плохие → яд.
         const pols = names.map(n => (window.alchemyBaseEffects[n] || {}).polarity);
-        let mode = modeOverride || getBrewMode();
+        let mode = getBrewMode();
         if (pols.length && pols.every(p => p === 'positive')) mode = 'potion';
         else if (pols.length && pols.every(p => p === 'negative')) mode = 'poison';
         const ctx = alchemyCtx(mode);
@@ -336,21 +338,31 @@
             if (e && e.magnitude !== null && gb('potionPower')) e.magnitude = Math.round(e.magnitude * (1 + gb('potionPower') / 100));
             return e;
         }).filter(Boolean);
-        return { effects, name1, name2, name3, mode, mixed: pols.includes('positive') && pols.includes('negative') };
+        return { effects, mode, mixed: pols.includes('positive') && pols.includes('negative') };
     }
 
-    window.updateBrewPreview = function () {
+    // Ключ не хранит порядок. В базе рецепта взаимозаменяемы только первые два слота.
+    function matchesBrewLayout(recipe, picked) {
+        const saved = recipe && recipe.ingredients;
+        return Array.isArray(saved) && saved.length === picked.length && saved[2] === picked[2] &&
+            ((saved[0] === picked[0] && saved[1] === picked[1]) ||
+             (saved[0] === picked[1] && saved[1] === picked[0]));
+    }
+
+    window.updateBrewPreview = function (selectionChanged) {
         renderAlchGearInfo();
         const previewEl = document.getElementById('alch-brew-preview');
         const modeEl = document.getElementById('alch-brew-mode');
-        const name1 = document.getElementById('alch-ing-0').value;
-        const name2 = document.getElementById('alch-ing-1').value;
-        const name3 = document.getElementById('alch-ing-2').value;
-        const picked = [name1, name2, name3].filter(Boolean);
-        if (!name1 || !name2) { previewEl.innerHTML = '<span style="opacity:.7;">Выбери минимум 2 ингредиента.</span>'; return; }
-        if (new Set(picked).size !== picked.length) { previewEl.innerHTML = '<span style="color:#e74c3c;">⚠ Один и тот же ингредиент выбран дважды — так нельзя, выбери разные.</span>'; return; }
-        const { effects, mode, mixed } = computeBrewEffects();
-        if (!effects.length) { previewEl.innerHTML = '<span style="color:#e74c3c;">⚠ У первых двух ингредиентов нет общих свойств — варево не получится.</span>' + brewThirdHint(name1, name2, name3, effects); return; }
+        if (selectionChanged) document.getElementById('alch-brew-result').textContent = '';
+        if (modeEl) modeEl.disabled = false;
+        const { picked, key, error } = brewSelection();
+        if (error) { previewEl.textContent = error; return; }
+        const recipe = knownBrewRecipes[key];
+        if (!matchesBrewLayout(recipe, picked) || !Array.isArray(recipe.effects) || !recipe.effects.length) {
+            previewEl.textContent = 'Результат станет известен после варки';
+            return;
+        }
+        const { effects, mode, mixed } = computeBrewEffects(recipe.effects);
         if (modeEl) {
             modeEl.value = mode;
             modeEl.disabled = !mixed; // выбор есть, только когда в вареве и хорошие, и плохие свойства
@@ -359,30 +371,8 @@
         previewEl.innerHTML = head + effects.map(e => {
             const bad = e.polarity === 'negative';
             return `<div>${bad ? '☠' : '🧪'} <strong>${escHtml(e.name)}</strong>: ${escHtml(window.describeAlchemyEffect(e).slice(e.name.length + 2) || '—')} <span style="opacity:.6;">(${formatNumber(e.price)} септ.)</span></div>`;
-        }).join('') + brewThirdHint(name1, name2, name3, effects);
+        }).join('');
     };
-
-    // Подсказка про третий ингредиент: что он добавил в варево — или почему не добавил ничего (и как поменять порядок).
-    function brewThirdHint(name1, name2, name3, effects) {
-        if (!name1 || !name2) return '';
-        const sh = window.getSharedAlchemyEffectsFor;
-        if (typeof sh !== 'function') return '';
-        const note = (txt, color) => `<div style="margin-top:6px; font-size:13px; color:${color || 'inherit'}; opacity:${color ? 1 : .85};">${txt}</div>`;
-        const pairOnly = sh(name1, name2, null);
-        if (!pairOnly.length) {
-            // у первых двух нет общего — смотрим, не совпадает ли третий с одним из них (тогда достаточно поменять порядок)
-            if (!name3) return '';
-            const alt = [[name1, name3, name2], [name2, name3, name1]].map(([x, y, z]) => ({ x, y, z, s: sh(x, y, null) })).filter(o => o.s.length)[0];
-            return alt
-                ? note(`💡 У «${escHtml(alt.x)}» и «${escHtml(alt.y)}» есть общее свойство («${escHtml(alt.s.join('», «'))}»). Правило: общее свойство должно быть у <strong>первых двух</strong> ингредиентов — поставь их первым и вторым, а «${escHtml(alt.z)}» третьим.`, '#e67e22')
-                : note('Третий ингредиент тоже ни с кем не совпал.');
-        }
-        if (!name3) return '';
-        const added = effects.map(e => e.name).filter(n => !pairOnly.includes(n));
-        return added.length
-            ? note(`➕ Третий ингредиент («${escHtml(name3)}») добавил свойства: ${added.map(escHtml).join(', ')}.`)
-            : note(`ℹ Третий ингредиент («${escHtml(name3)}») ничего не добавил: ни одно его свойство не совпало со свойствами первых двух. Он не усиливает варево — лишь добавляет совпавшие свойства.`, '#e67e22');
-    }
 
     function renderAlchGearInfo() {
         const el = document.getElementById('alch-gear-info');
@@ -393,22 +383,25 @@
 
     window.brewPotion = function () {
         const resultEl = document.getElementById('alch-brew-result');
-        const { effects, name1, name2, name3, mode, mixed } = computeBrewEffects();
-        if (!name1 || !name2) { resultEl.innerHTML = '<span style="color:#e74c3c;">Выбери минимум 2 ингредиента.</span>'; return; }
-        const picked = [name1, name2, name3].filter(Boolean);
-        if (new Set(picked).size !== picked.length) { resultEl.innerHTML = '<span style="color:#e74c3c;">Один и тот же ингредиент выбран дважды — выбери разные.</span>'; return; }
-        const names = picked;
-        if (names.some(n => countInInventory(n) <= 0)) {
-            resultEl.innerHTML = '<span style="color:#e74c3c;">Каких-то из выбранных ингредиентов уже не хватает в инвентаре.</span>';
+        const { picked, key, error } = brewSelection();
+        if (error) { resultEl.textContent = error; return; }
+        const { effects, mode, mixed } = computeBrewEffects(getSharedAlchemyEffects(...picked));
+        // При ручной варке сохраняем расход сразу. В ночной очереди сохраняем
+        // как раньше, после обработки всех записей и очистки очереди.
+        const saveImmediately = !window._suppressHabits;
+        picked.forEach(n => removeFromInventoryByName(n, 1));
+        if (!effects.length) {
+            resultEl.innerHTML = '<div style="color:#e74c3c; font-weight:bold;">Варево провалилось — у первых двух ингредиентов не нашлось общих свойств. Ингредиенты потрачены впустую.</div>';
+            renderInventoryList();
+            renderAlchIngredientSelects();
+            renderAlchEatSelect();
+            saveLocalStorage(saveImmediately);
             return;
         }
 
-        // Ингредиенты расходуются в любом случае — попытка есть попытка
-        names.forEach(n => removeFromInventoryByName(n, 1));
-
         // Новые совпавшие свойства становятся известны сразу
         const effectNames = effects.map(e => e.name);
-        names.forEach(n => {
+        picked.forEach(n => {
             const data = window.alchemyIngredients[n];
             if (!data) return;
             if (!knownIngredientProps[n]) knownIngredientProps[n] = [false, false, false, false];
@@ -417,13 +410,6 @@
             });
         });
         renderKnownIngredients();
-
-        if (!effects.length) {
-            resultEl.innerHTML = '<div style="color:#e74c3c; font-weight:bold;">Варево провалилось — у первых двух ингредиентов не нашлось общих свойств. Ингредиенты потрачены впустую.</div>';
-            renderAlchIngredientSelects();
-            saveLocalStorage();
-            return;
-        }
 
         const totalPrice = effects.reduce((s, e) => s + e.price, 0);
         const desc = effects.map(e => window.describeAlchemyEffect(e)).join('; ');
@@ -453,9 +439,15 @@
         })();
         if (typeof logSkillSuccessByName === 'function') logSkillSuccessByName('Алхимия');
         // Запоминаем удачное сочетание (ключ — ингредиенты по алфавиту, чтобы порядок выбора не плодил дубли).
-        knownBrewRecipes[picked.slice().sort().join('|')] = { ingredients: picked.slice(), effects: effects.map(e => e.name), itemName };
+        const recipe = { ...knownBrewRecipes[key], ingredients: picked, effects: effectNames, itemName };
+        knownBrewRecipes[key] = recipe;
+        if (trackHabit('brewRecipe', key) === 5 && !recipe.favorite) {
+            if (confirm('Часто варишь это зелье. Добавить в избранное?')) {
+                recipe.favorite = true;
+                alchToast('★ Рецепт в избранном');
+            } else habitDecline('brewRecipe', key);
+        }
         renderKnownRecipes();
-        { const hk = picked.slice().sort().join('|'); if (trackHabit('brewRecipe', hk) === 5) { if (confirm('Часто варишь это зелье. Добавить в избранное?')) { knownBrewRecipes[hk].favorite = true; alchToast('★ Рецепт в избранном'); } else habitDecline('brewRecipe', hk); } }
 
         let html = `<div style="color:#2ecc71; font-weight:bold;">✅ Получилось: «${escHtml(itemName)}» (${formatNumber(totalPrice)} септ.)</div>`;
         html += `<div style="opacity:.85; margin-top:4px;">${escHtml(desc)}</div>`;
@@ -463,7 +455,7 @@
         resultEl.innerHTML = html;
 
         renderAlchIngredientSelects();
-        saveLocalStorage();
+        saveLocalStorage(saveImmediately);
     };
 
     function renderKnownIngredients() {
