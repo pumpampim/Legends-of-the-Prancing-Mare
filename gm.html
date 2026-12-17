@@ -1249,6 +1249,18 @@
 
         <!-- ===== ВЫДАЧА КВЕСТОВ ===== -->
         <div class="panel" data-gm-tab="rewards">
+            <h2>Обучить кулинарному рецепту</h2>
+            <label for="cook-teach-player">Герой</label>
+            <select id="cook-teach-player"><option value="">Выберите героя</option></select>
+            <label for="cook-teach-search">Найти блюдо или ингредиент</label>
+            <input id="cook-teach-search" type="search" oninput="gmFindCookingRecipes()">
+            <label for="cook-teach-recipe">Рецепт</label>
+            <select id="cook-teach-recipe"><option value="">Введите название или ингредиент</option></select>
+            <button type="button" id="cook-teach-submit" onclick="gmTeachCookingRecipe()">Обучить рецепту</button>
+            <div id="cook-teach-result" role="status"></div>
+        </div>
+
+        <div class="panel" data-gm-tab="rewards">
             <h2>📜 Выдать квест</h2>
 
             <div style="background:var(--input-bg); border:1px solid var(--border-color); border-radius:4px; padding:8px; margin-bottom:10px;">
@@ -1548,7 +1560,7 @@
 <script src="rest-effects.js?v=0ef6aeca"></script>
 <script src="game-clock.js?v=1f7558aa"></script>
 <script src="gm-bestiary.js?v=2728c2d6"></script>
-<script src="gm.js?v=260b479d"></script>
+<script src="gm.js?v=35b655b8"></script>
 <script src="js/17-icons.js?v=154e0c04"></script>
 <script src="js/gm-mobile.js?v=96805317"></script>
 <script src="gm-grid.js?v=648511df"></script>

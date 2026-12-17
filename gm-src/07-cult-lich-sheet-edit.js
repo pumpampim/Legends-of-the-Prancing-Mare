@@ -809,9 +809,63 @@
     if (typeof initEnemyGearPanels === 'function') initEnemyGearPanels();
     if (typeof window.renderCalcEnchEffects === 'function') window.renderCalcEnchEffects();
 
+    function populateCookingTargets() {
+        const select = el('cook-teach-player');
+        const prev = select.value;
+        const uids = Object.keys(lastData.participants || {}).filter(uid => !Object.hasOwn(lastData.kicked || {}, uid));
+        select.replaceChildren(new Option('Выберите героя', ''), ...uids.map(uid =>
+            new Option(lastData.participants[uid].name || uid, uid)));
+        if (uids.includes(prev)) select.value = prev;
+    }
+
+    window.gmFindCookingRecipes = function () {
+        const normalize = value => value.toLowerCase().replace(/ё/g, 'е').trim();
+        const query = normalize(el('cook-teach-search').value);
+        const recipes = query ? (window.recipes || []).filter(r =>
+            [r.name, ...r.ingredients.map(i => i.name)].some(value => normalize(value).includes(query))) : [];
+        el('cook-teach-recipe').replaceChildren(
+            new Option(recipes.length ? 'Выберите рецепт' : query ? 'Совпадений нет' : 'Введите название или ингредиент', ''),
+            ...recipes.map(r => new Option(r.name, r.name)));
+    };
+
+    window.gmTeachCookingRecipe = async function () {
+        const result = el('cook-teach-result');
+        const button = el('cook-teach-submit');
+        const uid = el('cook-teach-player').value;
+        const name = el('cook-teach-recipe').value;
+        const recipient = lastData?.participants?.[uid]?.name;
+        const code = currentCode;
+        if (!code || !uid || !lastData?.participants?.[uid]) { result.textContent = 'Выберите героя из отряда.'; return; }
+        if (!(window.recipes || []).some(r => r.name === name)) { result.textContent = 'Найдите и выберите рецепт.'; return; }
+        button.disabled = true;
+        result.textContent = 'Сохраняется для ' + (recipient || uid) + '…';
+        try {
+            const session = db.collection('sessions').doc(code);
+            const character = db.collection('characters').doc(uid);
+            const added = await db.runTransaction(async tx => {
+                const party = (await tx.get(session)).data();
+                const sheet = (await tx.get(character)).data();
+                if (party?.gmUid !== currentUser?.uid || !party?.participants?.[uid] ||
+                    Object.hasOwn(party.kicked || {}, uid) || sheet?.sessionCode !== code) {
+                    throw new Error('Герой больше не подключён к этой сессии.');
+                }
+                if (Array.isArray(sheet.taughtCookRecipes) && sheet.taughtCookRecipes.includes(name)) return false;
+                // Отдельное поле выдачи по образцу кузницы. Автосохранение листа его не пишет.
+                tx.update(character, { taughtCookRecipes: firebase.firestore.FieldValue.arrayUnion(name) });
+                return true;
+            });
+            result.textContent = (recipient || uid) + ' · «' + name + '» · ' + (added ? 'рецепт сохранён' : 'уже получен');
+        } catch (error) {
+            result.textContent = 'Рецепт не сохранён. ' + error.message;
+        } finally {
+            button.disabled = false;
+        }
+    };
+
     // ---------- Выдача квестов ----------
 
     function populateQuestTargetSelect() {
+        populateCookingTargets();
         const select = el('quest-target-player');
         if (!select) return;
         const uids = Object.keys(lastData.participants || {});
