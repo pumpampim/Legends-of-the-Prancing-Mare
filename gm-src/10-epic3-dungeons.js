@@ -160,6 +160,7 @@
         return items;
     }
     window.gmInboxItems = gmInboxItems;
+    window.gmJumpToPanel = gmJumpToPanel;
     function gmJumpToPanel(targetId) {
         const target = el(targetId); if (!target) return;
         const panel = target.closest('.panel[data-sec-id]'); if (!panel) return;

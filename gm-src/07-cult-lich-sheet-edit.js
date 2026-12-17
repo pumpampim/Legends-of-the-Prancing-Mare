@@ -307,9 +307,11 @@
     function gmSendCmd(cmd, logText) {
         if (!currentInvPlayerUid) { alert('Выбери игрока.'); return Promise.resolve(false); }
         const full = Object.assign({ id: 'gmc-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), ts: Date.now() }, cmd);
+        const recipient = (lastData.participants[currentInvPlayerUid] || {}).name || 'игрок';
         return db.collection('characters').doc(currentInvPlayerUid).update({ gmCmds: firebase.firestore.FieldValue.arrayUnion(full) })
             .then(() => {
-                const pname = ((lastData && lastData.participants) || {})[currentInvPlayerUid] ? lastData.participants[currentInvPlayerUid].name : 'игрок';
+                const pname = recipient;
+                gmReceipt((cmd.type === 'removeEffect' ? 'Снять эффект «' + cmd.name + '»' : 'Команда') + ' → ' + pname + ' · отправлено, применение на листе ещё не подтверждено.');
                 if (logText) gmPostLogEntryText('🎓 Мастер: ' + logText.replace('{p}', pname));
                 const m = el('inv-gm-edit-msg'); if (m) m.innerHTML = '<span style="color:#2ecc71;">✔ Отправлено — применится у игрока (сразу, если лист открыт, иначе при входе).</span>';
                 return true;

@@ -332,6 +332,7 @@
                     </div>
                 </div>
                 <input type="text" value="${escHtml(name)}" class="spell-name-custom" placeholder="Название заклинания..." style="width:100%; font-weight:bold; padding:2px; margin-bottom:4px; display:${isCustomName || !name ? 'block' : 'none'};" onchange="saveSpellsAndRefresh()">
+                <div class="spell-explain"></div>
                 <textarea class="spell-desc" rows="2" style="font-size:13px; margin-bottom:4px; padding:2px;" onchange="saveSpellsAndRefresh()">${desc}</textarea>
                 <select class="spell-target-select" style="width:100%; font-size:13px; margin-bottom:4px; padding:2px;" onfocus="populateSpellTargetSelect(this)">
                     <option value="self">Цель: на себя</option>

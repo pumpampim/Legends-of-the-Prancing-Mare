@@ -159,3 +159,65 @@
         try { gmDossierFill(); } catch (e) { console.error(e); }
     }
     window.gmRoundDossierRefresh = gmRoundDossierRefresh;
+
+    // Сводка читает только данные текущей сессии мастера. Никаких записей в журнал.
+    const deskExpanded = new Set();
+    function gmGuideFor(e) {
+        const name = String(e.name || '').replace(/\s*\(ур\..*$/, '');
+        const book = Object.hasOwn(window.gmBestiary || {},name) && window.gmBestiary[name];
+        if (!book) return '<small>Нет точного совпадения с Бестиарием. Проверьте свойства вручную.</small>';
+        const section = (label, lines) => '<strong>' + label + '</strong><p>' + lines.map(escapeHtml).join('<br>') + '</p>';
+        return '<details class="gm-guide" data-guide="'+escapeHtml(e.id)+'" '+(deskExpanded.has(e.id)?'open':'')+'>' +
+            '<summary>Как вести · '+escapeHtml(name)+'</summary>' +
+            '<p>По Бестиарию от 13.11.2026. Сверьте с текущей карточкой, особенно после генерации или правок.</p>' +
+            section('Сайт учитывает',book.site.length ? book.site : ['Нет отдельной отметки в книге.']) +
+            section('Мастер применяет',book.manual.length ? book.manual : ['Дополнительные решения по ситуации.']) +
+            section('Тактический совет',book.tips) + '</details>';
+    }
+    document.addEventListener('toggle', e => {
+        const id = e.target.dataset?.guide;
+        if (id && e.target.isConnected) {
+            if (e.target.open) deskExpanded.add(id); else deskExpanded.delete(id);
+        }
+    }, true);
+    function gmReceipt(text) {
+        const out = el('gm-last-command');
+        if (out) out.textContent = text;
+    }
+    function renderGmDesk() {
+        const d = lastData || {};
+        const desk = el('gm-now');
+        if (!desk) return;
+        const order = (d.turnOrder || []).map(x => x.name).filter(Boolean);
+        el('gm-now-turn').textContent = 'Ход ' + (Number(d.sessionTurnCounter)||0) + ' · ' +
+            (order.length ? 'Порядок по списку: '+order.join(' → ') : 'Задайте порядок ходов или объявите очередь устно.');
+        const gc = d.groupCheck;
+        const people = Object.entries(d.participants || {});
+        const waiting = gc ? people.filter(([id])=>!gc.results?.[id]).map(([,p])=>p.name) : [];
+        el('gm-now-check').textContent = !gc ? 'Назначить проверку' : waiting.length ?
+            gc.skill + ' · ждём ' + waiting.join(', ') : 'Проверка · посмотреть результаты';
+        const pending = gmInboxItems().filter(i=>i.count);
+        el('gm-now-pending').replaceChildren(...pending.map(i=>{
+            const b = document.createElement('button');
+            b.type = 'button'; b.textContent = i.label+' · '+i.count; b.onclick = i.action;
+            return b;
+        }));
+        const last = (d.combatLog || []).at(-1);
+        el('gm-now-log').textContent = last?.text ? 'Последняя запись · ' + last.text : 'Пока нет записей боя';
+        gmCurrentTarget();
+    }
+    function gmCurrentTarget() {
+        const sel = el('gm-attack-target-select');
+        const out = el('gm-now-target');
+        if (out) out.textContent = pendingGmAttack ? 'До подтверждения · '+pendingGmAttack.enemyName+' → '+pendingGmAttack.targetName :
+            sel?.value ? 'Цель атаки · '+sel.selectedOptions[0].textContent : 'Выберите цель в панели атаки';
+    }
+    window.gmDeskOpen = id => {
+        gmJumpToPanel(id);
+        const t = el(id);
+        if (!t) return;
+        if (t.tabIndex < 0) t.tabIndex = -1;
+        t.focus({preventScroll:true});
+        t.scrollIntoView({block:'center',behavior:'instant'});
+    };
+    document.addEventListener('change',e=>{ if (e.target.id==='gm-attack-target-select') gmCurrentTarget(); });

@@ -183,8 +183,10 @@
         return db.runTransaction(async tx => {
             const snap = await tx.get(ref);
             if (!snap.exists || snap.data().status === 'closed') throw Error('Сессия закрыта.');
-            tx.update(ref, change(snap.data()));
-        }).catch(e => alert('Ошибка часов: ' + e.message));
+            const patch = change(snap.data());
+            tx.update(ref, patch);
+            return Object.assign({},snap.data(),patch);
+        }).then(d => gmReceipt('Время партии сохранено · ' + GameClock.label(d))).catch(e => alert('Ошибка часов: ' + e.message));
     }
     window.gmStartClock = function () {
         const minute = el('clock-start').valueAsNumber / 60000;

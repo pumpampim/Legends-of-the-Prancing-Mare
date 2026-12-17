@@ -199,6 +199,7 @@
     window.applyPerks = function() {
         // 1. Собираем максимальную ступень для каждого перка
         const maxSteps = {};
+        window.perkSources = {};
         document.querySelectorAll('.perk-checkbox:checked').forEach(chk => {
             const skillIdx = chk.dataset.skillidx;
             const perkIdx = chk.dataset.perkidx;
@@ -282,6 +283,7 @@
             const effectFn = perkEffects[key];
             if (typeof effectFn === 'function') {
                 const result = effectFn(step);
+                window.perkSources[key] = Object.keys(result);
                 for (let [k, v] of Object.entries(result)) {
                     if (typeof v === 'number') {
                         bonuses[k] = (bonuses[k] || 0) + v;
