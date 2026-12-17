@@ -12,13 +12,13 @@ async function until(label, condition, timeout = 20000) {
 
 async function setupSession(opts = {}) {
   await H.launch();
-  const gm = await H.openPage('gm.html', { uid: 'gm1', email: 'gm@x', displayName: 'Мастер' }, { tag: 'GM' });
+  const gm = await H.openPage('gm.html', { uid: 'gm1', email: 'gm@x', displayName: 'Мастер' }, { ...opts.screen, tag: 'GM' });
   await gm.evaluate(() => window.createSession());
   await gm.waitForFunction(() => !!localStorage.getItem('ttrpg_gm_session_code'));
   const code = await gm.evaluate(() => localStorage.getItem('ttrpg_gm_session_code'));
   const players = [];
   for (const p of (opts.players || [{ uid: 'p1', name: 'Бьорн', race: 'nord', sign: 'warrior', stats: { str: 16, dex: 12, con: 14, int: 10, wis: 10, cha: 10 } }])) {
-    const pg = await H.openPage('index.html', { uid: p.uid, email: p.uid + '@x', displayName: p.name }, { tag: p.uid });
+    const pg = await H.openPage('index.html', { uid: p.uid, email: p.uid + '@x', displayName: p.name }, { ...opts.screen, tag: p.uid });
     await pg.evaluate((p) => {
       try { window.dismissOnboarding && window.dismissOnboarding(); } catch (e) {}
       document.getElementById('char-name').value = p.name;

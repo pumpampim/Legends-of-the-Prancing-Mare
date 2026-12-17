@@ -1527,7 +1527,7 @@
         gmCheckMarked(enemies);
         renderEnemyGrid(enemies);
         try { gmRenderDifficulty(); } catch (e) { console.error(e); }
-        if (!enemies.length) { target.innerHTML = '<p style="opacity:.7;font-size:14px;">Противников нет.</p>'; gmBulkCount(); return; }
+        if (!enemies.length) { target.innerHTML = '<p style="opacity:.7;font-size:14px;">Противников нет. Выберите врага из базы ниже и нажмите «Добавить».</p>'; gmBulkCount(); return; }
         target.innerHTML = enemies.map(e => {
             const resistEntries = e.resist ? Object.entries(e.resist).filter(([k, v]) => v) : [];
             const resistLine = resistEntries.length
@@ -2100,6 +2100,7 @@
 
     // ---------- Массовые действия с врагами (1.6) ----------
     const gmEnemySel = new Set();
+    window.gmGroupNames = () => (lastData.enemies || []).filter(e => gmEnemySel.has(e.id)).map(e => e.name).join(', ');
     window.gmToggleEnemySel = function (id, on) { if (on) gmEnemySel.add(id); else gmEnemySel.delete(id); gmBulkCount(); };
     window.gmEnemySelectAll = function (on) {
         gmEnemySel.clear();
@@ -7705,6 +7706,7 @@
         return items;
     }
     window.gmInboxItems = gmInboxItems;
+    window.gmJumpToPanel = gmJumpToPanel;
     function gmJumpToPanel(targetId) {
         const target = el(targetId); if (!target) return;
         const panel = target.closest('.panel[data-sec-id]'); if (!panel) return;
