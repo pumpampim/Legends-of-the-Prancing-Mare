@@ -7063,7 +7063,10 @@
             preparePartyDate(d);
             dateEditor.dataset.date = dateLabel;
         }
-        el('gm-party-date').textContent = dateLabel;
+        if (el('gm-party-date').textContent !== dateLabel) {
+            el('gm-party-date').textContent = dateLabel;
+            renderHolidayCalendar(d);
+        }
         const enabled = GameClock.now(d) !== null;
         el('gm-clock').textContent = GameClock.label(d);
         el('clock-setup').hidden = enabled;
@@ -7467,6 +7470,77 @@
             pendingWeatherKey = null;
         }).catch(e => alert('Ошибка: ' + e.message));
     };
+
+    // Порядок исходного справочника важен для ручного запуска по индексу.
+    const calendarEntries = [...window.holidaysData].sort((a, b) => a.month - b.month || a.day - b.day);
+    function holidayTerms(entry) {
+        const where = entry.discountOnly === 'alchemist' ? 'у алхимика' : 'у торговцев';
+        return 'Скидка ' + entry.discount + '% ' + where;
+    }
+    function holidaySummary(entries) {
+        return [...new Set(entries.map(entry => entry.title))].join(' · ');
+    }
+    function renderHolidayCalendar(session) {
+        const date = GameClock.partyDate(session);
+        const badge = el('gm-holiday-badge');
+        const today = el('holiday-today');
+        const next = el('holiday-next');
+        badge.hidden = true;
+        badge.textContent = '';
+        if (!date) {
+            today.textContent = 'Дата не задана';
+            next.textContent = 'Задайте дату партии в разделе «Сцена», чтобы увидеть ближайший праздник.';
+            return;
+        }
+        const current = calendarEntries.filter(h => h.month === date.month && h.day === date.date);
+        const label = holidaySummary(current);
+        today.textContent = GameClock.dateLabel(session) + ' · ' + (label || 'Сегодня праздников нет');
+        for (const terms of new Set(current.filter(h => h.discount).map(holidayTerms))) {
+            today.append(document.createElement('br'), terms);
+        }
+        if (label) {
+            badge.textContent = 'Сегодня: ' + label + ' → Календарь';
+            badge.hidden = false;
+        }
+        const upcoming = calendarEntries.find(h => h.month > date.month ||
+            (h.month === date.month && h.day > date.date));
+        const first = upcoming || calendarEntries[0];
+        const together = calendarEntries.filter(h => h.month === first.month && h.day === first.day);
+        const year = upcoming ? date.year : date.year + 1;
+        next.textContent = 'Ближайшие праздники · ' + first.day + ' ' + GameClock.months[first.month] +
+            ', 4Э ' + year + ' · ' + holidaySummary(together);
+    }
+
+    const holidayMonths = GameClock.months.map((month, index) => {
+        const section = document.createElement('details');
+        const heading = document.createElement('summary');
+        heading.textContent = month;
+        section.append(heading);
+        for (const entry of calendarEntries.filter(h => h.month === index)) {
+            const title = document.createElement('strong');
+            title.textContent = entry.day + ' · ' + entry.title + ' · ' + entry.group;
+            const description = document.createElement('p');
+            description.textContent = entry.desc;
+            section.append(title, description);
+            if (entry.discount) {
+                const terms = document.createElement('p');
+                terms.textContent = holidayTerms(entry);
+                section.append(terms);
+            }
+        }
+        if (section.childElementCount === 1) section.append('Праздников в справочнике нет.');
+        el('holiday-months').append(section);
+        return section;
+    });
+    renderHolidayCalendar(null);
+    el('gm-holiday-badge').addEventListener('click', event => {
+        event.preventDefault();
+        const date = GameClock.partyDate(lastData);
+        if (!date) return;
+        holidayMonths[date.month].open = true;
+        gmJumpToPanel('holiday-calendar');
+        el('holiday-calendar').focus({ preventScroll: true });
+    });
 
     // ---------- Задача F: праздник вручную ----------
     function renderHolidaySelect() {

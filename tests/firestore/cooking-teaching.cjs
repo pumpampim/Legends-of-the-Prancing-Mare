@@ -51,7 +51,7 @@ async function scenario(browser) {
     const otherBefore = await sheet(second.uid);
     const recipe = await gm.evaluate(() => window.recipes[0]);
     await gm.evaluate(() => openGmTab('rewards'));
-    await gm.getByRole('heading', {name:'Обучить кулинарному рецепту'}).click();
+    await gm.getByRole('button', {name:'Обучить кулинарному рецепту'}).click();
     const playerSelect = gm.locator('#cook-teach-player');
     await playerSelect.selectOption(first.uid);
     await gm.locator('#cook-teach-search').fill(recipe.name);

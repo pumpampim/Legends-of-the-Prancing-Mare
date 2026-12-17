@@ -57,6 +57,15 @@
 .gm-frequent button,#gm-now summary,.gm-guide summary{width:auto;min-height:44px;max-width:100%;margin:.2rem 0;cursor:pointer;white-space:normal;text-align:left;padding:.45rem;box-sizing:border-box}
 #gm-now :focus-visible,.gm-guide summary:focus-visible{outline:3px solid #ca9545}
 @media(max-width:480px){.gm-frequent button{flex:1 1 8rem}}
+#gm-holiday-badge:not([hidden]) {
+    display:inline-flex; align-items:center; box-sizing:border-box; max-width:100%;
+    padding:6px 12px; margin:4px 0; min-height:44px; border:1px solid currentColor;
+    border-radius:5px; color:var(--accent-bright,#f0c87a); overflow-wrap:anywhere;
+}
+#holiday-months summary { cursor:pointer; padding:12px 0; }
+#holiday-months details { border-top:1px solid var(--border-color); }
+#holiday-calendar { line-height:1.45; overflow-wrap:anywhere; }
+#gm-holiday-badge:focus-visible, #holiday-calendar :focus-visible { outline:2px solid currentColor; }
 </style></head>
 <body>
 
@@ -538,6 +547,7 @@
                 <p style="font-size:13px; opacity:.75;">Задаёт мастер — видят все игроки в сессии. Погода подбирается случайно из пула, подходящего региону.</p>
                 <strong id="gm-clock" aria-live="polite"></strong>
                 <div>Дата партии · <strong id="gm-party-date" aria-live="polite">Дата не задана</strong></div>
+                <a id="gm-holiday-badge" href="#holiday-calendar" hidden></a>
                 <details id="party-date-editor">
                     <summary>Задать дату текущего дня партии</summary>
                     <form id="party-date-form">
@@ -753,8 +763,14 @@
 
             <!-- ===== ПРАЗДНИК ВРУЧНУЮ (Задача F) ===== -->
             <div class="panel" data-gm-tab="world">
-                <h2>🎉 Запустить праздник вручную</h2>
-                <p style="font-size:12px; opacity:.75;">Праздники по дате и так подсвечиваются у игроков автоматически (если календарь совпадает) — это для случая, когда хочешь запустить эффект праздника независимо от текущей даты на листе игрока.</p>
+                <h2>Календарь праздников</h2>
+                <section id="holiday-calendar" tabindex="-1">
+                    <strong id="holiday-today"></strong>
+                    <p id="holiday-next"></p>
+                    <p>Общая дата служит подсказкой. Скидки действуют по личной дате героя или после ручного запуска.</p>
+                    <div id="holiday-months"></div>
+                </section>
+                <h3>Запустить праздник вручную</h3>
                 <select id="holiday-manual-select"></select>
                 <button class="btn-success" style="width:100%; margin-top:6px;" onclick="launchHolidayManually()">🎉 Запустить</button>
                 <button style="width:100%; margin-top:4px;" onclick="clearActiveHoliday()">Остановить активный праздник</button>
@@ -1560,7 +1576,7 @@
 <script src="rest-effects.js?v=0ef6aeca"></script>
 <script src="game-clock.js?v=1f7558aa"></script>
 <script src="gm-bestiary.js?v=2728c2d6"></script>
-<script src="gm.js?v=35b655b8"></script>
+<script src="gm.js?v=a4936579"></script>
 <script src="js/17-icons.js?v=154e0c04"></script>
 <script src="js/gm-mobile.js?v=96805317"></script>
 <script src="gm-grid.js?v=648511df"></script>
