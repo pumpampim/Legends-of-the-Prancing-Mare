@@ -37,6 +37,76 @@
 
     // ---------- пулы предметов из базы ----------
     function isUnique(i) { return !!i.unique || /^Уникальн/.test(i.category || '') || /Даэдрическ|Азидал|Маски жрецов|Мораг/.test(i.category || ''); }
+    // Прогрессия снаряжения по уровню — низкоуровневые бандиты в тряпье/железе, кап (50) — стекло/
+    // эбонит ("полуэбонитовый сет" по просьбе, т.е. до эбонита включительно, не выше). Каждый порог
+    // даёт доступ к материалам ЭТОГО и предыдущих порогов (не заменяет, а расширяет пул) — так
+    // высокоуровневый бандит может выпасть в чём угодно от железа до своего максимума, а не
+    // гарантированно в топе.
+    const BANDIT_TIER_THRESHOLDS = [
+        { minLevel: 1, weaponMat: /^(Меховые|Сыромятные|Железн)/i, armorMat: /^(Мехов|Сыромятн|Железн)/i, bows: ['Длинный лук', 'Охотничий лук'] },
+        { minLevel: 8, weaponMat: /^Стальн/i, armorMat: /^Стальн/i, bows: ['Имперский лук', 'Древний нордский лук'] },
+        { minLevel: 16, weaponMat: /^(Орочь|Орочий|Двемерск)/i, armorMat: /^(Орочь|Орочий|Двемерск)/i, bows: ['Орочий лук', 'Лук Изгоев'] },
+        { minLevel: 26, weaponMat: /^(Эльфийск|Нордск)/i, armorMat: /^(Эльфийск|Нордск)/i, bows: ['Эльфийский лук', 'Фалмерский лук', 'Стальной арбалет'] },
+        { minLevel: 38, weaponMat: /^Стеклянн/i, armorMat: /^Стеклянн/i, bows: ['Стеклянный лук', 'Лук бич магов', 'Двемерский арбалет', 'Орочий арбалет'] },
+        { minLevel: 50, weaponMat: /^Эбонитов/i, armorMat: /^Эбонитов/i, bows: ['Эбонитовый лук', 'Фалмерский гибкий лук', 'Эльфийский арбалет', 'Стеклянный арбалет'] }
+    ];
+
+    function getBanditTierRegexes(level) {
+        const unlocked = BANDIT_TIER_THRESHOLDS.filter(t => t.minLevel <= level);
+        return {
+            weaponMats: unlocked.map(t => t.weaponMat),
+            armorMats: unlocked.map(t => t.armorMat),
+            bows: unlocked.reduce((acc, t) => acc.concat(t.bows), [])
+        };
+    }
+
+    function getBanditGearPool(level) {
+        const tiers = getBanditTierRegexes(level);
+        // Ближний бой: без луков, арбалетов и боеприпасов (стрелы/болты раньше попадали сюда как «оружие»).
+        const weapons = (root.weaponRecipes || []).concat(root.weaponsNonCraftable || []).filter(w =>
+            !w.isAmmo && !/лук|арбалет|стрел|болт/i.test(w.name) && tiers.weaponMats.some(re => re.test(w.name)));
+        const armors = (root.armorRecipes || []).concat(root.armorNonCraftable || []).filter(a =>
+            tiers.armorMats.some(re => re.test(a.name)));
+        const bowNames = tiers.bows;
+        const bows = (root.weaponRecipes || []).concat(root.weaponsNonCraftable || []).filter(w => bowNames.includes(w.name));
+        return { weapons: weapons.filter(ordinary), armors: armors.filter(ordinary), bows: bows.filter(ordinary) };
+    }
+
+
+    function ordinary(i) {
+        return !isUnique(i) && !/гильдий|Соратников|Амулеты богов/.test(i.category || '') &&
+            i.name !== 'Лук бич магов' && !(root.uniqueWeaponsData || []).some(w => w.name === i.name);
+    }
+    function banditRobe(i, level) {
+        return ordinary(i) && i.category === 'Магические одеяния' && i.price <= 50 + level * 15 &&
+            /^(Синее одеяние мага с капюшоном|Одеяние (мага( с капюшоном)?|некроманта|перезарядки)|(Одеяние|Капюшон) (новичка|ученика|адепта|эксперта|мастера)( \(.+\))?)$/i.test(i.name);
+    }
+    // Один бросок на весь случайный трофей, включая украшения и камни.
+    // Сохранённые corpseLoot, ручная выдача и сундуки сюда не попадают.
+    function rareBanditItem(i) {
+        return i.price >= 500 || /безупреч/i.test(i.name);
+    }
+    function rareBanditRoll(level) {
+        return level >= 38 && Math.random() < 0.02;
+    }
+    function banditDrops(items, level, rareAllowed) {
+        const common = [], rare = [];
+        for (const i of items) {
+            if (!ordinary(i)) continue;
+            (rareBanditItem(i) ? rare : common).push(i);
+        }
+        if (rare.length && (rareAllowed ?? rareBanditRoll(level))) {
+            // У стрелка оружие обязательно остаётся в паре с боезапасом.
+            const bow = rare.find(i => i.slot === 'ranged');
+            common.push({ ...(bow || pick(rare)), qty: 1 });
+        }
+        return common;
+    }
+    function banditRole(enemy) {
+        const m = /^бандит(-маг)?(?:$|\s*[(#№]|\s+\d)/i.exec(enemy?.name || '');
+        return m ? (m[1] ? 'mage' : 'fighter') : null;
+    }
+
     function byCat(pool, re) { return pool.filter(i => re.test(i.category || '')); }
     function isAmmoName(n) { return /стрел|болт/i.test(n); }
     function weaponsOf(pool, nameRe) {
@@ -307,6 +377,8 @@
             const isW = /^оружи/.test(t);
             const gp = typeof ctx.gearPool === 'function' ? ctx.gearPool(lvl) : null;
             let list = gp ? (isW ? gp.weapons : gp.armors) : null;
+            if (ctx.bandit && !list?.length) return null;
+            if (ctx.bandit && !isW && list[0].category === 'Магические одеяния') return { it: toLoot(pick(list)) };
             if (!list || !list.length) {
                 const FACTION = /древн|фалмер|изгое|двемер|даэдр|драконь|нордск|небесн/i;
                 list = isW ? weaponsOf(pool, /./).filter(i => !FACTION.test(i.name) && i.dmg <= 7 + lvl * 0.6)
@@ -380,6 +452,15 @@
         ctx = ctx || {}; opts = opts || {};
         const result = { gold: 0, items: [] };
         if (!text || !String(text).trim()) return result;
+        const role = banditRole(ctx.enemy);
+        if (role) {
+            const pool = (ctx.pool || []).filter(ordinary);
+            ctx = { ...ctx, pool, gearPool(level) {
+                const gear = getBanditGearPool(level);
+                if (role === 'mage') gear.armors = pool.filter(i => banditRobe(i, level));
+                return gear;
+            }, bandit: true };
+        }
         const t = expandAbbr(String(text));
         const clauses = t.split(/;|\n|\.(?=\s*[А-ЯЁA-Z])/).map(s => s.trim()).filter(Boolean);
         let last = [];
@@ -418,6 +499,7 @@
                 splitAnd(part).forEach(tk => add(resolveToken(tk, ctx, opts)));
             });
         });
+        if (role) result.items = banditDrops(result.items, ctx.level);
         return result;
     }
     function splitAnd(s) { return s.split(/\s+и\s+|\s+а также\s+/i).map(x => x.trim()).filter(Boolean); }
@@ -445,7 +527,7 @@
     }
 
     function rollForEnemy(enemy, pool) {
-        const r = rollFromText(enemy && enemy.loot, { pool: pool || [], level: (enemy && enemy.level) || 1 });
+        const r = rollFromText(enemy && enemy.loot, { enemy, pool: pool || [], level: (enemy && enemy.level) || 1 });
         if (enemy && /бандит|клинк|предавш/i.test(enemy.name || '') && !/драугр|нежит/i.test(enemy.name || '')) {
             const t = rollThrownLoot(enemy.level || 1, { spear: /элит|легенд|главар|предводител/i.test(enemy.name || '') });
             if (t && r && r.items) r.items.push(t);
@@ -699,7 +781,7 @@
         return out;
     }
 
-    const api = { rollFromText, extraItems, rollForEnemy, generate, familyOf, makeEnchantment, enchantLoot, findByName, toLoot, rollThrownLoot, ammoNameFor, ammoItem, quiverFor, withQuiver, describeEquip };
+    const api = { rareBanditItem, rareBanditRoll, ordinary, banditDrops, banditRobe, getBanditGearPool, rollFromText, extraItems, rollForEnemy, generate, familyOf, makeEnchantment, enchantLoot, findByName, toLoot, rollThrownLoot, ammoNameFor, ammoItem, quiverFor, withQuiver, describeEquip };
     root.EnemyLoot = api;
     root.EnemyGear = { generate, familyOf };
     if (typeof module !== 'undefined' && module.exports) module.exports = api;

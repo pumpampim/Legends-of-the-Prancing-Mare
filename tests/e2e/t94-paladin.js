@@ -12,11 +12,21 @@ const S = require('./setup');
     characterLevel = 45; document.getElementById('char-level').value = 45; perkPointsAvailable = 6;
     playerQuests = []; for (let i = 0; i < 40; i++) playerQuests.push({ id: 'q' + i, title: 'q' + i, status: 'done', kind: 'resident' });
     equippedSlots.neck = null; updateAll();
+    saveLocalStorage(true);
   });
+  // Подготовка меняет очки без UI. Дожидаемся и записи, и её снимка,
+  // иначе ответ с шестью очками может прийти уже после покупки первого перка.
+  const savedPoints = async n => {
+    await S.until('сохранены очки ' + n, () => H.store['characters/p1'].doc.perkPointsAvailable === n);
+    await pl.waitForFunction(n => document.querySelector('#st-save-badge.st-save-saved') &&
+      _gmLastCloud?.perkPts === JSON.stringify(n) && perkPointsAvailable === n, n);
+  };
+  await savedPoints(6);
   out.start = await info();
   // порядок: нельзя 2 перк без 1
   await pl.evaluate(() => plTakePerk('p2')); out.noP1 = await info(); chk(out.noP1.pts === 6, 'p2 без p1 взят');
   await pl.evaluate(() => plTakePerk('p1')); out.p1 = await info(); chk(out.p1.pts === 5 && out.p1.righteous, 'p1 не взят');
+  await savedPoints(5);
   chk(out.p1.b.restCostCut === 10 && out.p1.b.buyMult === 0.95, 'бонусы p1');
   await pl.evaluate(() => plChooseVow('justice')); out.vow = await info(); chk(out.vow.vow === 'justice', 'клятва не принята');
   await pl.evaluate(() => plTakePerk('p2')); await pl.evaluate(() => plTakePerk('p3b')); await pl.evaluate(() => plTakePerk('p3a'));
