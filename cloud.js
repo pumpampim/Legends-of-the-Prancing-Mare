@@ -12,6 +12,7 @@
     let db = null;
     let currentUser = null;
     let currentSessionCode = null;
+    let waitingForClock = false;
     window.stGetSessionCode = () => currentSessionCode; // для сборщика ошибок (js/00-error-log.js)
     let lastTurnBumpAt = 0; // троттлинг bumpSessionTurnCounter — см. ниже
     let unsubSession = null;
@@ -266,16 +267,23 @@
             updateStatusBar();
             if (user) {
                 showOverlay(false);
-                loadCharacterFromCloud(user.uid);
                 const savedCode = localStorage.getItem(SESSION_KEY);
                 const ticket = SessionAdmission.enabled && localStorage.getItem(ticketKey());
+                waitingForClock = !!savedCode && !ticket;
+                loadCharacterFromCloud(user.uid);
                 if (ticket) {
                     try { watchAdmission(JSON.parse(ticket)); }
                     catch { localStorage.removeItem(ticketKey()); }
-                } else if (savedCode) joinSessionInternal(savedCode, true);
+                } else if (savedCode) joinSessionInternal(savedCode, true).finally(() => {
+                    if (user === currentUser && !currentSessionCode && !localStorage.getItem(SESSION_KEY)) {
+                        waitingForClock = false;
+                        window.dispatchEvent(new Event('party-clock-ready'));
+                    }
+                });
             } else {
                 if (unsubSession) { unsubSession(); unsubSession = null; }
-                currentSessionCode = null;
+                currentSessionCode = lastSessionData = null;
+                waitingForClock = false;
                 linkedSessionCode = undefined;
             }
         });
@@ -329,6 +337,17 @@
         // После перезагрузки TAB_ID новый. Правка мастера у подтверждённой версии
         // не означает, что другая вкладка сохранила весь лист поверх нашей записи.
         if (!st || st === lastSaveStamp || st === syncedStamp || data.saveBy === TAB_ID || sheetIsStale) return;
+        // Между чтением и фиксацией транзакции чужой снимок ещё не содержит
+        // наших правок. Транзакция сама объединит их. Если другая вкладка успела
+        // записать следующую версию уже после фиксации, применим её после ответа.
+        if (saveInFlight) {
+            const user = currentUser, before = syncedStamp;
+            sheetWrite.then(() => {
+                if (user === currentUser && syncedStamp !== before && Number(data.saveSeq) > (Number(syncedData?.saveSeq) || 0))
+                    checkStaleSheet(data, resumed);
+            });
+            return;
+        }
         // тот же самый лист (другая вкладка просто пересохранила его) — только запоминаем метку
         if (data.saveHash && data.saveHash === lastSaveHash && !(!resumed && (pendingSave || window._dirty))) { lastSaveStamp = syncedStamp = st; syncedData = data; lastSaveSeq = Math.max(lastSaveSeq, parseInt(data.saveSeq) || 0); return; }
         // Предохранитель: если вкладки почему-то перекидываются листом без конца — останавливаемся и просим закрыть лишние.
@@ -355,19 +374,20 @@
         takeCloudSheet(data, false);
     }
     // Взять лист из облака вместо своего (его изменили на другом устройстве) — без записи обратно в облако.
-    function takeCloudSheet(data, lostEdits, merged, base) {
+    function takeCloudSheet(data, lostEdits, merged, submitted) {
         inventoryBase = inventoryOf(data);
         goldBase = goldOf(data);
         lastSaveHash = data.saveHash || null;
         console.warn('Лист персонажа изменён на другом устройстве — подтягиваем свежую версию.');
         if (!window.applyCharacterData) return;
-        // После слияния (base известен) поверх ТЕКУЩЕГО листа кладём только то, что поменялось в облаке, — правки,
-        // сделанные здесь, пока шла запись, не пропадают и уходят следующей записью.
+        // Сравниваем ответ с отправленным снимком, а не с базой до редактирования.
+        // Подтверждение нашей даты не должно отменять следующий отдых, сделанный
+        // пока шла транзакция. Отличающиеся поля из облака по-прежнему приоритетны.
         let apply = data, more = false;
-        if (base && typeof window.stBuildSheet === 'function') {
+        if (submitted && typeof window.stBuildSheet === 'function') {
             const local = window.stBuildSheet();
             apply = Object.assign({}, local);
-            Object.keys(data).forEach(k => { if (SAVE_META.includes(k) || stableJson(data[k]) !== stableJson(base[k])) apply[k] = data[k]; });
+            Object.keys(data).forEach(k => { if (SAVE_META.includes(k) || stableJson(data[k]) !== stableJson(submitted[k])) apply[k] = data[k]; });
             more = Object.keys(apply).some(k => !SAVE_META.includes(k) && stableJson(apply[k]) !== stableJson(data[k]));
         }
         window.applyCharacterData(apply);
@@ -690,7 +710,7 @@
                     lastSaveSeq = Math.max(lastSaveSeq, parseInt(doc.saveSeq) || 0);
                     lastSaveStamp = syncedStamp = saveStampOf(doc); syncedData = doc;
                     clearTimeout(saveTimer); pendingSave = null; saveQueued = false;
-                    takeCloudSheet(doc, r.lost, !!r.merged, baseData);
+                    takeCloudSheet(doc, r.lost, !!r.merged, baseData && data);
                     if (r.merged) syncSessionVitals(doc);
                 }).catch(e => {
                     // Нет сети — транзакция не проходит. Повторим чуть позже последней версией листа (новая правка отменит повтор).
@@ -774,6 +794,7 @@
 
         // Текущие данные активной сессии (враги/группа/инициатива/журнал), как последний раз
         // пришли из Firestore. null, если игрок не в сессии.
+        clockPending: () => waitingForClock,
         getSessionData: function () {
             return lastSessionData;
         },
@@ -1177,7 +1198,7 @@
                 const mine = (byUid[uid] != null ? parseInt(byUid[uid]) || 0 : Math.max(0, max - 1)) + 1;
                 byUid[uid] = mine;
                 const upd = { gameDayByUid: byUid };
-                if (mine > max) { upd.gameDayPlayerMax = mine; upd.gameDayCounter = (parseInt(d.gameDayCounter) || 0) + 1; }
+                if (mine > max) Object.assign(upd, GameClock.advance(d, GameClock.DAY));
                 tx.update(ref, upd);
             })).catch(e => console.error('Ошибка счётчика игровых дней:', e));
         },
@@ -1588,6 +1609,31 @@
             });
         },
 
+        // Обе вкладки снимают локальные эффекты, но только первая завершает
+        // именно эту форму в облаке. Чужие изменения листа не перезаписываем.
+        commitWolfClock: function ({ oldEnd, oldCode, end, expired }) {
+            const code = currentSessionCode;
+            const ref = db.collection('characters').doc(currentUser.uid);
+            return db.runTransaction(async tx => {
+                const data = (await tx.get(ref)).data();
+                const w = data?.supernaturalState?.werewolf;
+                if (code !== currentSessionCode || !w?.isTransformed) return;
+                const same = (w.endsAtMinute ?? null) === oldEnd && (w.clockSession ?? null) === oldCode;
+                if (!same && !(expired && w.endsAtMinute === end && w.clockSession === code)) return;
+                const patch = {
+                    'supernaturalState.werewolf.endsAtMinute': expired ? null : end,
+                    'supernaturalState.werewolf.clockSession': expired ? null : code
+                };
+                if (expired) {
+                    patch['supernaturalState.werewolf.isTransformed'] = false;
+                    patch['supernaturalState.werewolf.hoursLeft'] = 0;
+                    if (data.activeSummons?.some(s => s.boundToForm === 'werewolf'))
+                        patch.activeSummons = data.activeSummons.filter(s => s.boundToForm !== 'werewolf');
+                }
+                tx.update(ref, patch);
+            });
+        },
+
         // Задача L: игрок сам пишет своё же supernaturalState (превращение, подкормка,
         // дневной тик) — тот же документ, что правит и мастер, merge не затирает остальное.
         saveOwnSupernaturalState: function (state) {
@@ -1981,6 +2027,7 @@
                 return;
             }
             function rememberMembership() {
+                waitingForClock = true;
                 currentSessionCode = code;
                 localStorage.setItem(SESSION_KEY, code);
                 linkCharacterSession();
@@ -2061,8 +2108,11 @@
         if (unsubSession) { unsubSession(); unsubSession = null; }
         currentSessionCode = null;
         linkCharacterSession();
+        waitingForClock = false;
         lastSessionData = null;   // раньше после выхода «старая» сессия оставалась в getSessionData()
         localStorage.removeItem(SESSION_KEY);
+        el('party-clock').hidden = true;
+        window.updateWeatherDisplay?.();
         if (typeof window.updateCombatDock === 'function') window.updateCombatDock();
         if (typeof window.renderPartyStash === 'function') window.renderPartyStash();
         el('session-active-block').style.display = 'none';
@@ -2077,6 +2127,7 @@
     // не через listener) — автосохранение продолжает работать даже со свёрнутой вкладкой.
     document.addEventListener('visibilitychange', function () {
         if (document.hidden) {
+            if (currentSessionCode) waitingForClock = true;
             if (unsubSession) { unsubSession(); unsubSession = null; }
             if (unsubSelfGmFields) { unsubSelfGmFields(); unsubSelfGmFields = null; }
             if (cloudDataReady && currentUser) awaitingOwnDoc = true; // пока вкладка в фоне, лист могли поменять с другого устройства
@@ -2088,7 +2139,14 @@
 
     function subscribeToSession(code) {
         if (unsubSession) unsubSession();
-        unsubSession = db.collection('sessions').doc(code).onSnapshot(doc => {
+        waitingForClock = true;
+        unsubSession = db.collection('sessions').doc(code).onSnapshot({ includeMetadataChanges: true }, doc => {
+            if (code !== currentSessionCode) return;
+            if (doc.metadata?.fromCache) {
+                waitingForClock = true;
+                if (playerSupernaturalState?.werewolf?.isTransformed) renderSupernaturalStatusPlayer();
+                return;
+            }
             if (!doc.exists || (doc.data() || {}).status === 'closed') {
                 // Сессию закрыл/удалил мастер. Раньше при status:'closed' игрок оставался «в сессии» и мог брать из сундука,
                 // который мастер уже перенёс в новую сессию (дубль вещей и золота).
@@ -2103,7 +2161,10 @@
                 showKickedNotice();
                 return;
             }
-            renderSession(doc.data());
+            const resumed = waitingForClock;
+            waitingForClock = false;
+            renderSession(doc.data(), resumed);
+            if (resumed) window.dispatchEvent(new Event('party-clock-ready'));
         }, error => {
             if (!SessionAdmission.enabled || error.code !== 'permission-denied') return console.error(error);
             if (currentSessionCode === code) {
@@ -2282,10 +2343,22 @@
     document.addEventListener('DOMContentLoaded', stUpdateSoundBtn);
     setTimeout(stUpdateSoundBtn, 0);
 
-    function renderSession(data) {
+    function renderSession(data, resumed) {
         // Выгнанных мастером не показываем в отряде, даже если запоздавшая запись снова создала их строку.
         Object.keys(data.kicked || {}).forEach(uid => { if (data.participants) delete data.participants[uid]; });
+        const clockChanged = resumed || GameClock.now(lastSessionData) !== GameClock.now(data);
         lastSessionData = data;
+        if (clockChanged) {
+            el('party-clock').hidden = GameClock.now(data) === null;
+            el('party-clock').textContent = '🕐 ' + GameClock.label(data);
+            if (playerSupernaturalState?.vampirism) renderSupernaturalStatusPlayer();
+        }
+        if (clockChanged && playerSupernaturalState?.werewolf?.isTransformed) {
+            if (!syncWolfClock()) {
+                renderSupernaturalStatusPlayer();
+                if (resumed) { updateAll(); renderAttackActionSelect(); renderPowersPanel(); }
+            }
+        }
         try { if (window.Estate) window.Estate.onSession(data); } catch (e) { console.error(e); }
         stCheckLogGrowth(data.combatLog || []);
         if (typeof window.updateCombatDock === 'function') window.updateCombatDock();

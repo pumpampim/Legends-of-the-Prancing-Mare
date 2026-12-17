@@ -379,6 +379,7 @@
             playerQuests = Array.isArray(data.playerQuests) ? data.playerQuests : [];
             playerPaladin = (data.paladin && typeof data.paladin === 'object') ? data.paladin : null;
             activeSummons = Array.isArray(data.activeSummons) ? data.activeSummons : [];
+            if (!playerSupernaturalState?.werewolf?.isTransformed) activeSummons = activeSummons.filter(s => s.boundToForm !== 'werewolf');
             renderActiveSummonsList();
             renderQuestList();
 

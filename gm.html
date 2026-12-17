@@ -504,13 +504,21 @@
             <div class="panel" data-gm-tab="scene">
                 <h2>🌤️ Время суток и погода</h2>
                 <p style="font-size:13px; opacity:.75;">Задаёт мастер — видят все игроки в сессии. Погода подбирается случайно из пула, подходящего региону.</p>
-                <label>Время суток</label>
-                <select id="weather-time-select">
-                    <option value="Утро">Утро</option>
-                    <option value="День" selected>День</option>
-                    <option value="Вечер">Вечер</option>
-                    <option value="Ночь">Ночь</option>
-                </select>
+                <strong id="gm-clock" aria-live="polite"></strong>
+                <div id="clock-setup">
+                    <label for="clock-start">Начальное время партии</label>
+                    <input type="time" id="clock-start" required>
+                    <button onclick="gmStartClock()">Включить часы</button>
+                </div>
+                <div id="clock-controls" hidden>
+                    <button onclick="gmAdvanceClock(60)">+1 час</button>
+                    <div style="display:flex; gap:8px">
+                        <label style="flex:1">Часы<input id="clock-hours" type="number" min="0" value="0"></label>
+                        <label style="flex:1">Минуты<input id="clock-minutes" type="number" min="0" max="59" value="0"></label>
+                    </div>
+                    <button onclick="gmSkipTime()">Пропустить время</button>
+                    <small>Полночь меняет день партии без личного отдыха.</small>
+                </div>
                 <label>Регион</label>
                 <select id="weather-region-select">
                     <option value="Лес">Лес</option>
@@ -1046,7 +1054,7 @@
                 <div id="inv-pets-list" style="font-size:13px;"></div>
                 <div style="display:flex; gap:6px; margin-top:8px;">
                     <button style="flex:1;" onclick="gmPenance()" title="Даэдропоклонник сможет один раз снова выбрать бога-аэдра">🙏 Покаяние</button>
-                    <button style="flex:1;" onclick="gmHourPassed()" title="Всем игрокам сессии: облик зверя −1 час">🕐 Прошёл час</button>
+                    <button id="legacy-hour" style="flex:1;" onclick="gmHourPassed()" title="Всем игрокам сессии: облик зверя −1 час">🕐 Прошёл час</button>
                 </div>
                 <div id="inv-gm-edit-msg" style="font-size:13px; margin-top:4px;"></div>
             </div>
@@ -1491,7 +1499,8 @@
 <script src="enemy-perks.js?v=373a7daf"></script>
 <script src="grid-core.js?v=f68b550b"></script>
 <script defer src="dungeon-presets-data.js?v=c1ba5698"></script>
-<script src="gm.js?v=685f352b"></script>
+<script src="game-clock.js?v=5da23cbb"></script>
+<script src="gm.js?v=4274dafb"></script>
 <script src="js/17-icons.js?v=154e0c04"></script>
 <script src="js/gm-mobile.js?v=96805317"></script>
 <script src="gm-grid.js?v=648511df"></script>

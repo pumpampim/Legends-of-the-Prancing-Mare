@@ -426,7 +426,7 @@
     }
     function snWerewolfForm() {
         const s = playerSupernaturalState;
-        return !!(s && s.lycanthropy && s.werewolf && s.werewolf.isTransformed);
+        return !!(s && s.lycanthropy && s.werewolf && s.werewolf.isTransformed && wolfClockReady());
     }
     function snWerewolfArmor(lvl) { return snWerewolfForm() ? 50 * Math.floor((parseInt(lvl) || 1) / 5) : 0; }
     function snAliveEnemies() {

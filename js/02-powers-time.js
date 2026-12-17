@@ -91,7 +91,7 @@
         html += powers.map(p => {
             const group = p.group || p.id;
             const used = p.perDay && powersUsedToday[group];
-            const needForm = p.requiresTransformed && !(s.werewolf && s.werewolf.isTransformed);
+            const needForm = p.requiresTransformed && !snWerewolfForm();
             const needLord = (!!p.perk || !!p.lordBase) && !snLordForm();
             const lordL = p.lordLimit ? lordLeft(p.id) : null;
             const noCharges = !!lordL && (lordL.own + lordL.bonus) <= 0;
@@ -147,7 +147,7 @@
         const group = p.group || p.id;
         const s = playerSupernaturalState || {};
         if (p.perDay && powersUsedToday[group]) { alert('Эта способность уже использована — вернётся после длительного отдыха (кнопка «Следующий день»).'); return; }
-        if (p.requiresTransformed && !(s.werewolf && s.werewolf.isTransformed)) { alert('Только в облике зверя.'); return; }
+        if (p.requiresTransformed && !snWerewolfForm()) { alert('Только в облике зверя.'); return; }
         if ((p.perk || p.lordBase) && !snLordForm()) { alert('Только в форме вампира-лорда.'); return; }
         if (p.lordLimit) { const l = lordLeft(p.id); if (l.own + l.bonus <= 0) { alert('Запас очков Магии крови и Сил ночи пуст — он восстанавливается, когда утолишь голод (кровь), или частично на следующий день.'); return; } }
         if (!powerActionAllowed(p)) return;

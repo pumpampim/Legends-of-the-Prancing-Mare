@@ -675,12 +675,18 @@
             faithShift: data.supernaturalState.faithShift || null,
             cult: data.supernaturalState.cult || null
         } : null;
+        const expiredWolf = syncWolfClock();
         try { lichAfterStateChange(); } catch (e) { console.error('Лич:', e); }
         if (!_gmSame && typeof renderSupernaturalStatusPlayer === 'function') renderSupernaturalStatusPlayer();
         // Оборотень-трансформация меняет боевой расчёт (когти вместо оружия) — если изменилась,
         // нужен полный пересчёт, не только собственный рендер статуса.
         const newIsTransformed = playerSupernaturalState && playerSupernaturalState.werewolf && playerSupernaturalState.werewolf.isTransformed;
-        if (!!prevIsTransformed !== !!newIsTransformed) { changed = true; if (!newIsTransformed) snClearBoundSummons('werewolf'); }
+        if (!!prevIsTransformed !== !!newIsTransformed && !expiredWolf) {
+            changed = true;
+            if (!newIsTransformed) snClearBoundSummons('werewolf');
+            renderAttackActionSelect();
+            renderPowersPanel();
+        }
         if (prevLordFormSn && !snLordForm()) snClearBoundSummons('lord');
         if (!!prevLordFormSn !== snLordForm() || prevVampSn !== snVampire()) { changed = true; if (typeof renderAttackActionSelect === 'function') renderAttackActionSelect(); }
 
@@ -1248,6 +1254,12 @@
         return out;
     }
     function applyGmCmds(cmds) {
+        if (!wolfClockReady() && cmds.some(c => c.type === 'hourPassed')) {
+            const hours = cmds.filter(c => c.type === 'hourPassed');
+            window.addEventListener('party-clock-ready', () => applyGmCmds(hours), { once: true });
+            cmds = cmds.filter(c => c.type !== 'hourPassed');
+            if (!cmds.length) return;
+        }
         const fresh = cmds.filter(c => c && c.id && gmCmdsApplied.indexOf(c.id) === -1);
         if (!fresh.length) { ackGmCmds(cmds); return; }
         const msgs = [];
@@ -1305,7 +1317,7 @@
                     }
                 } else if (c.type === 'hourPassed') { // мастер: прошёл игровой час — облик зверя тает
                     const w = playerSupernaturalState && playerSupernaturalState.werewolf;
-                    if (w && w.isTransformed) {
+                    if (w && w.isTransformed && GameClock.now(window.CloudSync?.getSessionData()) === null) {
                         w.hoursLeft = Math.max(0, (typeof w.hoursLeft === 'number' ? w.hoursLeft : wolfFormHours()) - (parseInt(c.hours) || 1));
                         if (w.hoursLeft <= 0) { window.playerRevertWerewolf(); msgs.push('облик зверя закончился — ты снова человек'); }
                         else { saveSupernaturalStatePlayer(); renderSupernaturalStatusPlayer(); msgs.push(`облик зверя: осталось ${w.hoursLeft} ч`); }

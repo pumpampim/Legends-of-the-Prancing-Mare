@@ -55,11 +55,7 @@
     });
     const gmEstateRun = fn => window.Estate.mutate(_gmEstateSel, fn).catch(e => alert(e.message || e));
     // День поместья = день партии: кнопка двигает общий счётчик дней сессии, поместья догоняют его сами (Estate.autoSync).
-    window.gmEstateAdvance = function (n) {
-        if (!currentCode) return;
-        const inc = firebase.firestore.FieldValue.increment(n);
-        return db.collection('sessions').doc(currentCode).update({ gameDayCounter: inc, gameDayPlayerMax: firebase.firestore.FieldValue.increment(n) }).catch(e => alert('Ошибка: ' + e.message));
-    };
+    window.gmEstateAdvance = n => gmAdvanceClock(n * GameClock.DAY);
     window.gmEstateRaid = function () { if (confirm('Устроить налёт воров? Без управляющего и охранника они унесут до трёх стопок из хранилища.')) gmEstateRun(e => window.Estate.R.raid(e)); };
     window.gmEstateResetWings = function () { gmEstateRun(e => { e.wings = []; e.wingsLocked = false; return ['wings', 'wingsLocked']; }); };
     window.gmEstateGiveMats = function () {

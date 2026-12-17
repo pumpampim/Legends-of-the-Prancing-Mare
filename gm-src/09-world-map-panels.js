@@ -83,6 +83,7 @@
         if (sel && d && d.weatherSeason && sel.value !== d.weatherSeason && document.activeElement !== sel) sel.value = d.weatherSeason;
     }
     function gmWeatherDayWatch(d) {
+        renderGameClock(d);
         gmRestoreWeatherSeason(d);
         const day = d.gameDayCounter || 0;
         if (_wxDayLast === null) { _wxDayLast = day; return; }   // первый снимок только запоминаем
@@ -110,10 +111,40 @@
         }
         return null;
     };
-    window.gmNewGameDay = function () {
+    function renderGameClock(d) {
+        const enabled = GameClock.now(d) !== null;
+        el('gm-clock').textContent = GameClock.label(d);
+        el('clock-setup').hidden = enabled;
+        el('clock-controls').hidden = !enabled;
+        el('legacy-hour').hidden = enabled;
+        const input = el('clock-start');
+        const key = currentCode + ':' + d.timePeriod;
+        if (!enabled && input.dataset.source !== key) {
+            input.value = GameClock.suggest(d);
+            input.dataset.source = key;
+        }
+    }
+    function writeClock(change) {
         if (!currentCode) return;
-        db.collection('sessions').doc(currentCode).update({ gameDayCounter: firebase.firestore.FieldValue.increment(1), gameDayPlayerMax: firebase.firestore.FieldValue.increment(1) }) /* день у партии один: «Следующий день» игроков за этот же день счётчик уже не двигает */.catch(e => alert('Ошибка: ' + e.message));
+        const ref = db.collection('sessions').doc(currentCode);
+        return db.runTransaction(async tx => {
+            const snap = await tx.get(ref);
+            if (!snap.exists || snap.data().status === 'closed') throw Error('Сессия закрыта.');
+            tx.update(ref, change(snap.data()));
+        }).catch(e => alert('Ошибка часов: ' + e.message));
+    }
+    window.gmStartClock = function () {
+        const minute = el('clock-start').valueAsNumber / 60000;
+        return writeClock(d => GameClock.start(d, minute));
     };
+    window.gmAdvanceClock = minutes => writeClock(d => GameClock.advance(d, minutes));
+    window.gmSkipTime = function () {
+        const h = el('clock-hours').valueAsNumber, m = el('clock-minutes').valueAsNumber;
+        if (!Number.isSafeInteger(h) || h < 0 || !Number.isInteger(m) || m < 0 || m > 59 || !(h || m))
+            return alert('Введите целые часы и минуты (0–59). Пропустите хотя бы одну минуту.');
+        return gmAdvanceClock(h * 60 + m);
+    };
+    window.gmNewGameDay = () => gmAdvanceClock(GameClock.DAY);
 
     // ---------- Эпик 5.5/5.6: уведомления мастера и «Позвать» ----------
     function gmNotify(title, body) {
@@ -473,13 +504,12 @@
         const region = el('weather-region-select').value;
         const season = el('weather-season-select').value;
         const hold = el('weather-hold-select').value;
-        const period = el('weather-time-select').value;
         const weatherKey = pendingWeatherKey || 'clear';
         db.collection('sessions').doc(currentCode).update({
-            currentRegion: region, currentHold: hold, timePeriod: period, currentWeather: weatherKey
+            currentRegion: region, currentHold: hold, currentWeather: weatherKey
         }).then(() => {
-            el('weather-gm-result').innerHTML = `<span style="color:#2ecc71;">✅ Применено: ${period}, ${region}${hold ? ' (' + hold + ')' : ''}, ${WEATHER_LABELS[weatherKey]}.</span>`;
-            gmPostLogEntryText(`🌤️ ${period}, ${region}${hold ? ' (' + hold + ')' : ''}: ${WEATHER_LABELS[weatherKey]}.`);
+            el('weather-gm-result').innerHTML = `<span style="color:#2ecc71;">✅ Применено: ${region}${hold ? ' (' + hold + ')' : ''}, ${WEATHER_LABELS[weatherKey]}.</span>`;
+            gmPostLogEntryText(`🌤️ ${region}${hold ? ' (' + hold + ')' : ''}: ${WEATHER_LABELS[weatherKey]}.`);
             pendingWeatherKey = null;
         }).catch(e => alert('Ошибка: ' + e.message));
     };
