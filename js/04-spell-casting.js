@@ -1219,16 +1219,17 @@
 
     window.readSkillBook = function (itemId) {
         const item = playerInventory.find(i => i.itemId === itemId);
-        if (!item || item.count <= 0 || !item.skill) return;
+        const bookDb = window.skillBookForItem(item);
+        if (!bookDb || item.count <= 0) return;
+        item.skill = bookDb.skill;
         const skillIdx = skillNames.indexOf(item.skill);
         if (skillIdx === -1) { alert('Не нашёл навык «' + item.skill + '» в списке.'); return; }
         const input = document.getElementById('skill-' + skillIdx);
         if (!input) return;
         let raw = parseInt(input.getAttribute('data-raw-val')) || 10;
         // Каждая книга учит один раз (как в Скайриме): прочитанные запоминаются, повторная покупка того же названия ничего не даёт.
-        const bookDb = window.skillBookByAnyName ? window.skillBookByAnyName(item.name) : null;
         const bookKey = (bookDb && (bookDb.nameEn || bookDb.name)) || String(item.name || '').trim(); // английское и русское имя — одна книга
-        if (readSkillBooks.indexOf(bookKey) !== -1) { alert(`«${item.name}» ты уже читал(а) — второй раз навык не вырастет. Книгу можно продать.`); return; }
+        if (readSkillBooks.some(key => key === bookKey || key === bookDb.name || window.skillBookByAnyName(key) === bookDb)) { alert(`«${item.name}» ты уже читал(а) — второй раз навык не вырастет. Книгу можно продать.`); return; }
         if (raw >= 100) { alert(`«${item.skill}» уже на максимуме (100) — книга не поможет, но её всё равно можно оставить или продать.`); return; }
         raw = Math.min(100, raw + 1);
         input.setAttribute('data-raw-val', raw);
@@ -1238,7 +1239,7 @@
         renderInventoryList();
         updateAll();
         if (typeof renderLevelPanel === 'function') renderLevelPanel();
-        saveLocalStorage();
+        saveLocalStorage(true);
         alert(`Прочитано: «${item.name}». Навык «${item.skill}» вырос на 1 (теперь ${getEffectiveSkillValue(item.skill)}).`);
     };
 

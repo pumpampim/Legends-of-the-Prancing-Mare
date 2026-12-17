@@ -103,3 +103,15 @@ window.skillBooksData = skillBooksData;
 
 // Старые сейвы и база могли хранить английское название: поиск книги по любому из двух имён.
 window.skillBookByAnyName = function (n) { return (window.skillBooksData || []).find(b => b.name === n || b.nameEn === n) || null; };
+
+// У старых стопок ключом служило название, иногда с суффиксом #stolen.
+window.skillBookForItem = function (item) {
+    if (!item || /^(Свит|Том заклинания|Книги заклинаний|Книги$|Книга$)/i.test(item.category || '')) return null;
+    const keys = [item.itemId, item.id, item.name, item.nameEn];
+    for (const key of keys) {
+        if (!key) continue;
+        const book = window.skillBookByAnyName(String(key).split('#')[0].trim());
+        if (book) return book;
+    }
+    return item.category === 'Книга умения' && item.skill ? item : null;
+};
