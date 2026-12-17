@@ -1135,6 +1135,7 @@ function updateHungerPenalty() {
 
         // Два шага: сначала бросок попадания (✅ Попал / ❌ Промах), урон и «Применить» — только после «Попал».
         // Раньше бросок, урон и «Применить» показывались одним блоком сразу.
+        SheetInsight.record('Бросок · ' + actionLabel + ' · к20 ' + playerRoll + ' · поправка ' + mod + ' → ' + playerTotal + (hit ? ' · попадание' : ' · промах'));
         let rollHtml = `<strong>Игрок:</strong> 1d20 (${playerRoll}) ${mod >= 0 ? '+' : ''}${mod} = <strong style="color:var(--accent-color);">${playerTotal}</strong><br>` +
             `<strong>Мастер:</strong> 1d20 = <strong style="color:var(--accent-color);">${gmRoll}</strong>${rerolls ? `<br><span style="opacity:.7;">Перекид из-за ничьей: ×${rerolls}</span>` : ''}<br>` +
             (hit ? '<strong style="color:#2ecc71;">✅ Попадание!</strong>' : '<strong style="color:#e74c3c;">❌ Промах.</strong>');
@@ -1434,6 +1435,7 @@ function updateHungerPenalty() {
                 }
                 if (healMsg) updateVitalBars(); // полоска ХП — сразу после вампиризма/Жизнеотвода
                 const spiritMsg = res.spirit ? ` + ${res.spirit.icon} «${res.spirit.name}»: ${res.spirit.dmg} ед.${res.spirit.resist ? ` (резист ${res.spirit.resist}%)` : ''}${res.spirit.hits > 1 ? ` (${res.spirit.hits} руки)` : ''}` : '';
+                SheetInsight.record('Основной урон · до защиты ' + pendingPlayerAttack.dmg + ' → применено ' + res.finalDmg);
                 alert(`Урон применён! «${res.enemyName}»: ${res.resist ? `${res.finalDmg} ед. (резист ${res.resist}%)` : res.finalDmg + ' ед.'}${spiritMsg}, осталось ${res.newHp} HP.${healMsg}${soulMsg}`);
                 if (devourIdNow && activeSummons.some(s => s.id === devourIdNow)) { // «Пожирающая сила»: закончил ход — умирает
                     const smD = activeSummons.find(s => s.id === devourIdNow);
@@ -1544,6 +1546,7 @@ function updateHungerPenalty() {
         if ((shortRestsUsed || 0) >= SHORT_RESTS_PER_DAY) { alert(`Короткий отдых уже был ${SHORT_RESTS_PER_DAY} раза — дальше нужен длительный отдых («Следующий день»).`); return; }
         try { stopBalladIfMine(); } catch (e) { }
         const r = restoreManaForRest();
+        const priorEffects = activeTimedEffects;
         activeTimedEffects = effectsAfterRest(activeTimedEffects, true);
         renderActiveEffects();
         if (r.spent > 0) shortRestsUsed = (shortRestsUsed || 0) + 1;
@@ -1551,6 +1554,9 @@ function updateHungerPenalty() {
         if (r.spent === 0) msg = 'Короткий отдых: мана и так полная.';
         else if (r.atronach) msg = `Короткий отдых: знак Атронаха — восстановлена только половина израсходованной маны: +${r.gain} из ${r.spent}. Здоровье не изменилось.`;
         else msg = `Короткий отдых: мана восстановлена полностью (+${r.gain}). Здоровье не изменилось.`;
+        const summary = SheetInsight.rest(priorEffects, activeTimedEffects);
+        if (summary) msg += '\n' + summary;
+        SheetInsight.record('На листе · ' + msg);
         alert(msg);
         updateAll();
         saveLocalStorage();
@@ -1565,7 +1571,13 @@ function updateHungerPenalty() {
         const notes = [];
         shortRestsUsed = 0; // длительный отдых снова разрешает короткие
         const r = restoreManaForRest();
+        const priorEffects = activeTimedEffects;
         activeTimedEffects = effectsAfterRest(activeTimedEffects, false);
+        const summary = SheetInsight.rest(priorEffects, activeTimedEffects);
+        if (summary) {
+            notes.push(summary);
+            SheetInsight.record('На листе · Длительный отдых\n' + summary);
+        }
         renderActiveEffects();
         if (r.spent > 0) notes.push(r.atronach ? `мана: знак Атронаха — +${r.gain} (половина израсходованной)` : `мана восстановлена полностью (+${r.gain})`);
         scrollWisdomSpent = 0;
@@ -1917,22 +1929,7 @@ function updateHungerPenalty() {
         // Полный комплект — НАДЕТЫЕ вещи (из инвентаря) во всех четырёх слотах, одного класса с комплектом доспехов.
         // Перк «Полный комплект» (100) требует ещё и ОДИН материал («однотипная броня» по таблице талантов).
         // Тип брони: материал из базы, иначе — основа названия без слова слота («Железный шлем»/«Железные сапоги» → «желез»).
-        const pieceMaterial = (x) => {
-            const proto = x.material ? x : ((window.allItems || []).find(y => y.name === x.name) || {});
-            if (proto.material) return String(proto.material).replace(/\s*\(.*$/, '').trim().toLowerCase().slice(0, 5);
-            const words = String(x.name || '').toLowerCase().replace(/#stolen$/, '').split(/[\s\-]+/)
-                .filter(w => w && !/^(шлем|капюшон|броня|кираса|перчатки|наручи|рукавицы|сапоги|ботинки|маска|корона|боевые|боевая|боевой|тяжелые|тяжёлые|легкие|лёгкие)$/.test(w));
-            return (words[0] || '').slice(0, 5);
-        };
-        const hasFullBodySet = (() => {
-            const its = bodySlotPieces.map(p => p.item);
-            if (its.some(x => !x)) return false;
-            return its.every(x => armorPieceClass(x) === armorType);
-        })();
-        const hasUniformBodySet = hasFullBodySet && (() => {
-            const mats = bodySlotPieces.map(p => pieceMaterial(p.item));
-            return !!mats[0] && mats.every(m => m === mats[0]);
-        })();
+        const {hasFullBodySet, hasUniformBodySet} = bodySetState(bodySlotPieces.map(p=>p.item), armorType);
         if (hasFullBodySet) {
             if (armorType === 'heavy') heavyPct += (perks.heavyFullSetBonus1 || 0) + (hasUniformBodySet ? (perks.heavyFullSetBonus2 || 0) : 0);
             if (armorType === 'light') lightPct += (perks.lightFullSetBonus1 || 0) + (hasUniformBodySet ? (perks.lightFullSetBonus2 || 0) : 0);
@@ -1998,6 +1995,7 @@ function updateHungerPenalty() {
         }
         // Сопротивления рядом с бронёй — то же самое, что реально вычитается из входящего урона
         // (computeTotalResistances уже читает armor-total, поэтому вызываем сразу после него).
+        SheetInsight.frame(equipBonuses, activeEffectBonuses, hasFullBodySet, hasUniformBodySet);
         const resEl = document.getElementById('resistances-display');
         if (resEl && typeof computeTotalResistances === 'function') {
             const res = computeTotalResistances();
@@ -2193,6 +2191,7 @@ function updateHungerPenalty() {
             if (godCostMult !== 1) breakdown.push(`бог: −${Math.round((1 - godCostMult) * 100)}%`);
             if (gearCostMult !== 1) breakdown.push(`одеяние/капюшон школы: −${Math.round((1 - gearCostMult) * 100)}%`);
             finalCostInput.title = breakdown.length ? `База ${base} → ${breakdown.join(', ')}` : `База ${base}, без модификаторов`;
+            SheetInsight.spell(card, finalCostInput);
         });
 
         const daedraList = ['boethiah','mephala','peryite','hermaeus','nocturnal','malacath','azura','meridia','mehrunes','sanguine','namira','vaermina','sheogorath','clavicus','molag','hircine'];
@@ -2227,4 +2226,24 @@ function updateHungerPenalty() {
         const mpFill = document.getElementById('mp-bar-fill');
         if (mpFill) mpFill.style.width = Math.max(0, Math.min(100, (curMp / maxMp) * 100)) + '%';
         try { checkDeath(); } catch (e) { /* deathState ещё не инициализирован при самой ранней отрисовке */ }
+    }
+
+    function bodySetState(pieces, armorType) {
+        const pieceMaterial = (x) => {
+            const proto = x.material ? x : ((window.allItems || []).find(y => y.name === x.name) || {});
+            if (proto.material) return String(proto.material).replace(/\s*\(.*$/, '').trim().toLowerCase().slice(0, 5);
+            const words = String(x.name || '').toLowerCase().replace(/#stolen$/, '').split(/[\s\-]+/)
+                .filter(w => w && !/^(шлем|капюшон|броня|кираса|перчатки|наручи|рукавицы|сапоги|ботинки|маска|корона|боевые|боевая|боевой|тяжелые|тяжёлые|легкие|лёгкие)$/.test(w));
+            return (words[0] || '').slice(0, 5);
+        };
+        const hasFullBodySet = (() => {
+            const its = pieces;
+            if (its.some(x => !x)) return false;
+            return its.every(x => armorPieceClass(x) === armorType);
+        })();
+        const hasUniformBodySet = hasFullBodySet && (() => {
+            const mats = pieces.map(pieceMaterial);
+            return !!mats[0] && mats.every(m => m === mats[0]);
+        })();
+        return {hasFullBodySet, hasUniformBodySet};
     }
