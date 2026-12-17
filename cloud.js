@@ -248,6 +248,7 @@
             if (!authKnown && c) c.textContent = '⚠ Сервер входа долго не отвечает. Проверь интернет (или включи/выключи VPN) и обнови страницу — или продолжи офлайн.';
         }, 12000);
         auth.onAuthStateChanged(user => {
+            if (user?.uid !== currentUser?.uid) window.setTaughtCookRecipes?.([]);
             authKnown = true;
             if (el('auth-checking')) el('auth-checking').style.display = 'none';
             if (SessionAdmission.enabled) {
@@ -302,6 +303,8 @@
     function subscribeToOwnGmFields(uid) {
         if (unsubSelfGmFields) { unsubSelfGmFields(); unsubSelfGmFields = null; }
         unsubSelfGmFields = db.collection('characters').doc(uid).onSnapshot(doc => {
+            if (currentUser?.uid !== uid) return;
+            window.setTaughtCookRecipes?.(doc.data()?.taughtCookRecipes);
             if (!doc.exists) { awaitingOwnDoc = false; return; }
             const data = doc.data();
             inventoryBase = inventoryOf(data);
