@@ -830,7 +830,7 @@
         if (typeof logSkillSuccessByName === 'function') logSkillSuccessByName('Кулинария', matchedRecipe ? 1 : COOKING_FAIL_PROGRESS);
         if (matchedRecipe) {
             // Запоминаем именно то сочетание, что сработало (с учётом замены ингредиента перком).
-            knownCookRecipes[matchedRecipe.name] = { ingredients: potNames.map(n => ({ name: n, qty: potMap[n] })), effect: dish.effect };
+            knownCookRecipes[matchedRecipe.name] = { ingredients: potNames.map(n => ({ name: n, qty: potMap[n] })), effect: dish.effect, finalEffect };
             renderKnownRecipes();
         }
 

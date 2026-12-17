@@ -28,7 +28,7 @@
     // Книга удачных рецептов — раньше успешная готовка/варка нигде не запоминалась (сохранялись только
     // открытые свойства ингредиентов, в кулинарии — вообще ничего). Теперь каждый удачный результат
     // записывается и сохраняется вместе с персонажем; из списка можно одним нажатием подставить рецепт.
-    let knownCookRecipes = {}; // { 'Название блюда': { ingredients: [{name, qty}], effect } }
+    let knownCookRecipes = {}; // { 'Название блюда': { ingredients: [{name, qty}], effect, finalEffect? } }
     let taughtCookRecipes = [];
     function getTaughtRecipe(name) {
         return taughtCookRecipes.includes(name) && (window.recipes || []).find(recipe => recipe.name === name);
@@ -52,9 +52,11 @@
             kEl.innerHTML = names.length ? names.map(n => {
                 const r = knownCookRecipes[n] || getTaughtRecipe(n);
                 const ing = r.ingredients.map(i => `${escHtml(i.name)} ×${i.qty}`).join(', ');
+                const effect = r.finalEffect || r.effect || (window.recipes || []).find(recipe => recipe.name === n)?.effect;
+                const description = effect ? escHtml(effect) + (r.finalEffect ? '' : ' (базовый эффект)') : 'Эффект не указан';
                 return `<div class="party-row" style="display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; padding:4px 8px;">
                     <span style="flex:0 1 220px; min-width:0;"><strong>${escHtml(n)}</strong>${getTaughtRecipe(n) ? '<br><small>Получен от мастера</small>' : ''}</span>
-                    <span style="flex:1 1 200px; min-width:0; font-size:13px; opacity:.85;">${ing}</span>
+                    <span style="flex:1 1 200px; min-width:0; font-size:13px; opacity:.85;">${ing}<br>${description}</span>
                     <button style="width:auto; padding:3px 12px; margin:0;" onclick="loadCookRecipe('${jsq(n)}')">В котёл</button>
                 </div>`;
             }).join('') : (allCook.length ? '<p style="opacity:.6; font-size:13px;">Ничего не найдено.</p>' : '<p style="opacity:.6; font-size:13px;">Пока пусто — удачные блюда запишутся сюда сами.</p>');
