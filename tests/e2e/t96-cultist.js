@@ -87,12 +87,19 @@ const S = require('./setup');
     c.lastOffer = (parseInt(gameYear) || 0) * 360 + (parseInt(gameMonth) || 0) * 30 + (parseInt(gameDayNum) || 0);
     document.getElementById('cur-hp').value = 10; document.getElementById('char-gold').value = 99999;
     const sel = document.getElementById('attack-target-select'); if (!sel.querySelector('option[value="' + id + '"]')) { const o = document.createElement('option'); o.value = id; o.textContent = 'w'; sel.appendChild(o); }
-    sel.value = id; cuUse(idx);
+    sel.value = id;
     if (god === 'molag') {
-      const deadline = Date.now() + 15000;
-      while (parseInt(document.getElementById('cur-hp').value) <= 10 && Date.now() < deadline)
-        await new Promise(r => setTimeout(r, 100));
-    }
+      // Лечение происходит в then у транзакции. Снимок до её завершения устаревает.
+      const apply = CloudSync.applyDamageToEnemy;
+      let transaction;
+      CloudSync.applyDamageToEnemy = function (...args) {
+        return transaction = apply.apply(this, args);
+      };
+      try { cuUse(idx); } finally { CloudSync.applyDamageToEnemy = apply; }
+      if (!transaction) throw new Error('Господство не отправило урон');
+      const result = await transaction;
+      if (!(result.finalDmg > 0)) throw new Error('Нет подтверждённого урона Господства');
+    } else cuUse(idx);
     return { hp: parseInt(document.getElementById('cur-hp').value), used: !!powersUsedToday['cu' + idx] || (c.weekUsed && c.weekUsed[idx] != null && c.weekUsed[idx] !== undefined), al: (window.__alerts || []).slice(-2) };
     function clearAll_(c) { c.weekUsed = {}; }
   }, [god, idx, id]);
