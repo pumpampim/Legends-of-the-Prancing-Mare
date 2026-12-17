@@ -298,6 +298,7 @@
             else gmMergeInvItem(inv, { itemId: invId, name: giveName, weight: sourceItem.weight || 0, category: sourceItem.category || '', effect: sourceItem.effect || '' }, numCount, extra);
             tx.update(charRef, { inventory: inv });
         })).then(() => {
+            gmReceipt('Передано · ' + sourceItem.name + ' × ' + numCount + ' → ' + playerList[idx].name);
             alert(`Предмет "${sourceItem.name}" передан игроку ${playerList[idx].name}!`);
             gmPostLogEntryText(`📦 Мастер выдал «${sourceItem.name}» (×${numCount}) игроку ${playerList[idx].name}.`);
         }).catch(e => alert('Ошибка: ' + e.message));

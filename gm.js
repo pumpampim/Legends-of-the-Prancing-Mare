@@ -1250,6 +1250,7 @@
         renderCraftOrderSelects();
         renderEnemies(lastData.enemies || []);
         gmRoundDossierRefresh();
+        renderGmDesk();
         renderTurnOrder(lastData.turnOrder || []);
         renderTurnOrderPickSelect();
         renderLog(lastData.combatLog || []);
@@ -1586,7 +1587,7 @@
                 '<div class="row-name"><span class="name-with-avatar"><input type="checkbox" class="st-enemy-sel" title="Выделить для массовых действий"' + (gmEnemySel.has(e.id) ? ' checked' : '') + ' onchange="gmToggleEnemySel(\'' + e.id + '\', this.checked)"><img class="enemy-avatar" src="' + enemyAvatarData(e) + '" alt=""><span>' + escapeHtml(e.name || '?') + '</span></span>' +
                 '<span style="display:flex; gap:4px;"><button style="width:auto;padding:2px 8px;font-size:12px;" onclick="gmToggleMark(\'' + e.id + '\')" title="Игроки увидят 🎯 и кнопку «Атаковать помеченного»">' + (isMarked ? '🎯 Снять метку' : '🎯 Пометить') + '</button>' +
                 '<button class="btn-danger" style="width:auto;padding:2px 8px;font-size:12px;" onclick="removeEnemy(\'' + e.id + '\')">Убрать</button></span></div>' +
-                statsLine + statusLine + levelLine + summonedLine + dmgLine + resistLine + spellsHtml + lootLine + shoutsHtml +
+                gmGuideFor(e) + statsLine + statusLine + levelLine + summonedLine + dmgLine + resistLine + spellsHtml + lootLine + shoutsHtml +
                 ((e.spells && e.spells.length) || e.weaponDmg ? '<div style="font-size:12px; margin-top:2px;">В руках: <select style="width:auto; font-size:12px; padding:1px 4px;" title="Смена хвата — действие врага в этом ходу. С двуручным/луком и с двумя предметами колдовать нельзя." onchange="gmSetEnemyHands(\'' + e.id + '\', this.value)">' +
                     Object.keys(GM_HANDS_LABEL).map(k => '<option value="' + k + '"' + (gmEnemyHands(e) === k ? ' selected' : '') + '>' + GM_HANDS_LABEL[k] + '</option>').join('') + '</select></div>' : '') +
                 '<div class="grid-2" style="gap:6px; margin-top:4px;">' +
@@ -2127,7 +2128,11 @@
         const notes = [];
         const next = (lastData.enemies || []).map(e => gmEnemySel.has(e.id) ? fn(Object.assign({}, e), notes, turn) : e);
         if (!notes.length) { alert('Среди выделенных нет подходящих целей (мёртвые пропускаются).'); return; }
-        gmUpdateEnemies(next).then(() => gmPostLogEntryText(logText(notes))).catch(err => alert('Ошибка: ' + err.message));
+        gmUpdateEnemies(next).then(() => {
+            const message = logText(notes);
+            gmReceipt(message);
+            return gmPostLogEntryText(message);
+        }).catch(err => alert('Ошибка: ' + err.message));
     }
     window.gmBulkDamage = function () {
         const n = Math.max(0, parseInt(el('gm-bulk-n').value) || 0), type = el('gm-bulk-type').value;
@@ -2212,7 +2217,11 @@
     // Только читает документ игрока и считает; ничего не пишет. Случайные защиты (блок, уклонение, барьер, знак Атронаха) не учитываются.
     window.previewGmAttack = function () {
         const out = el('gm-attack-preview'); if (!out) return;
-        if (!pendingGmAttack) { out.textContent = ''; return; }
+        gmCurrentTarget();
+        const attack = pendingGmAttack;
+        el('gm-preview-decision').textContent = attack ? 'Предпросмотр · ' + attack.enemyName + ' → ' + attack.targetName + '. Решение за мастером. Урон ещё не применён.' : '';
+        if (!attack) { out.textContent = ''; return; }
+        out.textContent = 'Проверяем защиту цели…';
         const { targetUid, dmg, dmgType } = pendingGmAttack;
         if (!dmg) { out.textContent = 'Урона нет — только эффект/статус.'; return; }
         if (pendingGmAttack.targetKind && pendingGmAttack.targetKind !== 'player') {
@@ -2222,6 +2231,7 @@
             return;
         }
         db.collection('characters').doc(targetUid).get().then(doc => {
+            if (attack !== pendingGmAttack) return;
             const data = doc.exists ? doc.data() : {};
             const ir = gmPlayerIncomingResist(data, dmgType, { shieldBlock: gmShieldBlockChecked() && !pendingGmAttack.blockRolled, isRangedAtk: pendingGmAttack.isRangedAtk });
             const pv = ir.zero ? { finalDmg: 0, notes: [] } : window.StCombat.previewDamage({ resist: { [dmgType]: ir.resist } }, dmg, dmgType, 0);
@@ -2232,7 +2242,7 @@
                 (left === null ? '' : left <= 0 ? ` → игрок падает (HP ${hpNow}/${pt.maxHp || '?'})` : ` → останется ~${left}/${pt.maxHp || '?'} HP`) +
                 '. Защиты игрока (блок, уклонение, барьер, оберег) в предпросмотре не учтены.';
             out.classList.remove('st-preview-flash'); void out.offsetWidth; out.classList.add('st-preview-flash');
-        }).catch(e => { out.textContent = 'Не удалось прочитать резисты: ' + e.message; });
+        }).catch(e => { if (attack !== pendingGmAttack) return; out.textContent = 'Не удалось прочитать резисты: ' + e.message; });
     };
 
     window.removeEnemyStatus = function (enemyId, statusId) {
@@ -2903,6 +2913,7 @@
             else gmMergeInvItem(inv, { itemId: invId, name: giveName, weight: sourceItem.weight || 0, category: sourceItem.category || '', effect: sourceItem.effect || '' }, numCount, extra);
             tx.update(charRef, { inventory: inv });
         })).then(() => {
+            gmReceipt('Передано · ' + sourceItem.name + ' × ' + numCount + ' → ' + playerList[idx].name);
             alert(`Предмет "${sourceItem.name}" передан игроку ${playerList[idx].name}!`);
             gmPostLogEntryText(`📦 Мастер выдал «${sourceItem.name}» (×${numCount}) игроку ${playerList[idx].name}.`);
         }).catch(e => alert('Ошибка: ' + e.message));
@@ -4661,9 +4672,11 @@
     function gmSendCmd(cmd, logText) {
         if (!currentInvPlayerUid) { alert('Выбери игрока.'); return Promise.resolve(false); }
         const full = Object.assign({ id: 'gmc-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), ts: Date.now() }, cmd);
+        const recipient = (lastData.participants[currentInvPlayerUid] || {}).name || 'игрок';
         return db.collection('characters').doc(currentInvPlayerUid).update({ gmCmds: firebase.firestore.FieldValue.arrayUnion(full) })
             .then(() => {
-                const pname = ((lastData && lastData.participants) || {})[currentInvPlayerUid] ? lastData.participants[currentInvPlayerUid].name : 'игрок';
+                const pname = recipient;
+                gmReceipt((cmd.type === 'removeEffect' ? 'Снять эффект «' + cmd.name + '»' : 'Команда') + ' → ' + pname + ' · отправлено, применение на листе ещё не подтверждено.');
                 if (logText) gmPostLogEntryText('🎓 Мастер: ' + logText.replace('{p}', pname));
                 const m = el('inv-gm-edit-msg'); if (m) m.innerHTML = '<span style="color:#2ecc71;">✔ Отправлено — применится у игрока (сразу, если лист открыт, иначе при входе).</span>';
                 return true;
@@ -6962,8 +6975,10 @@
         return db.runTransaction(async tx => {
             const snap = await tx.get(ref);
             if (!snap.exists || snap.data().status === 'closed') throw Error('Сессия закрыта.');
-            tx.update(ref, change(snap.data()));
-        }).catch(e => alert('Ошибка часов: ' + e.message));
+            const patch = change(snap.data());
+            tx.update(ref, patch);
+            return Object.assign({},snap.data(),patch);
+        }).then(d => gmReceipt('Время партии сохранено · ' + GameClock.label(d))).catch(e => alert('Ошибка часов: ' + e.message));
     }
     window.gmStartClock = function () {
         const minute = el('clock-start').valueAsNumber / 60000;
@@ -8843,4 +8858,66 @@
         try { gmDossierFill(); } catch (e) { console.error(e); }
     }
     window.gmRoundDossierRefresh = gmRoundDossierRefresh;
+
+    // Сводка читает только данные текущей сессии мастера. Никаких записей в журнал.
+    const deskExpanded = new Set();
+    function gmGuideFor(e) {
+        const name = String(e.name || '').replace(/\s*\(ур\..*$/, '');
+        const book = Object.hasOwn(window.gmBestiary || {},name) && window.gmBestiary[name];
+        if (!book) return '<small>Нет точного совпадения с Бестиарием. Проверьте свойства вручную.</small>';
+        const section = (label, lines) => '<strong>' + label + '</strong><p>' + lines.map(escapeHtml).join('<br>') + '</p>';
+        return '<details class="gm-guide" data-guide="'+escapeHtml(e.id)+'" '+(deskExpanded.has(e.id)?'open':'')+'>' +
+            '<summary>Как вести · '+escapeHtml(name)+'</summary>' +
+            '<p>По Бестиарию от 13.11.2026. Сверьте с текущей карточкой, особенно после генерации или правок.</p>' +
+            section('Сайт учитывает',book.site.length ? book.site : ['Нет отдельной отметки в книге.']) +
+            section('Мастер применяет',book.manual.length ? book.manual : ['Дополнительные решения по ситуации.']) +
+            section('Тактический совет',book.tips) + '</details>';
+    }
+    document.addEventListener('toggle', e => {
+        const id = e.target.dataset?.guide;
+        if (id && e.target.isConnected) {
+            if (e.target.open) deskExpanded.add(id); else deskExpanded.delete(id);
+        }
+    }, true);
+    function gmReceipt(text) {
+        const out = el('gm-last-command');
+        if (out) out.textContent = text;
+    }
+    function renderGmDesk() {
+        const d = lastData || {};
+        const desk = el('gm-now');
+        if (!desk) return;
+        const order = (d.turnOrder || []).map(x => x.name).filter(Boolean);
+        el('gm-now-turn').textContent = 'Ход ' + (Number(d.sessionTurnCounter)||0) + ' · ' +
+            (order.length ? 'Порядок по списку: '+order.join(' → ') : 'Задайте порядок ходов или объявите очередь устно.');
+        const gc = d.groupCheck;
+        const people = Object.entries(d.participants || {});
+        const waiting = gc ? people.filter(([id])=>!gc.results?.[id]).map(([,p])=>p.name) : [];
+        el('gm-now-check').textContent = !gc ? 'Назначить проверку' : waiting.length ?
+            gc.skill + ' · ждём ' + waiting.join(', ') : 'Проверка · посмотреть результаты';
+        const pending = gmInboxItems().filter(i=>i.count);
+        el('gm-now-pending').replaceChildren(...pending.map(i=>{
+            const b = document.createElement('button');
+            b.type = 'button'; b.textContent = i.label+' · '+i.count; b.onclick = i.action;
+            return b;
+        }));
+        const last = (d.combatLog || []).at(-1);
+        el('gm-now-log').textContent = last?.text ? 'Последняя запись · ' + last.text : 'Пока нет записей боя';
+        gmCurrentTarget();
+    }
+    function gmCurrentTarget() {
+        const sel = el('gm-attack-target-select');
+        const out = el('gm-now-target');
+        if (out) out.textContent = pendingGmAttack ? 'До подтверждения · '+pendingGmAttack.enemyName+' → '+pendingGmAttack.targetName :
+            sel?.value ? 'Цель атаки · '+sel.selectedOptions[0].textContent : 'Выберите цель в панели атаки';
+    }
+    window.gmDeskOpen = id => {
+        gmJumpToPanel(id);
+        const t = el(id);
+        if (!t) return;
+        if (t.tabIndex < 0) t.tabIndex = -1;
+        t.focus({preventScroll:true});
+        t.scrollIntoView({block:'center',behavior:'instant'});
+    };
+    document.addEventListener('change',e=>{ if (e.target.id==='gm-attack-target-select') gmCurrentTarget(); });
 })();
