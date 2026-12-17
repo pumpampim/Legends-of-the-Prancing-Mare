@@ -1284,7 +1284,7 @@
                 let corpseLoot = enemies[idx].corpseLoot;
                 // Враг из базы: добыча ещё не брошена (как у мастера и у карманной кражи) — бросаем по тексту лута сейчас.
                 if (!corpseLoot && !enemies[idx].looted && enemies[idx].loot && window.EnemyLoot) {
-                    corpseLoot = JSON.parse(JSON.stringify(window.EnemyLoot.rollFromText(enemies[idx].loot, { pool: lootPool(), level: enemies[idx].level || 1 }) || { gold: 0, items: [] }));
+                    corpseLoot = JSON.parse(JSON.stringify(window.EnemyLoot.rollFromText(enemies[idx].loot, { pool: lootPool(), level: enemies[idx].level || 1, enemy: enemies[idx] }) || { gold: 0, items: [] }));
                 }
                 if (corpseLoot && enemies[idx].ammo && window.EnemyLoot && window.EnemyLoot.withQuiver) corpseLoot = JSON.parse(JSON.stringify(window.EnemyLoot.withQuiver(corpseLoot, enemies[idx], lootPool()))); // остаток стрел/болтов стрелка
                 if (!corpseLoot) throw new Error('Труп уже обыскан или добычи нет.');
@@ -1309,7 +1309,7 @@
                 let loot = enemies[idx].corpseLoot;
                 // У врагов из базы добыча бросается только при обыске трупа — бросаем её сейчас по тексту лута,
                 // чтобы украденное не выпало потом ещё раз.
-                if (!loot && !enemies[idx].looted && enemies[idx].loot && window.EnemyLoot) loot = window.EnemyLoot.rollFromText(enemies[idx].loot, { pool: lootPool(), level: enemies[idx].level || 1 });
+                if (!loot && !enemies[idx].looted && enemies[idx].loot && window.EnemyLoot) loot = window.EnemyLoot.rollFromText(enemies[idx].loot, { pool: lootPool(), level: enemies[idx].level || 1, enemy: enemies[idx] });
                 if (!loot) throw new Error('Карманы оказались пусты.');
                 const nl = JSON.parse(JSON.stringify({ gold: loot.gold || 0, items: loot.items || [] })); // без undefined — Firestore их не принимает
                 if (!want) { got.gold = nl.gold; nl.gold = 0; }

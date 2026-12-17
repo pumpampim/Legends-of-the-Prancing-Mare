@@ -892,29 +892,6 @@
     ];
     const BANDIT_ARMOR_SLOT_MAP = { 'Шлема': 'helmet', 'Доспехи': 'chest', 'Наручи и перчатки': 'gloves', 'Сапоги и ботинки': 'boots', 'Щиты': 'shield' };
 
-    // Прогрессия снаряжения по уровню — низкоуровневые бандиты в тряпье/железе, кап (50) — стекло/
-    // эбонит ("полуэбонитовый сет" по просьбе, т.е. до эбонита включительно, не выше). Каждый порог
-    // даёт доступ к материалам ЭТОГО и предыдущих порогов (не заменяет, а расширяет пул) — так
-    // высокоуровневый бандит может выпасть в чём угодно от железа до своего максимума, а не
-    // гарантированно в топе.
-    const BANDIT_TIER_THRESHOLDS = [
-        { minLevel: 1, weaponMat: /^(Меховые|Сыромятные|Железн)/i, armorMat: /^(Мехов|Сыромятн|Железн)/i, bows: ['Длинный лук', 'Охотничий лук'] },
-        { minLevel: 8, weaponMat: /^Стальн/i, armorMat: /^Стальн/i, bows: ['Имперский лук', 'Древний нордский лук'] },
-        { minLevel: 16, weaponMat: /^(Орочь|Орочий|Двемерск)/i, armorMat: /^(Орочь|Орочий|Двемерск)/i, bows: ['Орочий лук', 'Лук Изгоев'] },
-        { minLevel: 26, weaponMat: /^(Эльфийск|Нордск)/i, armorMat: /^(Эльфийск|Нордск)/i, bows: ['Эльфийский лук', 'Фалмерский лук', 'Стальной арбалет'] },
-        { minLevel: 38, weaponMat: /^Стеклянн/i, armorMat: /^Стеклянн/i, bows: ['Стеклянный лук', 'Лук бич магов', 'Двемерский арбалет', 'Орочий арбалет'] },
-        { minLevel: 50, weaponMat: /^Эбонитов/i, armorMat: /^Эбонитов/i, bows: ['Эбонитовый лук', 'Фалмерский гибкий лук', 'Эльфийский арбалет', 'Стеклянный арбалет'] }
-    ];
-
-    function getBanditTierRegexes(level) {
-        const unlocked = BANDIT_TIER_THRESHOLDS.filter(t => t.minLevel <= level);
-        return {
-            weaponMats: unlocked.map(t => t.weaponMat),
-            armorMats: unlocked.map(t => t.armorMat),
-            bows: unlocked.reduce((acc, t) => acc.concat(t.bows), [])
-        };
-    }
-
     // Английские ключи слота (armorNonCraftable) и русские подписи (armorRecipes, через
     // BANDIT_ARMOR_SLOT_MAP) — приводим обе базы к одному набору ключей: helmet/chest/gloves/
     // boots/shield.
@@ -925,15 +902,7 @@
     }
 
     function getBanditGearPool(level) {
-        const tiers = getBanditTierRegexes(level);
-        // Ближний бой: без луков, арбалетов и боеприпасов (стрелы/болты раньше попадали сюда как «оружие»).
-        const weapons = (window.weaponRecipes || []).concat(window.weaponsNonCraftable || []).filter(w =>
-            !w.isAmmo && !/лук|арбалет|стрел|болт/i.test(w.name) && tiers.weaponMats.some(re => re.test(w.name)));
-        const armors = (window.armorRecipes || []).concat(window.armorNonCraftable || []).filter(a =>
-            tiers.armorMats.some(re => re.test(a.name)));
-        const bowNames = tiers.bows;
-        const bows = (window.weaponRecipes || []).concat(window.weaponsNonCraftable || []).filter(w => bowNames.includes(w.name));
-        return { weapons, armors, bows };
+        return EnemyLoot.getBanditGearPool(level);
     }
 
     let lastGeneratedBandit = null;
@@ -953,7 +922,9 @@
         const god = BANDIT_GODS[Math.floor(Math.random() * BANDIT_GODS.length)];
 
         const isRanged = Math.random() < 0.25 && pool.bows.length;
-        const bow = isRanged ? pool.bows[Math.floor(Math.random() * pool.bows.length)] : null;
+        const rareAllowed = isRanged ? EnemyLoot.rareBanditRoll(level) : undefined;
+        const bows = rareAllowed ? pool.bows : pool.bows.filter(i => !EnemyLoot.rareBanditItem(i));
+        const bow = isRanged ? bows[Math.floor(Math.random() * bows.length)] : null;
         const weapon = pool.weapons[Math.floor(Math.random() * pool.weapons.length)];
 
         const slots = { helmet: null, chest: null, gloves: null, boots: null, shield: null };
@@ -1006,7 +977,7 @@
         const gold = Math.round(randInt(5, 80) * (1 + (level - 1) * 0.1));
         const hasTrinket = Math.random() < 0.3;
         // Раньше сюда попадало ВСЁ со слотом кольцо/амулет — в том числе «Артефакты Азидала» и «Даэдрические артефакты».
-        const trinketPool = (gmAllItems || []).filter(i => (i.category === 'Ювелирное изделие' || (i.slot === 'ring' || i.slot === 'amulet')) && !isUniqueLootItem(i));
+        const trinketPool = (gmAllItems || []).filter(i => (i.category === 'Ювелирное изделие' || (i.slot === 'ring' || i.slot === 'amulet')) && !isUniqueLootItem(i) && EnemyLoot.ordinary(i));
         const trinket = hasTrinket && trinketPool.length ? trinketPool[Math.floor(Math.random() * trinketPool.length)] : null;
         const foodPool = (gmAllItems || []).filter(i => i.category === 'Готовые продукты' || i.category === 'Сырые продукты');
         const foodItem = foodPool.length ? foodPool[Math.floor(Math.random() * foodPool.length)] : null;
@@ -1037,7 +1008,7 @@
             str, dex, con,
             weaponDmg, weaponNote: isRanged ? bow.name : weapon.name, isRanged, isMage: false, spells: [],
             ammo, equip,
-            armor: totalArmor, gold, lootItems, isRaisable: true, soul: 'black',
+            armor: totalArmor, gold, lootItems: EnemyLoot.banditDrops(lootItems, level, rareAllowed), isRaisable: true, soul: 'black',
             perks: window.EnemyPerks ? EnemyPerks.forStore(perks) : [], perkAtk: perked.perkAtk || 0
         };
 
@@ -1072,8 +1043,7 @@
     // Одеяния для магов-бандитов — по цене (грубая привязка к уровню: чем выше уровень, тем
     // дороже/лучше одеяние доступно), из реального items-data.js (категория "Магические одеяния").
     function getBanditMageRobePool(level) {
-        const maxPrice = 50 + level * 15; // кап 60 lvl ≈ 950 септимов потолок цены одеяния
-        return (gmAllItems || []).filter(i => i.category === 'Магические одеяния' && typeof i.price === 'number' && i.price <= maxPrice);
+        return (gmAllItems || []).filter(i => EnemyLoot.banditRobe(i, level));
     }
 
     let lastGeneratedMageBandit = null;
@@ -1119,7 +1089,7 @@
         const mp = Math.round(randInt(80, 140) * (1 + (level - 1) * 0.08)); // маги — мана в разы больше воинов
         const gold = Math.round(randInt(15, 100) * (1 + (level - 1) * 0.1));
 
-        const trinketPool = (gmAllItems || []).filter(i => i.category === 'Ювелирное изделие' && typeof i.price === 'number' && !isUniqueLootItem(i));
+        const trinketPool = (gmAllItems || []).filter(i => i.category === 'Ювелирное изделие' && typeof i.price === 'number' && !isUniqueLootItem(i) && EnemyLoot.ordinary(i));
         const trinket = Math.random() < 0.4 && trinketPool.length ? trinketPool[Math.floor(Math.random() * trinketPool.length)] : null;
 
         const lootItems = [];
@@ -1135,7 +1105,7 @@
             name: 'Бандит-маг', race, sign, god: god.name, level, hp, mp,
             con, int: int_, wis,
             weaponDmg: 0, weaponNote: robe ? robe.name : 'Без одеяния', isRanged: false, isMage: true, spells,
-            armor: 0, gold, lootItems, isRaisable: true, soul: 'black',
+            armor: 0, gold, lootItems: EnemyLoot.banditDrops(lootItems, level), isRaisable: true, soul: 'black',
             perks: window.EnemyPerks ? EnemyPerks.forStore(mPerks) : []
         };
 
@@ -1199,7 +1169,7 @@
     // Бросок добычи по текстовому полю «лут» врага (дроп с вики): шанс, количество, золото, общие слова вроде «драг. камень».
     function rollEnemyCorpseLoot(enemy) {
         if (!window.EnemyLoot) return { gold: 0, items: [] };
-        return window.EnemyLoot.rollFromText(enemy.loot, enemyLootCtx(enemy.level));
+        return window.EnemyLoot.rollFromText(enemy.loot, { ...enemyLootCtx(enemy.level), enemy });
     }
     function describeLootItems(items) {
         return (items || []).map(i => i.name + ((i.qty || 1) > 1 ? ' ×' + i.qty : '')).join(', ');
