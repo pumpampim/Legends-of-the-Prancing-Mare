@@ -1644,7 +1644,7 @@ function updateHungerPenalty() {
         let bonuses = godBonuses[god][rank] || {};
         // «Сапоги Хранителя»: при полном комплекте Хранителя бонусы 3-го ранга веры аэдра сильнее на 50% (+100 маны → +150).
         const rawBonuses = bonuses;
-        if (rank >= 3 && AEDRA_AMULETS[god] && ['Шлем Хранителя', 'Броня Хранителя', 'Перчатки Хранителя', 'Сапоги Хранителя'].every(wearsItemNamed)) {
+        if (rank >= 3 && AEDRA_AMULETS[god] && gearSetActive('Хранителя')) {
             const b2 = {};
             Object.keys(bonuses).forEach(k => { const v = bonuses[k]; b2[k] = typeof v === 'number' ? (/resist/i.test(k) ? Math.min(100, Math.round(v * 1.5)) : Math.round(v * 1.5)) : v; });
             bonuses = b2;
@@ -1842,6 +1842,7 @@ function updateHungerPenalty() {
         }
         if (typeof window.updateCombatDock === 'function') scheduleCoalesced('dock', window.updateCombatDock);
 
+        renderGearSets();
         const equipBonuses = (typeof getEquipmentEnchantBonuses === 'function') ? getEquipmentEnchantBonuses() : { hp: 0, mp: 0, weight: 0, armor: 0 };
         const activeEffectBonuses = (typeof getActiveEffectBonuses === 'function') ? getActiveEffectBonuses() : { hp: 0, mp: 0 };
 
@@ -2174,6 +2175,7 @@ function updateHungerPenalty() {
             const spiritFree = (raceNow === 'breton' && name === 'Вызов питомца' && !powersUsedToday['breton_spirit']);
             finalCostInput.dataset.freeReason = spiritFree ? 'spirit' : (signFreeTier1 ? 'mage' : '');
 
+            if (gearSetActive('Брурида')) armorMult = 1;
             const paidCost = Math.round(base * armorMult * schoolMult * skillBoostMult * activeBuffCostMult * godCostMult * gearCostMult);
             finalCostInput.dataset.paidCost = paidCost; // цена без бесплатного каста — для усиленного каста (он бесплатным не бывает)
             finalCostInput.value = (spiritFree || signFreeTier1 || cuNextSpellFree()) ? 0 : paidCost; // культист: «Бездна» Хермеуса — бесплатно

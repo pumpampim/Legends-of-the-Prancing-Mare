@@ -1152,6 +1152,8 @@
             });
             });
         });
+        if (gearSetActive('Брурида')) cut.destr += 25;
+        if (gearSetActive('дезертира Стражи Рассвета')) cut.restor += 25;
         return cut;
     }
 
@@ -1169,29 +1171,93 @@
         const proto = (window.allItems || []).find(i => i.name === baseName && (!item.category || !i.category || i.category === item.category));
         return proto && proto.effect ? String(proto.effect) : '';
     }
-    // Комплекты уникальной брони («При ношении полного комплекта: …», «Без полного комплекта …»): полный комплект —
-    // шлем, кираса, перчатки и сапоги из одного места (поле location в базе), у всех четырёх в свойстве есть «полного комплекта».
-    function gearItemLocation(it) {
-        if (!it) return '';
-        if (it.location) return it.location;
-        const proto = (window.allItems || []).find(i => i.name === it.name);
-        return (proto && proto.location) || '';
+    const GEAR_SETS = {
+        "azidal": {"helmet": ["Азидалов шлем проницательности"], "chest": ["Азидалова броня возмездия"], "ring": ["Азидалово кольцо волшебства", "Азидалово кольцо некромантии"], "gloves": ["Азидаловы перчатки оберега"], "boots": ["Азидаловы сапоги хождения по воде"]},
+        "Мораг Тонг": {"helmet": ["Капюшон Мораг Тонг"], "gloves": ["Наручи Мораг Тонг"], "chest": ["Броня Мораг Тонг"], "boots": ["Сапоги Мораг Тонг"]},
+        "Брурида": {"helmet": ["Шлем Брурида"], "chest": ["Броня Брурида"], "gloves": ["Перчатки Брурида"], "boots": ["Сапоги Брурида"]},
+        "дезертира Стражи Рассвета": {"helmet": ["Шлем дезертира Стражи Рассвета"], "gloves": ["Перчатки дезертира Стражи Рассвета"], "boots": ["Сапоги дезертира Стражи Рассвета"], "chest": ["Броня дезертира Стражи Рассвета"]},
+        "Дозорного-дезертира": {"helmet": ["Шлем Дозорного-дезертира"], "chest": ["Броня Дозорного-дезертира"], "gloves": ["Перчатки Дозорного-дезертира"], "boots": ["Сапоги Дозорного-дезертира"]},
+        "Хранителя": {"helmet": ["Шлем Хранителя"], "chest": ["Броня Хранителя"], "gloves": ["Перчатки Хранителя"], "boots": ["Сапоги Хранителя"]},
+        "Туманной заставы": {"helmet": ["Шлем Туманной заставы"], "chest": ["Броня Туманной заставы"], "gloves": ["Перчатки Туманной заставы"], "boots": ["Сапоги Туманной заставы"]},
+        "Мясника": {"helmet": ["Шлем Мясника"], "chest": ["Броня Мясника"], "gloves": ["Перчатки Мясника"], "boots": ["Сапоги Мясника"]},
+        "Линви": {"helmet": ["Шлем Линви"], "chest": ["Броня Линви"], "gloves": ["Перчатки Линви"], "boots": ["Сапоги Линви"]},
+        "Ингола": {"helmet": ["Шлем Ингола"], "chest": ["Броня Ингола"], "gloves": ["Перчатки Ингола"], "boots": ["Сапоги Ингола"]},
+        "Охотника Серебряной Руки": {"helmet": ["Шлем Охотника Серебряной Руки"], "chest": ["Броня Охотника Серебряной Руки"], "gloves": ["Перчатки Охотника Серебряной Руки"], "boots": ["Сапоги Охотника Серебряной Руки"]},
+        "Разорителя": {"helmet": ["Шлем Разорителя (Открытый)", "Шлем Разорителя (Закрытый)"], "chest": ["Броня Разорителя"], "gloves": ["Перчатки Разорителя"], "boots": ["Сапоги Разорителя"]},
+        "Пенитус Окулатус": {"helmet": ["Шлем Пенитус Окулатус"], "chest": ["Броня Пенитус Окулатус"], "gloves": ["Наручи Пенитус Окулатус"], "boots": ["Сапоги Пенитус Окулатус"]},
+        "Джари-Ра": {"helmet": ["Шлем Джари-Ра"], "chest": ["Броня Джари-Ра"], "gloves": ["Перчатки Джари-Ра"], "boots": ["Сапоги Джари-Ра"]},
+        "древнего вампира": {"helmet": ["Шлем древнего вампира"], "chest": ["Броня древнего вампира"], "gloves": ["Перчатки древнего вампира"], "boots": ["Сапоги древнего вампира"]},
+        "инквизитора": {"helmet": ["Шлем инквизитора"], "chest": ["Броня инквизитора"], "gloves": ["Перчатки инквизитора"], "boots": ["Сапоги инквизитора"]},
+        "Фолкритских Лесов": {"helmet": ["Шлем Фолкритских Лесов"], "chest": ["Броня Дикой Охоты"], "gloves": ["Наручи выделки"], "boots": ["Сапоги слежки"]},
+        "понихиды": {"helmet": ["Шлем понихиды"], "chest": ["Броня плакальщика"], "gloves": ["Наручи могильщика"], "boots": ["Сапоги печали"]},
+        "ядовитого сознания": {"helmet": ["Шлем ядовитого сознания"], "chest": ["Броня ядовитой защиты"], "gloves": ["Наручи ядовара"], "boots": ["Сапоги сбора"]},
+        "ветров": {"helmet": ["Шлем ветров"], "chest": ["Броня мороза"], "gloves": ["Перчатки метели"], "boots": ["Сапоги буранов"]},
+        "Кин": {"ring": ["Кольцо охотника"], "neck": ["Амулет Кин"]},
+        "Печать Смерти": {"helmet": ["Шлем Печати Смерти"], "chest": ["Броня Печати Смерти"], "gloves": ["Перчатки Печати смерти"], "boots": ["Сапоги Печати Смерти"]},
+        "Черный страж": {"helmet": ["Капюшон Черного стража"], "chest": ["Броня Черного стража"], "gloves": ["Перчатки Черного стража"], "boots": ["Сапоги Черного стража"]},
+    };
+    const gearSetByPart = new Map(Object.entries(GEAR_SETS).flatMap(([key, parts]) =>
+        Object.values(parts).flat().map(name => [name, key])));
+    function gearPartName(item) {
+        return String(item?.name || '').replace(/\s*\[[^\]]+\]$/, '');
+    }
+    function gearSetCount(id) {
+        let count = 0;
+        for (const [slot, names] of Object.entries(GEAR_SETS[id])) {
+            const key = equippedSlots[slot];
+            if (key && names.includes(gearPartName(playerInventory.find(i => i.itemId === key)))) count++;
+        }
+        return count;
+    }
+    function gearSetActive(id) {
+        return gearSetCount(id) >= (id === 'azidal' ? 4 : Object.keys(GEAR_SETS[id]).length);
     }
     function gearFullSetOn(item) {
-        const loc = gearItemLocation(item);
-        if (!loc) return false;
-        return ['helmet', 'chest', 'gloves', 'boots'].every(k => {
-            const it = equippedSlots[k] ? playerInventory.find(i => i.itemId === equippedSlots[k]) : null;
-            return !!it && gearItemLocation(it) === loc && /полного комплекта/i.test(gearBaseEffect(it));
-        });
+        const id = gearSetByPart.get(gearPartName(item));
+        return !!id && gearSetActive(id);
+    }
+    // Ситуационные свойства остаются у ведущего. Показываем только реально надетые комплекты.
+    const gearSetLabels = {
+        azidal: 'Азидал · +10 к зачарованию',
+        'Кин': 'Кин · +25% к сопротивлению ядам и болезням. Видимость живых противников определяет мастер.',
+        'Хранителя': 'Хранитель · +50% к бонусам третьей ступени веры аэдра',
+        'ветров': 'Белый берег и Винтерхолд · +40% к сопротивлению холоду',
+        'понихиды': 'Фолкрит · +120 маны, скидка 15% на Восстановление. Мастер учитывает 10% защиты от нежити.',
+        'Брурида': 'Брурид · +50 маны, скидка 25% на Разрушение, без штрафа брони к касту',
+        'дезертира Стражи Рассвета': 'Дезертир · скидка 25% на Восстановление',
+        'Туманной заставы': 'Туманная застава · +5 скорости, +5% урона оружием. Мастер отменяет урон от падения.',
+        'Мораг Тонг': 'Мораг Тонг · +20% базового физического урона оружия',
+        'инквизитора': 'Инквизитор · +10% к сопротивлению магии',
+        'Джари-Ра': 'Джари-Ра · +15% к сопротивлению магии',
+        'Печать Смерти': 'Печать Смерти · +100 брони сверх поштучных свойств',
+        'Охотника Серебряной Руки': 'Серебряная Рука · мастер учитывает иммунитет к кровотечению и −25% входящего безоружного урона',
+        'Пенитус Окулатус': 'Пенитус Окулатус · мастер учитывает 25% устойчивости',
+        'древнего вампира': 'Древний вампир · мастер учитывает поглощение 25 ХП и 25 МП при атаке. Для нежити нужно действие «Кровь древних», поглощение здоровья вдвое слабее.'
+    };
+    function renderGearSets() {
+        const panel = document.getElementById('active-gear-sets');
+        if (!panel) return;
+        const lines = Object.keys(gearSetLabels).filter(id =>
+            gearSetActive(id) && (id !== 'древнего вампира' || snVampire())).map(id => gearSetLabels[id]);
+        if (gearSetActive('Разорителя')) {
+            const helmet = playerInventory.find(i => i.itemId === equippedSlots.helmet);
+            lines.push('Разоритель · ' + (gearPartName(helmet).endsWith('(Открытый)') ? '+120 брони' : '−10% входящего физического урона'));
+        }
+        panel.textContent = lines.join(' • ');
     }
     function gearSetText(text, item) {
         const t = String(text || '');
+        // Условные свойства считаются один раз ниже, отдельно от текста карточки.
+        const part = gearPartName(item);
+        if (part === 'Кольцо охотника') return t.split(/при совместной/i)[0];
+        if (gearSetByPart.get(part) === 'Печать Смерти') return part === 'Шлем Печати Смерти' ? t.split(';')[0] : '';
+        if (part.startsWith('Шлем Разорителя')) return t.split(/при сете/i)[0];
+        if (part === 'Азидаловы сапоги хождения по воде') return t.split(',')[0];
         if (!/полного комплекта/i.test(t)) return t;
         const full = gearFullSetOn(item);
         const re = /(при ношении полного комплекта|без полного комплекта)\s*(?:дает|даёт)?\s*:?\s*/ig;
         let out = '', last = 0, mode = 'base', m;
-        const push = seg => { if (mode === 'base' || (mode === 'set') === full) out += (out ? '. ' : '') + seg.trim().replace(/^[.,;\s]+|[.,;\s]+$/g, ''); };
+        const push = seg => { if (mode === 'base' || (mode === 'set') === full) out += (out ? ', ' : '') + seg.trim().replace(/^[.,;\s]+|[.,;\s]+$/g, ''); };
         while ((m = re.exec(t))) { push(t.slice(last, m.index)); mode = /^при/i.test(m[1]) ? 'set' : 'noset'; last = re.lastIndex; }
         push(t.slice(last));
         return out.replace(/^\.\s*/, '');
@@ -1296,6 +1362,7 @@
                 Object.keys(g.stat).forEach(k => { t.stat[k] = (t.stat[k] || 0) + g.stat[k]; });
             });
         });
+        if (gearSetActive('azidal')) t.skillPts['зачарование'] = (t.skillPts['зачарование'] || 0) + 10;
         return t;
     }
     // Особые свойства вещей, которые не укладываются в parseGearEffects (по тексту свойства надетых вещей).
@@ -1325,6 +1392,8 @@
             });
         });
         o.magicAbsorbPct = Math.min(100, o.magicAbsorbPct);
+        if (gearSetActive('Мораг Тонг')) o.weaponBasePct += 20;
+        if (gearSetActive('Туманной заставы')) o.weaponBasePct += 5;
         return o;
     }
     window.getGearSpecialBonuses = getGearSpecialBonuses;
@@ -1371,6 +1440,22 @@
                 if (!g.any) { const plain = parsePlainEffectBonus(txt); if (plain && bonuses[plain.key] !== undefined) bonuses[plain.key] += plain.value; }
             });
         });
+        if (gearSetActive('Кин')) {
+            bonuses.resistPoison += 25;
+            bonuses.resistDisease += 25;
+        }
+        if (gearSetActive('Брурида')) bonuses.mp += 50;
+        if (gearSetActive('инквизитора')) bonuses.resistMagic += 10;
+        if (gearSetActive('Джари-Ра')) bonuses.resistMagic += 15;
+        if (gearSetActive('Туманной заставы')) bonuses.speed += 5;
+        if (gearSetActive('Разорителя')) {
+            if (gearPartName(invById.get(equippedSlots.helmet)).endsWith('(Открытый)')) bonuses.armor += 120;
+            else bonuses.resistPhys += 10;
+        }
+        const count = gearSetCount('Печать Смерти');
+        if (count === 4) bonuses.armor += 100;
+        if (gearPartName(invById.get(equippedSlots.chest)) === 'Броня Печати Смерти') bonuses.resistFrost += count * 5;
+        if (gearPartName(invById.get(equippedSlots.boots)) === 'Сапоги Печати Смерти') bonuses.weight += count * 5;
         return bonuses;
     }
 
