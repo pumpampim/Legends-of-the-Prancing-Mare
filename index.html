@@ -567,7 +567,7 @@
     <script src="hunt-data.js?v=ce3ed3ba"></script>
     <script src="holidays-data.js?v=ba750361"></script>
     <script src="skill-books-data.js?v=ad3ebaec"></script>
-    <script src="unique-weapons-data.js?v=08d379e4"></script>
+    <script src="unique-weapons-data.js?v=4ce8e5a0"></script>
     <script src="spell-tomes-data.js?v=1650ba61"></script>
 <script src="powers-data.js?v=4587d290"></script>
     <script src="enemies-data.js?v=b54718e9"></script>
@@ -1084,6 +1084,7 @@
                 <div class="slot-row"><span>🎒 Подсумок:</span><input type="text" id="slot-pouch-name" placeholder="Название" readonly style="width:45%;"><select id="slot-pouch-picker" class="slot-picker" onchange="equipToSlotDirect('pouch', this.value, 'slot-pouch-picker')"></select><button type="button" class="slot-unequip-btn" id="unequip-pouch" onclick="unequipSlot('pouch')" title="Снять и убрать в инвентарь" style="display:none;">✖ Снять</button></div>
                 
                 <h3 style="margin-top:6px; margin-bottom:4px;">💍 Активная ювелирные изделия</h3>
+                <div id="active-gear-sets" aria-live="polite"></div>
                 <div class="slot-row"><span>💍 Кольцо:</span><input type="text" id="slot-ring-name" placeholder="Эффект кольца" style="width:65%;" onchange="saveLocalStorage()"><select id="slot-ring-picker" class="slot-picker" onchange="equipToSlotDirect('ring', this.value, 'slot-ring-picker')"></select><button type="button" class="slot-unequip-btn" id="unequip-ring" onclick="unequipSlot('ring')" title="Снять и убрать в инвентарь" style="display:none;">✖ Снять</button></div>
                 <div class="slot-row"><span>📿 Ожерелье:</span><input type="text" id="slot-neck-name" placeholder="Эффект ожерелья" style="width:65%;" onchange="saveLocalStorage()"><select id="slot-neck-picker" class="slot-picker" onchange="equipToSlotDirect('amulet', this.value, 'slot-neck-picker')"></select><button type="button" class="slot-unequip-btn" id="unequip-neck" onclick="unequipSlot('neck')" title="Снять и убрать в инвентарь" style="display:none;">✖ Снять</button></div>
                 <div class="slot-row"><span>👑 Обруч:</span><input type="text" id="slot-circlet-name" placeholder="Эффект обруча" style="width:65%;" onchange="saveLocalStorage()"><select id="slot-circlet-picker" class="slot-picker" onchange="equipToSlotDirect('circlet', this.value, 'slot-circlet-picker')"></select><button type="button" class="slot-unequip-btn" id="unequip-circlet" onclick="unequipSlot('circlet')" title="Снять и убрать в инвентарь" style="display:none;">✖ Снять</button></div>
@@ -2171,12 +2172,12 @@
 <script src="js/06-trade-merchants.js?v=8dd4b8d0"></script>
 <script src="js/07-craft-enchant-equip.js?v=495b1fa8"></script>
 <script src="js/08-equipment-guilds.js?v=c3614efa"></script>
-<script src="js/09-combat-grid.js?v=750e9f41"></script>
+<script src="js/09-combat-grid.js?v=2f167c12"></script>
 <script src="js/10-resist-gear-fish-hunt.js?v=0f1f9905"></script>
 <script src="js/11-session-trade-map.js?v=c3adb983"></script>
 <script src="js/12-supernatural-lich.js?v=bf7e0443"></script>
 <script src="js/19-cultist.js?v=8dcf1680"></script>
-<script src="js/13-spell-damage-update.js?v=fba24714"></script>
+<script src="js/13-spell-damage-update.js?v=f8840467"></script>
 <script src="js/14-diary-death-combat.js?v=ab416d83"></script>
 <script src="js/15-traps-boot.js?v=16057e3c"></script>
 

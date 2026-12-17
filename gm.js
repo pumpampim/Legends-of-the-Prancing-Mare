@@ -2669,7 +2669,9 @@
             gmAllItems = gmAllItems.concat(getSmithingGiveableItems());
             gmAllItems = gmAllItems.concat((window.thrownRecipes || []).map(w => ({ name: w.name, id: w.name, category: 'Метательное', price: w.price, weight: w.weight, dmg: w.damage, thrown: true, throwKind: w.throwKind, effect: 'Урон ' + w.damage + ' (метательное, бросок)' }))); // раньше ножей и дротиков в базе мастера не было
             gmAllItems = gmAllItems.concat(window.skillBooksData || []);
-            gmAllItems = gmAllItems.concat(window.uniqueWeaponsData || []);
+            const existing = new Set(gmAllItems.map(i => i.name));
+            gmAllItems = gmAllItems.concat([...(window.uniqueWeaponsData || []), ...(window.uniqueGearData || [])]
+                .filter(i => !existing.has(i.name)));
             gmAllItems = gmAllItems.concat(window.spellTomesData || []);
             gmAllItems = dedupeGmItems(gmAllItems).filter(i => !gmIsSustainScroll(i));
             // O(1) поиск по id/имени вместо O(n) .find() на каждый клик "Передать" — gmAllItems
@@ -2721,6 +2723,7 @@
     }
     function gmItemStatsText(item) {
         const parts = gmItemStatParts(item);
+        if (item.location) parts.push('📍 ' + item.location);
         const eff = item.effect && !parts.some(p => item.effect.indexOf(p) !== -1) ? String(item.effect) : '';
         return { parts, eff };
     }
