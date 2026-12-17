@@ -1181,7 +1181,9 @@
             updateAll();
             saveLocalStorage();
         } else {
-            alert("Недостаточно маны (MP) для этого каста!");
+            const reason = 'Недостаточно маны (MP) для этого каста! Нужно ' + finalCost + ', есть ' + curMp + '. Восстановите ману.';
+            card.querySelector('.spell-explain').textContent = reason;
+            alert(reason);
         }
     }
 

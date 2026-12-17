@@ -574,6 +574,7 @@
         if (json === _lastLocalSaveHash) { stSetDirty(false); return; } // ничего не изменилось с прошлого сохранения
         _lastLocalSaveHash = json;
         localStorage.setItem('skyrim_ttrpg_save_v3_6', json);
+        if (!window.CloudSync?.getCurrentUid?.()) SheetInsight.confirmed(data, null);
         try { localStorage.setItem('skyrim_save_ts', String(Date.now())); } catch (e) { }
         stSetDirty(false);
         if (window.CloudSync && !localOnly) window.CloudSync.saveCharacter(data, immediate);

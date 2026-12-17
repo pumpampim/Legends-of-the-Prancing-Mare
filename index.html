@@ -551,7 +551,7 @@
     <script src="vendor/firebase/firebase-app-compat.js?v=6430f95a"></script>
     <script src="vendor/firebase/firebase-auth-compat.js?v=be9a4a53"></script>
     <script src="vendor/firebase/firebase-firestore-compat.js?v=62807db1"></script>
-    <script src="perks.js?v=3d602279"></script>
+    <script src="perks.js?v=361f59d8"></script>
     <script src="items-data.js?v=1db6d74e"></script>
     <script src="cooking-data.js?v=ae1c514c"></script>
     <script src="smithing-data.js?v=618a253c"></script>
@@ -577,7 +577,16 @@
     <script src="combat-bonuses.js?v=9fd14a77"></script>
     <script src="builds-data.js?v=2581d485"></script>
 <link rel="stylesheet" href="wayfinder.css?v=3b5eb5e2">
-</head>
+<style>
+.sheet-detail{margin:.5rem 0;padding:.6rem;border:1px solid var(--border-color);border-radius:6px;overflow-wrap:anywhere;line-height:1.45}
+.sheet-detail summary{cursor:pointer;min-height:44px;display:list-item}
+.sheet-detail summary:focus-visible,#purpose:focus-visible{outline:3px solid #ca9545}
+#reasons{max-height:42vh;overflow:auto;padding-left:1.5rem}
+#reasons li,#stat-reasons{white-space:pre-line;margin-bottom:.6rem}
+#recent-change{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px}
+.spell-explain{margin:.35rem 0;overflow-wrap:anywhere;font-size:14px}
+.purpose-hidden{display:none!important}
+</style></head>
 <body>
 
 <!-- Онбординг первого запуска — показывается только новым игрокам (нет ни localStorage, ни
@@ -684,6 +693,13 @@
         <span id="st-topbar-pills" class="st-topbar-pills"></span>
         <span id="st-topbar-lvl" class="st-topbar-lvl"></span>
     </div>
+    <details class="sheet-detail" id="sheet-history">
+        <summary>Почему изменилось? <span id="recent-change" aria-live="polite"></span></summary>
+        <div id="stat-reasons"></div>
+        <strong>Последние изменения этой вкладки</strong>
+        <p>«На листе» — текущий расчёт. Для облачной записи дождитесь подтверждения.</p>
+        <ol id="reasons"></ol>
+    </details>
     <div id="st-tab-hint" class="st-tab-hint" style="display:none"></div>
     <div class="nav-tabs st-nav-hidden">
         <button class="tab-link active" onclick="openTab(event, 'tab1')">Главная и Статы</button>
@@ -1140,6 +1156,9 @@
 
     <!-- ТАБ 4: КНИГА ЗАКЛИНАНИЙ СВОИМИ РУКАМИ -->
     <div id="tab4" class="tab-content">
+        <label for="purpose">Поиск среди изученных по назначению или названию</label>
+        <input type="search" id="purpose" placeholder="Свет, скрытность, замки, защита" oninput="SheetInsight.search(this)">
+        <span id="purpose-count" role="status"></span>
         <div class="panel">
             <h2>Интерактивная Книга Заклинаний и Свитки</h2>
             <p style="font-size:13px; color:#aaa; margin-top:-8px; text-align:center;">
@@ -1237,6 +1256,7 @@
 
     <!-- ТАБ 5: ИНВЕНТАРЬ СВОИМИ РУКАМИ -->
     <div id="tab5" class="tab-content">
+        <details class="sheet-detail" id="preview-kit"><summary>Сравнить экипировку</summary><select id="preview-gear" aria-label="Вещь для сравнения"></select><div id="preview-report" style="white-space:pre-line" role="status"></div></details>
         <!-- Животные: покупка у продавцов, верховая езда, обыск павшего животного -->
         <details class="panel st-pets-panel" id="pets-panel" ontoggle="if (this.open) renderPetsPanel()">
             <summary class="st-builds-summary">🐾 Животные <span id="pets-summary" style="font-size:13px; font-weight:normal; opacity:.75;"></span></summary>
@@ -2166,21 +2186,24 @@
 <!-- Основной скрипт листа игрока: бывший один большой <script>, разрезан на файлы по темам без изменения кода; порядок загрузки важен -->
 <script src="rest-effects.js?v=0ef6aeca"></script>
 <script src="game-clock.js?v=5da23cbb"></script>
+<script src="sheet-insights.js?v=7a16a793"></script>
 <script src="js/01-core-origin.js?v=83b22642"></script>
 <script src="js/02-powers-time.js?v=b1ed83f2"></script>
-<script src="js/03-creation-spells.js?v=1d3fc22f"></script>
-<script src="js/04-spell-casting.js?v=f7664b72"></script>
+<script src="js/03-creation-spells.js?v=a6c060f5"></script>
+<script src="js/04-spell-casting.js?v=ac5b1fd0"></script>
 <script src="js/05-inventory.js?v=bcce1576"></script>
 <script src="js/06-trade-merchants.js?v=91c7aa13"></script>
 <script src="js/07-craft-enchant-equip.js?v=495b1fa8"></script>
 <script src="js/08-equipment-guilds.js?v=c3614efa"></script>
-<script src="js/09-combat-grid.js?v=2f167c12"></script>
+<script src="js/09-combat-grid.js?v=9e1d2423"></script>
 <script src="js/10-resist-gear-fish-hunt.js?v=0f1f9905"></script>
-<script src="js/11-session-trade-map.js?v=c3adb983"></script>
+<script src="js/11-session-trade-map.js?v=8f4d5421"></script>
 <script src="js/12-supernatural-lich.js?v=bf7e0443"></script>
 <script src="js/19-cultist.js?v=8dcf1680"></script>
-<script src="js/13-spell-damage-update.js?v=c1011375"></script>
-<script src="js/14-diary-death-combat.js?v=b0555a72"></script>
+<script src="js/13-spell-damage-update.js?v=fa76c1fd"></script>
+<script src="js/14-diary-death-combat.js?v=e8f45f72"></script>
+<script src="js/13-spell-damage-update.js?v=fa76c1fd"></script>
+<script src="js/14-diary-death-combat.js?v=e8f45f72"></script>
 <script src="js/15-traps-boot.js?v=53e026c1"></script>
 
 <!-- Firebase: конфиг проекта + логика облачной синхронизации -->
@@ -2189,7 +2212,7 @@
 <script src="firebase-config.js?v=afb8108c"></script>
 <script src="combat-calc.js?v=6d3b7b7e"></script>
 <script src="grid-core.js?v=f68b550b"></script>
-<script src="cloud.js?v=f3f3e55e"></script>
+<script src="cloud.js?v=4b5b14ef"></script>
 <script>
 /* ===== Эпик 6: UX (6.3 кубик, 6.5 поиск, 6.6 восстановление, 6.7 цифры вкладок) ===== */
 (function () {
