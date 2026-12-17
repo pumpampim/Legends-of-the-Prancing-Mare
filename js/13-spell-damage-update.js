@@ -391,7 +391,7 @@ window.deployCampSite = function (useMagic) {
     }
     const myName = document.getElementById('char-name').value || 'Игрок';
     window.CloudSync.setCampState({
-        active: true, hasTent: !useMagic, isMagicallySafe: isMagicallySafe, deployedBy: myName, deployedByUid: myUidG() || null, ambushResolved: false
+        nightId: crypto.randomUUID(), active: true, hasTent: !useMagic, isMagicallySafe: isMagicallySafe, deployedBy: myName, deployedByUid: myUidG() || null, ambushResolved: false
     }).then(() => {
         // Набор для костра и полено тратит тот, кто разбил лагерь (раньше списывались у того, кто сворачивал).
         if (!useMagic) { removeFromInventoryByName('Набор для костра', 1); removeFromInventoryByName('Полено', 1); renderInventoryList(); saveLocalStorage(); }
@@ -1544,6 +1544,8 @@ function updateHungerPenalty() {
         if ((shortRestsUsed || 0) >= SHORT_RESTS_PER_DAY) { alert(`Короткий отдых уже был ${SHORT_RESTS_PER_DAY} раза — дальше нужен длительный отдых («Следующий день»).`); return; }
         try { stopBalladIfMine(); } catch (e) { }
         const r = restoreManaForRest();
+        activeTimedEffects = effectsAfterRest(activeTimedEffects, true);
+        renderActiveEffects();
         if (r.spent > 0) shortRestsUsed = (shortRestsUsed || 0) + 1;
         let msg;
         if (r.spent === 0) msg = 'Короткий отдых: мана и так полная.';
@@ -1563,6 +1565,8 @@ function updateHungerPenalty() {
         const notes = [];
         shortRestsUsed = 0; // длительный отдых снова разрешает короткие
         const r = restoreManaForRest();
+        activeTimedEffects = effectsAfterRest(activeTimedEffects, false);
+        renderActiveEffects();
         if (r.spent > 0) notes.push(r.atronach ? `мана: знак Атронаха — +${r.gain} (половина израсходованной)` : `мана восстановлена полностью (+${r.gain})`);
         scrollWisdomSpent = 0;
         const wis = parseInt(document.getElementById('stat-wis').value) || 10;
@@ -1640,7 +1644,7 @@ function updateHungerPenalty() {
         let bonuses = godBonuses[god][rank] || {};
         // «Сапоги Хранителя»: при полном комплекте Хранителя бонусы 3-го ранга веры аэдра сильнее на 50% (+100 маны → +150).
         const rawBonuses = bonuses;
-        if (rank >= 3 && AEDRA_AMULETS[god] && ['Шлем Хранителя', 'Броня Хранителя', 'Перчатки Хранителя', 'Сапоги Хранителя'].every(wearsItemNamed)) {
+        if (rank >= 3 && AEDRA_AMULETS[god] && gearSetActive('Хранителя')) {
             const b2 = {};
             Object.keys(bonuses).forEach(k => { const v = bonuses[k]; b2[k] = typeof v === 'number' ? (/resist/i.test(k) ? Math.min(100, Math.round(v * 1.5)) : Math.round(v * 1.5)) : v; });
             bonuses = b2;
@@ -1838,6 +1842,7 @@ function updateHungerPenalty() {
         }
         if (typeof window.updateCombatDock === 'function') scheduleCoalesced('dock', window.updateCombatDock);
 
+        renderGearSets();
         const equipBonuses = (typeof getEquipmentEnchantBonuses === 'function') ? getEquipmentEnchantBonuses() : { hp: 0, mp: 0, weight: 0, armor: 0 };
         const activeEffectBonuses = (typeof getActiveEffectBonuses === 'function') ? getActiveEffectBonuses() : { hp: 0, mp: 0 };
 
@@ -2170,6 +2175,7 @@ function updateHungerPenalty() {
             const spiritFree = (raceNow === 'breton' && name === 'Вызов питомца' && !powersUsedToday['breton_spirit']);
             finalCostInput.dataset.freeReason = spiritFree ? 'spirit' : (signFreeTier1 ? 'mage' : '');
 
+            if (gearSetActive('Брурида')) armorMult = 1;
             const paidCost = Math.round(base * armorMult * schoolMult * skillBoostMult * activeBuffCostMult * godCostMult * gearCostMult);
             finalCostInput.dataset.paidCost = paidCost; // цена без бесплатного каста — для усиленного каста (он бесплатным не бывает)
             finalCostInput.value = (spiritFree || signFreeTier1 || cuNextSpellFree()) ? 0 : paidCost; // культист: «Бездна» Хермеуса — бесплатно

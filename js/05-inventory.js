@@ -69,7 +69,23 @@
         if (/^onehand/.test(t)) return 'onehand';
         return null;
     }
+    const robeCatalog = new Map((window.allItems || []).filter(i => i.slot === 'robe').map(i => [i.name,i]));
     function enrichItemFromDb(it) {
+        if (it) {
+            const book = window.skillBookForItem(it);
+            if (book) {
+                it.name ||= book.name;
+                it.skill = book.skill;
+                it.category = book.category;
+            }
+            const robe = robeCatalog.get(it.name) || robeCatalog.get(String(it.itemId).split('#')[0]);
+            if (robe) {
+                it.slot = 'robe';
+                it.armorValue ??= robe.armor;
+                if (it.enchantment) it.baseEffect ??= robe.effect;
+                else it.effect ||= robe.effect;
+            }
+        }
         if (!it || !it.name) return it;
         // Уникальное оружие, выданное мастером раньше без урона (в базе у него поле damage, а не dmg).
         if ((it.slot === 'melee' || it.slot === 'ranged') && typeof it.weaponDmg !== 'number' && typeof it.dmg !== 'number' && typeof it.damage !== 'number' && window.uniqueWeaponsData) {
