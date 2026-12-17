@@ -824,22 +824,27 @@
         if (kind === 'cast') { e = has(['mute'], ['Немота']); if (e) return e; }
         return null;
     }
-    function combatActionAllowed(kind) {
-        if (!inCombatNow()) return true;
-        { const b = blockingStatusFor(kind); if (b) { alert(`Сейчас на тебе «${b.effectName || b.name}» — ${kind === 'cast' ? 'колдовать' : kind === 'swap' ? 'менять оружие' : kind === 'item' ? 'действовать' : 'атаковать'} в этом ходу нельзя.`); return false; } }
+    function combatActionReason(kind) {
+        if (!inCombatNow()) return '';
+        { const b = blockingStatusFor(kind); if (b) { return `Сейчас на тебе «${b.effectName || b.name}» — ${kind === 'cast' ? 'колдовать' : kind === 'swap' ? 'менять оружие' : kind === 'item' ? 'действовать' : 'атаковать'} в этом ходу нельзя.`; } }
         const k = turnKeyNow();
         // 'item' — еда, зелье, посох, кубок: основное действие хода, но не атака и не заклинание (Страх и Немота не мешают)
         if (kind === 'item') {
-            if (combatMarks.swap === k) { alert('В этом ходу ты уже сменил оружие — следующее действие со следующего хода.'); return false; }
-            if (combatMarks.attack === k) { alert('В этом ходу ты уже атаковал или колдовал — следующее действие в следующем ходу.'); return false; }
-            return true;
+            if (combatMarks.swap === k) { return 'В этом ходу ты уже сменил оружие — следующее действие со следующего хода.'; }
+            if (combatMarks.attack === k) { return 'В этом ходу ты уже атаковал или колдовал — следующее действие в следующем ходу.'; }
+            return '';
         }
-        if ((kind === 'attack' || kind === 'cast') && combatMarks.swap === k) { alert('В этом ходу ты уже сменил оружие — атаковать или колдовать можно со следующего хода.'); return false; }
+        if ((kind === 'attack' || kind === 'cast') && combatMarks.swap === k) { return 'В этом ходу ты уже сменил оружие — атаковать или колдовать можно со следующего хода.'; }
         // Одно основное действие за ход: атака, удар щитом или заклинание. Раньше можно было бить сколько угодно раз до «Следующего хода».
-        if ((kind === 'attack' || kind === 'cast') && combatMarks.attack === k) { alert('В этом ходу ты уже атаковал или колдовал — следующее действие в следующем ходу.'); return false; }
-        if (kind === 'swap' && combatMarks.attack === k) { alert('В этом ходу ты уже атаковал или колдовал — сменить оружие можно в следующем ходу.'); return false; }
-        if (kind === 'swap' && combatMarks.swap === k) { alert('Оружие в этом ходу уже меняли — следующая смена в следующем ходу.'); return false; }
-        return true;
+        if ((kind === 'attack' || kind === 'cast') && combatMarks.attack === k) { return 'В этом ходу ты уже атаковал или колдовал — следующее действие в следующем ходу.'; }
+        if (kind === 'swap' && combatMarks.attack === k) { return 'В этом ходу ты уже атаковал или колдовал — сменить оружие можно в следующем ходу.'; }
+        if (kind === 'swap' && combatMarks.swap === k) { return 'Оружие в этом ходу уже меняли — следующая смена в следующем ходу.'; }
+        return '';
+    }
+    function combatActionAllowed(kind) {
+        const reason = combatActionReason(kind);
+        if (reason) alert(reason);
+        return !reason;
     }
     function markCombatAction(kind) { if (inCombatNow()) { combatMarks[kind] = turnKeyNow(); } }
 
