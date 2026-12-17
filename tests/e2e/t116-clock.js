@@ -59,6 +59,8 @@ const { setupSession, until } = require('./setup');
     assert.deepEqual(await personal(), before);
     for (const p of players) await p.evaluate(() => nextDay());
     await until('оба отдохнули', () => session().gameDayByUid.p0 === 1 && session().gameDayByUid.p1 === 1);
+    await until('сохранение личного отдыха', () => players.every((_, i) =>
+      H.store['characters/p' + i].doc.gameDayNum === before[0] + 1));
     await check('01:10 · Ночь', 3);
     assert.equal(proposals(), 2);
     await gm.uncheck('#weather-auto-day');
@@ -70,6 +72,8 @@ const { setupSession, until } = require('./setup');
       supernaturalState: { lycanthropy: true, werewolf: { isTransformed: false } }
     }));
     await a.waitForFunction(() => playerSupernaturalState?.lycanthropy && !CloudSync.clockPending());
+    const sheet = () => H.store['characters/p0'].doc;
+    await until('вера после получения ликантропии', () => sheet().faithGod === 'hircine' && +sheet().faithRank === 2);
     const maxHp = () => a.evaluate(() => +document.getElementById('max-hp').value);
     const base = await maxHp();
     await a.evaluate(() => playerTransformWerewolf());
@@ -79,8 +83,18 @@ const { setupSession, until } = require('./setup');
     assert.equal(await a.evaluate(() => playerSupernaturalState.werewolf.hoursLeft), 4);
     await gm.evaluate(() => gmAdvanceClock(239));
     await check('05:09 · Ночь', 4);
+    await until('подтверждение команды', () => sheet().gmCmdsApplied?.includes('legacy'));
+    // В прерванном сохранении срок и faithShift уже записаны, а поля листа
+    // ещё содержат прежнюю веру. Восстановление не должно терять её бонус.
+    const shift = sheet().supernaturalState.faithShift;
+    assert.equal(shift.god, 'hircine');
+    await gm.evaluate(shift => firebase.firestore().collection('characters').doc('p0').update({
+      faithGod: shift.prevGod, faithRank: String(shift.prevRank)
+    }), shift);
     await a.reload();
-    await a.waitForFunction(() => snWerewolfForm() && document.getElementById('supernatural-status-player').textContent.includes('0 ч 1 мин'));
+    await a.waitForFunction(() => CloudSync.isDataReady() && snWerewolfForm() && document.getElementById('supernatural-status-player').textContent.includes('0 ч 1 мин'));
+    assert.equal(await a.inputValue('#faith-rank'), '2');
+    assert.equal(await maxHp(), base + 50);
     await gm.evaluate(() => gmAdvanceClock(1));
     await until('конец формы', () => wolf().isTransformed === false);
     await a.waitForFunction(() => !snWerewolfForm() && !document.querySelector('option[value="claw"]'));
