@@ -84,8 +84,16 @@ module.exports = async function clock({ gm, pc, phone, second, firstPath, second
   await gm.fill('#party-date-day', '30');
   await gm.selectOption('#party-date-month', '11');
   await gm.fill('#party-date-year', '201');
+  // Отложенное событие раскрытия и новый снимок сессии не должны стереть ввод.
+  await gm.evaluate(() => document.getElementById('party-date-editor').dispatchEvent(new Event('toggle')));
+  assert.deepEqual(await gm.locator('#party-date-form input, #party-date-form select').evaluateAll(
+    fields => fields.map(field => field.value)), ['30', '11', '201']);
   await gm.click('#party-date-form button');
-  await gm.waitForFunction(() => document.getElementById('party-date-result').textContent === 'Дата сохранена.');
+  await gm.waitForFunction(() => {
+    const result = document.getElementById('party-date-result').textContent;
+    return result && result !== 'Сохраняется…';
+  });
+  assert.equal(await gm.textContent('#party-date-result'), 'Дата сохранена.');
   await checkDate('30 Вечерней звезды, 4Э 201');
   const anchored = await read(session);
   assert.deepEqual(anchored.partyDateAnchor, {counter:40, year:201, month:11, date:30});

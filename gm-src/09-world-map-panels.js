@@ -116,13 +116,16 @@
     const dateResult = el('party-date-result');
     const monthInput = el('party-date-month');
     GameClock.months.forEach((name, index) => monthInput.add(new Option(name, index)));
-    dateEditor.addEventListener('toggle', () => {
-        if (!dateEditor.open) return;
+    function preparePartyDate(session) {
         dateResult.textContent = '';
-        const value = GameClock.partyDate(lastData);
+        const value = GameClock.partyDate(session);
         el('party-date-day').value = value?.date ?? '';
         monthInput.value = value?.month ?? '';
         el('party-date-year').value = value?.year ?? '';
+    }
+    // toggle приходит отложенно. Заполняем только закрытую форму, чтобы не стереть ввод.
+    dateEditor.addEventListener('toggle', () => {
+        if (!dateEditor.open) preparePartyDate(lastData);
     });
     dateForm.addEventListener('submit', async event => {
         event.preventDefault();
@@ -154,8 +157,14 @@
         if (dateEditor.dataset.session !== currentCode) {
             dateEditor.dataset.session = currentCode;
             dateEditor.open = false;
+            delete dateEditor.dataset.date;
         }
-        el('gm-party-date').textContent = GameClock.dateLabel(d);
+        const dateLabel = GameClock.dateLabel(d);
+        if (!dateEditor.open && dateEditor.dataset.date !== dateLabel) {
+            preparePartyDate(d);
+            dateEditor.dataset.date = dateLabel;
+        }
+        el('gm-party-date').textContent = dateLabel;
         const enabled = GameClock.now(d) !== null;
         el('gm-clock').textContent = GameClock.label(d);
         el('clock-setup').hidden = enabled;
