@@ -27,6 +27,7 @@ const S = require('./setup');
         await gm.fill('#route-search','продвинуть время');
         await gm.keyboard.press('Enter');
         await gm.waitForSelector('#clock-start');
+        await gm.waitForSelector('#gm-clock:focus');
         for (let n=1;n<=5;n++) {
             await gm.keyboard.press('Alt+'+n);
             assert.equal(await gm.locator('#gm-dashboard .dash-btn.active').getAttribute('data-gm-tab'),

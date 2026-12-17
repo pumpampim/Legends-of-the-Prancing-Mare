@@ -88,7 +88,7 @@
                 hits.replaceChildren();
                 window.gmJumpToPanel(id);
                 const target = byId(id);
-                requestAnimationFrame(() => focus(target.matches('.panel') ? target.querySelector('h2') : target));
+                focus(target.matches('.panel') ? target.querySelector('h2') : target);
             }
             for (const [k,label,id] of list) if (byId(id)) register(k,label,()=>open(id));
             document.querySelectorAll('.panel[data-sec-id] > h2').forEach(h => {
