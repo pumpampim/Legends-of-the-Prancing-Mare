@@ -28,14 +28,15 @@ const { setupSession, until } = require('./setup');
       const base = max();
       const robes = allItems.filter(i => i.slot === 'robe' || i.name === 'Одеяние упокоения');
       for (const d of robes) {
-        const bonus = +d.effect.match(/\+(\d+) маны/i)[1];
+        const hermit = d.name === 'Рваный Балахон отшельника';
+        const bonus = hermit ? 0 : +d.effect.match(/\+(\d+) маны/i)[1];
         const tier = idx.findIndex(n => d.name.endsWith('(' + n + ')'));
         const final = ['Роба разрушения','Великий созидатель','Создатель обмана','Мастер даэдра','Великий свет'].indexOf(d.name);
         addToInventory(d.name,d.name,1,d.weight,d.category,d.effect,{slot:d.slot,armorValue:d.armor});
         equipToSlotDirect(d.slot,d.name);
         if (d.slot !== 'robe' || max() !== base + bonus) errors.push([d.name,d.slot,max()-base,bonus]);
         for (const [i,id] of schools.entries()) {
-          const cut = tier >= 0 && tier === i ? (bonus - 25) / 5 : final === i ? 25 :
+          const cut = hermit && id === 'destr' ? 25 : tier >= 0 && tier === i ? (bonus - 25) / 5 : final === i ? 25 :
             d.name.startsWith('Выпускник') || (d.name === 'Одеяние упокоения' && id === 'restor') ? 20 : 0;
           const cost = Number(document.querySelector('#card-' + id + ' .spell-final-cost').value);
           mp.value = 60;
@@ -50,7 +51,7 @@ const { setupSession, until } = require('./setup');
     await local.close();
     console.log(report.count,report.errors.slice(0,8));
     assert.deepEqual(report.errors, []);
-    assert.equal(report.count, 37);
+    assert.equal(report.count, 38);
     const novice = 'Одеяние новичка (Колдовство)', rest = 'Одеяние упокоения';
     const baseMp = +await p.inputValue('#max-mp');
     await p.evaluate(([n,rest]) => {
