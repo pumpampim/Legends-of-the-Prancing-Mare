@@ -50,7 +50,13 @@
     <script src="vendor/firebase/firebase-app-compat.js?v=6430f95a"></script>
     <script src="vendor/firebase/firebase-auth-compat.js?v=be9a4a53"></script>
     <script src="vendor/firebase/firebase-firestore-compat.js?v=62807db1"></script>
-</head>
+<style>
+#gm-now,.gm-guide {padding:.6rem; margin:.6rem 0; border:1px solid var(--border-color);border-radius:6px;overflow-wrap:anywhere;line-height:1.45}
+.gm-frequent{display:flex;flex-wrap:wrap;gap:.45rem}
+.gm-frequent button,#gm-now summary,.gm-guide summary{width:auto;min-height:44px;max-width:100%;margin:.2rem 0;cursor:pointer;white-space:normal;text-align:left;padding:.45rem;box-sizing:border-box}
+#gm-now :focus-visible,.gm-guide summary:focus-visible{outline:3px solid #ca9545}
+@media(max-width:480px){.gm-frequent button{flex:1 1 8rem}}
+</style></head>
 <body>
 
 <div id="auth-overlay" class="auth-overlay">
@@ -127,6 +133,30 @@
     </div>
 
     <div id="session-block" style="display:none;">
+        <section id="gm-now" aria-label="Сейчас в сессии">
+            <strong id="gm-now-turn"></strong>
+            <div class="gm-frequent">
+                <button onclick="gmDeskOpen('gm-round-panel')">Сводка круга</button>
+                <button onclick="gmDeskOpen('gm-attack-attacker-select')" id="gm-now-target">Цель атаки</button>
+                <button onclick="gmDeskOpen('group-check-skill-select')" id="gm-now-check">Проверки</button>
+                <button onclick="gmDeskOpen('turn-order-list')">Порядок ходов</button>
+            </div>
+            <div id="gm-now-pending" class="gm-frequent"></div>
+            <div id="gm-last-command" role="status"></div>
+            <details><summary>Сцена и подробности</summary>
+                <div class="gm-frequent">
+                    <button onclick="gmDeskOpen('weather-region-select')">Погода</button>
+                    <button onclick="gmDeskOpen('gm-clock')">Общие часы партии</button>
+                    <button onclick="gmDeskOpen('gm-map-target')">Положение партии</button>
+                    <button onclick="gmDeskOpen('quest-claims')">Задания и заявки</button>
+                    <button onclick="gmDeskOpen('gm-clocks-box')">Сюжетные часы событий</button>
+                    <button onclick="gmDeskOpen('gm-dossier-panel')">Досье героя</button>
+                    <button onclick="gmDeskOpen('gm-combat-log')">Весь журнал</button>
+                </div>
+                <small>Часы партии не запускают личный отдых. Часы событий отслеживают сюжетные сроки.</small>
+                <p id="gm-now-log"></p>
+            </details>
+        </section>
         <section id="gm-admission" class="panel" hidden>
             <label>Вход в сессию
                 <select id="gm-active-mode">
@@ -371,6 +401,7 @@
                 <div id="gm-attack-roll-text"></div>
                 <label style="font-size:13px; font-weight:normal; margin-top:6px; display:block;" title="Перки Блокирования: «Отбивание стрел» — стрела в щит без урона; «Защита от стихий» — +50% к огню/холоду/электричеству"><input type="checkbox" id="gm-attack-shield-block" style="width:auto;" onchange="previewGmAttack()"> 🛡 Игрок закрывается щитом: активный блок (встречный бросок, срез урона) и перки Блокирования</label>
                 <select id="gm-attack-shield-type" style="width:auto; margin-top:4px; font-size:13px;" title="Чем блокирует"><option value="heavy">Тяжёлый щит (Телосложение)</option><option value="light">Лёгкий щит / парирование (Ловкость)</option></select>
+                <strong id="gm-preview-decision"></strong>
                 <div id="gm-attack-preview" style="font-size:13px; margin-top:6px; opacity:.9;"></div>
                 <div style="display:flex; gap:6px; margin-top:8px;">
                     <button type="button" style="flex:0 0 auto; width:auto;" onclick="previewGmAttack()" title="Посчитать урон с учётом резистов игрока — ничего не записывает">🎯 Предпросмотр</button>
@@ -1501,7 +1532,8 @@
 <script defer src="dungeon-presets-data.js?v=c1ba5698"></script>
 <script src="rest-effects.js?v=0ef6aeca"></script>
 <script src="game-clock.js?v=5da23cbb"></script>
-<script src="gm.js?v=deff0f2f"></script>
+<script src="gm-bestiary.js?v=2728c2d6"></script>
+<script src="gm.js?v=be12cef7"></script>
 <script src="js/17-icons.js?v=154e0c04"></script>
 <script src="js/gm-mobile.js?v=96805317"></script>
 <script src="gm-grid.js?v=648511df"></script>

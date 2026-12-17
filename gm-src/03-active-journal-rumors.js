@@ -757,6 +757,7 @@
         renderCraftOrderSelects();
         renderEnemies(lastData.enemies || []);
         gmRoundDossierRefresh();
+        renderGmDesk();
         renderTurnOrder(lastData.turnOrder || []);
         renderTurnOrderPickSelect();
         renderLog(lastData.combatLog || []);

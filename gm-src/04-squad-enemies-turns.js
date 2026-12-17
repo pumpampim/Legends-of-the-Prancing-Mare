@@ -312,7 +312,7 @@
                 '<div class="row-name"><span class="name-with-avatar"><input type="checkbox" class="st-enemy-sel" title="Выделить для массовых действий"' + (gmEnemySel.has(e.id) ? ' checked' : '') + ' onchange="gmToggleEnemySel(\'' + e.id + '\', this.checked)"><img class="enemy-avatar" src="' + enemyAvatarData(e) + '" alt=""><span>' + escapeHtml(e.name || '?') + '</span></span>' +
                 '<span style="display:flex; gap:4px;"><button style="width:auto;padding:2px 8px;font-size:12px;" onclick="gmToggleMark(\'' + e.id + '\')" title="Игроки увидят 🎯 и кнопку «Атаковать помеченного»">' + (isMarked ? '🎯 Снять метку' : '🎯 Пометить') + '</button>' +
                 '<button class="btn-danger" style="width:auto;padding:2px 8px;font-size:12px;" onclick="removeEnemy(\'' + e.id + '\')">Убрать</button></span></div>' +
-                statsLine + statusLine + levelLine + summonedLine + dmgLine + resistLine + spellsHtml + lootLine + shoutsHtml +
+                gmGuideFor(e) + statsLine + statusLine + levelLine + summonedLine + dmgLine + resistLine + spellsHtml + lootLine + shoutsHtml +
                 ((e.spells && e.spells.length) || e.weaponDmg ? '<div style="font-size:12px; margin-top:2px;">В руках: <select style="width:auto; font-size:12px; padding:1px 4px;" title="Смена хвата — действие врага в этом ходу. С двуручным/луком и с двумя предметами колдовать нельзя." onchange="gmSetEnemyHands(\'' + e.id + '\', this.value)">' +
                     Object.keys(GM_HANDS_LABEL).map(k => '<option value="' + k + '"' + (gmEnemyHands(e) === k ? ' selected' : '') + '>' + GM_HANDS_LABEL[k] + '</option>').join('') + '</select></div>' : '') +
                 '<div class="grid-2" style="gap:6px; margin-top:4px;">' +
@@ -852,7 +852,11 @@
         const notes = [];
         const next = (lastData.enemies || []).map(e => gmEnemySel.has(e.id) ? fn(Object.assign({}, e), notes, turn) : e);
         if (!notes.length) { alert('Среди выделенных нет подходящих целей (мёртвые пропускаются).'); return; }
-        gmUpdateEnemies(next).then(() => gmPostLogEntryText(logText(notes))).catch(err => alert('Ошибка: ' + err.message));
+        gmUpdateEnemies(next).then(() => {
+            const message = logText(notes);
+            gmReceipt(message);
+            return gmPostLogEntryText(message);
+        }).catch(err => alert('Ошибка: ' + err.message));
     }
     window.gmBulkDamage = function () {
         const n = Math.max(0, parseInt(el('gm-bulk-n').value) || 0), type = el('gm-bulk-type').value;
@@ -937,7 +941,11 @@
     // Только читает документ игрока и считает; ничего не пишет. Случайные защиты (блок, уклонение, барьер, знак Атронаха) не учитываются.
     window.previewGmAttack = function () {
         const out = el('gm-attack-preview'); if (!out) return;
-        if (!pendingGmAttack) { out.textContent = ''; return; }
+        gmCurrentTarget();
+        const attack = pendingGmAttack;
+        el('gm-preview-decision').textContent = attack ? 'Предпросмотр · ' + attack.enemyName + ' → ' + attack.targetName + '. Решение за мастером. Урон ещё не применён.' : '';
+        if (!attack) { out.textContent = ''; return; }
+        out.textContent = 'Проверяем защиту цели…';
         const { targetUid, dmg, dmgType } = pendingGmAttack;
         if (!dmg) { out.textContent = 'Урона нет — только эффект/статус.'; return; }
         if (pendingGmAttack.targetKind && pendingGmAttack.targetKind !== 'player') {
@@ -947,6 +955,7 @@
             return;
         }
         db.collection('characters').doc(targetUid).get().then(doc => {
+            if (attack !== pendingGmAttack) return;
             const data = doc.exists ? doc.data() : {};
             const ir = gmPlayerIncomingResist(data, dmgType, { shieldBlock: gmShieldBlockChecked() && !pendingGmAttack.blockRolled, isRangedAtk: pendingGmAttack.isRangedAtk });
             const pv = ir.zero ? { finalDmg: 0, notes: [] } : window.StCombat.previewDamage({ resist: { [dmgType]: ir.resist } }, dmg, dmgType, 0);
@@ -957,7 +966,7 @@
                 (left === null ? '' : left <= 0 ? ` → игрок падает (HP ${hpNow}/${pt.maxHp || '?'})` : ` → останется ~${left}/${pt.maxHp || '?'} HP`) +
                 '. Защиты игрока (блок, уклонение, барьер, оберег) в предпросмотре не учтены.';
             out.classList.remove('st-preview-flash'); void out.offsetWidth; out.classList.add('st-preview-flash');
-        }).catch(e => { out.textContent = 'Не удалось прочитать резисты: ' + e.message; });
+        }).catch(e => { if (attack !== pendingGmAttack) return; out.textContent = 'Не удалось прочитать резисты: ' + e.message; });
     };
 
     window.removeEnemyStatus = function (enemyId, statusId) {
