@@ -206,6 +206,8 @@ async function scenario(browser) {
   await ready(second);
   await checkStack(5);
   console.log('OK inventory 3 + 2, one stack after reload');
+  await fresh.close();
+  await require('./clock.cjs')({ gm, pc, phone, second, firstPath, secondPath, session, read });
   assert.deepEqual(errors, []);
   console.log('OK reconnect, fresh device, vitals, inventory, gold, stash, map, initiative and combat log');
 }

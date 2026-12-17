@@ -327,6 +327,7 @@
     window.gmPenance = function () { gmSendCmd({ type: 'penance' }, 'игрок {p} прошёл покаяние — может вернуться к аэдра.'); };
     // Прошёл игровой час — у всех игроков сессии тает облик зверя (4 ч, с «Вечным голодом» 8).
     window.gmHourPassed = function () {
+        if (GameClock.now(lastData) !== null) return gmAdvanceClock(60);
         const parts = Object.keys((lastData && lastData.participants) || {});
         if (!parts.length) { alert('В сессии нет игроков.'); return; }
         Promise.all(parts.map(uid => db.collection('characters').doc(uid).update({ gmCmds: firebase.firestore.FieldValue.arrayUnion({ id: 'gmc-hr' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(), type: 'hourPassed', hours: 1 }) }).catch(() => { })))

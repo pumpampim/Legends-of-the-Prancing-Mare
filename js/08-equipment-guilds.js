@@ -255,7 +255,7 @@
             const w = s.werewolf;
             html += fateBox('wolf', '🐺 Ликантропия', `<div class="party-row">
                 <div class="row-name"><strong>🐺 Ликантропия</strong><span>${w.heartsEaten || 0} сердец</span></div>
-                <div style="font-size:12px; opacity:.85;">Тотем: ${escHtml(w.totem || '— нет —')} · ${w.isTransformed ? `Сейчас в форме зверя (осталось ${typeof w.hoursLeft === 'number' ? w.hoursLeft : wolfFormHours()} ч — час отмечает мастер)` : (snTransformsLeft() <= 0 ? 'Превращения на сегодня закончились' : 'Превращение доступно')} · осталось превращений: ${snTransformsLeft()}/${TRANSFORMS_PER_DAY}</div>
+                <div style="font-size:12px; opacity:.85;">Тотем: ${escHtml(w.totem || '— нет —')} · ${w.isTransformed ? `Сейчас в форме зверя (осталось ${wolfRemaining(w)})` : (snTransformsLeft() <= 0 ? 'Превращения на сегодня закончились' : 'Превращение доступно')} · осталось превращений: ${snTransformsLeft()}/${TRANSFORMS_PER_DAY}</div>
                 ${!w.isTransformed && snTransformsLeft() > 0 ? `<button class="btn-success" style="width:100%; margin-top:4px;" onclick="playerTransformWerewolf()">Превратиться в зверя</button>` : ''}
                 ${w.isTransformed ? `<button class="btn-danger" style="width:100%; margin-top:4px;" onclick="playerRevertWerewolf()">Вернуть человеческий облик</button>` : ''}
             </div>`, true);
@@ -306,11 +306,54 @@
         alert(`🩸 Голод по крови: ${before} → 0.`);
     };
 
+    function wolfClockReady() {
+        return !window.CloudSync?.clockPending?.();
+    }
+    function wolfRemaining(w) {
+        if (!wolfClockReady()) return 'идёт сверка часов';
+        const now = GameClock.now(window.CloudSync?.getSessionData());
+        if (now === null || !Number.isFinite(w.endsAtMinute)) return (w.hoursLeft ?? wolfFormHours()) + ' ч';
+        const minutes = Math.max(0, w.endsAtMinute - now);
+        return Math.floor(minutes / 60) + ' ч ' + minutes % 60 + ' мин';
+    }
+    // Снимки листа и сессии могут прийти в любом порядке. Не заводим таймер заново
+    // при повторной доставке. Для старого листа срок начинается при включении часов.
+    function syncWolfClock() {
+        const w = playerSupernaturalState?.werewolf;
+        if (!w?.isTransformed || !wolfClockReady()) return false;
+        const session = window.CloudSync?.getSessionData();
+        const now = GameClock.now(session);
+        if (now === null) return false;
+        const code = window.stGetSessionCode();
+        const oldEnd = w.endsAtMinute ?? null;
+        const oldCode = w.clockSession ?? null;
+        const migrate = !Number.isFinite(oldEnd) || oldCode !== code;
+        if (migrate) {
+            const start = oldCode ? now : (session.clockStartedAt ?? now);
+            w.endsAtMinute = start + Math.round((w.hoursLeft ?? wolfFormHours()) * 60);
+            w.clockSession = code;
+        }
+        const end = w.endsAtMinute;
+        w.hoursLeft = Math.max(0, end - now) / 60;
+        const expired = now >= end;
+        if (expired) revertWolfForm(false);
+        if (expired || migrate) {
+            CloudSync.commitWolfClock({ oldEnd, oldCode, end, expired })
+                .catch(e => console.error('Ошибка сверки срока облика:', e));
+        }
+        return expired;
+    }
+
     window.playerTransformWerewolf = function () {
+        if (!wolfClockReady()) return alert('Дождитесь сверки часов партии.');
         if (!playerSupernaturalState) return;
         if (snTransformsLeft() <= 0) { alert('Сегодня ты уже превращался(лась) — превращение доступно раз в сутки.'); return; }
         playerSupernaturalState.werewolf.isTransformed = true;
         playerSupernaturalState.werewolf.hoursLeft = wolfFormHours(); // 4 игровых часа, с «Вечным голодом» (15 сердец) — 8
+        const w = playerSupernaturalState.werewolf;
+        const now = GameClock.now(window.CloudSync?.getSessionData());
+        w.endsAtMinute = now === null ? null : now + w.hoursLeft * 60;
+        w.clockSession = now === null ? null : window.stGetSessionCode();
         playerSupernaturalState.werewolf.transformsToday = (parseInt(playerSupernaturalState.werewolf.transformsToday) || 0) + 1;
         playerSupernaturalState.werewolf.hasTransformedToday = snTransformsLeft() <= 0;
         saveSupernaturalStatePlayer();
@@ -326,16 +369,21 @@
     function wolfFormHours() { // 4 ч, с «Вечным голодом» (15 сердец) — 8; Шкура Спасителя: +6 ч
         return (((playerSupernaturalState && playerSupernaturalState.werewolf && playerSupernaturalState.werewolf.heartsEaten) || 0) >= 15 ? 8 : 4) + (getGearSpecialBonuses().wolfHours || 0);
     }
-    window.playerRevertWerewolf = function () {
-        if (!playerSupernaturalState) return;
-        playerSupernaturalState.werewolf.isTransformed = false;
-        playerSupernaturalState.werewolf.hoursLeft = 0;
+    window.playerRevertWerewolf = () => revertWolfForm(true);
+    function clearWolfForm(w) {
+        Object.assign(w, { isTransformed: false, hoursLeft: 0, endsAtMinute: null, clockSession: null });
         snClearBoundSummons('werewolf');
-        saveSupernaturalStatePlayer();
+    }
+    function revertWolfForm(save) {
+        const w = playerSupernaturalState?.werewolf;
+        if (!w?.isTransformed) return;
+        clearWolfForm(w);
+        if (save) saveSupernaturalStatePlayer();
         renderSupernaturalStatusPlayer();
+        renderPowersPanel();
         updateAll();
-        if (typeof renderAttackActionSelect === 'function') renderAttackActionSelect();
-    };
+        renderAttackActionSelect();
+    }
 
     function saveSupernaturalStatePlayer() {
         if (!window.CloudSync || !playerSupernaturalState || typeof window.CloudSync.saveOwnSupernaturalState !== 'function') return;

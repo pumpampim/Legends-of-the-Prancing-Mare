@@ -531,7 +531,7 @@
         if (!box) return;
         const d = lastData || {};
         const parts = [];
-        if (d.timePeriod) parts.push('🕒 ' + escapeHtml(d.timePeriod));
+        if (d.timePeriod || GameClock.now(d) !== null) parts.push('🕒 ' + escapeHtml(GameClock.label(d)));
         if (d.currentRegion) parts.push('📍 ' + escapeHtml(d.currentRegion));
         if (d.currentWeather && WEATHER_LABELS[d.currentWeather]) parts.push(WEATHER_LABELS[d.currentWeather] + (WEATHER_EFFECTS[d.currentWeather] ? ' — ' + escapeHtml(WEATHER_EFFECTS[d.currentWeather]) : ''));
         const pp = d.partyPos;

@@ -77,7 +77,15 @@
             sn.faithShift = { god: want, prevGod: prev.prevGod, prevRank: prev.prevRank };
             sel.value = want; rk.value = Math.min(3, prev.prevRank + 1); sel.disabled = true; changed = true;
         } else if (want) {
-            if (sel.value !== want) { sel.value = want; changed = true; }
+            if (sel.value !== want) {
+                // faithShift записывается раньше отложенного сохранения листа.
+                // Восстанавливаем переход к Хирсину только из прежней пары полей.
+                // Уже сохранённый ранг Хирсина повторно не повышаем.
+                if (want === 'hircine' && sel.value === sh.prevGod && Number(rk.value) === sh.prevRank)
+                    rk.value = Math.min(3, sh.prevRank + 1);
+                sel.value = want;
+                changed = true;
+            }
             sel.disabled = true;
         } else if (sh) {
             sel.value = sh.prevGod || 'none'; rk.value = sh.prevRank || 1; sel.disabled = false;
@@ -426,7 +434,7 @@
     }
     function snWerewolfForm() {
         const s = playerSupernaturalState;
-        return !!(s && s.lycanthropy && s.werewolf && s.werewolf.isTransformed);
+        return !!(s && s.lycanthropy && s.werewolf && s.werewolf.isTransformed && wolfClockReady());
     }
     function snWerewolfArmor(lvl) { return snWerewolfForm() ? 50 * Math.floor((parseInt(lvl) || 1) / 5) : 0; }
     function snAliveEnemies() {

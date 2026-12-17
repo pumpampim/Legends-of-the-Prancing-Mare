@@ -1671,10 +1671,10 @@
         if (!el) return;
         const session = window.CloudSync ? window.CloudSync.getSessionData() : null;
         if (!session || !session.currentRegion) {
-            el.textContent = '🕐 Время суток и погода ещё не заданы мастером.';
+            el.textContent = session ? '🕐 ' + GameClock.label(session) : '🕐 Время суток и погода ещё не заданы мастером.';
             return;
         }
-        const period = session.timePeriod || 'День';
+        const period = GameClock.label(session);
         const weatherKey = session.currentWeather || 'clear';
         const weather = WEATHER_TYPES[weatherKey] || WEATHER_TYPES.clear;
         let html = `🕐 <strong>${escHtml(period)}</strong> · 📍 ${escHtml(session.currentRegion)}${session.currentHold ? ' (' + escHtml(session.currentHold) + ')' : ''} · ${weather.name}`;

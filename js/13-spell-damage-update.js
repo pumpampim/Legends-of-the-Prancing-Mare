@@ -145,7 +145,7 @@
         if (!select) return;
         let opts = '<option value="melee">Оружие ближнего боя</option><option value="ranged">Оружие дальнего боя</option>';
         if (isPerkChecked('Быстрая стрельба') && (document.getElementById('wep-ranged-type') || {}).value === 'bow') opts += '<option value="quickshot">⚡ Быстрый выстрел из лука (доп. действие, ⅓ урона)</option>';
-        if (playerSupernaturalState && playerSupernaturalState.werewolf && playerSupernaturalState.werewolf.isTransformed) {
+        if (snWerewolfForm()) {
             opts += `<option value="claw">🐺 Когти зверя (${getWerewolfClawDamage()} урона)</option>`;
         }
         if (equippedSlots.pouch) (pouchContents || []).forEach((en, ix) => { if (en && en.thrown && en.qty > 0) opts += `<option value="throw:${ix}">🎯 Бросок: ${escHtml(en.name)} ×${en.qty} (бонусное действие)</option>`; });
@@ -481,7 +481,7 @@ window.nextDay = function () {
         if (playerSupernaturalState.lycanthropy) {
             playerSupernaturalState.werewolf.hasTransformedToday = false;
             playerSupernaturalState.werewolf.transformsToday = 0;
-            if (playerSupernaturalState.werewolf.isTransformed) { playerSupernaturalState.werewolf.isTransformed = false; playerSupernaturalState.werewolf.hoursLeft = 0; snClearBoundSummons('werewolf'); } // длительный отдых — облик спадает
+            if (playerSupernaturalState.werewolf.isTransformed) clearWolfForm(playerSupernaturalState.werewolf);
             changed = true;
         }
         if (lichDayTick()) changed = true;
@@ -585,6 +585,7 @@ function updateHungerPenalty() {
         if (iAmPlayingBallad()) { alert('Ты играешь «Бардовскую балладу» и не можешь атаковать. Закончи песню во вкладке «Заклинания» → «Особые способности».'); return; }
         const targetId = document.getElementById('attack-target-select').value;
         let actionVal = document.getElementById('attack-action-select').value;
+        if (actionVal === 'claw' && !snWerewolfForm()) return;
         // «Быстрая стрельба»: выстрел из лука доп. действием на треть урона.
         let quickShot = false;
         if (actionVal === 'quickshot') {
@@ -1849,7 +1850,7 @@ function updateHungerPenalty() {
             baseHp += activeEffectBonuses.hp;
             baseHp += Math.round(baseHp * cuMaxHpMult() / 100); // культист: Малакат/Намира +10%
             // Форма зверя даёт +50 хп; «Животная энергия» (27 сердец) — ещё +100 сверху.
-            if (playerSupernaturalState && playerSupernaturalState.werewolf && playerSupernaturalState.werewolf.isTransformed) {
+            if (snWerewolfForm()) {
                 const hearts = playerSupernaturalState.werewolf.heartsEaten || 0;
                 baseHp += 50 + (hearts >= 27 ? 100 : 0);
             }

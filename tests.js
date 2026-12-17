@@ -12,6 +12,22 @@
     }
     function warn(label, detail) { results.push({ pass: true, warn: true, label, detail }); }
 
+    {
+        const clock = W.GameClock;
+        for (const [minute, period] of [[0,'Ночь'], [359,'Ночь'], [360,'Утро'], [719,'Утро'], [720,'День'],
+            [1079,'День'], [1080,'Вечер'], [1319,'Вечер'], [1320,'Ночь'], [1439,'Ночь']]) {
+            eq(clock.period(3 * clock.DAY + minute), period, 'Период в ' + clock.format(minute));
+        }
+        const old = { gameDayCounter: 5, gameDayPlayerMax: 3, timePeriod: 'Вечер' };
+        eq(clock.suggest(old), '18:00', 'Старая сессия предлагает начало вечера');
+        eq(clock.now(old), null, 'Нет автоматического включения');
+        eq(clock.advance(old, 1440), { gameDayCounter: 6, gameDayPlayerMax: 4 }, 'Сутки без часов');
+        const d = { ...old, ...clock.start(old, 1430) };
+        const after = { ...d, ...clock.advance(d, 2900) };
+        eq([clock.label(after), after.gameDayCounter, after.gameDayPlayerMax], ['00:10 · Ночь', 8, 6], 'Три полуночи');
+        eq(clock.now(after) - clock.now(d), 2900, 'Абсолютная шкала в минутах');
+    }
+
     // ---------- АЛХИМИЯ (таблица автора, версия 3) ----------
     // Формула: база × (1+навык/200)/(1+5/200) × (1+0.25×ранг алхимика) × провизор|отравитель × целитель × (1+снаряжение/100).
     // На навыке 5 без перков значения ровно из таблицы; округление до целого; длительность — навык максимум 80, сила — 100.

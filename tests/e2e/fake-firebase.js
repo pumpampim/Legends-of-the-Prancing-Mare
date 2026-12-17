@@ -33,6 +33,7 @@
   DocRef.prototype.delete = function () { return call('delete', { path: this.path }); };
   DocRef.prototype.collection = function (c) { return new ColRef(this.path + '/' + c); };
   DocRef.prototype.onSnapshot = function (cb, err) {
+    if (typeof cb !== "function") cb = err; // onSnapshot(options, callback, error)
     const id = 'l' + (++lid) + '_' + Math.random().toString(36).slice(2);
     const path = this.path;
     listeners[id] = (r) => cb(snap(path, r));
