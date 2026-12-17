@@ -12,66 +12,62 @@
         const chance = campState.isMagicallySafe ? 0 : (terrainChances[el('camp-terrain-select').value] || 25);
         const roll = Math.floor(Math.random() * 100) + 1;
         const ambush = roll <= chance;
-        if (ambush) {
-            db.collection('sessions').doc(currentCode).update({
-                'campState.active': false,
-                combatLog: firebase.firestore.FieldValue.arrayUnion({
-                    ts: Date.now(), author: 'Мастер',
-                    text: `🚨 Ночная засада! (бросок ${roll} ≤ ${chance}%) Лагерь прерван — добавь врагов обычным способом.`
-                })
-            }).catch(e => alert('Ошибка: ' + e.message));
-            return;
-        }
-        // Спокойная ночь — ХП/МП всех УЧАСТНИКОВ сессии до максимума + статус "Полноценный отдых".
-        const participants = lastData.participants || {};
-        const uids = Object.keys(participants);
-        const restNotes = [];
-        const writes = uids.map(uid => {
-            const p = participants[uid];
-            const extraRest = {};
-            // Раньше тут было update({'vitals.0': …, 'vitals.1': …}) — но vitals это МАССИВ: путь через точку превращал его в словарь
-            // {0:…, 1:…} и терялись макс. ХП/МП (индексы 2-3). Теперь правим массив целиком в транзакции.
-            // Длительный отдых по тем же правилам, что «Следующий день» у игрока: мана полностью (знак Атронаха — половина
-            // израсходованной), здоровье — до максимума только с «Лечебной припаркой» (тратится 1 шт.). Раньше лагерь лечил всё.
-            return updateCharacterVitals(uid, (v, data) => {
-                const nm = p.name || uid;
-                const maxHp = parseInt(v[2]) || p.maxHp || 0, maxMp = parseInt(v[3]) || p.maxMp || 0;
-                const curHp = parseInt(v[0]) || 0, curMp = parseInt(v[1]) || 0;
-                const spent = Math.max(0, maxMp - curMp);
-                const atronach = data.sign === 'atronach';
-                v[1] = Math.max(curMp, Math.min(maxMp, curMp + (atronach ? Math.ceil(spent / 2) : spent)));
-                let hpNote = 'ХП без изменений (нет лечебной припарки)';
-                if (curHp >= maxHp) hpNote = 'ХП и так полные';
-                else {
-                    const inv = Array.isArray(data.inventory) ? data.inventory.map(i => Object.assign({}, i)) : [];
-                    const pi = inv.findIndex(i => /^Лечебная припарка/.test(i.itemId || '') || /^Лечебная припарка/.test(i.name || ''));
-                    if (pi !== -1 && (inv[pi].count || 0) > 0) {
-                        inv[pi].count -= 1; if (inv[pi].count <= 0) inv.splice(pi, 1);
-                        extraRest.inventory = inv;
-                        v[0] = maxHp; hpNote = `припарка: ХП ${curHp} → ${maxHp}`;
+        const ref = db.collection('sessions').doc(currentCode);
+        const id = 'rest-' + crypto.randomUUID();
+        const ts = Date.now();
+        // Читаем все документы до первой записи. Победитель закрывает лагерь
+        // вместе с датами, расходом припарок и наградой в одной транзакции.
+        return db.runTransaction(async tx => {
+            const party = (await tx.get(ref)).data();
+            const camp = party?.campState;
+            if (!camp?.active || camp.nightId !== campState.nightId || party.status !== 'active') return;
+            const patch = { 'campState.active': false };
+            let text = `🚨 Ночная засада! (бросок ${roll} ≤ ${chance}%) Лагерь прерван — добавь врагов обычными средствами.`;
+            if (!ambush) {
+                const uids = Object.keys(party.participants || {}).filter(uid => !Object.hasOwn(party.kicked || {}, uid));
+                const sheets = await Promise.all(uids.map(uid => tx.get(db.collection('characters').doc(uid))));
+                Object.assign(patch, GameClock.advance(party, GameClock.DAY));
+                const notes = [];
+                sheets.forEach((snap, i) => {
+                    const uid = uids[i], member = party.participants[uid];
+                    const data = snap.data();
+                    if (!Array.isArray(data?.vitals) || data.vitals.length !== 4)
+                        throw Error('Нет показателей персонажа ' + (member.name || uid));
+                    const v = data.vitals.slice();
+                    const hp = Number(v[0]), mp = Number(v[1]);
+                    const maxHp = Number(v[2]) || member.maxHp || 0, maxMp = Number(v[3]) || member.maxMp || 0;
+                    const spent = Math.max(0, maxMp - mp);
+                    v[1] = mp + (data.sign === 'atronach' ? Math.ceil(spent / 2) : spent);
+                    const effects = effectsAfterRest(data.activeTimedEffects || [], false).filter(e => !e.campRest);
+                    effects.push({ id, campRest: true, name: 'Лагерь', effectName: 'Полноценный отдых',
+                        description: '+1 к кубам на все проверки навыков (весь следующий игровой день).', turnsRemaining: 20, rollPenalty: 1 });
+                    const changes = {
+                        vitals: v, activeTimedEffects: effects, shortRestsUsed: 0, scrollWisdomSpent: 0,
+                        gameDayNum: (Number(data.gameDayNum) || 10) + 1,
+                        saveBy: id, saveSeq: (Number(data.saveSeq) || 0) + 1, saveHash: id
+                    };
+                    if (changes.gameDayNum > 30) {
+                        changes.gameDayNum = 1;
+                        changes.gameMonth = ((data.gameMonth ?? 6) + 1) % 12;
+                        if (!changes.gameMonth) changes.gameYear = (Number(data.gameYear) || 201) + 1;
                     }
-                }
-                restNotes.push(`${nm}: мана ${curMp} → ${v[1]}${atronach ? ' (Атронах — половина)' : ''}, ${hpNote}`);
-            }, extraRest).catch(e => console.error('Ошибка отдыха для', uid, e));
-        });
-        // «Полноценный отдых» — через очередь сессии participants.{uid}.pendingStatusEffects (её читает игрок);
-        // раньше статус писался в characters/{uid}.pendingStatusEffects, которую никто не читает.
-        const restPatch = {};
-        uids.forEach(uid => {
-            restPatch['participants.' + uid + '.pendingStatusEffects'] = firebase.firestore.FieldValue.arrayUnion({
-                id: 'rest-' + Date.now() + Math.random().toString(36).slice(2, 6),
-                name: 'Лагерь', effectName: 'Полноценный отдых', description: '+1 к кубам на все проверки навыков (весь следующий игровой день).', turnsRemaining: 20, rollPenalty: 1
-            });
-        });
-        Promise.all(writes).then(() => {
-            db.collection('sessions').doc(currentCode).update(Object.assign(restPatch, {
-                'campState.active': false,
-                combatLog: firebase.firestore.FieldValue.arrayUnion({
-                    ts: Date.now(), author: 'Мастер',
-                    text: `😴 Ночь прошла спокойно (бросок ${roll} > ${chance}%). ${restNotes.join('; ')}. Статус «Полноценный отдых» применён.`
-                })
-            }));
-        });
+                    const inv = data.inventory || [];
+                    const poultice = inv.find(it => it.count > 0 && /^Лечебная припарка/.test(it.name || it.itemId));
+                    if (hp < maxHp && poultice) {
+                        v[0] = maxHp;
+                        changes.inventory = inv.flatMap(it => it !== poultice ? [it] : it.count > 1 ? [{ ...it, count: it.count - 1 }] : []);
+                    }
+                    tx.update(db.collection('characters').doc(uid), changes);
+                    patch['gameDayByUid.' + uid] = patch.gameDayPlayerMax;
+                    patch['participants.' + uid + '.curHp'] = Number(v[0]);
+                    patch['participants.' + uid + '.curMp'] = Number(v[1]);
+                    notes.push(`${member.name || uid}: мана ${mp} → ${v[1]}, ХП ${hp} → ${v[0]}`);
+                });
+                text = `😴 Ночь прошла спокойно (бросок ${roll} > ${chance}%). ${notes.join('; ')}. Статус «Полноценный отдых» применён.`;
+            }
+            patch.combatLog = firebase.firestore.FieldValue.arrayUnion({ ts, author: 'Мастер', text });
+            tx.update(ref, patch);
+        }).catch(e => alert('Ошибка ночёвки: ' + e.message));
     };
 
     // Раньше gm.js вызывал parseSpellDamageFromDesc под проверкой typeof, но сама функция живёт только в index.html (у игрока),
