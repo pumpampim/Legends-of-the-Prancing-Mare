@@ -248,7 +248,9 @@
             if (!authKnown && c) c.textContent = '⚠ Сервер входа долго не отвечает. Проверь интернет (или включи/выключи VPN) и обнови страницу — или продолжи офлайн.';
         }, 12000);
         auth.onAuthStateChanged(user => {
+            if (user?.uid !== currentUser?.uid) window.setTaughtCookRecipes?.([]);
             authKnown = true;
+            if (currentUser?.uid !== user?.uid) el('party-date').hidden = true;
             if (el('auth-checking')) el('auth-checking').style.display = 'none';
             if (SessionAdmission.enabled) {
                 resetAdmission();
@@ -302,6 +304,8 @@
     function subscribeToOwnGmFields(uid) {
         if (unsubSelfGmFields) { unsubSelfGmFields(); unsubSelfGmFields = null; }
         unsubSelfGmFields = db.collection('characters').doc(uid).onSnapshot(doc => {
+            if (currentUser?.uid !== uid) return;
+            window.setTaughtCookRecipes?.(doc.data()?.taughtCookRecipes);
             if (!doc.exists) { awaitingOwnDoc = false; return; }
             const data = doc.data();
             inventoryBase = inventoryOf(data);
@@ -325,6 +329,8 @@
             const gold = receiveGold(data);
             if (gold !== undefined) fields = Object.assign({}, fields, { gold });
             if (window.applyGmControlledFields) window.applyGmControlledFields(fields);
+            if (cloudDataReady && !sheetIsStale && !doc.metadata?.hasPendingWrites && !doc.metadata?.fromCache)
+                window.SheetInsight?.confirmed(data, uid);
             if (adjustedHp && delta && pendingSave) window.stForceSave();
         }, e => console.error('Ошибка подписки на поля мастера:', e));
     }
@@ -478,6 +484,7 @@
                 if (window.updateAll) window.updateAll();
             }
             cloudDataReady = true;
+            if (doc.exists && !doc.metadata?.fromCache && !doc.metadata?.hasPendingWrites) window.SheetInsight?.confirmed(doc.data(), uid);
             updateStatusBar();
             if (lastSessionData?.status === 'active' && window.processTrades) window.processTrades(lastSessionData.trades || {});
             if (lastSessionData) processMyPendingEffects(lastSessionData); // эффекты, пришедшие до загрузки персонажа
@@ -2112,6 +2119,7 @@
         lastSessionData = null;   // раньше после выхода «старая» сессия оставалась в getSessionData()
         localStorage.removeItem(SESSION_KEY);
         el('party-clock').hidden = true;
+        el('party-date').hidden = true;
         window.updateWeatherDisplay?.();
         if (typeof window.updateCombatDock === 'function') window.updateCombatDock();
         if (typeof window.renderPartyStash === 'function') window.renderPartyStash();
@@ -2346,6 +2354,9 @@
     function renderSession(data, resumed) {
         // Выгнанных мастером не показываем в отряде, даже если запоздавшая запись снова создала их строку.
         Object.keys(data.kicked || {}).forEach(uid => { if (data.participants) delete data.participants[uid]; });
+        const dateLabel = GameClock.dateLabel(data);
+        if (el('party-date-label').textContent !== dateLabel) el('party-date-label').textContent = dateLabel;
+        el('party-date').hidden = false;
         const clockChanged = resumed || GameClock.now(lastSessionData) !== GameClock.now(data);
         lastSessionData = data;
         if (clockChanged) {

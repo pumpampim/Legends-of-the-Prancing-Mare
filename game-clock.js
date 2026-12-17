@@ -2,6 +2,38 @@
 window.GameClock = (() => {
     const DAY = 1440;
     const day = d => Number(d.gameDayCounter) || 0;
+    const months = Object.freeze([
+        'Утренней звезды', 'Восхода солнца', 'Первого зерна', 'Руки дождя',
+        'Второго зерна', 'Середины года', 'Высокого солнца', 'Последнего зерна',
+        'Огня очага', 'Начала морозов', 'Заката солнца', 'Вечерней звезды'
+    ]);
+    const monthDays = 30;
+    const yearDays = months.length * monthDays;
+
+    function validDate(year, month, date) {
+        return Number.isSafeInteger(year) && year > 0 && Number.isSafeInteger(year * yearDays)
+            && Number.isInteger(month) && month >= 0 && month < months.length
+            && Number.isInteger(date) && date >= 1 && date <= monthDays;
+    }
+    function setDate(session, year, month, date) {
+        if (!validDate(year, month, date)) throw Error('Укажите число от 1 до 30, месяц и положительный целый год.');
+        return { partyDateAnchor: { counter: day(session), year, month, date } };
+    }
+    function partyDate(session) {
+        const anchor = session?.partyDateAnchor;
+        if (!anchor || !Number.isSafeInteger(anchor.counter) || !validDate(anchor.year, anchor.month, anchor.date)) return null;
+        const elapsed = day(session) - anchor.counter;
+        const offset = anchor.month * monthDays + anchor.date - 1 + elapsed;
+        if (!Number.isSafeInteger(offset)) return null;
+        const years = Math.floor(offset / yearDays);
+        const withinYear = offset - years * yearDays;
+        return { year: anchor.year + years, month: Math.floor(withinYear / monthDays), date: withinYear % monthDays + 1 };
+    }
+    function dateLabel(session) {
+        const value = partyDate(session);
+        return value ? value.date + ' ' + months[value.month] + ', 4Э ' + value.year : 'Дата не задана';
+    }
+
     function period(minutes) {
         const m = minutes % DAY;
         return m < 360 || m >= 1320 ? 'Ночь' : m < 720 ? 'Утро' : m < 1080 ? 'День' : 'Вечер';
@@ -37,5 +69,5 @@ window.GameClock = (() => {
         }
         return patch;
     }
-    return { DAY, period, format, now, label, suggest, start, advance };
+    return { DAY, months, setDate, partyDate, dateLabel, period, format, now, label, suggest, start, advance };
 })();

@@ -111,7 +111,63 @@
         }
         return null;
     };
+    const dateEditor = el('party-date-editor');
+    const dateForm = el('party-date-form');
+    const dateResult = el('party-date-result');
+    const monthInput = el('party-date-month');
+    GameClock.months.forEach((name, index) => monthInput.add(new Option(name, index)));
+    function preparePartyDate(session) {
+        dateResult.textContent = '';
+        const value = GameClock.partyDate(session);
+        el('party-date-day').value = value?.date ?? '';
+        monthInput.value = value?.month ?? '';
+        el('party-date-year').value = value?.year ?? '';
+    }
+    // toggle приходит отложенно. Заполняем только закрытую форму, чтобы не стереть ввод.
+    dateEditor.addEventListener('toggle', () => {
+        if (!dateEditor.open) preparePartyDate(lastData);
+    });
+    dateForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        const code = currentCode;
+        if (!code) return;
+        const date = el('party-date-day').valueAsNumber;
+        const month = Number(monthInput.value);
+        const year = el('party-date-year').valueAsNumber;
+        const button = dateForm.querySelector('button');
+        const ref = db.collection('sessions').doc(code);
+        button.disabled = true;
+        dateResult.textContent = 'Сохраняется…';
+        try {
+            await db.runTransaction(async tx => {
+                const session = (await tx.get(ref)).data();
+                if (session?.status !== 'active' || session.gmUid !== currentUser?.uid) throw Error('Сессия недоступна.');
+                // При одновременной смене дня Firestore заново прочитает счётчик.
+                tx.update(ref, GameClock.setDate(session, year, month, date));
+            });
+            if (currentCode === code) dateResult.textContent = 'Дата сохранена.';
+        } catch (error) {
+            if (currentCode === code) dateResult.textContent = 'Не удалось сохранить дату. ' + error.message;
+        } finally {
+            button.disabled = false;
+        }
+    });
+
     function renderGameClock(d) {
+        if (dateEditor.dataset.session !== currentCode) {
+            dateEditor.dataset.session = currentCode;
+            dateEditor.open = false;
+            delete dateEditor.dataset.date;
+        }
+        const dateLabel = GameClock.dateLabel(d);
+        if (!dateEditor.open && dateEditor.dataset.date !== dateLabel) {
+            preparePartyDate(d);
+            dateEditor.dataset.date = dateLabel;
+        }
+        if (el('gm-party-date').textContent !== dateLabel) {
+            el('gm-party-date').textContent = dateLabel;
+            renderHolidayCalendar(d);
+        }
         const enabled = GameClock.now(d) !== null;
         el('gm-clock').textContent = GameClock.label(d);
         el('clock-setup').hidden = enabled;
@@ -130,8 +186,10 @@
         return db.runTransaction(async tx => {
             const snap = await tx.get(ref);
             if (!snap.exists || snap.data().status === 'closed') throw Error('Сессия закрыта.');
-            tx.update(ref, change(snap.data()));
-        }).catch(e => alert('Ошибка часов: ' + e.message));
+            const patch = change(snap.data());
+            tx.update(ref, patch);
+            return Object.assign({},snap.data(),patch);
+        }).then(d => gmReceipt('Время партии сохранено · ' + GameClock.label(d))).catch(e => alert('Ошибка часов: ' + e.message));
     }
     window.gmStartClock = function () {
         const minute = el('clock-start').valueAsNumber / 60000;
@@ -513,6 +571,77 @@
             pendingWeatherKey = null;
         }).catch(e => alert('Ошибка: ' + e.message));
     };
+
+    // Порядок исходного справочника важен для ручного запуска по индексу.
+    const calendarEntries = [...window.holidaysData].sort((a, b) => a.month - b.month || a.day - b.day);
+    function holidayTerms(entry) {
+        const where = entry.discountOnly === 'alchemist' ? 'у алхимика' : 'у торговцев';
+        return 'Скидка ' + entry.discount + '% ' + where;
+    }
+    function holidaySummary(entries) {
+        return [...new Set(entries.map(entry => entry.title))].join(' · ');
+    }
+    function renderHolidayCalendar(session) {
+        const date = GameClock.partyDate(session);
+        const badge = el('gm-holiday-badge');
+        const today = el('holiday-today');
+        const next = el('holiday-next');
+        badge.hidden = true;
+        badge.textContent = '';
+        if (!date) {
+            today.textContent = 'Дата не задана';
+            next.textContent = 'Задайте дату партии в разделе «Сцена», чтобы увидеть ближайший праздник.';
+            return;
+        }
+        const current = calendarEntries.filter(h => h.month === date.month && h.day === date.date);
+        const label = holidaySummary(current);
+        today.textContent = GameClock.dateLabel(session) + ' · ' + (label || 'Сегодня праздников нет');
+        for (const terms of new Set(current.filter(h => h.discount).map(holidayTerms))) {
+            today.append(document.createElement('br'), terms);
+        }
+        if (label) {
+            badge.textContent = 'Сегодня: ' + label + ' → Календарь';
+            badge.hidden = false;
+        }
+        const upcoming = calendarEntries.find(h => h.month > date.month ||
+            (h.month === date.month && h.day > date.date));
+        const first = upcoming || calendarEntries[0];
+        const together = calendarEntries.filter(h => h.month === first.month && h.day === first.day);
+        const year = upcoming ? date.year : date.year + 1;
+        next.textContent = 'Ближайшие праздники · ' + first.day + ' ' + GameClock.months[first.month] +
+            ', 4Э ' + year + ' · ' + holidaySummary(together);
+    }
+
+    const holidayMonths = GameClock.months.map((month, index) => {
+        const section = document.createElement('details');
+        const heading = document.createElement('summary');
+        heading.textContent = month;
+        section.append(heading);
+        for (const entry of calendarEntries.filter(h => h.month === index)) {
+            const title = document.createElement('strong');
+            title.textContent = entry.day + ' · ' + entry.title + ' · ' + entry.group;
+            const description = document.createElement('p');
+            description.textContent = entry.desc;
+            section.append(title, description);
+            if (entry.discount) {
+                const terms = document.createElement('p');
+                terms.textContent = holidayTerms(entry);
+                section.append(terms);
+            }
+        }
+        if (section.childElementCount === 1) section.append('Праздников в справочнике нет.');
+        el('holiday-months').append(section);
+        return section;
+    });
+    renderHolidayCalendar(null);
+    el('gm-holiday-badge').addEventListener('click', event => {
+        event.preventDefault();
+        const date = GameClock.partyDate(lastData);
+        if (!date) return;
+        holidayMonths[date.month].open = true;
+        gmJumpToPanel('holiday-calendar');
+        el('holiday-calendar').focus({ preventScroll: true });
+    });
 
     // ---------- Задача F: праздник вручную ----------
     function renderHolidaySelect() {

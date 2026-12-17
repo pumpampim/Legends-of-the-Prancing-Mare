@@ -367,7 +367,7 @@
                 : e.turnsRemaining + (e.fromAlchemy ? ' кр.' : ' х.');
             return `
             <div class="party-row">
-                <div class="row-name"><span><strong>${escHtml(e.name)}</strong>: ${escHtml(diseaseEffectDesc(e))}</span><span>${turnsLabel}</span></div>
+                <div class="row-name"><span><strong>${escHtml(e.name)}</strong>: ${escHtml(diseaseEffectDesc(e))}</span><span>${escHtml(SheetInsight.explainEffect(e, turnsLabel))}</span></div>
                 ${e.wall ? `<button style="width:auto; padding:2px 8px; font-size:12px; margin-top:2px;" onclick="openWallStrike('${jsq(e.id)}')">${e.wall.icon} Ударить стеной</button> ` : ''}${e.detect ? `<button style="width:auto; padding:2px 8px; font-size:12px; margin-top:2px;" onclick="showDetection('${jsq(e.detect)}')">👁 Показать</button> ` : ''}${isNegativeTimedEffect(e) ? '<span style="font-size:12px; opacity:.7;">снимается лечением или мастером</span>' : `<button class="btn-danger" style="width:auto; padding:2px 8px; font-size:12px; margin-top:2px;" onclick="removeActiveEffect('${jsq(e.id)}')">Снять</button>`}
             </div>`;
         }).join('');
@@ -1201,16 +1201,16 @@
     function gearPartName(item) {
         return String(item?.name || '').replace(/\s*\[[^\]]+\]$/, '');
     }
-    function gearSetCount(id) {
+    function gearSetCount(id, slots = equippedSlots) {
         let count = 0;
         for (const [slot, names] of Object.entries(GEAR_SETS[id])) {
-            const key = equippedSlots[slot];
+            const key = slots[slot];
             if (key && names.includes(gearPartName(playerInventory.find(i => i.itemId === key)))) count++;
         }
         return count;
     }
-    function gearSetActive(id) {
-        return gearSetCount(id) >= (id === 'azidal' ? 4 : Object.keys(GEAR_SETS[id]).length);
+    function gearSetActive(id, slots) {
+        return gearSetCount(id, slots) >= (id === 'azidal' ? 4 : Object.keys(GEAR_SETS[id]).length);
     }
     function gearFullSetOn(item) {
         const id = gearSetByPart.get(gearPartName(item));

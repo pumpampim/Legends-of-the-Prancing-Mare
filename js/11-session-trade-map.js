@@ -426,6 +426,8 @@
             }
         }
 
+        const left = getSuccessesNeededForSkill(getOwnSkillValue(skillName)) - skillProgress[skillIdx];
+        SheetInsight.record('На листе · ' + skillName + ' · успех +' + amount + (Number(skillInput.dataset.rawVal) >= 100 ? ' · максимум' : ' · до роста ' + Number(left.toFixed(2))));
         // Проверяем, не готов ли левел-ап
         const neededForLevel = getSkillUpsNeededForLevel(characterLevel);
         if (levelUpProgress >= neededForLevel) {

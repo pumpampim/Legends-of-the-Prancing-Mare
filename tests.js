@@ -19,6 +19,19 @@
             eq(clock.period(3 * clock.DAY + minute), period, 'Период в ' + clock.format(minute));
         }
         const old = { gameDayCounter: 5, gameDayPlayerMax: 3, timePeriod: 'Вечер' };
+        eq(clock.dateLabel(old), 'Дата не задана', 'Старая партия без общей даты');
+        const anchor = clock.setDate({ gameDayCounter: 40 }, 201, 11, 30);
+        eq(anchor, { partyDateAnchor: { counter: 40, year: 201, month: 11, date: 30 } }, 'Настройка пишет только опорную дату');
+        const labelAt = gameDayCounter => clock.dateLabel({ ...anchor, gameDayCounter });
+        eq(labelAt(40), '30 Вечерней звезды, 4Э 201', 'Дата действует в день настройки');
+        eq(labelAt(41), '1 Утренней звезды, 4Э 202', 'Следующий год');
+        eq(labelAt(761), '1 Утренней звезды, 4Э 204', 'Пропуск нескольких лет');
+        for (let month = 0; month < 12; month++) {
+            const start = clock.setDate({}, 201, month, 30);
+            eq(clock.partyDate({ ...start, gameDayCounter: 1 }), {
+                year: month === 11 ? 202 : 201, month: (month + 1) % 12, date: 1
+            }, 'Граница месяца ' + clock.months[month]);
+        }
         eq(clock.suggest(old), '18:00', 'Старая сессия предлагает начало вечера');
         eq(clock.now(old), null, 'Нет автоматического включения');
         eq(clock.advance(old, 1440), { gameDayCounter: 6, gameDayPlayerMax: 4 }, 'Сутки без часов');
