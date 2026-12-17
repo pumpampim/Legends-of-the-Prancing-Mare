@@ -927,6 +927,7 @@
 
            <div class="day-controls" style="margin-top:10px;">
                 <span class="date-display" id="party-clock" hidden></span>
+                <span id="party-date" hidden><span class="date-display">Дата партии · <span id="party-date-label" aria-live="polite"></span></span></span>
                 <span class="date-display" id="date-display">📅 10 Высокого солнца, 4Э 201</span>
                 <button class="btn btn-success" style="width:auto; margin:0; padding:6px 14px;" onclick="nextDay()" title="Новый день = длительный отдых: мана и Мудрость на свитки восстанавливаются, здоровье — полностью только при использовании «Лечебной припарки»">⏭️ Следующий день (длительный отдых)</button>
                 <button class="btn btn-danger" style="width:auto; margin:0; padding:6px 14px;" onclick="resetData()">🗑️ Сброс персонажа</button>
@@ -2164,7 +2165,7 @@
 
 <!-- Основной скрипт листа игрока: бывший один большой <script>, разрезан на файлы по темам без изменения кода; порядок загрузки важен -->
 <script src="rest-effects.js?v=0ef6aeca"></script>
-<script src="game-clock.js?v=5da23cbb"></script>
+<script src="game-clock.js?v=1f7558aa"></script>
 <script src="js/01-core-origin.js?v=83b22642"></script>
 <script src="js/02-powers-time.js?v=b1ed83f2"></script>
 <script src="js/03-creation-spells.js?v=1d3fc22f"></script>
@@ -2188,7 +2189,7 @@
 <script src="firebase-config.js?v=afb8108c"></script>
 <script src="combat-calc.js?v=6d3b7b7e"></script>
 <script src="grid-core.js?v=f68b550b"></script>
-<script src="cloud.js?v=f3f3e55e"></script>
+<script src="cloud.js?v=16585ee3"></script>
 <script>
 /* ===== Эпик 6: UX (6.3 кубик, 6.5 поиск, 6.6 восстановление, 6.7 цифры вкладок) ===== */
 (function () {

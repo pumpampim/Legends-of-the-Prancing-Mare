@@ -505,6 +505,20 @@
                 <h2>🌤️ Время суток и погода</h2>
                 <p style="font-size:13px; opacity:.75;">Задаёт мастер — видят все игроки в сессии. Погода подбирается случайно из пула, подходящего региону.</p>
                 <strong id="gm-clock" aria-live="polite"></strong>
+                <div>Дата партии · <strong id="gm-party-date" aria-live="polite">Дата не задана</strong></div>
+                <details id="party-date-editor">
+                    <summary>Задать дату текущего дня партии</summary>
+                    <form id="party-date-form">
+                        <label for="party-date-day">Число</label>
+                        <input id="party-date-day" type="number" min="1" max="30" required>
+                        <label for="party-date-month">Месяц</label>
+                        <select id="party-date-month" required><option value="">Выберите месяц</option></select>
+                        <label for="party-date-year">Год 4Э</label>
+                        <input id="party-date-year" type="number" min="1" required>
+                        <button type="submit">Сохранить дату партии</button>
+                        <div id="party-date-result" role="status"></div>
+                    </form>
+                </details>
                 <div id="clock-setup">
                     <label for="clock-start">Начальное время партии</label>
                     <input type="time" id="clock-start" required>
@@ -1500,8 +1514,8 @@
 <script src="grid-core.js?v=f68b550b"></script>
 <script defer src="dungeon-presets-data.js?v=c1ba5698"></script>
 <script src="rest-effects.js?v=0ef6aeca"></script>
-<script src="game-clock.js?v=5da23cbb"></script>
-<script src="gm.js?v=deff0f2f"></script>
+<script src="game-clock.js?v=1f7558aa"></script>
+<script src="gm.js?v=ba36bf2f"></script>
 <script src="js/17-icons.js?v=154e0c04"></script>
 <script src="js/gm-mobile.js?v=96805317"></script>
 <script src="gm-grid.js?v=648511df"></script>

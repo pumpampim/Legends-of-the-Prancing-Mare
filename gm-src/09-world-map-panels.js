@@ -111,7 +111,51 @@
         }
         return null;
     };
+    const dateEditor = el('party-date-editor');
+    const dateForm = el('party-date-form');
+    const dateResult = el('party-date-result');
+    const monthInput = el('party-date-month');
+    GameClock.months.forEach((name, index) => monthInput.add(new Option(name, index)));
+    dateEditor.addEventListener('toggle', () => {
+        if (!dateEditor.open) return;
+        dateResult.textContent = '';
+        const value = GameClock.partyDate(lastData);
+        el('party-date-day').value = value?.date ?? '';
+        monthInput.value = value?.month ?? '';
+        el('party-date-year').value = value?.year ?? '';
+    });
+    dateForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        const code = currentCode;
+        if (!code) return;
+        const date = el('party-date-day').valueAsNumber;
+        const month = Number(monthInput.value);
+        const year = el('party-date-year').valueAsNumber;
+        const button = dateForm.querySelector('button');
+        const ref = db.collection('sessions').doc(code);
+        button.disabled = true;
+        dateResult.textContent = 'Сохраняется…';
+        try {
+            await db.runTransaction(async tx => {
+                const session = (await tx.get(ref)).data();
+                if (session?.status !== 'active' || session.gmUid !== currentUser?.uid) throw Error('Сессия недоступна.');
+                // При одновременной смене дня Firestore заново прочитает счётчик.
+                tx.update(ref, GameClock.setDate(session, year, month, date));
+            });
+            if (currentCode === code) dateResult.textContent = 'Дата сохранена.';
+        } catch (error) {
+            if (currentCode === code) dateResult.textContent = 'Не удалось сохранить дату. ' + error.message;
+        } finally {
+            button.disabled = false;
+        }
+    });
+
     function renderGameClock(d) {
+        if (dateEditor.dataset.session !== currentCode) {
+            dateEditor.dataset.session = currentCode;
+            dateEditor.open = false;
+        }
+        el('gm-party-date').textContent = GameClock.dateLabel(d);
         const enabled = GameClock.now(d) !== null;
         el('gm-clock').textContent = GameClock.label(d);
         el('clock-setup').hidden = enabled;

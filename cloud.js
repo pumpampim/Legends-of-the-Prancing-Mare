@@ -249,6 +249,7 @@
         }, 12000);
         auth.onAuthStateChanged(user => {
             authKnown = true;
+            if (currentUser?.uid !== user?.uid) el('party-date').hidden = true;
             if (el('auth-checking')) el('auth-checking').style.display = 'none';
             if (SessionAdmission.enabled) {
                 resetAdmission();
@@ -2112,6 +2113,7 @@
         lastSessionData = null;   // раньше после выхода «старая» сессия оставалась в getSessionData()
         localStorage.removeItem(SESSION_KEY);
         el('party-clock').hidden = true;
+        el('party-date').hidden = true;
         window.updateWeatherDisplay?.();
         if (typeof window.updateCombatDock === 'function') window.updateCombatDock();
         if (typeof window.renderPartyStash === 'function') window.renderPartyStash();
@@ -2346,6 +2348,9 @@
     function renderSession(data, resumed) {
         // Выгнанных мастером не показываем в отряде, даже если запоздавшая запись снова создала их строку.
         Object.keys(data.kicked || {}).forEach(uid => { if (data.participants) delete data.participants[uid]; });
+        const dateLabel = GameClock.dateLabel(data);
+        if (el('party-date-label').textContent !== dateLabel) el('party-date-label').textContent = dateLabel;
+        el('party-date').hidden = false;
         const clockChanged = resumed || GameClock.now(lastSessionData) !== GameClock.now(data);
         lastSessionData = data;
         if (clockChanged) {
