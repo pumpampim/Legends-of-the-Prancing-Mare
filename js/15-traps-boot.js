@@ -426,6 +426,19 @@
             // появления, терял эти ключи при загрузке, и следующее сохранение их уже не писало.
             equippedSlots = Object.assign({}, FULL_EQUIPPED_SLOTS, (data.equippedSlots && typeof data.equippedSlots === 'object') ? data.equippedSlots : {});
             Object.keys(equippedSlots).forEach(k => { if (equippedSlots[k] && healedIdMap[equippedSlots[k]]) equippedSlots[k] = healedIdMap[equippedSlots[k]]; });
+            const oldChest = playerInventory.find(i => i.itemId === equippedSlots.chest && i.slot === 'robe');
+            if (oldChest) {
+                equippedSlots.chest = null;
+                document.getElementById('slot-chest-name').value = '';
+                document.getElementById('slot-chest-armor').value = 0;
+                if (!equippedSlots.robe || equippedSlots.robe === oldChest.itemId) {
+                    equippedSlots.robe = oldChest.itemId;
+                    document.getElementById('slot-robe-name').value = oldChest.name;
+                    document.getElementById('slot-robe-armor').value = oldChest.armorValue || 0;
+                } else {
+                    alchToast('Слот одеяния занят. «' + escHtml(oldChest.name) + '» осталось в инвентаре.');
+                }
+            }
             craftQueue = Array.isArray(data.craftQueue) ? data.craftQueue : [];
             craftOrders = Array.isArray(data.craftOrders) ? data.craftOrders : [];
             playerPortrait = typeof data.portrait === 'string' ? data.portrait : '';
