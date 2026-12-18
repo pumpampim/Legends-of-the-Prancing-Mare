@@ -26,7 +26,7 @@ module.exports = async function holdMerchants({ gm, pc, session, read, ready, op
   await gm.selectOption('#merchant-hold-select', 'Вайтран');
   await gm.click(bulk);
   await gm.waitForFunction(() => document.getElementById('merchant-gen-result').textContent.includes('Добавлены:'));
-  let message = await gm.locator(result).innerText();
+  const message = await gm.locator(result).innerText();
   assert.match(message, /Добавлены:.*Хульда/);
   assert.match(message, /Пропущены:.*Белетор.*уже работает/);
   const loaded = (await read(session)).merchantStocks;
@@ -50,20 +50,21 @@ module.exports = async function holdMerchants({ gm, pc, session, read, ready, op
 
   // Две вкладки выставляют одну отсутствующую лавку на одном состоянии.
   const secondGm = await openGM('gm.html', null);
-  await secondGm.waitForFunction(() => document.getElementById('merchant-hold-select').options.length > 1);
+  await secondGm.waitForFunction(() => document.getElementById('merchant-staleness-list').textContent.includes('Хульда'));
   await chooseHold(secondGm);
   await gm.evaluate(path => firebase.firestore().doc(path).update({
     'merchantStocks.innkeeper@Вайтран': firebase.firestore.FieldValue.delete()
   }), session);
   try {
     await Promise.all([gm, secondGm].map(p => p.evaluate(() => openHoldMerchants())));
-    const reports = await Promise.all([gm, secondGm].map(p => p.locator(result).innerText()));
-    assert.equal(reports.filter(report => /Добавлены:.*Хульда/.test(report)).length, 1);
+    const reports = await Promise.all([gm, secondGm].map(p => p.locator(result + ' > div').nth(1).textContent()));
+    assert.equal(reports.filter(report => /Добавлены:.*Хульда/.test(report)).length, 1, JSON.stringify(reports));
     assert.equal(reports.filter(report => /Добавлены: нет/.test(report)).length, 1);
   } finally { await secondGm.close(); }
   const created = (await read(session)).merchantStocks;
   assert.deepEqual(Object.keys(created).sort(), Object.keys(loaded).sort());
   assert.equal(created['innkeeper@Вайтран'].gold, 1125);
+  assert.deepEqual({ ...created, 'innkeeper@Вайтран': loaded['innkeeper@Вайтран'] }, loaded);
   await pc.reload();
   await ready(pc);
   await pc.waitForFunction(() =>
