@@ -2,7 +2,13 @@
 
 const assert = require('node:assert/strict');
 
-module.exports = async function holdMerchants({ gm, pc, session, read, ready, openGM }) {
+module.exports = async function holdMerchants({ gm, pc, session, ready, openGM }) {
+  // get({ source: 'server' }) использует подписку SDK. Для проверки записи читаем
+  // документ отдельной транзакцией, независимо от доставки снимков в браузеры.
+  const readStocks = () => gm.evaluate(path => {
+    const db = firebase.firestore();
+    return db.runTransaction(async tx => (await tx.get(db.doc(path))).data().merchantStocks);
+  }, session);
   const legacy = {
     label: 'Бакалейщик', hold: 'Вайтран', gold: 631, disposition: 2,
     investors: ['synthetic-investor'],
@@ -29,7 +35,7 @@ module.exports = async function holdMerchants({ gm, pc, session, read, ready, op
   const message = await gm.locator(result).innerText();
   assert.match(message, /Добавлены:.*Хульда/);
   assert.match(message, /Пропущены:.*Белетор.*уже работает/);
-  const loaded = (await read(session)).merchantStocks;
+  const loaded = await readStocks();
   assert.equal(loaded['innkeeper@Вайтран'].gold, 1125);
   assert.equal(loaded['alchemist2@Вайтран'].gold, 1875);
   assert.equal(loaded['stables@Вайтран'].gold, 1500);
@@ -46,7 +52,7 @@ module.exports = async function holdMerchants({ gm, pc, session, read, ready, op
 
   await gm.click(bulk);
   await gm.waitForFunction(() => document.getElementById('merchant-gen-result').textContent.includes('Добавлены: нет'));
-  assert.deepEqual((await read(session)).merchantStocks, loaded);
+  assert.deepEqual(await readStocks(), loaded);
 
   // Две вкладки выставляют одну отсутствующую лавку на одном состоянии.
   const secondGm = await openGM('gm.html', null);
@@ -61,7 +67,7 @@ module.exports = async function holdMerchants({ gm, pc, session, read, ready, op
     assert.equal(reports.filter(report => /Добавлены:.*Хульда/.test(report)).length, 1, JSON.stringify(reports));
     assert.equal(reports.filter(report => /Добавлены: нет/.test(report)).length, 1);
   } finally { await secondGm.close(); }
-  const created = (await read(session)).merchantStocks;
+  const created = await readStocks();
   assert.deepEqual(Object.keys(created).sort(), Object.keys(loaded).sort());
   assert.equal(created['innkeeper@Вайтран'].gold, 1125);
   assert.deepEqual({ ...created, 'innkeeper@Вайтран': loaded['innkeeper@Вайтран'] }, loaded);
@@ -70,7 +76,7 @@ module.exports = async function holdMerchants({ gm, pc, session, read, ready, op
   await pc.waitForFunction(() =>
     CloudSync.getSessionData().merchantStocks?.['grocer@Вайтран']?.gold === 631 &&
     CloudSync.getSessionData().merchantStocks?.['innkeeper@Вайтран']?.gold === 1125);
-  assert.deepEqual((await read(session)).merchantStocks, created);
+  assert.deepEqual(await readStocks(), created);
 
   // Явное обновление и массовое обновление восстанавливают базу плюс прежний вклад.
   await gm.bringToFront();
@@ -80,7 +86,7 @@ module.exports = async function holdMerchants({ gm, pc, session, read, ready, op
   await gm.getByRole('button', { name: '🔄 Обновить ассортимент', exact: true }).click();
   assert.deepEqual(alerts, []);
   await pc.waitForFunction(() => CloudSync.getSessionData().merchantStocks?.['grocer@Вайтран']?.gold === 2375);
-  const refreshed = (await read(session)).merchantStocks;
+  const refreshed = await readStocks();
   assert.equal(refreshed['grocer@Вайтран'].gold, 2375);
   assert.deepEqual(refreshed['grocer@Вайтран'].investors, legacy.investors);
   assert.equal(refreshed['grocer@Вайтран'].disposition, 2);
@@ -98,7 +104,7 @@ module.exports = async function holdMerchants({ gm, pc, session, read, ready, op
     Object.keys(created).length);
   assert.deepEqual(alerts, []);
   await pc.waitForFunction(() => CloudSync.getSessionData().merchantStocks?.['innkeeper@Фолкрит']?.gold === 1625);
-  const allRefreshed = (await read(session)).merchantStocks;
+  const allRefreshed = await readStocks();
   assert.deepEqual(Object.keys(allRefreshed).sort(), Object.keys(created).sort());
   assert.equal(allRefreshed['grocer@Вайтран'].gold, 2375);
   assert.deepEqual(allRefreshed['grocer@Вайтран'].investors, legacy.investors);
