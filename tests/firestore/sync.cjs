@@ -211,6 +211,7 @@ async function scenario(browser) {
   await require('./clock.cjs')({ gm, pc, phone, second, firstPath, secondPath, session, read });
   await require('./holidays.cjs')({ gm, second, session, read });
   await require('./turns.cjs')({ gm, pc, second, session, read, ready, openGM });
+  await require('./sheaths.cjs')({ gm, pc, firstPath, session, ready, read });
   assert.deepEqual(errors, []);
   console.log('OK reconnect, fresh device, vitals, inventory, gold, stash, map, initiative and combat log');
 }
