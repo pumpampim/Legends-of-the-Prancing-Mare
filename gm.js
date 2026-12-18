@@ -3942,6 +3942,90 @@
     }
 
 
+    function merchantBaseGold(typeKey) {
+        return Math.round(LIVING_MERCHANT_TYPES[typeKey].gold * 1.5);
+    }
+
+    function merchantStock(typeKey, hold, items, session, old = {}) {
+        const investors = Array.isArray(old.investors) ? old.investors : [];
+        const stock = {
+            gold: merchantBaseGold(typeKey) + 500 * investors.length,
+            items: stripUndefinedDeep(items),
+            updatedAt: Date.now(),
+            generatedOnDay: session.gameDayCounter || 0,
+            label: merchantLabel(typeKey, hold),
+            hold,
+            disposition: old.disposition || 0
+        };
+        if (investors.length) stock.investors = investors;
+        if (LIVING_MERCHANT_TYPES[typeKey].pets || old.pets) stock.pets = true;
+        return stock;
+    }
+
+    function confirmedMerchantTypes(hold) {
+        return Object.keys(LIVING_MERCHANT_TYPES).filter(type => {
+            if (type === 'grocer') return false; // Старый ключ этой общей лавки учитываем при выставлении.
+            const pet = window.PET_MERCHANTS?.[type];
+            if (pet) return !pet.custom && window.petsForMerchant(type, hold).length > 0;
+            return Boolean(merchantIdentity(type, hold));
+        });
+    }
+
+    window.openHoldMerchants = async function () {
+        const code = currentCode;
+        if (!code) { alert('Нет сессии.'); return; }
+        const hold = el('merchant-hold-select').value;
+        if (!REPUTATION_HOLDS.includes(hold)) { alert('Выбери владение.'); return; }
+        const button = el('merchant-open-hold');
+        if (button.disabled) return;
+        const ref = db.collection('sessions').doc(code);
+        const types = confirmedMerchantTypes(hold);
+        const result = el('merchant-gen-result');
+        button.disabled = true;
+        result.textContent = 'Проверяем лавки в «' + hold + '»…';
+        try {
+            const { added, skipped } = await db.runTransaction(async tx => {
+                const doc = await tx.get(ref);
+                if (!doc.exists) throw new Error('Сессия не найдена.');
+                const session = doc.data();
+                const stocks = session.merchantStocks || {};
+                const added = [], skipped = [];
+                const patch = {};
+                for (const type of types) {
+                    const key = type + '@' + hold;
+                    const label = merchantLabel(type, hold);
+                    const legacy = type === 'pawnbrokerLive' ? stocks['grocer@' + hold] : null;
+                    if (stocks[key] || legacy) {
+                        skipped.push(label + ' (уже работает)');
+                        continue;
+                    }
+                    const items = buildMerchantItems(type, hold);
+                    if (!items.length) {
+                        skipped.push(label + ' (нет товаров)');
+                        continue;
+                    }
+                    patch['merchantStocks.' + key] = merchantStock(type, hold, items, session);
+                    added.push(label);
+                }
+                if (added.length) tx.update(ref, patch);
+                return { added, skipped };
+            });
+            if (currentCode !== code) return;
+            result.replaceChildren();
+            for (const line of ['Владение «' + hold + '»', 'Добавлены: ' + (added.join('; ') || 'нет'),
+                'Пропущены: ' + (skipped.join('; ') || 'нет')]) {
+                const row = document.createElement('div');
+                row.textContent = line;
+                result.appendChild(row);
+            }
+            renderMerchantStaleness();
+        } catch (e) {
+            if (currentCode === code) result.textContent = 'Не удалось выставить торговцев: ' + e.message;
+        } finally {
+            button.disabled = false;
+        }
+    };
+
     window.refreshMerchantStock = function () {
         if (!currentCode) { alert('Нет сессии.'); return; }
         const typeKey = el('merchant-type-select').value;
@@ -3960,10 +4044,12 @@
         }
         const key = typeKey + '@' + hold;
         const ref = db.collection('sessions').doc(currentCode);
-        let goldNow = def.gold;
+        let goldNow;
         // Транзакцией по свежим данным: другие лавки и вклады игроков, сделанные только что, не затираются.
         return db.runTransaction(tx => tx.get(ref).then(doc => {
-            const stocks = Object.assign({}, ((doc.exists && doc.data()) || {}).merchantStocks || {});
+            if (!doc.exists) throw new Error('Сессия не найдена.');
+            const session = doc.data();
+            const stocks = session.merchantStocks || {};
             const old = stocks[key] || {};
             if (!stocks[key] && !def.pets) {
                 if (typeKey === 'grocer' || !merchantIdentity(typeKey, hold)) {
@@ -3973,18 +4059,9 @@
                     throw new Error('Лавка общих товаров уже открыта. Выбери её для обновления.');
                 }
             }
-            // disposition (-2..+2, отношение конкретного торговца к группе) — СОХРАНЯЕМ существующее
-            // значение при обновлении ассортимента (это про товар, не про отношение), 0 только для
-            // нового торговца. Меняется отдельно, кнопками ниже (setMerchantDisposition), без
-            // необходимости перегенерировать весь ассортимент заново.
-            // Вклады по перку «Вкладчик» — «навсегда»: вложившие и их +500 к запасу золота переживают обновление
-            // ассортимента (и «Скупщик» у этого торговца продолжает работать).
-            const investors = Array.isArray(old.investors) ? old.investors.slice() : [];
-            goldNow = def.gold + 500 * investors.length;
-            stocks[key] = { gold: goldNow, items: stripUndefinedDeep(finalItems), updatedAt: Date.now(), generatedOnDay: lastData.gameDayCounter || 0, label, hold: hold, disposition: old.disposition || 0 };
-            if (investors.length) stocks[key].investors = investors;
-            if (def.pets) stocks[key].pets = true; // игрок не продаёт таким торговцам свои вещи
-            tx.update(ref, { merchantStocks: stocks });
+            const stock = merchantStock(typeKey, hold, finalItems, session, old);
+            goldNow = stock.gold;
+            tx.update(ref, { ['merchantStocks.' + key]: stock });
         })).then(() => {
             el('merchant-gen-result').innerHTML = `<span style="color:#2ecc71;">✅ ${escapeHtml(label)} — ${escapeHtml(hold)}: ${finalItems.length} позиций, золото ${formatNumber(goldNow)}.</span>`;
             renderMerchantStaleness();
@@ -4000,9 +4077,11 @@
         if (!confirm('Обновить ассортимент у всех ' + keys.length + ' торговцев? Золото вернётся к базовому (вклады игроков сохранятся), отношение не изменится.')) return;
         const ref = db.collection('sessions').doc(currentCode);
         let done = 0, skipped = [];
-        db.runTransaction(tx => tx.get(ref).then(doc => {
+        return db.runTransaction(tx => tx.get(ref).then(doc => {
             done = 0; skipped = [];
-            const stocks = Object.assign({}, ((doc.exists && doc.data()) || {}).merchantStocks || {});
+            if (!doc.exists) throw new Error('Сессия не найдена.');
+            const session = doc.data();
+            const stocks = { ...session.merchantStocks };
             Object.keys(stocks).forEach(key => {
                 const old = stocks[key] || {}; const at = key.indexOf('@');
                 if (at < 0) { skipped.push(key); return; }
@@ -4010,13 +4089,10 @@
                 if (!def) { skipped.push(old.label || key); return; }
                 let items; try { items = buildMerchantItems(typeKey, hold); } catch (e) { items = []; }
                 if (!items.length) { skipped.push((old.label || def.label) + ' — ' + hold); return; }
-                const investors = Array.isArray(old.investors) ? old.investors.slice() : [];
-                const n = { gold: def.gold + 500 * investors.length, items: stripUndefinedDeep(items), updatedAt: Date.now(), generatedOnDay: lastData.gameDayCounter || 0, label: merchantLabel(typeKey, hold), hold: hold, disposition: old.disposition || 0 };
-                if (investors.length) n.investors = investors;
-                if (def.pets || old.pets) n.pets = true;
-                stocks[key] = n; done++;
+                stocks[key] = merchantStock(typeKey, hold, items, session, old);
+                done++;
             });
-            tx.update(ref, { merchantStocks: stocks });
+            if (done) tx.update(ref, { merchantStocks: stocks });
         })).then(() => {
             el('merchant-gen-result').innerHTML = `<span style="color:#2ecc71;">✅ Обновлено торговцев: ${done}.</span>` + (skipped.length ? `<br><span style="color:#e67e22;">Пропущены (нет товаров): ${skipped.map(escapeHtml).join(', ')}</span>` : '');
             renderMerchantStaleness();
@@ -4089,7 +4165,7 @@
         };
         const opt = ([key, def]) => {
             const places = def.pets && window.petMerchantPlaces ? window.petMerchantPlaces(key) : [];
-            const note = def.pets ? (places.join(', ') || 'свои животные мастера') : 'база ' + formatNumber(def.gold) + ' золота';
+            const note = def.pets ? (places.join(', ') || 'свои животные мастера') : 'база ' + formatNumber(merchantBaseGold(key)) + ' золота';
             return `<option value="${key}">${escapeHtml(merchantLabel(key, hold))} (${escapeHtml(note)})</option>`;
         };
         const shops = all.filter(entry => !entry[1].pets && matches(entry));
