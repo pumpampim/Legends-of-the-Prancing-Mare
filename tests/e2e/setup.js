@@ -105,11 +105,19 @@ async function plAttack(pl, targetId, action, opts = {}) {
     }
     await pl.evaluate(() => { const b = document.getElementById('attack-step-btn'); if (b && b.style.display !== 'none') window.attackStepNext(); });
     if (opts.nextTurn) await opts.nextTurn();
-    else { await pl.evaluate(() => window.nextTurn()); await wait(3300); }
+    else await gmNextTurn(pl);
   }
   return out;
 }
-async function gmNextTurn(pl) { await pl.evaluate(() => window.nextTurn()); await wait(3300); }
+async function gmNextTurn(pl) {
+  const expected = await pl.evaluate(() => {
+    const n = (CloudSync.getSessionData().sessionTickCounter || 0) + 1;
+    window.nextTurn();
+    return n;
+  });
+  await pl.waitForFunction(n => CloudSync.getSessionData().enemyTickDone === n &&
+    sessionTurnSync.tick === n && !document.querySelector('[data-combat-step]:disabled'), expected);
+}
 module.exports.plAttack = plAttack; module.exports.gmNextTurn = gmNextTurn;
 async function gmAttack(gm, enemyId, targetUid, action, opts = {}) {
   const out = [];

@@ -237,9 +237,10 @@
         }).join('') : '<p style="opacity:.6; font-size:13px;">Ловушек в сцене нет.</p>';
     }
     // Ход ловушек: бьющие каждый ход ловушки бьют стоящих в зоне; огненный столб после 4 ходов — 10 ходов перезарядки.
-    let _gmTrapTickBusy = false;
+    let _gmTrapTickBusy = false, queuedTrapTick = null;
     function gmTrapsTickWatch(d) {
-        if (!currentCode || !d || _gmTrapTickBusy) return;
+        if (!currentCode || !d) return;
+        if (_gmTrapTickBusy) { queuedTrapTick = { code: currentCode, data: d }; return; }
         const tick = parseInt(d.sessionTickCounter) || 0, done = parseInt(d.trapsTick) || 0;
         if (tick <= done) return;
         const list = Array.isArray(d.placedTraps) ? d.placedTraps : [];
@@ -253,8 +254,8 @@
         db.runTransaction(tx => tx.get(ref).then(doc => {
             const dd = doc.data() || {};
             const t0 = parseInt(dd.sessionTickCounter) || 0, d0 = parseInt(dd.trapsTick) || 0;
+            sends.length = 0; // При повторном чтении другая вкладка уже могла обработать ловушку.
             if (t0 <= d0) return;
-            sends.length = 0;
             const next = (Array.isArray(dd.placedTraps) ? dd.placedTraps : []).map(tr => {
                 const t = trapType(tr.type); if (!t) return tr;
                 const x = Object.assign({}, tr);
@@ -270,7 +271,12 @@
             });
             tx.update(ref, { placedTraps: stripUndefinedDeep(next), trapsTick: t0 });
         })).then(() => { sends.forEach(([u, c]) => gmSendTrapCmd(u, c)); if (sends.length) gmPostLogEntryText(`🪤 Ход ловушек: ${sends.length} удар(ов) по стоящим в зоне.`); })
-          .catch(e => console.error('traps tick:', e)).finally(() => { _gmTrapTickBusy = false; });
+          .catch(e => console.error('traps tick:', e)).finally(() => {
+              _gmTrapTickBusy = false;
+              const next = queuedTrapTick;
+              queuedTrapTick = null;
+              if (next && currentCode === next.code) gmTrapsTickWatch(next.data);
+          });
     }
 
     document.addEventListener('DOMContentLoaded', initGmSectionAccordions);
