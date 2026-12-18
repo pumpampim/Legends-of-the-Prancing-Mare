@@ -184,6 +184,35 @@
         const out = el('gm-last-command');
         if (out) out.textContent = text;
     }
+    let recentScope = '';
+    let hiddenRows = new Set();
+    const logIdentity = row => JSON.stringify([row.ts, row.author, row.text]);
+    function readRecentScope() {
+        const scope = 'mare.gm.history.' + currentUser?.uid + '.' + currentCode;
+        if (scope === recentScope) return;
+        recentScope = scope;
+        hiddenRows = new Set();
+        try { hiddenRows = new Set(JSON.parse(sessionStorage.getItem(scope) || '[]')); } catch {}
+    }
+    function renderRecentEvents(log) {
+        readRecentScope();
+        const latest = log.filter(row => !hiddenRows.has(logIdentity(row))).slice(-30).reverse();
+        el('gm-recent-count').textContent = '(' + latest.length + ')';
+        el('gm-recent-empty').hidden = latest.length > 0;
+        el('gm-now-log').replaceChildren(...latest.map(row => {
+            const item = document.createElement('li');
+            item.textContent = row.text;
+            return item;
+        }));
+    }
+    el('gm-clear-view').addEventListener('click', () => {
+        readRecentScope();
+        const log = lastData?.combatLog || [];
+        // Сравниваем записи по содержимому, чтобы пережить обрезку массива и рассинхронизацию часов.
+        hiddenRows = new Set(log.map(logIdentity));
+        try { sessionStorage.setItem(recentScope, JSON.stringify([...hiddenRows])); } catch {}
+        renderRecentEvents(log);
+    });
     function renderGmDesk() {
         const d = lastData || {};
         const desk = el('gm-now');
@@ -202,8 +231,7 @@
             b.type = 'button'; b.textContent = i.label+' · '+i.count; b.onclick = i.action;
             return b;
         }));
-        const last = (d.combatLog || []).at(-1);
-        el('gm-now-log').textContent = last?.text ? 'Последняя запись · ' + last.text : 'Пока нет записей боя';
+        renderRecentEvents(d.combatLog || []);
         gmCurrentTarget();
     }
     function gmCurrentTarget() {

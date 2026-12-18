@@ -42,6 +42,8 @@
     }
     function render() {
         if (!byId('reasons')) return;
+        byId('sheet-history-count').textContent = '(' + history.length + ')';
+        byId('sheet-history-empty').hidden = history.length > 0;
         byId('recent-change').textContent = history[0] || 'Изменений пока нет';
         byId('reasons').replaceChildren(...history.map(text=>{
             const li = document.createElement('li');
@@ -56,6 +58,12 @@
         try { sessionStorage.setItem(owner, JSON.stringify(history)); } catch {}
         render();
     }
+    byId('sheet-history-clear').addEventListener('click', () => {
+        context();
+        history = [];
+        try { sessionStorage.removeItem(owner); } catch {}
+        render();
+    });
     function compare(old, next) {
         const rows = [];
         for (const k of new Set([...Object.keys(old),...Object.keys(next)])) {

@@ -25,7 +25,7 @@ const assert = require('node:assert/strict');
             rollGmAttack();
         },session().enemies[0].id);
         assert.match(await gm.textContent('#gm-preview-decision'),/Бьорн/);
-        await gm.locator('#gm-now summary').press('Enter');
+        await gm.locator('#gm-now summary').filter({ hasText: 'Сцена и подробности' }).press('Enter');
         await gm.locator('#gm-now button').filter({hasText:'Общие часы партии'}).click();
         await gm.fill('#clock-start','23:50');
         await gm.click('[onclick="gmStartClock()"]');
@@ -36,7 +36,7 @@ const assert = require('node:assert/strict');
         await gm.waitForFunction(()=>document.querySelector('#gm-last-command').textContent.includes('Лук Фроки'));
         for (const width of [320,390,1280]) {
             await gm.setViewportSize({width,height:820});
-            const toggle=gm.locator('#gm-now summary').first();
+            const toggle=gm.locator('#gm-now summary').filter({ hasText: 'Сцена и подробности' });
             if (width === 1280) await toggle.press('Enter');
             else await toggle.tap();
             const size=await gm.locator('#gm-now').evaluate(el=>[el.scrollWidth,el.clientWidth]);

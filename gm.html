@@ -55,6 +55,8 @@
 #gm-now,.gm-guide {padding:.6rem; margin:.6rem 0; border:1px solid var(--border-color);border-radius:6px;overflow-wrap:anywhere;line-height:1.45}
 .gm-frequent{display:flex;flex-wrap:wrap;gap:.45rem}
 .gm-frequent button,#gm-now summary,.gm-guide summary{width:auto;min-height:44px;max-width:100%;margin:.2rem 0;cursor:pointer;white-space:normal;text-align:left;padding:.45rem;box-sizing:border-box}
+#gm-now-log{max-height:42vh;overflow:auto;padding-inline-start:1.5rem}
+#gm-now-log:empty{display:none}
 #gm-now :focus-visible,.gm-guide summary:focus-visible{outline:3px solid #ca9545}
 @media(max-width:480px){.gm-frequent button{flex:1 1 8rem}}
 #gm-holiday-badge:not([hidden]) {
@@ -164,7 +166,12 @@
                     <button onclick="gmDeskOpen('gm-combat-log')">Весь журнал</button>
                 </div>
                 <small>Часы партии не запускают личный отдых. Часы событий отслеживают сюжетные сроки.</small>
-                <p id="gm-now-log"></p>
+            </details>
+            <details id="gm-recent-events">
+                <summary>Последние события <span id="gm-recent-count" aria-live="polite">(0)</span></summary>
+                <div class="gm-frequent"><button type="button" id="gm-clear-view">Очистить мой вид</button></div>
+                <p id="gm-recent-empty">В этой вкладке пока нет событий.</p>
+                <ol id="gm-now-log" tabindex="0" aria-label="Последние события"></ol>
             </details>
         </section>
         <section id="gm-admission" class="panel" hidden>
@@ -538,7 +545,7 @@
                 <div style="display:flex; gap:6px; margin-top:6px;">
                     <button style="flex:1;" onclick="exportCombatLogToFile()">💾 Экспорт в текст</button>
                     <button style="flex:1;" onclick="gmExportSessionPdf()" title="Откроет печатную версию — выбери «Сохранить как PDF»">💾 Экспорт сессии (PDF)</button>
-                    <button style="flex:1;" onclick="clearLog()">Очистить журнал</button>
+                    <button style="flex:1;" onclick="clearLog()">Очистить журнал всей сессии</button>
                 </div>
             </div>
 
@@ -1576,7 +1583,7 @@
 <script src="rest-effects.js?v=0ef6aeca"></script>
 <script src="game-clock.js?v=1f7558aa"></script>
 <script src="gm-bestiary.js?v=2728c2d6"></script>
-<script src="gm.js?v=a4936579"></script>
+<script src="gm.js?v=eea32998"></script>
 <script src="js/17-icons.js?v=154e0c04"></script>
 <script src="js/gm-mobile.js?v=96805317"></script>
 <script src="gm-grid.js?v=648511df"></script>

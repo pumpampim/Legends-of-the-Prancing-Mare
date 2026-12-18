@@ -1302,7 +1302,7 @@
     };
 
     window.clearLog = function () {
-        if (!confirm('Очистить весь боевой журнал?')) return;
+        if (!confirm('Очистить боевой журнал для всей сессии?')) return;
         db.collection('sessions').doc(currentCode).update({ combatLog: [] }).catch(e => console.error(e));
     };
 
