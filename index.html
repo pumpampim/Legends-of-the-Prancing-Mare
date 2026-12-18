@@ -581,7 +581,12 @@
 .sheet-detail{margin:.5rem 0;padding:.6rem;border:1px solid var(--border-color);border-radius:6px;overflow-wrap:anywhere;line-height:1.45}
 .sheet-detail summary{cursor:pointer;min-height:44px;display:list-item}
 .sheet-detail summary:focus-visible,#purpose:focus-visible{outline:3px solid #ca9545}
+#sheet-history > summary{font-weight:bold;color:var(--accent-bright)}
+#sheet-recent{border-top:1px solid var(--border-color);margin-top:.65rem}
+#sheet-history .view-clear{width:auto;min-height:44px;max-width:100%;white-space:normal}
+#sheet-history :focus-visible{outline:3px solid #ca9545}
 #reasons{max-height:42vh;overflow:auto;padding-left:1.5rem}
+#reasons:empty{display:none}
 #reasons li,#stat-reasons{white-space:pre-line;margin-bottom:.6rem}
 #recent-change{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px}
 .spell-explain{margin:.35rem 0;overflow-wrap:anywhere;font-size:14px}
@@ -693,12 +698,16 @@
         <span id="st-topbar-pills" class="st-topbar-pills"></span>
         <span id="st-topbar-lvl" class="st-topbar-lvl"></span>
     </div>
-    <details class="sheet-detail" id="sheet-history">
+    <details class="panel sheet-detail" id="sheet-history">
         <summary>Почему изменилось? <span id="recent-change" aria-live="polite"></span></summary>
         <div id="stat-reasons"></div>
-        <strong>Последние изменения этой вкладки</strong>
-        <p>«На листе» — текущий расчёт. Для облачной записи дождитесь подтверждения.</p>
-        <ol id="reasons"></ol>
+        <details id="sheet-recent">
+            <summary>Последние изменения этой вкладки <span id="sheet-history-count" aria-live="polite">(0)</span></summary>
+            <button type="button" class="view-clear" id="sheet-history-clear">Очистить мою историю</button>
+            <p>«На листе» — текущий расчёт. Для облачной записи дождитесь подтверждения.</p>
+            <p id="sheet-history-empty">Изменений пока нет.</p>
+            <ol id="reasons" tabindex="0" aria-label="Последние изменения этой вкладки"></ol>
+        </details>
     </details>
     <div id="st-tab-hint" class="st-tab-hint" style="display:none"></div>
     <div class="nav-tabs st-nav-hidden">
@@ -2187,7 +2196,7 @@
 <!-- Основной скрипт листа игрока: бывший один большой <script>, разрезан на файлы по темам без изменения кода; порядок загрузки важен -->
 <script src="rest-effects.js?v=0ef6aeca"></script>
 <script src="game-clock.js?v=1f7558aa"></script>
-<script src="sheet-insights.js?v=7a16a793"></script>
+<script src="sheet-insights.js?v=04e49cd2"></script>
 <script src="js/01-core-origin.js?v=c6e4d9a5"></script>
 <script src="js/02-powers-time.js?v=b1ed83f2"></script>
 <script src="js/03-creation-spells.js?v=a6c060f5"></script>

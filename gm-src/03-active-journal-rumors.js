@@ -181,7 +181,7 @@
         let w = el('gm-size-warn');
         if (size > 700000) {
             if (!w) { w = document.createElement('div'); w.id = 'gm-size-warn'; w.className = 'panel'; w.style.cssText = 'border-color:#e74c3c; color:#e74c3c; font-size:14px;'; const sb = el('session-block'); if (sb) sb.insertBefore(w, sb.firstChild); }
-            w.textContent = '⚠ Документ сессии очень большой (~' + Math.round(size / 1024) + ' КБ из 1024). Нажми «Очистить журнал» в боевом журнале и убери ненужные слухи/записи, иначе скоро перестанут сохраняться изменения.';
+            w.textContent = '⚠ Документ сессии очень большой (~' + Math.round(size / 1024) + ' КБ из 1024). Нажми «Очистить журнал всей сессии» в боевом журнале и убери ненужные слухи/записи, иначе скоро перестанут сохраняться изменения.';
         } else if (w) w.remove();
     }
 
