@@ -92,7 +92,24 @@ const S = require('./setup');
   await mark(ids[1]);
   await setHp(ids[1], 1);
   await nextTurn();
-  await S.plAttack(pl, ids[1], 'melee', { tries: 10, nextTurn }); await waitFilled(2);
+  // Фиксируем броски одного удара: случайные промахи могли вывести цель за срок метки.
+  await pl.evaluate(() => {
+    const roll = window.rollPlayerAttack;
+    window.rollPlayerAttack = () => {
+      window.rollPlayerAttack = roll;
+      const random = Math.random;
+      const dice = [0.99, 0];
+      Math.random = () => dice.length ? dice.shift() : random();
+      try { return roll(); } finally { Math.random = random; }
+    };
+  });
+  const [attack] = await S.plAttack(pl, ids[1], 'melee', { tries: 1 });
+  if (!attack.hit) throw new Error('Волк не получил удар: ' + JSON.stringify(attack));
+  await waitFilled(2);
+  await waitStored('смерть от удара до окончания метки', () => {
+    const wolf = enemy(ids[1]);
+    return wolf.curHp === 0 && wolf.diedAtTurn <= wolf.soulTrap.until && wolf.soulTaken === true;
+  });
   check(/Заполненный крохотный камень душ×2/.test(await inv()), 'после удара игрока: ' + await inv());
 
   // 3. метка истекла: умер через 6 ходов
