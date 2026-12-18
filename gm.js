@@ -3514,26 +3514,63 @@
     // Категории даны как в items-data.js/allItems; кузнец дополнительно берёт из weaponRecipes/
     // armorRecipes (базовые скованные вещи туда не всегда дублируются в allItems).
     const LIVING_MERCHANT_TYPES = {
-        innkeeper: { label: 'Трактирщик', gold: 750, categories: ['Готовые продукты', 'Напитки'] },
+        innkeeper: { label: 'Трактир', gold: 750, categories: ['Готовые продукты', 'Напитки'] },
         alchemist2: { label: 'Алхимик', gold: 1250, categories: ['Ингредиенты для алхимии'] },
-        grocer: { label: 'Бакалейщик', gold: 1250, categories: ['Сырые продукты', 'Шкуры', 'Бытовые предметы'] },
+        grocer: { label: 'Лавка общих товаров', gold: 1250, categories: ['Бытовые предметы', 'Шкуры'] },
         blacksmith2: { label: 'Кузнец', gold: 1500, categories: ['Легкая броня (лут)', 'Тяжелая броня (лут)', 'Одноручное (лут)', 'Двуручное (лут)'] },
         // "Торговец одеждой" (clothier) убран из списка по прямой просьбе — объединён с придворным
         // колдуном (магические одеяния теперь в его ассортименте). Тип вернётся отдельно, когда
         // появится база ПРОСТОЙ (не магической) одежды — пока такого файла нет.
         fletcher: { label: 'Торговец луками и стрелами', gold: 1500, categories: ['Луки (лут)'] },
         jeweler: { label: 'Ювелир', gold: 1500, categories: ['Ювелирное изделие (лут)', 'Ювелирные изделия', 'Драгоценные камни'] },
-        foodVendor: { label: 'Торговец едой', gold: 750, categories: ['Сырые продукты'] },
-        courtWizard: { label: 'Придворный колдун', gold: 1500, categories: ['Свитки (прописанные)', 'Посохи', 'Магические одеяния'] },
+        foodVendor: { label: 'Рыночный торговец', gold: 750, categories: ['Сырые продукты'] },
+        courtWizard: { label: 'Торговец магией', gold: 1500, categories: ['Свитки (прописанные)', 'Посохи', 'Магические одеяния'] },
         khajiitCaravan: { label: 'Каджитский караван', gold: 1500, categories: ['Сырые продукты', 'Бытовые предметы', 'Ювелирные изделия', 'Шкуры'] },
         // Раньше "барахольщик" существовал ТОЛЬКО как получатель продажи (сторона продажи у
         // игрока) — тип живого торговца с собственным ассортиментом для покупки отсутствовал
         // вообще. Добавлен по прямой просьбе, общий профиль (всякая всячина), плюс слитки ниже.
-        pawnbrokerLive: { label: 'Барахольщик', gold: 1000, categories: ['Бытовые предметы', 'Сырые продукты', 'Ювелирные изделия'] }
+        pawnbrokerLive: { label: 'Лавка общих товаров', gold: 1000, categories: ['Бытовые предметы', 'Шкуры'] }
     };
     // Торговцы животными (pets-data.js: PET_MERCHANTS) — в общем списке типов; товар у них — животные, а не вещи.
     Object.keys(window.PET_MERCHANTS || {}).forEach(k => { const d = window.PET_MERCHANTS[k]; LIVING_MERCHANT_TYPES[k] = { label: d.label, gold: d.gold, categories: [], pets: true }; });
     window.LIVING_MERCHANT_TYPES = LIVING_MERCHANT_TYPES;
+
+    // Сохраняем одну витрину на тип и владение. Для мест с несколькими продавцами
+    // выбираем представителя из Vladenia (1).xlsx и берём место из holds-data.js.
+    const HOLD_MERCHANTS = {
+        'Вайтран': { innkeeper: 'Хульда', alchemist2: 'Аркадия', blacksmith2: 'Адриана Авенничи', fletcher: 'Элриндир', jeweler: 'Фрейлия Серая Грива', foodVendor: 'Карлотта Валентии', courtWizard: 'Фаренгар Тайный огонь', pawnbrokerLive: 'Белетор' },
+        'Рифт': { innkeeper: 'Кирава', alchemist2: 'Элгрим', blacksmith2: 'Балимунд', jeweler: 'Мадези', foodVendor: 'Мариса Аравел', courtWizard: 'Вайландрия', pawnbrokerLive: 'Берси Медовая Рука' },
+        'Хаафингар': { innkeeper: 'Корпул Виний', alchemist2: 'Анжелина Моррар', blacksmith2: 'Бейранд', fletcher: 'Фиада', foodVendor: 'Джейла', courtWizard: 'Сибилла Стентор', pawnbrokerLive: 'Сэйма' },
+        'Хьялмарк': { innkeeper: 'Джонна', alchemist2: 'Лами', courtWizard: 'Фалион' },
+        'Истмарк': { innkeeper: 'Эльда Ранний Рассвет', alchemist2: 'Нурелион', blacksmith2: 'Онгул Наковальня', foodVendor: 'Хиллеви Жестокое море', courtWizard: 'Вунферт Неживой', pawnbrokerLive: 'Ревин Сандри' },
+        'Фолкрит': { innkeeper: 'Валга Виниция', alchemist2: 'Зария', blacksmith2: 'Лод', pawnbrokerLive: 'Солаф' },
+        'Предел': { innkeeper: 'Фрабби', alchemist2: 'Ботела', blacksmith2: 'Горза гра-Багол', jeweler: 'Кера', foodVendor: 'Хогни Красная Рука', courtWizard: 'Колсельмо', pawnbrokerLive: 'Лисбет' },
+        'Белый Берег': { innkeeper: 'Торинг', alchemist2: 'Фрида', blacksmith2: 'Рустлейф', courtWizard: 'Мадена' },
+        'Винтерхолд': { innkeeper: 'Дагур', courtWizard: 'Неласар', pawnbrokerLive: 'Бирна' },
+        'Схолстейм': { innkeeper: 'Гелдис Садри', alchemist2: 'Милора Иент', blacksmith2: 'Бальдор Железный Крой', foodVendor: 'Гарин Иент', courtWizard: 'Талвас Фатрион', pawnbrokerLive: 'Эдла' }
+    };
+
+    function merchantIdentity(typeKey, hold) {
+        const role = typeKey === 'grocer' ? 'pawnbrokerLive' : typeKey;
+        const name = HOLD_MERCHANTS[hold]?.[role];
+        if (!name) return null;
+        const entry = Object.entries(window.holdsData || {}).find(([key]) => window.StCrime.sameHold(key, hold));
+        for (const settlement of entry?.[1].settlements || []) {
+            const place = settlement.places.find(p => p.people.some(person => person.name === name));
+            if (!place) continue;
+            // Записи рынка иногда хранят NPC под адресом дома.
+            const market = role === 'foodVendor' && /^Дом /.test(place.name) ? '' : place.name;
+            return { name, place: market, settlement: settlement.name };
+        }
+        return null;
+    }
+
+    function merchantLabel(typeKey, hold) {
+        const label = LIVING_MERCHANT_TYPES[typeKey].label;
+        const identity = merchantIdentity(typeKey, hold);
+        if (!identity) return label;
+        return [label + ': ' + identity.name, identity.place, identity.settlement].filter(Boolean).join(' · ');
+    }
 
     // Предметы, которые торговец не продаёт, даже если формально попадают в его категорию
     // (например, человечье мясо — никто не торгует им легально).
@@ -3781,7 +3818,7 @@
         const ALL = ((window.allItems && window.allItems.length ? window.allItems : gmAllItems) || []).filter(i => !gmIsSustainScroll(i));
         const STACK = ['Готовые продукты', 'Сырые продукты', 'Напитки', 'Ингредиенты для алхимии', 'Боеприпасы', 'Метательное', 'Драгоценные камни', 'Камни душ'];
         const affList = (typeKey === 'blacksmith2' || typeKey === 'fletcher') ? (MERCH_AFFINITY[hold] || []) : [];
-        const floraRules = typeKey === 'alchemist2' ? MERCH_ING_AFFINITY : (['foodVendor', 'grocer', 'innkeeper'].indexOf(typeKey) !== -1 ? MERCH_FOOD_AFFINITY : []);
+        const floraRules = typeKey === 'alchemist2' ? MERCH_ING_AFFINITY : (['foodVendor', 'innkeeper'].indexOf(typeKey) !== -1 ? MERCH_FOOD_AFFINITY : []);
         const affMult = name => {
             let m = affList.reduce((m, [re, k]) => re.test(name) ? m * k : m, 1);
             floraRules.forEach(([re, map, d]) => { if (re.test(name)) m *= (map[hold] != null ? map[hold] : (d != null ? d : 1)); });
@@ -3847,15 +3884,13 @@
                 always('Лечебная припарка', 3, 8);
                 take(itemsOf(['Ингредиенты для алхимии']), 14, 20);
                 break;
+            case 'grocer':
             case 'pawnbrokerLive':
                 always('Пергамент', 3, 8); always('Чернила', 2, 6); always('Соль', 2, 6);
                 take(itemsOf(['Бытовые предметы'], POT), 5, 8);
                 take(itemsOf(['Ножны и колчаны'], i => !i.sheathArmor), 3, 5, { qty: [1, 2] });
                 take(itemsOf(['Ножны и колчаны'], i => i.sheathArmor), 1, 2);
                 take(itemsOf(['Походное снаряжение']), 2, 4);
-                take(itemsOf(['Сырые продукты']), 2, 4);
-                take(itemsOf(['Ювелирные изделия']), 1, 2);
-                take(itemsOf(['Драгоценные камни']), 0, 2);
                 take(itemsOf(['Шкуры']), 1, 2);
                 break;
             case 'courtWizard':
@@ -3873,16 +3908,10 @@
                 take(itemsOf(['Кузнечные ингредиенты'], i => /^(Золотая|Серебряная) руда$/.test(i.name)), 0, 2, { qty: [2, 5] });
                 break;
             case 'innkeeper':
-                take(itemsOf(['Готовые продукты']), 5, 9); take(itemsOf(['Напитки']), 4, 7); take(itemsOf(['Сырые продукты']), 2, 4);
-                break;
-            case 'grocer':
-                always('Соль', 3, 8);
-                take(itemsOf(['Сырые продукты']), 8, 12); take(itemsOf(['Готовые продукты']), 1, 3); take(itemsOf(['Напитки']), 1, 2);
-                take(itemsOf(['Шкуры']), 1, 3); take(itemsOf(['Бытовые предметы'], POT), 2, 4);
+                take(itemsOf(['Готовые продукты']), 5, 9); take(itemsOf(['Напитки']), 4, 7);
                 break;
             case 'foodVendor':
-                always('Соль', 2, 6);
-                take(itemsOf(['Сырые продукты']), 6, 9); take(itemsOf(['Готовые продукты']), 3, 6); take(itemsOf(['Напитки']), 1, 3);
+                take(itemsOf(['Сырые продукты'], i => i.name !== 'Соль'), 8, 12);
                 break;
             case 'khajiitCaravan':
                 // скума и лунный сахар — эксклюзив каравана (у остальных исключены), здесь лежат всегда
@@ -3896,7 +3925,7 @@
         }
         // Слитки: у кузнеца и барахольщика гарантированно 2-5 (по прямой просьбе), у ювелира — серебряный и золотой.
         // Золотой слиток по вики купить нельзя вообще, серебряный почти не продаётся — их у них нет; серебряную руду продают.
-        if (typeKey === 'blacksmith2' || typeKey === 'pawnbrokerLive') {
+        if (typeKey === 'blacksmith2' || typeKey === 'pawnbrokerLive' || typeKey === 'grocer') {
             const NOT_FOR_SALE = ['Золотой слиток', 'Серебряный слиток'];
             const ingots = ALL.filter(i => i.category === 'Кузнечные ингредиенты' && (/слиток/i.test(i.name) || i.name === 'Серебряная руда') && NOT_FOR_SALE.indexOf(i.name) === -1 && !used.has(i.name)).sort(() => Math.random() - 0.5);
             const cnt = Math.min(ingots.length, randInt(2, 5));
@@ -3906,7 +3935,7 @@
             ['Серебряный слиток', 'Золотой слиток'].forEach(nm => { const it = ALL.find(i => i.name === nm); if (it && !used.has(nm)) push(it, [2, 5]); });
         }
         // Солстейм: хитиновую пластину и шкуру нетча продают кузнецы и торговцы общими товарами только там
-        if (hold === 'Схолстейм' && (typeKey === 'blacksmith2' || typeKey === 'pawnbrokerLive')) {
+        if (hold === 'Схолстейм' && (typeKey === 'blacksmith2' || typeKey === 'pawnbrokerLive' || typeKey === 'grocer')) {
             [['Хитиновая пластина', 3, 8], ['Шкура нетча', 2, 5]].forEach(([nm, lo, hi]) => { const it = ALL.find(i => i.name === nm); if (it && !used.has(nm)) push(it, [lo, hi]); });
         }
         return out;
@@ -3914,10 +3943,13 @@
 
 
     window.refreshMerchantStock = function () {
+        if (!currentCode) { alert('Нет сессии.'); return; }
         const typeKey = el('merchant-type-select').value;
         const hold = el('merchant-hold-select').value;
         if (!hold) { alert('Выбери владение.'); return; }
         const def = LIVING_MERCHANT_TYPES[typeKey];
+        if (!def) { alert('Выбери торговца.'); return; }
+        const label = merchantLabel(typeKey, hold);
         const finalItems = buildMerchantItems(typeKey, hold);
         if (!finalItems.length) {
             if (def.pets) {
@@ -3930,9 +3962,17 @@
         const ref = db.collection('sessions').doc(currentCode);
         let goldNow = def.gold;
         // Транзакцией по свежим данным: другие лавки и вклады игроков, сделанные только что, не затираются.
-        db.runTransaction(tx => tx.get(ref).then(doc => {
+        return db.runTransaction(tx => tx.get(ref).then(doc => {
             const stocks = Object.assign({}, ((doc.exists && doc.data()) || {}).merchantStocks || {});
             const old = stocks[key] || {};
+            if (!stocks[key] && !def.pets) {
+                if (typeKey === 'grocer' || !merchantIdentity(typeKey, hold)) {
+                    throw new Error('В справочнике нет такой лавки для выбранного владения.');
+                }
+                if (typeKey === 'pawnbrokerLive' && stocks['grocer@' + hold]) {
+                    throw new Error('Лавка общих товаров уже открыта. Выбери её для обновления.');
+                }
+            }
             // disposition (-2..+2, отношение конкретного торговца к группе) — СОХРАНЯЕМ существующее
             // значение при обновлении ассортимента (это про товар, не про отношение), 0 только для
             // нового торговца. Меняется отдельно, кнопками ниже (setMerchantDisposition), без
@@ -3941,12 +3981,12 @@
             // ассортимента (и «Скупщик» у этого торговца продолжает работать).
             const investors = Array.isArray(old.investors) ? old.investors.slice() : [];
             goldNow = def.gold + 500 * investors.length;
-            stocks[key] = { gold: goldNow, items: stripUndefinedDeep(finalItems), updatedAt: Date.now(), generatedOnDay: lastData.gameDayCounter || 0, label: def.label, hold: hold, disposition: old.disposition || 0 };
+            stocks[key] = { gold: goldNow, items: stripUndefinedDeep(finalItems), updatedAt: Date.now(), generatedOnDay: lastData.gameDayCounter || 0, label, hold: hold, disposition: old.disposition || 0 };
             if (investors.length) stocks[key].investors = investors;
             if (def.pets) stocks[key].pets = true; // игрок не продаёт таким торговцам свои вещи
             tx.update(ref, { merchantStocks: stocks });
         })).then(() => {
-            el('merchant-gen-result').innerHTML = `<span style="color:#2ecc71;">✅ ${def.label} в «${hold}»: ${finalItems.length} позиций, золото ${formatNumber(goldNow)}.</span>`;
+            el('merchant-gen-result').innerHTML = `<span style="color:#2ecc71;">✅ ${escapeHtml(label)} — ${escapeHtml(hold)}: ${finalItems.length} позиций, золото ${formatNumber(goldNow)}.</span>`;
             renderMerchantStaleness();
         }).catch(e => alert('Ошибка: ' + e.message));
     };
@@ -3971,7 +4011,7 @@
                 let items; try { items = buildMerchantItems(typeKey, hold); } catch (e) { items = []; }
                 if (!items.length) { skipped.push((old.label || def.label) + ' — ' + hold); return; }
                 const investors = Array.isArray(old.investors) ? old.investors.slice() : [];
-                const n = { gold: def.gold + 500 * investors.length, items: stripUndefinedDeep(items), updatedAt: Date.now(), generatedOnDay: lastData.gameDayCounter || 0, label: old.label || def.label, hold: hold, disposition: old.disposition || 0 };
+                const n = { gold: def.gold + 500 * investors.length, items: stripUndefinedDeep(items), updatedAt: Date.now(), generatedOnDay: lastData.gameDayCounter || 0, label: merchantLabel(typeKey, hold), hold: hold, disposition: old.disposition || 0 };
                 if (investors.length) n.investors = investors;
                 if (def.pets || old.pets) n.pets = true;
                 stocks[key] = n; done++;
@@ -3990,17 +4030,20 @@
         const box = el('merchant-staleness-list');
         if (!box) return;
         const stocks = lastData.merchantStocks || {};
+        renderMerchantTypeSelect();
         const keys = Object.keys(stocks);
         const currentDay = lastData.gameDayCounter || 0;
         if (!keys.length) { box.innerHTML = '<p style="opacity:.6; font-size:13px;">Торговцев ещё нет.</p>'; return; }
         const DISPOSITION_LABELS = { '-2': 'Вражда (торговля закрыта)', '-1': 'Неприязнь (+25%)', '0': 'Нейтрально', '1': 'Друг (−10%)', '2': 'Союзник (−20%)' };
         box.innerHTML = keys.map(k => {
             const s = stocks[k];
+            const type = k.split('@')[0];
+            const label = LIVING_MERCHANT_TYPES[type] ? merchantLabel(type, s.hold) : s.label;
             const daysAgo = currentDay - (s.generatedOnDay || 0);
             const stale = daysAgo >= 7;
             const disp = s.disposition || 0;
             return `<div style="font-size:13px; display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; ${stale ? 'color:#e67e22;' : ''}">
-                <span>${stale ? '⚠️ ' : ''}${escapeHtml(s.label)} — ${escapeHtml(s.hold)}: ${daysAgo} игр. дн. назад${stale ? ' (пора обновить)' : ''}</span>
+                <span>${stale ? '⚠️ ' : ''}${escapeHtml(label)} — ${escapeHtml(s.hold)}: ${daysAgo} игр. дн. назад${stale ? ' (пора обновить)' : ''}</span>
                 <select style="width:auto; font-size:11px; padding:1px;" onchange="setMerchantDisposition('${jsq(k)}', this.value)">
                     ${Object.keys(DISPOSITION_LABELS).map(v => `<option value="${v}" ${String(disp) === v ? 'selected' : ''}>${DISPOSITION_LABELS[v]}</option>`).join('')}
                 </select>
@@ -4031,16 +4074,32 @@
         sel.innerHTML = '<option value="">— выбери владение —</option>' + REPUTATION_HOLDS.map(h => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join('');
     }
 
-    function renderMerchantTypeSelect() {
+    window.renderMerchantTypeSelect = function renderMerchantTypeSelect() {
         const sel = el('merchant-type-select');
-        if (!sel || sel.options.length) return;
-        const opt = ([k, v]) => {
-            const places = v.pets && window.petMerchantPlaces ? window.petMerchantPlaces(k) : [];
-            return `<option value="${k}">${escapeHtml(v.label)} (${v.pets ? (places.length ? escapeHtml(places.join(', ')) : 'свои животные мастера') : 'база ' + formatNumber(v.gold) + ' золота'})</option>`;
-        };
+        if (!sel) return;
+        const hold = el('merchant-hold-select').value;
+        const existing = lastData?.merchantStocks || {};
+        const previous = sel.value;
         const all = Object.entries(LIVING_MERCHANT_TYPES);
-        sel.innerHTML = all.filter(([, v]) => !v.pets).map(opt).join('') + '<optgroup label="🐾 Животные">' + all.filter(([, v]) => v.pets).map(opt).join('') + '</optgroup>';
-    }
+        const matches = ([key]) => {
+            if (existing[key + '@' + hold]) return true;
+            if (key === 'grocer') return false;
+            if (key === 'pawnbrokerLive' && existing['grocer@' + hold]) return false;
+            return hold && merchantIdentity(key, hold);
+        };
+        const opt = ([key, def]) => {
+            const places = def.pets && window.petMerchantPlaces ? window.petMerchantPlaces(key) : [];
+            const note = def.pets ? (places.join(', ') || 'свои животные мастера') : 'база ' + formatNumber(def.gold) + ' золота';
+            return `<option value="${key}">${escapeHtml(merchantLabel(key, hold))} (${escapeHtml(note)})</option>`;
+        };
+        const shops = all.filter(entry => !entry[1].pets && matches(entry));
+        const options = '<option value="">— выбери торговца —</option>' + shops.map(opt).join('') +
+            '<optgroup label="🐾 Животные">' + all.filter(([, def]) => def.pets).map(opt).join('') + '</optgroup>';
+        if (sel._merchantOptions === options) return;
+        sel._merchantOptions = options;
+        sel.innerHTML = options;
+        if (Array.from(sel.options).some(option => option.value === previous)) sel.value = previous;
+    };
 
     let currentSupernaturalState = defaultSupernaturalState();
 
