@@ -7,7 +7,7 @@ const { setupSession, wait } = require('./setup');
   // GM: type list + stables in Вайтран, dog seller in Вайтран (should refuse), dog seller in Предел
   const types = await gm.evaluate(() => { const sel = document.getElementById('merchant-type-select'); return Array.from(sel.options).map(o => o.value + '=' + o.text); });
   console.log('types', types.filter(t => /stables|Breeder|petTrader/.test(t)));
-  const mk = (t, h) => gm.evaluate(async ([t, h]) => { document.getElementById('merchant-type-select').value = t; document.getElementById('merchant-hold-select').value = h; window.refreshMerchantStock(); await new Promise(r => setTimeout(r, 700)); return document.getElementById('merchant-gen-result').innerText; }, [t, h]);
+  const mk = (t, h) => gm.evaluate(async ([t, h]) => { document.getElementById('merchant-hold-select').value = h; window.renderMerchantTypeSelect(); document.getElementById('merchant-type-select').value = t; window.refreshMerchantStock(); await new Promise(r => setTimeout(r, 700)); return document.getElementById('merchant-gen-result').innerText; }, [t, h]);
   console.log(await mk('stables', 'Вайтран'));
   console.log(await mk('dogBreeder', 'Вайтран'), 'dialogs', gm.__dialogs);
   console.log(await mk('dogBreeder', 'Предел'));
