@@ -545,13 +545,14 @@
     <!-- Шрифты и Firebase SDK лежат на самом сайте (vendor/): на iPhone страница подолгу висела белой, пока ждала серверы шрифтов и SDK Google -->
     <link rel="stylesheet" href="vendor/fonts.css?v=8cf25e67">
 
-    <link rel="stylesheet" href="style.css?v=4cd87ea2">
+    <link rel="stylesheet" href="style.css?v=02740cd5">
 
     <!-- Firebase SDK (см. README-FIREBASE.md для настройки своего проекта) -->
     <script src="vendor/firebase/firebase-app-compat.js?v=6430f95a"></script>
     <script src="vendor/firebase/firebase-auth-compat.js?v=be9a4a53"></script>
     <script src="vendor/firebase/firebase-firestore-compat.js?v=62807db1"></script>
     <script src="perks.js?v=361f59d8"></script>
+    <script src="item-sort.js?v=241f111e"></script>
     <script src="items-data.js?v=1db6d74e"></script>
     <script src="cooking-data.js?v=ae1c514c"></script>
     <script src="smithing-data.js?v=618a253c"></script>
@@ -581,7 +582,12 @@
 .sheet-detail{margin:.5rem 0;padding:.6rem;border:1px solid var(--border-color);border-radius:6px;overflow-wrap:anywhere;line-height:1.45}
 .sheet-detail summary{cursor:pointer;min-height:44px;display:list-item}
 .sheet-detail summary:focus-visible,#purpose:focus-visible{outline:3px solid #ca9545}
+#sheet-history > summary{font-weight:bold;color:var(--accent-bright)}
+#sheet-recent{border-top:1px solid var(--border-color);margin-top:.65rem}
+#sheet-history .view-clear{width:auto;min-height:44px;max-width:100%;white-space:normal}
+#sheet-history :focus-visible{outline:3px solid #ca9545}
 #reasons{max-height:42vh;overflow:auto;padding-left:1.5rem}
+#reasons:empty{display:none}
 #reasons li,#stat-reasons{white-space:pre-line;margin-bottom:.6rem}
 #recent-change{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px}
 .spell-explain{margin:.35rem 0;overflow-wrap:anywhere;font-size:14px}
@@ -693,12 +699,16 @@
         <span id="st-topbar-pills" class="st-topbar-pills"></span>
         <span id="st-topbar-lvl" class="st-topbar-lvl"></span>
     </div>
-    <details class="sheet-detail" id="sheet-history">
+    <details class="panel sheet-detail" id="sheet-history">
         <summary>Почему изменилось? <span id="recent-change" aria-live="polite"></span></summary>
         <div id="stat-reasons"></div>
-        <strong>Последние изменения этой вкладки</strong>
-        <p>«На листе» — текущий расчёт. Для облачной записи дождитесь подтверждения.</p>
-        <ol id="reasons"></ol>
+        <details id="sheet-recent">
+            <summary>Последние изменения этой вкладки <span id="sheet-history-count" aria-live="polite">(0)</span></summary>
+            <button type="button" class="view-clear" id="sheet-history-clear">Очистить мою историю</button>
+            <p>«На листе» — текущий расчёт. Для облачной записи дождитесь подтверждения.</p>
+            <p id="sheet-history-empty">Изменений пока нет.</p>
+            <ol id="reasons" tabindex="0" aria-label="Последние изменения этой вкладки"></ol>
+        </details>
     </details>
     <div id="st-tab-hint" class="st-tab-hint" style="display:none"></div>
     <div class="nav-tabs st-nav-hidden">
@@ -962,8 +972,8 @@
             </div>
             <div class="day-controls" style="margin-top:6px;">
                 <span id="turn-round-display-main" style="font-size:15px; font-weight:bold; color:var(--accent-color);">Ход: 0 | Круг: 0</span>
-                <button class="btn-success" style="width:auto; margin:0; padding:4px 10px;" onclick="nextTurn()">➡️ Следующий ход</button>
-                <button class="btn-success" style="width:auto; margin:0; padding:4px 10px;" onclick="nextRound()">🔄 Следующий круг</button>
+                <button class="btn-success" style="width:auto; margin:0; padding:4px 10px;" data-combat-step="turn" onclick="if (!inSyncedSession() || event.detail &lt; 2) nextTurn()">➡️ Следующий ход</button>
+                <button class="btn-success" style="width:auto; margin:0; padding:4px 10px;" data-combat-step="round" onclick="if (!inSyncedSession() || event.detail &lt; 2) nextRound()">🔄 Следующий круг</button>
                 <button class="btn-danger" style="width:auto; margin:0; padding:4px 10px;" onclick="resetTurnsRounds()" title="Обнуляет только твой личный счётчик хода/круга на листе — не трогает общий счётчик сессии у мастера">↺ Обнулить</button>
             </div>
             <div id="hunger-status" class="hunger-warning" style="display:none;"></div>
@@ -1141,8 +1151,8 @@
                 <div style="margin-top:14px; padding-top:10px; border-top:1px solid var(--border-color);">
                     <div id="turn-round-display" style="font-size:16px; font-weight:bold; color:var(--accent-color); margin-bottom:6px;">Ход: 0 | Круг: 0</div>
                     <div style="display:flex; gap:6px;">
-                        <button class="btn-success" style="flex:1;" onclick="nextTurn()">➡️ Следующий ход</button>
-                        <button class="btn-success" style="flex:1;" onclick="nextRound()">🔄 Следующий круг</button>
+                        <button class="btn-success" style="flex:1;" data-combat-step="turn" onclick="if (!inSyncedSession() || event.detail &lt; 2) nextTurn()">➡️ Следующий ход</button>
+                        <button class="btn-success" style="flex:1;" data-combat-step="round" onclick="if (!inSyncedSession() || event.detail &lt; 2) nextRound()">🔄 Следующий круг</button>
                         <button class="btn-danger" style="flex:1;" onclick="resetTurnsRounds()">↺ Обнулить</button>
                     </div>
                     <div id="active-timed-effects-list" style="margin-top:8px;"></div>
@@ -1305,6 +1315,12 @@
                     </select>
                 </div>
                 <div id="inv-filter-count" style="font-size:12px; opacity:.65; margin-bottom:4px;"></div>
+                <div class="item-sort-controls" id="inv-sort" role="group" aria-label="Сортировка сумки">
+                    <button type="button" class="item-sort-button" data-sort-key="name">Название<span aria-hidden="true"></span></button>
+                    <button type="button" class="item-sort-button" data-sort-key="count">Количество<span aria-hidden="true"></span></button>
+                    <button type="button" class="item-sort-button" data-sort-key="weight">Вес за штуку<span aria-hidden="true"></span></button>
+                    <button type="button" class="item-sort-button" data-sort-key="price">Цена за штуку<span aria-hidden="true"></span></button>
+                </div>
                 <div id="player-inventory-list" style="max-height:420px; overflow-y:auto;"></div>
 
                 <div style="background:#111; padding:10px; border-radius:6px; margin-top:15px; border:1px solid var(--border-color); font-size:15px;">
@@ -2040,8 +2056,8 @@
             <span id="dock-fav-spells" style="display:contents;"></span>
             <button type="button" onclick="dockDefend()">🛡 Защита</button>
             <button type="button" onclick="dockSkipTurn()" title="Явный сигнал мастеру: ход пропущен (паралич, отдых, решение мастера)">⏸ Пропустить ход</button>
-            <button type="button" class="btn-success" onclick="nextTurn()" title="Следующий ход — у всех в сессии (эффекты прокрутятся сами)">⏭️ След. ход</button>
-            <button type="button" class="btn-success" onclick="nextRound()" title="Следующий круг — у всех в сессии">🔄 След. круг</button>
+            <button type="button" class="btn-success" data-combat-step="turn" onclick="if (!inSyncedSession() || event.detail &lt; 2) nextTurn()" title="Следующий ход — у всех в сессии (эффекты прокрутятся сами)">⏭️ След. ход</button>
+            <button type="button" class="btn-success" data-combat-step="round" onclick="if (!inSyncedSession() || event.detail &lt; 2) nextRound()" title="Следующий круг — у всех в сессии">🔄 След. круг</button>
         </div>
         <div class="st-dock-right" id="dock-effects"></div>
         </div>
@@ -2186,17 +2202,18 @@
 
 <!-- Основной скрипт листа игрока: бывший один большой <script>, разрезан на файлы по темам без изменения кода; порядок загрузки важен -->
 <script src="rest-effects.js?v=0ef6aeca"></script>
+<script src="session-turn.js?v=8601257e"></script>
 <script src="game-clock.js?v=1f7558aa"></script>
-<script src="sheet-insights.js?v=7a16a793"></script>
+<script src="sheet-insights.js?v=04e49cd2"></script>
 <script src="js/01-core-origin.js?v=c6e4d9a5"></script>
 <script src="js/02-powers-time.js?v=b1ed83f2"></script>
 <script src="js/03-creation-spells.js?v=a6c060f5"></script>
 <script src="js/04-spell-casting.js?v=ac5b1fd0"></script>
 <script src="js/05-inventory.js?v=bcce1576"></script>
-<script src="js/06-trade-merchants.js?v=ca419875"></script>
+<script src="js/06-trade-merchants.js?v=a9cae655"></script>
 <script src="js/07-craft-enchant-equip.js?v=495b1fa8"></script>
 <script src="js/08-equipment-guilds.js?v=c3614efa"></script>
-<script src="js/09-combat-grid.js?v=9e1d2423"></script>
+<script src="js/09-combat-grid.js?v=a6af3949"></script>
 <script src="js/10-resist-gear-fish-hunt.js?v=0f1f9905"></script>
 <script src="js/11-session-trade-map.js?v=8f4d5421"></script>
 <script src="js/12-supernatural-lich.js?v=bf7e0443"></script>
@@ -2211,7 +2228,7 @@
 <script src="firebase-config.js?v=afb8108c"></script>
 <script src="combat-calc.js?v=6d3b7b7e"></script>
 <script src="grid-core.js?v=f68b550b"></script>
-<script src="cloud.js?v=0e2b87df"></script>
+<script src="cloud.js?v=c80a7bcb"></script>
 <script>
 /* ===== Эпик 6: UX (6.3 кубик, 6.5 поиск, 6.6 восстановление, 6.7 цифры вкладок) ===== */
 (function () {

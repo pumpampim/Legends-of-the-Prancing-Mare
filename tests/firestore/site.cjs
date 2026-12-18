@@ -27,7 +27,8 @@ function opener(browser, errors) {
     });
     await page.goto(origin + '/' + path);
     await page.evaluate(async ([id, existing]) => {
-      await firebase.auth()[existing ? "signInWithEmailAndPassword" : "createUserWithEmailAndPassword"](id + '@example.test', id);
+      // null — вторая вкладка в уже авторизованном контексте.
+      if (id !== null) await firebase.auth()[existing ? "signInWithEmailAndPassword" : "createUserWithEmailAndPassword"](id + '@example.test', id);
       window.dismissOnboarding?.();
     }, [id, existing]);
     await page.waitForFunction(() => !!firebase.auth().currentUser);

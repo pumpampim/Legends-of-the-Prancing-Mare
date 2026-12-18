@@ -1131,34 +1131,21 @@
     }
 
     // Следующий ход/круг — общий для мастера и игроков (тот же механизм, что у кнопок игроков).
-    // Повтор в течение 3 секунд игнорируется: если игрок только что переключил ход, второй раз не листаем.
-    window.gmAdvanceTurn = function (kind) {
+    window.gmAdvanceTurn = async function (kind) {
         if (!currentCode) return;
-        kind = kind === 'round' ? 'round' : 'turn';
-        const ref = db.collection('sessions').doc(currentCode);
-        const now = Date.now(); let res = null;
-        db.runTransaction(tx => tx.get(ref).then(doc => {
-            if (!doc.exists) throw new Error('Сессия не найдена.');
-            const d = doc.data() || {};
-            const la = d.lastAdvance || {};
-            if (la.at && now - la.at < 3000 && now >= la.at) { res = { skipped: true, by: la.by }; return; }
-            const turn = (parseInt(d.sessionTurnCounter) || 0) + (kind === 'round' ? 0 : 1);
-            const round = (parseInt(d.sessionRoundCounter) || 0) + (kind === 'round' ? 1 : 0);
-            tx.update(ref, {
-                sessionTurnCounter: turn, sessionRoundCounter: round,
-                sessionTickCounter: (parseInt(d.sessionTickCounter) || 0) + 1,
-                lastAdvance: { at: now, by: 'Мастер', kind },
-                combatLog: firebase.firestore.FieldValue.arrayUnion({ ts: now, author: 'Мастер', text: kind === 'round' ? '🔄 Новый круг (круг ' + round + '). Эффекты у всех прокручиваются сами.' : '⏭️ Новый ход (ход ' + turn + '). Эффекты у всех прокручиваются сами.' })
-            });
-        })).then(() => { if (res && res.skipped) alert((kind === 'round' ? 'Круг' : 'Ход') + ' только что переключил(а) ' + (res.by || 'кто-то') + ' — повторно не листаю.'); })
-          .catch(e => alert('Ошибка: ' + e.message));
+        try {
+            const result = await window.advanceCombatStep(db, currentCode, lastData, kind, 'Мастер', true);
+            if (result.skipped && !result.pending) alert('Ход или круг уже переключил(а) ' + (result.by || 'кто-то') + '.');
+            return result;
+        } catch (e) { alert('Ошибка: ' + e.message); }
     };
 
     // Тик врагов догоняет общий счётчик (кто бы ни переключил ход — мастер или игрок). Транзакция: две вкладки мастера не протикают дважды.
-    let _gmTickBusy = false;
+    let _gmTickBusy = false, queuedTick = null;
     function gmEnemyTickWatch(data) {
         { const st = el('gm-turn-status'); if (st && data) { const la = data.lastAdvance || {}; st.textContent = 'Ход ' + (parseInt(data.sessionTurnCounter) || 0) + ' · Круг ' + (parseInt(data.sessionRoundCounter) || 0) + (la.by ? ' · последним переключил(а): ' + la.by : ''); } }
-        if (!currentCode || _gmTickBusy || !data) return;
+        if (!currentCode || !data) return;
+        if (_gmTickBusy) { queuedTick = { code: currentCode, data }; return; }
         const total = parseInt(data.sessionTickCounter) || 0, done = parseInt(data.enemyTickDone) || 0;
         if (total <= done) { if (total < done) db.collection('sessions').doc(currentCode).update({ enemyTickDone: total }).catch(() => { }); return; }
         _gmTickBusy = true;
@@ -1182,7 +1169,7 @@
                     en = zt.enemies; gridNow = zt.grid; tickLog.push(...zt.logs); zoneHits.push(...zt.hits);
                 }
             }
-            const patch = { enemies: stripUndefinedDeep(en), enemyTickDone: t };
+            const patch = { enemies: stripUndefinedDeep(en), enemyTickDone: dn + ticks };
             if (gridNow && gridNow !== d.grid) patch.grid = stripUndefinedDeep(gridNow);
             if (zoneHits.length && window.GmGrid) Object.assign(patch, window.GmGrid.hitsPatch(zoneHits));
             if (tickLog.length) patch.combatLog = firebase.firestore.FieldValue.arrayUnion(...tickLog.map((x, i) => ({ ts: Date.now() + i + 1, author: 'Мастер', text: x })));
@@ -1191,7 +1178,14 @@
             const fired = [];
             for (let i = 0; i < ticks; i++) fired.push(...gmTickTimers());
             if (fired.length) gmPostLogEntryText('⏰ Сработало событие: ' + fired.join('; '));
-        }).catch(e => console.error('Тик врагов:', e)).finally(() => { _gmTickBusy = false; });
+        }).catch(e => console.error('Тик врагов:', e)).finally(() => {
+            _gmTickBusy = false;
+            // За время записи мог прийти следующий шаг. Повторно сверяем
+            // enemyTickDone в транзакции, даже если открыты две вкладки.
+            const next = queuedTick;
+            queuedTick = null;
+            if (next && currentCode === next.code) gmEnemyTickWatch(next.data);
+        });
     }
 
     // ---------- Боевой журнал ----------
@@ -1302,7 +1296,7 @@
     };
 
     window.clearLog = function () {
-        if (!confirm('Очистить весь боевой журнал?')) return;
+        if (!confirm('Очистить боевой журнал для всей сессии?')) return;
         db.collection('sessions').doc(currentCode).update({ combatLog: [] }).catch(e => console.error(e));
     };
 

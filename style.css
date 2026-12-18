@@ -2553,3 +2553,23 @@ body.st-newview .st-newview-btn-top { position: fixed; top: 8px; right: 12px; z-
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
     }
 }
+
+.item-sort-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0;
+}
+
+.item-sort-button {
+    width: auto;
+    margin: 0;
+    padding: 6px 8px;
+    font: inherit;
+    min-height: 36px;
+}
+
+.item-sort-button:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: -2px;
+}

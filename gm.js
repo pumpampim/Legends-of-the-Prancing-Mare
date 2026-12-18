@@ -674,7 +674,7 @@
         let w = el('gm-size-warn');
         if (size > 700000) {
             if (!w) { w = document.createElement('div'); w.id = 'gm-size-warn'; w.className = 'panel'; w.style.cssText = 'border-color:#e74c3c; color:#e74c3c; font-size:14px;'; const sb = el('session-block'); if (sb) sb.insertBefore(w, sb.firstChild); }
-            w.textContent = '⚠ Документ сессии очень большой (~' + Math.round(size / 1024) + ' КБ из 1024). Нажми «Очистить журнал» в боевом журнале и убери ненужные слухи/записи, иначе скоро перестанут сохраняться изменения.';
+            w.textContent = '⚠ Документ сессии очень большой (~' + Math.round(size / 1024) + ' КБ из 1024). Нажми «Очистить журнал всей сессии» в боевом журнале и убери ненужные слухи/записи, иначе скоро перестанут сохраняться изменения.';
         } else if (w) w.remove();
     }
 
@@ -2406,34 +2406,21 @@
     }
 
     // Следующий ход/круг — общий для мастера и игроков (тот же механизм, что у кнопок игроков).
-    // Повтор в течение 3 секунд игнорируется: если игрок только что переключил ход, второй раз не листаем.
-    window.gmAdvanceTurn = function (kind) {
+    window.gmAdvanceTurn = async function (kind) {
         if (!currentCode) return;
-        kind = kind === 'round' ? 'round' : 'turn';
-        const ref = db.collection('sessions').doc(currentCode);
-        const now = Date.now(); let res = null;
-        db.runTransaction(tx => tx.get(ref).then(doc => {
-            if (!doc.exists) throw new Error('Сессия не найдена.');
-            const d = doc.data() || {};
-            const la = d.lastAdvance || {};
-            if (la.at && now - la.at < 3000 && now >= la.at) { res = { skipped: true, by: la.by }; return; }
-            const turn = (parseInt(d.sessionTurnCounter) || 0) + (kind === 'round' ? 0 : 1);
-            const round = (parseInt(d.sessionRoundCounter) || 0) + (kind === 'round' ? 1 : 0);
-            tx.update(ref, {
-                sessionTurnCounter: turn, sessionRoundCounter: round,
-                sessionTickCounter: (parseInt(d.sessionTickCounter) || 0) + 1,
-                lastAdvance: { at: now, by: 'Мастер', kind },
-                combatLog: firebase.firestore.FieldValue.arrayUnion({ ts: now, author: 'Мастер', text: kind === 'round' ? '🔄 Новый круг (круг ' + round + '). Эффекты у всех прокручиваются сами.' : '⏭️ Новый ход (ход ' + turn + '). Эффекты у всех прокручиваются сами.' })
-            });
-        })).then(() => { if (res && res.skipped) alert((kind === 'round' ? 'Круг' : 'Ход') + ' только что переключил(а) ' + (res.by || 'кто-то') + ' — повторно не листаю.'); })
-          .catch(e => alert('Ошибка: ' + e.message));
+        try {
+            const result = await window.advanceCombatStep(db, currentCode, lastData, kind, 'Мастер', true);
+            if (result.skipped && !result.pending) alert('Ход или круг уже переключил(а) ' + (result.by || 'кто-то') + '.');
+            return result;
+        } catch (e) { alert('Ошибка: ' + e.message); }
     };
 
     // Тик врагов догоняет общий счётчик (кто бы ни переключил ход — мастер или игрок). Транзакция: две вкладки мастера не протикают дважды.
-    let _gmTickBusy = false;
+    let _gmTickBusy = false, queuedTick = null;
     function gmEnemyTickWatch(data) {
         { const st = el('gm-turn-status'); if (st && data) { const la = data.lastAdvance || {}; st.textContent = 'Ход ' + (parseInt(data.sessionTurnCounter) || 0) + ' · Круг ' + (parseInt(data.sessionRoundCounter) || 0) + (la.by ? ' · последним переключил(а): ' + la.by : ''); } }
-        if (!currentCode || _gmTickBusy || !data) return;
+        if (!currentCode || !data) return;
+        if (_gmTickBusy) { queuedTick = { code: currentCode, data }; return; }
         const total = parseInt(data.sessionTickCounter) || 0, done = parseInt(data.enemyTickDone) || 0;
         if (total <= done) { if (total < done) db.collection('sessions').doc(currentCode).update({ enemyTickDone: total }).catch(() => { }); return; }
         _gmTickBusy = true;
@@ -2457,7 +2444,7 @@
                     en = zt.enemies; gridNow = zt.grid; tickLog.push(...zt.logs); zoneHits.push(...zt.hits);
                 }
             }
-            const patch = { enemies: stripUndefinedDeep(en), enemyTickDone: t };
+            const patch = { enemies: stripUndefinedDeep(en), enemyTickDone: dn + ticks };
             if (gridNow && gridNow !== d.grid) patch.grid = stripUndefinedDeep(gridNow);
             if (zoneHits.length && window.GmGrid) Object.assign(patch, window.GmGrid.hitsPatch(zoneHits));
             if (tickLog.length) patch.combatLog = firebase.firestore.FieldValue.arrayUnion(...tickLog.map((x, i) => ({ ts: Date.now() + i + 1, author: 'Мастер', text: x })));
@@ -2466,7 +2453,14 @@
             const fired = [];
             for (let i = 0; i < ticks; i++) fired.push(...gmTickTimers());
             if (fired.length) gmPostLogEntryText('⏰ Сработало событие: ' + fired.join('; '));
-        }).catch(e => console.error('Тик врагов:', e)).finally(() => { _gmTickBusy = false; });
+        }).catch(e => console.error('Тик врагов:', e)).finally(() => {
+            _gmTickBusy = false;
+            // За время записи мог прийти следующий шаг. Повторно сверяем
+            // enemyTickDone в транзакции, даже если открыты две вкладки.
+            const next = queuedTick;
+            queuedTick = null;
+            if (next && currentCode === next.code) gmEnemyTickWatch(next.data);
+        });
     }
 
     // ---------- Боевой журнал ----------
@@ -2577,7 +2571,7 @@
     };
 
     window.clearLog = function () {
-        if (!confirm('Очистить весь боевой журнал?')) return;
+        if (!confirm('Очистить боевой журнал для всей сессии?')) return;
         db.collection('sessions').doc(currentCode).update({ combatLog: [] }).catch(e => console.error(e));
     };
 
@@ -2751,6 +2745,15 @@
         window.renderGmItemsTable();
     };
 
+    const gmItemWeight = item => ItemSort.number(item.weight) ?? 0;
+    const gmItemPrice = item => ItemSort.number(item.price);
+    const sortGmItems = ItemSort.create('gm-item-sort', {
+        name: item => item.name,
+        category: item => item.category || '-',
+        weight: gmItemWeight,
+        price: gmItemPrice
+    }, () => window.renderGmItemsTable());
+
     window.renderGmItemsTable = function() {
         const tbody = document.getElementById('gm-items-table-body');
         const countSpan = document.getElementById('gm-items-count');
@@ -2761,7 +2764,7 @@
             return;
         }
         let html = '';
-        gmFilteredItems.forEach(item => {
+        sortGmItems(gmFilteredItems).forEach(item => {
             const itemId = item.id || item.name;
             const st = gmItemStatsText(item);
             const statHtml = st.parts.map(p => '<div>' + escapeHtml(p) + '</div>').join('') +
@@ -2771,8 +2774,8 @@
                     <td>${escapeHtml(item.name)}</td>
                     <td>${escapeHtml(item.category || '-')}</td>
                     <td class="gm-item-stats" style="font-size:12.5px; line-height:1.35;">${statHtml || '—'}</td>
-                    <td>${item.weight || 0}</td>
-                    <td>${item.price || 0}</td>
+                    <td>${gmItemWeight(item)}</td>
+                    <td>${gmItemPrice(item) ?? '—'}</td>
                     <td>
                         <button class="btn btn-sm" onclick="window.gmGiveItemFromTable('${jsq(itemId)}')">Передать</button>
                     </td>
@@ -8756,9 +8759,10 @@
         }).join('') : '<p style="opacity:.6; font-size:13px;">Ловушек в сцене нет.</p>';
     }
     // Ход ловушек: бьющие каждый ход ловушки бьют стоящих в зоне; огненный столб после 4 ходов — 10 ходов перезарядки.
-    let _gmTrapTickBusy = false;
+    let _gmTrapTickBusy = false, queuedTrapTick = null;
     function gmTrapsTickWatch(d) {
-        if (!currentCode || !d || _gmTrapTickBusy) return;
+        if (!currentCode || !d) return;
+        if (_gmTrapTickBusy) { queuedTrapTick = { code: currentCode, data: d }; return; }
         const tick = parseInt(d.sessionTickCounter) || 0, done = parseInt(d.trapsTick) || 0;
         if (tick <= done) return;
         const list = Array.isArray(d.placedTraps) ? d.placedTraps : [];
@@ -8772,8 +8776,8 @@
         db.runTransaction(tx => tx.get(ref).then(doc => {
             const dd = doc.data() || {};
             const t0 = parseInt(dd.sessionTickCounter) || 0, d0 = parseInt(dd.trapsTick) || 0;
+            sends.length = 0; // При повторном чтении другая вкладка уже могла обработать ловушку.
             if (t0 <= d0) return;
-            sends.length = 0;
             const next = (Array.isArray(dd.placedTraps) ? dd.placedTraps : []).map(tr => {
                 const t = trapType(tr.type); if (!t) return tr;
                 const x = Object.assign({}, tr);
@@ -8789,7 +8793,12 @@
             });
             tx.update(ref, { placedTraps: stripUndefinedDeep(next), trapsTick: t0 });
         })).then(() => { sends.forEach(([u, c]) => gmSendTrapCmd(u, c)); if (sends.length) gmPostLogEntryText(`🪤 Ход ловушек: ${sends.length} удар(ов) по стоящим в зоне.`); })
-          .catch(e => console.error('traps tick:', e)).finally(() => { _gmTrapTickBusy = false; });
+          .catch(e => console.error('traps tick:', e)).finally(() => {
+              _gmTrapTickBusy = false;
+              const next = queuedTrapTick;
+              queuedTrapTick = null;
+              if (next && currentCode === next.code) gmTrapsTickWatch(next.data);
+          });
     }
 
     document.addEventListener('DOMContentLoaded', initGmSectionAccordions);
@@ -9064,6 +9073,35 @@
         const out = el('gm-last-command');
         if (out) out.textContent = text;
     }
+    let recentScope = '';
+    let hiddenRows = new Set();
+    const logIdentity = row => JSON.stringify([row.ts, row.author, row.text]);
+    function readRecentScope() {
+        const scope = 'mare.gm.history.' + currentUser?.uid + '.' + currentCode;
+        if (scope === recentScope) return;
+        recentScope = scope;
+        hiddenRows = new Set();
+        try { hiddenRows = new Set(JSON.parse(sessionStorage.getItem(scope) || '[]')); } catch {}
+    }
+    function renderRecentEvents(log) {
+        readRecentScope();
+        const latest = log.filter(row => !hiddenRows.has(logIdentity(row))).slice(-30).reverse();
+        el('gm-recent-count').textContent = '(' + latest.length + ')';
+        el('gm-recent-empty').hidden = latest.length > 0;
+        el('gm-now-log').replaceChildren(...latest.map(row => {
+            const item = document.createElement('li');
+            item.textContent = row.text;
+            return item;
+        }));
+    }
+    el('gm-clear-view').addEventListener('click', () => {
+        readRecentScope();
+        const log = lastData?.combatLog || [];
+        // Сравниваем записи по содержимому, чтобы пережить обрезку массива и рассинхронизацию часов.
+        hiddenRows = new Set(log.map(logIdentity));
+        try { sessionStorage.setItem(recentScope, JSON.stringify([...hiddenRows])); } catch {}
+        renderRecentEvents(log);
+    });
     function renderGmDesk() {
         const d = lastData || {};
         const desk = el('gm-now');
@@ -9082,8 +9120,7 @@
             b.type = 'button'; b.textContent = i.label+' · '+i.count; b.onclick = i.action;
             return b;
         }));
-        const last = (d.combatLog || []).at(-1);
-        el('gm-now-log').textContent = last?.text ? 'Последняя запись · ' + last.text : 'Пока нет записей боя';
+        renderRecentEvents(d.combatLog || []);
         gmCurrentTarget();
     }
     function gmCurrentTarget() {
