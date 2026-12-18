@@ -1105,36 +1105,10 @@
             })).then(() => __txRes);
         },
 
-        // Увеличивает общий счётчик ходов сессии на 1 — вызывается при "Следующий ход"/"Следующий
-        // круг" у любого игрока. Нужен для окна "поднять труп можно только 5 ходов после смерти".
-        // Троттлинг раз в 2 секунды — без него случайный спам по кнопке (100 кликов подряд = 100
-        // отдельных FieldValue.increment() записей) мог бы выбить дневной лимит бесплатного
-        // тарифа Firestore (20k записей/день) за один долгий бой группы из 5 человек.
-        // Общий ход/круг сессии (синхронно у мастера и всех игроков). kind: 'turn' | 'round'.
-        // sessionTickCounter — сколько раз всего «тикало» (ход или круг): по нему игроки прокручивают свои эффекты,
-        // а мастер — статусы врагов. Повторное переключение в течение 3 секунд игнорируется (несколько человек нажали разом).
+        // И ход, и круг продвигают общий счётчик эффектов.
         advanceSessionTurn: function (kind, authorName) {
             if (!currentSessionCode || !db) return Promise.reject(new Error('Не в сессии.'));
-            const ref = db.collection('sessions').doc(currentSessionCode);
-            const now = Date.now();
-            let result = null;
-            return db.runTransaction(tx => tx.get(ref).then(doc => {
-                if (!doc.exists) throw new Error('Сессия не найдена.');
-                const d = doc.data() || {};
-                if (d.status !== 'active') throw new Error('Сессия закрыта.');
-                const la = d.lastAdvance || {};
-                if (la.at && now - la.at < 3000 && now >= la.at) { result = { skipped: true, by: la.by }; return; }
-                const turn = (parseInt(d.sessionTurnCounter) || 0) + (kind === 'round' ? 0 : 1);
-                const round = (parseInt(d.sessionRoundCounter) || 0) + (kind === 'round' ? 1 : 0);
-                const who = authorName || 'Игрок';
-                tx.update(ref, {
-                    sessionTurnCounter: turn, sessionRoundCounter: round,
-                    sessionTickCounter: (parseInt(d.sessionTickCounter) || 0) + 1,
-                    lastAdvance: { at: now, by: who, kind: kind === 'round' ? 'round' : 'turn' },
-                    combatLog: firebase.firestore.FieldValue.arrayUnion({ ts: now, author: who, text: (kind === 'round' ? '🔄 ' + who + ': следующий круг (круг ' + round + ')' : '⏭️ ' + who + ': следующий ход (ход ' + turn + ')') + '.' })
-                });
-                result = { skipped: false, turn, round };
-            })).then(() => result);
+            return window.advanceCombatStep(db, currentSessionCode, lastSessionData, kind, authorName || 'Игрок', false);
         },
         // Поместье: запись по точечным путям в документ сессии (estates.<id>.tokens.<uid> и т. п.), без перезаписи чужих полей.
         estateWrite: function (patch) {

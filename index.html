@@ -971,8 +971,8 @@
             </div>
             <div class="day-controls" style="margin-top:6px;">
                 <span id="turn-round-display-main" style="font-size:15px; font-weight:bold; color:var(--accent-color);">Ход: 0 | Круг: 0</span>
-                <button class="btn-success" style="width:auto; margin:0; padding:4px 10px;" onclick="nextTurn()">➡️ Следующий ход</button>
-                <button class="btn-success" style="width:auto; margin:0; padding:4px 10px;" onclick="nextRound()">🔄 Следующий круг</button>
+                <button class="btn-success" style="width:auto; margin:0; padding:4px 10px;" data-combat-step="turn" onclick="if (!inSyncedSession() || event.detail &lt; 2) nextTurn()">➡️ Следующий ход</button>
+                <button class="btn-success" style="width:auto; margin:0; padding:4px 10px;" data-combat-step="round" onclick="if (!inSyncedSession() || event.detail &lt; 2) nextRound()">🔄 Следующий круг</button>
                 <button class="btn-danger" style="width:auto; margin:0; padding:4px 10px;" onclick="resetTurnsRounds()" title="Обнуляет только твой личный счётчик хода/круга на листе — не трогает общий счётчик сессии у мастера">↺ Обнулить</button>
             </div>
             <div id="hunger-status" class="hunger-warning" style="display:none;"></div>
@@ -1150,8 +1150,8 @@
                 <div style="margin-top:14px; padding-top:10px; border-top:1px solid var(--border-color);">
                     <div id="turn-round-display" style="font-size:16px; font-weight:bold; color:var(--accent-color); margin-bottom:6px;">Ход: 0 | Круг: 0</div>
                     <div style="display:flex; gap:6px;">
-                        <button class="btn-success" style="flex:1;" onclick="nextTurn()">➡️ Следующий ход</button>
-                        <button class="btn-success" style="flex:1;" onclick="nextRound()">🔄 Следующий круг</button>
+                        <button class="btn-success" style="flex:1;" data-combat-step="turn" onclick="if (!inSyncedSession() || event.detail &lt; 2) nextTurn()">➡️ Следующий ход</button>
+                        <button class="btn-success" style="flex:1;" data-combat-step="round" onclick="if (!inSyncedSession() || event.detail &lt; 2) nextRound()">🔄 Следующий круг</button>
                         <button class="btn-danger" style="flex:1;" onclick="resetTurnsRounds()">↺ Обнулить</button>
                     </div>
                     <div id="active-timed-effects-list" style="margin-top:8px;"></div>
@@ -2049,8 +2049,8 @@
             <span id="dock-fav-spells" style="display:contents;"></span>
             <button type="button" onclick="dockDefend()">🛡 Защита</button>
             <button type="button" onclick="dockSkipTurn()" title="Явный сигнал мастеру: ход пропущен (паралич, отдых, решение мастера)">⏸ Пропустить ход</button>
-            <button type="button" class="btn-success" onclick="nextTurn()" title="Следующий ход — у всех в сессии (эффекты прокрутятся сами)">⏭️ След. ход</button>
-            <button type="button" class="btn-success" onclick="nextRound()" title="Следующий круг — у всех в сессии">🔄 След. круг</button>
+            <button type="button" class="btn-success" data-combat-step="turn" onclick="if (!inSyncedSession() || event.detail &lt; 2) nextTurn()" title="Следующий ход — у всех в сессии (эффекты прокрутятся сами)">⏭️ След. ход</button>
+            <button type="button" class="btn-success" data-combat-step="round" onclick="if (!inSyncedSession() || event.detail &lt; 2) nextRound()" title="Следующий круг — у всех в сессии">🔄 След. круг</button>
         </div>
         <div class="st-dock-right" id="dock-effects"></div>
         </div>
@@ -2195,6 +2195,7 @@
 
 <!-- Основной скрипт листа игрока: бывший один большой <script>, разрезан на файлы по темам без изменения кода; порядок загрузки важен -->
 <script src="rest-effects.js?v=0ef6aeca"></script>
+<script src="session-turn.js?v=8601257e"></script>
 <script src="game-clock.js?v=1f7558aa"></script>
 <script src="sheet-insights.js?v=04e49cd2"></script>
 <script src="js/01-core-origin.js?v=c6e4d9a5"></script>
@@ -2205,7 +2206,7 @@
 <script src="js/06-trade-merchants.js?v=ca419875"></script>
 <script src="js/07-craft-enchant-equip.js?v=495b1fa8"></script>
 <script src="js/08-equipment-guilds.js?v=c3614efa"></script>
-<script src="js/09-combat-grid.js?v=9e1d2423"></script>
+<script src="js/09-combat-grid.js?v=a6af3949"></script>
 <script src="js/10-resist-gear-fish-hunt.js?v=0f1f9905"></script>
 <script src="js/11-session-trade-map.js?v=8f4d5421"></script>
 <script src="js/12-supernatural-lich.js?v=bf7e0443"></script>
@@ -2220,7 +2221,7 @@
 <script src="firebase-config.js?v=afb8108c"></script>
 <script src="combat-calc.js?v=6d3b7b7e"></script>
 <script src="grid-core.js?v=f68b550b"></script>
-<script src="cloud.js?v=0e2b87df"></script>
+<script src="cloud.js?v=c80a7bcb"></script>
 <script>
 /* ===== Эпик 6: UX (6.3 кубик, 6.5 поиск, 6.6 восстановление, 6.7 цифры вкладок) ===== */
 (function () {

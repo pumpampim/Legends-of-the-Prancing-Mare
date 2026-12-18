@@ -5,7 +5,8 @@ const { opener, run } = require('./site.cjs');
 
 async function scenario(browser) {
   const errors = [], open = opener(browser, errors);
-  const gm = await open('gm.html');
+  const openGM = opener(await browser.newContext(), errors);
+  const gm = await openGM('gm.html');
   await gm.waitForSelector('#no-session-block');
   await gm.evaluate(() => createSession());
   await gm.waitForFunction(() => localStorage.getItem('ttrpg_gm_session_code'));
@@ -209,6 +210,7 @@ async function scenario(browser) {
   await fresh.close();
   await require('./clock.cjs')({ gm, pc, phone, second, firstPath, secondPath, session, read });
   await require('./holidays.cjs')({ gm, second, session, read });
+  await require('./turns.cjs')({ gm, pc, second, session, read, ready, openGM });
   assert.deepEqual(errors, []);
   console.log('OK reconnect, fresh device, vitals, inventory, gold, stash, map, initiative and combat log');
 }

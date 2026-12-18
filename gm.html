@@ -515,12 +515,12 @@
                     </div>
                 </div>
                 <div style="display:flex; gap:6px; margin-top:6px;">
-                    <button class="btn-success" style="flex:1; margin:0;" onclick="gmAdvanceTurn('turn')">⏭️ Следующий ход (вся группа)</button>
-                    <button class="btn-success" style="flex:1; margin:0;" onclick="gmAdvanceTurn('round')">🔄 Следующий круг</button>
+                    <button class="btn-success" style="flex:1; margin:0;" data-combat-step="turn" onclick="if (event.detail &lt; 2) gmAdvanceTurn('turn')">⏭️ Следующий ход (вся группа)</button>
+                    <button class="btn-success" style="flex:1; margin:0;" data-combat-step="round" onclick="if (event.detail &lt; 2) gmAdvanceTurn('round')">🔄 Следующий круг</button>
                 </div>
                 <div id="gm-turn-status" style="font-size:12px; opacity:.8; margin-top:4px;"></div>
                 <button class="btn-danger" style="margin-top:4px; width:100%;" onclick="resetSessionTurnCounter()" title="Обнуляет общий счётчик ходов сессии — окно 'поднять труп' и т.п. тоже сбросится">↺ Обнулить общий счётчик ходов</button>
-                <p style="font-size:11px; opacity:.6; margin:4px 0 0;">Ход и круг общие: переключить может мастер или любой игрок (повтор в течение 3 секунд не считается). При каждом переключении у врагов тикают яды, статусы и кулдауны криков, а у игроков — их эффекты на листе.</p>
+                <p style="font-size:11px; opacity:.6; margin:4px 0 0;">Ход и круг общие: переключить может мастер или любой игрок (одновременные нажатия считаются одним шагом). При каждом переключении у врагов тикают яды, статусы и кулдауны криков, а у игроков — их эффекты на листе.</p>
             </div>
 
             <div class="panel" data-gm-tab="scene">
@@ -1581,9 +1581,10 @@
 <script src="grid-core.js?v=f68b550b"></script>
 <script defer src="dungeon-presets-data.js?v=c1ba5698"></script>
 <script src="rest-effects.js?v=0ef6aeca"></script>
+<script src="session-turn.js?v=8601257e"></script>
 <script src="game-clock.js?v=1f7558aa"></script>
 <script src="gm-bestiary.js?v=2728c2d6"></script>
-<script src="gm.js?v=eea32998"></script>
+<script src="gm.js?v=75f6d203"></script>
 <script src="js/17-icons.js?v=154e0c04"></script>
 <script src="js/gm-mobile.js?v=96805317"></script>
 <script src="gm-grid.js?v=648511df"></script>
