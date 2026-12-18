@@ -17,8 +17,6 @@ const S = require('./setup');
       playerInventory.some(i => i.name === 'Крохотный камень душ' && i.count === 4);
   }, ids, poll);
   async function nextTurn() {
-    // Повтор в течение 3 с клиент пропускает. Ждём до запроса и после него.
-    await pl.waitForFunction(() => Date.now() - (CloudSync.getSessionData().lastAdvance?.at || 0) >= 3000, null, poll);
     const previous = await pl.evaluate(() => {
       const key = turnKeyNow();
       window.nextTurn();

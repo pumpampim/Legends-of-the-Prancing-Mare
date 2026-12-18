@@ -953,7 +953,7 @@
     function advanceShared(kind) {
         const nm = (document.getElementById('char-name') || {}).value || 'Игрок';
         window.CloudSync.advanceSessionTurn(kind, nm).then(r => {
-            if (r && r.skipped) alchToast((kind === 'round' ? 'Круг' : 'Ход') + ' только что переключил(а) ' + (r.by || 'кто-то') + ' — повторно не листаю.');
+            if (r && r.skipped && !r.pending) alchToast('Ход или круг только что переключил(а) ' + (r.by || 'кто-то') + ' — повторно не листаю.');
         }).catch(e => alert('Не удалось переключить: ' + e.message));
     }
     window.nextTurn = function () {
