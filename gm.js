@@ -2751,6 +2751,15 @@
         window.renderGmItemsTable();
     };
 
+    const gmItemWeight = item => ItemSort.number(item.weight) ?? 0;
+    const gmItemPrice = item => ItemSort.number(item.price);
+    const sortGmItems = ItemSort.create('gm-item-sort', {
+        name: item => item.name,
+        category: item => item.category || '-',
+        weight: gmItemWeight,
+        price: gmItemPrice
+    }, () => window.renderGmItemsTable());
+
     window.renderGmItemsTable = function() {
         const tbody = document.getElementById('gm-items-table-body');
         const countSpan = document.getElementById('gm-items-count');
@@ -2761,7 +2770,7 @@
             return;
         }
         let html = '';
-        gmFilteredItems.forEach(item => {
+        sortGmItems(gmFilteredItems).forEach(item => {
             const itemId = item.id || item.name;
             const st = gmItemStatsText(item);
             const statHtml = st.parts.map(p => '<div>' + escapeHtml(p) + '</div>').join('') +
@@ -2771,8 +2780,8 @@
                     <td>${escapeHtml(item.name)}</td>
                     <td>${escapeHtml(item.category || '-')}</td>
                     <td class="gm-item-stats" style="font-size:12.5px; line-height:1.35;">${statHtml || '—'}</td>
-                    <td>${item.weight || 0}</td>
-                    <td>${item.price || 0}</td>
+                    <td>${gmItemWeight(item)}</td>
+                    <td>${gmItemPrice(item) ?? '—'}</td>
                     <td>
                         <button class="btn btn-sm" onclick="window.gmGiveItemFromTable('${jsq(itemId)}')">Передать</button>
                     </td>

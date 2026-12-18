@@ -545,13 +545,14 @@
     <!-- Шрифты и Firebase SDK лежат на самом сайте (vendor/): на iPhone страница подолгу висела белой, пока ждала серверы шрифтов и SDK Google -->
     <link rel="stylesheet" href="vendor/fonts.css?v=8cf25e67">
 
-    <link rel="stylesheet" href="style.css?v=4cd87ea2">
+    <link rel="stylesheet" href="style.css?v=02740cd5">
 
     <!-- Firebase SDK (см. README-FIREBASE.md для настройки своего проекта) -->
     <script src="vendor/firebase/firebase-app-compat.js?v=6430f95a"></script>
     <script src="vendor/firebase/firebase-auth-compat.js?v=be9a4a53"></script>
     <script src="vendor/firebase/firebase-firestore-compat.js?v=62807db1"></script>
     <script src="perks.js?v=361f59d8"></script>
+    <script src="item-sort.js?v=241f111e"></script>
     <script src="items-data.js?v=1db6d74e"></script>
     <script src="cooking-data.js?v=ae1c514c"></script>
     <script src="smithing-data.js?v=618a253c"></script>
@@ -1305,6 +1306,12 @@
                     </select>
                 </div>
                 <div id="inv-filter-count" style="font-size:12px; opacity:.65; margin-bottom:4px;"></div>
+                <div class="item-sort-controls" id="inv-sort" role="group" aria-label="Сортировка сумки">
+                    <button type="button" class="item-sort-button" data-sort-key="name">Название<span aria-hidden="true"></span></button>
+                    <button type="button" class="item-sort-button" data-sort-key="count">Количество<span aria-hidden="true"></span></button>
+                    <button type="button" class="item-sort-button" data-sort-key="weight">Вес за штуку<span aria-hidden="true"></span></button>
+                    <button type="button" class="item-sort-button" data-sort-key="price">Цена за штуку<span aria-hidden="true"></span></button>
+                </div>
                 <div id="player-inventory-list" style="max-height:420px; overflow-y:auto;"></div>
 
                 <div style="background:#111; padding:10px; border-radius:6px; margin-top:15px; border:1px solid var(--border-color); font-size:15px;">
@@ -2193,7 +2200,7 @@
 <script src="js/03-creation-spells.js?v=a6c060f5"></script>
 <script src="js/04-spell-casting.js?v=ac5b1fd0"></script>
 <script src="js/05-inventory.js?v=bcce1576"></script>
-<script src="js/06-trade-merchants.js?v=ca419875"></script>
+<script src="js/06-trade-merchants.js?v=a9cae655"></script>
 <script src="js/07-craft-enchant-equip.js?v=495b1fa8"></script>
 <script src="js/08-equipment-guilds.js?v=c3614efa"></script>
 <script src="js/09-combat-grid.js?v=9e1d2423"></script>

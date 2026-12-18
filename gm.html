@@ -18,7 +18,7 @@
     <!-- Шрифты и Firebase SDK лежат на самом сайте (vendor/): на iPhone страница подолгу висела белой, пока ждала серверы шрифтов и SDK Google -->
     <link rel="stylesheet" href="vendor/fonts.css?v=8cf25e67">
 
-    <link rel="stylesheet" href="style.css?v=4cd87ea2">
+    <link rel="stylesheet" href="style.css?v=02740cd5">
 
     <!-- window.onerror → баннер, та же защита что и у игрока — см. подробный комментарий
          в index.html. Мастер тем более часто смотрит экран с телефона/планшета во время игры. -->
@@ -819,13 +819,13 @@
     <!-- таблица -->
     <div style="max-height:400px; overflow-y:auto; border:1px solid var(--border-color); border-radius:4px;">
         <table style="width:100%; border-collapse:collapse; font-size:14px;">
-            <thead style="position:sticky; top:0; background:var(--panel-bg);">
+            <thead id="gm-item-sort" style="position:sticky; top:0; background:var(--panel-bg);">
                 <tr>
-                    <th>Название</th>
-                    <th>Категория</th>
+                    <th scope="col"><button type="button" class="item-sort-button" data-sort-key="name">Название<span aria-hidden="true"></span></button></th>
+                    <th scope="col"><button type="button" class="item-sort-button" data-sort-key="category">Категория<span aria-hidden="true"></span></button></th>
                     <th>Характеристики</th>
-                    <th>Вес</th>
-                    <th>Цена</th>
+                    <th scope="col"><button type="button" class="item-sort-button" data-sort-key="weight">Вес<span aria-hidden="true"></span></button></th>
+                    <th scope="col"><button type="button" class="item-sort-button" data-sort-key="price">Цена<span aria-hidden="true"></span></button></th>
                     <th>Действие</th>
                 </tr>
             </thead>
@@ -1540,6 +1540,7 @@
 <script src="js/gm-errors.js?v=61aa0b9e"></script>
 <script src="enemy-ranks.js?v=f00ae2fd"></script>
 <script src="crime-core.js?v=600867f0"></script>
+<script src="item-sort.js?v=241f111e"></script>
 <script src="items-data.js?v=1db6d74e"></script>
 <script src="smithing-data.js?v=618a253c"></script>
     <script src="gear-legacy.js?v=aa935dc3"></script>
@@ -1576,7 +1577,7 @@
 <script src="rest-effects.js?v=0ef6aeca"></script>
 <script src="game-clock.js?v=1f7558aa"></script>
 <script src="gm-bestiary.js?v=2728c2d6"></script>
-<script src="gm.js?v=a4936579"></script>
+<script src="gm.js?v=0f9eade2"></script>
 <script src="js/17-icons.js?v=154e0c04"></script>
 <script src="js/gm-mobile.js?v=96805317"></script>
 <script src="gm-grid.js?v=648511df"></script>

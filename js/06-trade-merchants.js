@@ -585,6 +585,18 @@
 
     return false;
 }
+    function inventoryDisplayPrice(item) {
+        const price = ItemSort.number(item.price);
+        return price === null ? null : ItemSort.number(getDisplayPrice(price));
+    }
+
+    const sortInventory = ItemSort.create('inv-sort', {
+        name: item => item.name,
+        count: item => ItemSort.number(item.count),
+        weight: item => ItemSort.number(item.weight),
+        price: inventoryDisplayPrice
+    }, renderInventoryList);
+
     function renderInventoryList() {
         const el = document.getElementById('player-inventory-list');
         if (!el) return;
@@ -601,13 +613,12 @@
         }
         const tradeTargetEl = document.getElementById('trade-target-select');
         const hasTradeTarget = tradeTargetEl && tradeTargetEl.value;
-        // Список всегда по алфавиту + фильтры по категории и названию (сам массив playerInventory не трогаем).
+        // Фильтруем и сортируем копию списка, сохраняя исходные стопки.
         const invCat = (document.getElementById('inv-category-filter') || {}).value || 'all';
         const invQ = String((document.getElementById('inv-search') || {}).value || '').trim().toLowerCase().replace(/ё/g, 'е');
-        const shownInv = playerInventory
+        const shownInv = sortInventory(playerInventory
             .filter(it => (invCat === 'all' || classifyItemBroad(it) === invCat) &&
-                (!invQ || String(it.name || '').toLowerCase().replace(/ё/g, 'е').indexOf(invQ) !== -1))
-            .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ru', { sensitivity: 'base' }));
+                (!invQ || String(it.name || '').toLowerCase().replace(/ё/g, 'е').indexOf(invQ) !== -1)));
         const invCountEl = document.getElementById('inv-filter-count');
         if (invCountEl) invCountEl.textContent = (invCat !== 'all' || invQ) ? `Показано ${shownInv.length} из ${playerInventory.length}` : '';
         if (!shownInv.length) {
@@ -615,14 +626,16 @@
             return;
         }
         el.innerHTML = shownInv.map(item => {
-            const priceInfo = item.price
-                ? `<span style="color:var(--accent-color); font-size:13px;"> · ${formatNumber(getDisplayPrice(item.price))} септ.</span>`
+            const price = inventoryDisplayPrice(item);
+            const weight = ItemSort.number(item.weight);
+            const priceInfo = price !== null
+                ? `<span style="color:var(--accent-color); font-size:13px;"> · ${formatNumber(price)} септ.</span>`
                 : '';
             return `
             <div class="stat-block" style="align-items:flex-start;">
                 <span>
                     <strong>${escHtml(item.name)}</strong> × ${item.count}
-                    ${item.weight ? `<span style="opacity:.6; font-size:13px;"> (вес ${item.weight} / шт.)</span>` : ''}
+                    ${weight !== null ? `<span style="opacity:.6; font-size:13px;"> (вес ${weight} / шт.)</span>` : ''}
                     ${priceInfo}
                     ${item.effect ? `<br><span style="font-size:13px; color:#8a8171;">${escHtml(StBonuses.shownEffect(item))}</span>` : ''}
                 </span>
