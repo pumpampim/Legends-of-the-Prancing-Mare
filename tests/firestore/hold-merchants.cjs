@@ -73,14 +73,31 @@ module.exports = async function holdMerchants({ gm, pc, session, read, ready, op
   assert.deepEqual((await read(session)).merchantStocks, created);
 
   // Явное обновление и массовое обновление восстанавливают базу плюс прежний вклад.
+  await gm.bringToFront();
+  const alerts = [];
+  gm.on('dialog', d => { if (d.type() === 'alert') alerts.push(d.message()); });
   await gm.selectOption('#merchant-type-select', 'grocer');
-  await gm.evaluate(() => refreshMerchantStock());
+  await gm.getByRole('button', { name: '🔄 Обновить ассортимент', exact: true }).click();
+  assert.deepEqual(alerts, []);
+  await pc.waitForFunction(() => CloudSync.getSessionData().merchantStocks?.['grocer@Вайтран']?.gold === 2375);
   const refreshed = (await read(session)).merchantStocks;
   assert.equal(refreshed['grocer@Вайтран'].gold, 2375);
   assert.deepEqual(refreshed['grocer@Вайтран'].investors, legacy.investors);
   assert.equal(refreshed['grocer@Вайтран'].disposition, 2);
   assert.deepEqual(refreshed['innkeeper@Фолкрит'], other);
-  await gm.evaluate(() => refreshAllMerchantStocks());
+  await gm.bringToFront();
+  const confirmRefresh = gm.waitForEvent('dialog', { predicate: d =>
+    d.type() === 'confirm' && d.message().startsWith('Обновить ассортимент у всех')
+  });
+  await Promise.all([
+    confirmRefresh,
+    gm.getByRole('button', { name: 'Обновить ассортимент всех торговцев' }).click()
+  ]);
+  await gm.waitForFunction(count =>
+    document.getElementById('merchant-gen-result').textContent.includes('Обновлено торговцев: ' + count + '.'),
+    Object.keys(created).length);
+  assert.deepEqual(alerts, []);
+  await pc.waitForFunction(() => CloudSync.getSessionData().merchantStocks?.['innkeeper@Фолкрит']?.gold === 1625);
   const allRefreshed = (await read(session)).merchantStocks;
   assert.deepEqual(Object.keys(allRefreshed).sort(), Object.keys(created).sort());
   assert.equal(allRefreshed['grocer@Вайтран'].gold, 2375);
