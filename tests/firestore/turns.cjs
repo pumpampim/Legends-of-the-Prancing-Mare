@@ -53,7 +53,8 @@ module.exports = async function turns({ gm, pc, second, session, read, ready, op
     const db = firebase.firestore(), run = db.runTransaction.bind(db);
     db.runTransaction = (...args) => {
       db.runTransaction = run;
-      return new Promise(resolve => { window.releaseStep = () => resolve(run(...args)); });
+      const gate = new Promise(resolve => { window.releaseStep = resolve; });
+      return gate.then(() => run(...args));
     };
     document.querySelector('[data-combat-step="turn"]').click();
   });
@@ -62,14 +63,21 @@ module.exports = async function turns({ gm, pc, second, session, read, ready, op
     assert.equal(await p.locator('[data-combat-step]:enabled').count(), 0);
   }
   await Promise.all([gm, tab, pc].map(p => p.evaluate(() => releaseStep())));
+  // Запись победителя видна раньше, чем SDK завершит повторное чтение
+  // проигравших транзакций. Дождаться разблокировки всех трёх клиентов.
+  for (const p of [gm, tab, pc]) {
+    await p.waitForFunction(() => !document.querySelector('[data-combat-step]:disabled'));
+  }
   await check(4, 1);
   await second.evaluate(() => firebase.firestore().disableNetwork());
   await gm.evaluate(() => {
     const b = document.querySelector('[data-combat-step="turn"]');
+    if (b.disabled) throw new Error('Кнопка хода не разблокирована');
     b.click();
     b.click();
   });
   await pc.waitForFunction(() => CloudSync.getSessionData()?.enemyTickDone === 6);
+  await gm.waitForFunction(() => !document.querySelector('[data-combat-step]:disabled'));
   await gm.evaluate(() => document.querySelector('[data-combat-step="turn"]')
     .dispatchEvent(new MouseEvent('click', { detail: 2 })));
   await second.evaluate(() => firebase.firestore().enableNetwork());
