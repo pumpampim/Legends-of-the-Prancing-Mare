@@ -66,11 +66,14 @@
         if (!it || (it.slot !== 'melee' && it.slot !== 'ranged')) return null;
         const saved = WEAPON_TYPE_ALIASES[it.weaponType] || it.weaponType;
         // «onehand» в старом листе — общий режим, не фактический подтип.
-        if (saved && saved !== 'onehand' && saved !== 'ranged') return saved;
+        if (saved && !['onehand', 'ranged', 'unarmed'].includes(saved)) return saved;
         const id = String(it.itemId || '').split('#')[0];
         const name = String(it.name || '').replace(/\s*\[[^\]]+\]$/, '');
         const baseName = typeof temperBaseName === 'function' ? temperBaseName({ ...it, name }) : name;
-        return catalogWeaponTypes.get(id) || catalogWeaponTypes.get(name) || catalogWeaponTypes.get(baseName) || inferWeaponType(it);
+        const catalog = catalogWeaponTypes.get(id) || catalogWeaponTypes.get(name) || catalogWeaponTypes.get(baseName);
+        if (catalog) return catalog;
+        const inferred = inferWeaponType(it);
+        return saved === 'unarmed' && inferred !== 'onehand:кастет' ? saved : inferred;
     }
 
     function normalizeWeaponFields(it) {
