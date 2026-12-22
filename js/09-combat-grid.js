@@ -988,7 +988,12 @@
             changed = true;
         }
         if (gameTurn !== turn || gameRound !== round) { gameTurn = turn; gameRound = round; changed = true; }
-        if (changed) { updateTurnRoundDisplay(); if (typeof updateCombatDock === 'function') updateCombatDock(); saveLocalStorage(); }
+        if (changed) {
+            updateTurnRoundDisplay();
+            if (typeof updateCombatDock === 'function') updateCombatDock();
+            window.renderWeaponSwapBox?.();
+            saveLocalStorage();
+        }
     };
 
     const ENCHANT_AUTO_APPLY_ARMOR = {

@@ -665,7 +665,7 @@
             // взяли в руку оружие, которое числилось в ножнах (и второго такого нет) — ножны пустеют
             if (!_handsBatch && typeof sheathSlotOfWeapon === 'function') { const ks = sheathSlotOfWeapon(item.itemId); if (ks && itemUsedCount(item.itemId) > item.count) sheathSlots[ks].holds = null; }
             if (!_handsBatch) markCombatAction('swap'); try { refreshEnhancedButtons(); } catch (e) { } if (typeof window.renderWeaponSwapBox === 'function') window.renderWeaponSwapBox(); }
-        saveLocalStorage();
+        if (!_handsBatch) saveLocalStorage();
         return true;
     }
 

@@ -757,14 +757,15 @@
             <!-- ===== ЖИВЫЕ ТОРГОВЦЫ (Задача C) ===== -->
             <div class="panel" data-gm-tab="rewards">
                 <h2>🏪 Живые торговцы</h2>
-                <p style="font-size:12px; opacity:.75;">Обновляет ассортимент (10-20 товаров) и сбрасывает золото торговца до базового. Ниже видно, у кого ассортимент устарел (7+ игровых дней с момента последнего обновления, считается по общему счётчику дней сессии) — авто-сброса нет специально, чтобы не менять товар посреди игры без твоего ведома.</p>
-                <label>Тип торговца</label>
+                <p style="font-size:12px; opacity:.75;">Выставление добавляет отсутствующие лавки выбранного владения. Обновление меняет ассортимент и восстанавливает базовый запас золота с учётом вкладов. После семи игровых дней мастер увидит подсказку об обновлении.</p>
+                <label for="merchant-hold-select">Владение</label>
+                <select id="merchant-hold-select" onchange="renderMerchantTypeSelect()"></select>
+                <button type="button" class="btn-success" id="merchant-open-hold" onclick="openHoldMerchants()">Выставить всех торговцев этого владения</button>
+                <label for="merchant-type-select">Торговец</label>
                 <select id="merchant-type-select"></select>
-                <label>Владение</label>
-                <select id="merchant-hold-select"></select>
                 <button class="btn-success" style="width:100%; margin-top:6px;" onclick="refreshMerchantStock()">🔄 Обновить ассортимент</button>
                 <button class="btn-success" style="width:100%; margin-top:6px;" onclick="refreshAllMerchantStocks()">🔄 Обновить ассортимент всех торговцев</button>
-                <div id="merchant-gen-result" style="margin-top:8px; font-size:13px;"></div>
+                <div id="merchant-gen-result" role="status" style="margin-top:8px; font-size:13px;"></div>
                 <div id="merchant-staleness-list" style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border-color);"></div>
             </div>
 
@@ -1585,7 +1586,7 @@
 <script src="session-turn.js?v=8601257e"></script>
 <script src="game-clock.js?v=1f7558aa"></script>
 <script src="gm-bestiary.js?v=2728c2d6"></script>
-<script src="gm.js?v=e3d208da"></script>
+<script src="gm.js?v=45e5c8fb"></script>
 <script src="js/17-icons.js?v=154e0c04"></script>
 <script src="js/gm-mobile.js?v=96805317"></script>
 <script src="gm-grid.js?v=648511df"></script>
