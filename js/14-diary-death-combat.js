@@ -850,122 +850,214 @@
     function markCombatAction(kind) { if (inCombatNow()) { combatMarks[kind] = turnKeyNow(); } }
 
     var WEAPON_HAND_SLOTS = ['melee', 'melee_offhand', 'ranged', 'shield']; // var: applyItemToSlot может вызваться раньше этой строки
-    var _handsBatch = false; // смена оружия из блока «В руках» — одно действие на несколько слотов
+    var _handsBatch = false; // Отметка действия и запись листа после завершения смены.
     function unequipHand(key) {
         const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
-        if (key === 'meleeWeapon') { equippedSlots.meleeWeapon = null; setV('wep-melee-name', 'Бой голыми руками'); setV('wep-melee-dmg', 2); setV('wep-melee-type', 'unarmed'); }
-        else if (key === 'meleeWeaponOffhand') { equippedSlots.meleeWeaponOffhand = null; setV('wep-melee-offhand-name', ''); setV('wep-melee-offhand-dmg', 0); const d = document.getElementById('chk-dual-wield'); if (d) d.checked = false; }
+        if (key === 'meleeWeapon') {
+            equippedSlots.meleeWeapon = null;
+            setV('wep-melee-name', 'Бой голыми руками');
+            setV('wep-melee-dmg', 2);
+            setV('wep-melee-type', 'unarmed');
+            document.getElementById('wep-melee-type').dataset.prev = 'unarmed';
+        } else if (key === 'meleeWeaponOffhand') { equippedSlots.meleeWeaponOffhand = null; setV('wep-melee-offhand-name', ''); setV('wep-melee-offhand-dmg', 0); const d = document.getElementById('chk-dual-wield'); if (d) d.checked = false; }
         else if (key === 'shield') { equippedSlots.shield = null; setV('slot-shield-name', ''); setV('slot-shield-armor', 0); }
-        else if (key === 'rangedWeapon') { setV('active-combat-weapon', 'melee'); } // лук остаётся за спиной — просто не в руках
+        else if (key === 'rangedWeapon') {
+            equippedSlots.rangedWeapon = null;
+            setV('wep-ranged-name', '');
+            setV('wep-ranged-dmg', 0);
+            setV('active-combat-weapon', 'melee');
+        }
     }
-    function weaponItemsForHand(left) {
-        return playerInventory.filter(i => i.count > 0 && (left
-            ? (i.slot === 'shield' || (i.slot === 'melee' && String(i.category || '').indexOf('Двуруч') === -1 && !/^twohand/.test(String(i.weaponType || ''))))
-            : (i.slot === 'melee' || i.slot === 'ranged')));
+
+    function handsTwoHanded(item) {
+        return item.slot === 'ranged' || String(item.category || '').includes('Двуруч') || /^twohand/.test(item.weaponType || '');
     }
-    window.renderWeaponSwapBox = function () {
-        const lab = document.getElementById('hands-state-label'); if (!lab) return;
-        const h = playerHandsState();
-        lab.textContent = h.label + (h.free >= 2 ? ' — можно колдовать, в т.ч. усиленно' : h.free === 1 ? ' — обычный каст можно, усиленный нет' : ' — колдовать нельзя');
-        const box = document.getElementById('weapon-swap-box'); if (!box || !box.open) return;
-        const opt = (i, cur) => `<option value="${escHtml(i.itemId)}" ${cur === i.itemId ? 'selected' : ''}>${escHtml(i.name)}${typeof i.weaponDmg === 'number' ? ' (урон ' + i.weaponDmg + ')' : typeof i.armorValue === 'number' ? ' (броня ' + i.armorValue + ')' : ''}${escHtml(weaponWhereLabel(i))}</option>`;
-        const curMain = (document.getElementById('active-combat-weapon') || {}).value === 'ranged' ? equippedSlots.rangedWeapon : equippedSlots.meleeWeapon;
-        document.getElementById('swap-main-select').innerHTML = '<option value="">— пусто (без оружия) —</option>' + weaponItemsForHand(false).map(i => opt(i, curMain)).join('');
-        const curLeft = equippedSlots.meleeWeaponOffhand || equippedSlots.shield;
-        document.getElementById('swap-left-select').innerHTML = '<option value="">— пусто —</option>' + weaponItemsForHand(true).map(i => opt(i, curLeft)).join('');
-        document.getElementById('swap-note').textContent = inCombatNow()
-            ? '⚔ Идёт бой: из ножен и в ножны — бонусное действие (атаковать можно); через рюкзак — основное действие (в этом ходу уже не атаковать и не колдовать).'
-            : 'Вне боя оружие меняется свободно.';
-    };
-    // Смена того, что в руках. Оружие, которое уходит из рук, ложится в свободные подходящие ножны (иначе — в рюкзак),
-    // а то, что берём, достаём из ножен (иначе — из рюкзака). Всё через ножны — бонусное действие (атаковать и колдовать
-    // в этом ходу можно), хоть что-то через рюкзак — основное действие (в этом ходу уже не атаковать). Вне боя — свободно.
+
     function currentHandItems() {
-        const inv = id => id ? playerInventory.find(i => i.itemId === id && i.count > 0) : null;
-        const ranged = (document.getElementById('active-combat-weapon') || {}).value === 'ranged';
-        return { main: ranged ? inv(equippedSlots.rangedWeapon) : inv(equippedSlots.meleeWeapon), left: inv(equippedSlots.meleeWeaponOffhand) || inv(equippedSlots.shield) };
+        const val = id => document.getElementById(id).value;
+        const inv = id => playerInventory.find(i => i.itemId === id && i.count > 0) || null;
+        const ranged = val('active-combat-weapon') === 'ranged' &&
+            (equippedSlots.rangedWeapon || (val('wep-ranged-name').trim() && Number(val('wep-ranged-dmg')) > 0));
+        const mainKey = ranged ? 'rangedWeapon' : 'meleeWeapon';
+        const leftKey = equippedSlots.shield ? 'shield' : 'meleeWeaponOffhand';
+        const main = inv(equippedSlots[mainKey]);
+        const left = ranged ? null : inv(equippedSlots[leftKey]);
+        const free = playerHandsState().free;
+        const leftOccupied = !ranged && (equippedSlots.shield || equippedSlots.meleeWeaponOffhand || val('wep-melee-offhand-name').trim());
+        const mainOccupied = free === 0 || (free === 1 && !leftOccupied);
+        return { mainKey, leftKey, main, left, mainOccupied, leftOccupied, free };
     }
-    function planHandsChange(mainIt, leftIt) {
-        const cur = currentHandItems();
-        const curList = [cur.main, cur.left].filter(Boolean), want = [mainIt, leftIt].filter(Boolean);
-        // сопоставляем по itemId с учётом одинаковых предметов (два одинаковых меча)
-        const stay = [], arriving = [], leaving = [];
-        const pool = curList.slice();
-        want.forEach(w => { const i = pool.findIndex(c => c.itemId === w.itemId); if (i !== -1) { stay.push(pool.splice(i, 1)[0]); } else arriving.push(w); });
-        leaving.push(...pool);
-        const moves = [], usedSheaths = [];
-        let viaBackpack = false;
-        arriving.forEach(it => {
-            const k = Object.keys(sheathSlots).find(x => sheathSlots[x].holds === it.itemId && sheathItemAt(x) && usedSheaths.indexOf(x) === -1);
-            if (k) { usedSheaths.push(k); moves.push({ type: 'draw', item: it, slot: k }); }
-            else { viaBackpack = true; moves.push({ type: 'draw', item: it, slot: null }); }
-        });
-        const reserved = [];
-        leaving.forEach(it => {
-            // ножны, из которых в эту же смену достаём оружие, освобождаются и годятся под убираемое
-            const kind = weaponSheathKind(it);
-            const k = Object.keys(sheathSlots).find(x => { const inf = sheathInfo(sheathItemAt(x)); return inf && inf.kind === kind && reserved.indexOf(x) === -1 && (!sheathSlots[x].holds || usedSheaths.indexOf(x) !== -1); });
-            if (k) { reserved.push(k); moves.push({ type: 'stow', item: it, slot: k }); }
-            else { viaBackpack = true; moves.push({ type: 'stow', item: it, slot: null }); }
-        });
-        return { moves, cost: !moves.length ? 'none' : viaBackpack ? 'main' : 'bonus' };
+
+    function stowReason(item) {
+        const kind = weaponSheathKind(item);
+        if (!kind || !Object.keys(sheathSlots).some(key => sheathInfo(sheathItemAt(key))?.kind === kind)) {
+            return 'Нет подходящих ножен.';
+        }
+        if (!freeSheathFor(item)) return 'Подходящие ножны заняты.';
+        if (itemUsedCount(item.itemId) > item.count) return 'Проверь, где находится этот предмет.';
+        return '';
     }
-    function describeMoves(plan) {
-        return plan.moves.map(m => (m.type === 'draw' ? 'достаёт' : 'убирает') + ' «' + m.item.name + '» ' + (m.slot ? (m.type === 'draw' ? 'из ножен (' : 'в ножны (') + SHEATH_SLOT_NAMES[m.slot] + ')' : (m.type === 'draw' ? 'из рюкзака' : 'в рюкзак'))).join(', ');
+
+    function drawReason(item, hand, hands) {
+        if (itemUsedCount(item.itemId) > item.count) return 'Проверь, где находится этот предмет.';
+        if (isKastetItem(item) && equippedSlots.gloves) return 'Сначала сними перчатки.';
+        if (handsTwoHanded(item)) return hand === 'right' && hands.free === 2 ? '' : 'Нужны обе свободные руки.';
+        if (hand === 'right') return item.slot === 'melee' && !hands.mainOccupied ? '' : 'Нужна свободная правая рука.';
+        return (item.slot === 'melee' || item.slot === 'shield') && !hands.leftOccupied && hands.free > 0 ? '' : 'Нужна свободная левая рука.';
     }
-    function doHandsChange(mainIt, leftIt) {
-        const plan = planHandsChange(mainIt, leftIt);
-        if (plan.cost === 'none') { alert('В руках уже это.'); return false; }
-        if (plan.cost === 'main' && !combatActionAllowed('swap')) return false;
-        if (plan.cost === 'bonus' && !bonusActionAllowed('сменить оружие через ножны')) return false;
+
+    function handsBonusReason() {
+        if (!inCombatNow()) return '';
+        return combatMarks.bonus === turnKeyNow() ? 'Бонусное действие в этом ходу уже потрачено.' : '';
+    }
+
+    function finishHandsChange(description, cost) {
+        if (cost === 'bonus') markBonusAction(); else markCombatAction('swap');
+        renderEquippedSummary();
+        renderAllSlotPickers();
+        updateAll();
+        renderAttackActionSelect();
+        refreshEnhancedButtons();
+        saveLocalStorage(true);
+        const name = document.getElementById('char-name').value || 'Игрок';
+        if (inCombatNow() && window.CloudSync?.postCombatLog) {
+            window.CloudSync.postCombatLog('✋ ' + name + ' ' + description + ' — ' +
+                (cost === 'bonus' ? 'бонусное действие' : 'основное действие') + '. В руках: ' + playerHandsState().label + '.', name);
+        }
+    }
+
+    window.stowWeaponInSheath = function (hand) {
+        if (hand !== 'right' && hand !== 'left') return false;
+        const hands = currentHandItems();
+        const item = hand === 'right' ? hands.main : hands.left;
+        if (!item) return false;
+        const reason = stowReason(item) || handsBonusReason();
+        if (reason) { alert(reason); return false; }
+        const key = hand === 'right' ? hands.mainKey : hands.leftKey;
+        const slot = freeSheathFor(item);
+        if (key === 'rangedWeapon') {
+            // Старый лист мог хранить неактивный комплект ближнего оружия.
+            // При освобождении обеих рук этот комплект остаётся в рюкзаке.
+            unequipHand('meleeWeapon');
+            unequipHand('meleeWeaponOffhand');
+            unequipHand('shield');
+        }
+        unequipHand(key);
+        sheathSlots[slot].holds = item.itemId;
+        finishHandsChange('убирает «' + item.name + '» в ножны (' + SHEATH_SLOT_NAMES[slot] + ')', 'bonus');
+        return true;
+    };
+
+    window.drawWeaponFromSheath = function (slot, hand) {
+        if (hand !== 'right' && hand !== 'left') return false;
+        const item = playerInventory.find(i => i.itemId === sheathSlots[slot]?.holds && i.count > 0);
+        const info = sheathInfo(sheathItemAt(slot));
+        if (!item || !info || info.kind !== weaponSheathKind(item)) return false;
+        const reason = drawReason(item, hand, currentHandItems()) || handsBonusReason();
+        if (reason) { alert(reason); return false; }
+        const target = hand === 'right' ? item.slot : item.slot === 'shield' ? 'shield' : 'melee_offhand';
         _handsBatch = true;
         try {
-            plan.moves.forEach(m => { if (m.type === 'draw' && m.slot) sheathSlots[m.slot].holds = null; });
-            plan.moves.forEach(m => { if (m.type === 'stow' && m.slot) sheathSlots[m.slot].holds = m.item.itemId; });
-            unequipHand('meleeWeaponOffhand'); unequipHand('shield');
-            if (!mainIt) unequipHand('meleeWeapon');
-            if (mainIt && mainIt.slot === 'ranged') { unequipHand('meleeWeapon'); applyItemToSlot(mainIt, 'ranged'); document.getElementById('active-combat-weapon').value = 'ranged'; }
-            else {
-                document.getElementById('active-combat-weapon').value = 'melee';
-                if (mainIt) applyItemToSlot(mainIt, 'melee');
-            }
-            if (leftIt) applyItemToSlot(leftIt, leftIt.slot === 'shield' ? 'shield' : 'melee_offhand');
+            if (!applyItemToSlot(item, target)) return false;
+            sheathSlots[slot].holds = null;
+            if (target === 'ranged') document.getElementById('active-combat-weapon').value = 'ranged';
         } finally { _handsBatch = false; }
-        if (plan.cost === 'main') markCombatAction('swap'); else markBonusAction();
-        renderEquippedSummary(); renderAllSlotPickers(); updateAll();
-        if (typeof renderAttackActionSelect === 'function') renderAttackActionSelect();
-        try { refreshEnhancedButtons(); } catch (e) { }
-        window.renderWeaponSwapBox(); window.renderSheathSlots();
-        saveLocalStorage();
-        const nm = (document.getElementById('char-name') || {}).value || 'Игрок';
-        if (inCombatNow() && window.CloudSync && window.CloudSync.postCombatLog) window.CloudSync.postCombatLog(`✋ ${nm} ${describeMoves(plan)} — ${plan.cost === 'main' ? 'основное действие' : 'бонусное действие'}. В руках: ${playerHandsState().label}.`, nm);
+        finishHandsChange('достаёт «' + item.name + '» из ножен (' + SHEATH_SLOT_NAMES[slot] + ')', 'bonus');
+        return true;
+    };
+
+    function copiesOutsideSheaths(item) {
+        return item.count - Object.values(sheathSlots).filter(slot => slot.holds === item.itemId).length;
+    }
+
+    window.renderWeaponSwapBox = function () {
+        const label = document.getElementById('hands-state-label');
+        if (!label) return;
+        const h = playerHandsState();
+        label.textContent = h.label + (h.free >= 2 ? ' — можно колдовать, в т.ч. усиленно' : h.free === 1 ? ' — обычный каст можно, усиленный нет' : ' — колдовать нельзя');
+        const box = document.getElementById('weapon-swap-box');
+        if (!box?.open) return;
+        const hands = currentHandItems();
+        const bonus = handsBonusReason();
+        const line = (command, label, reason) => `<div><button type="button" class="st-hands-action" onclick="${command}"${reason ? ' disabled' : ''}>${escHtml(label)}</button>${reason ? '<small> ' + escHtml(reason) + '</small>' : ''}</div>`;
+        const controls = [];
+        for (const [hand, item] of [['right', hands.main], ['left', hands.left]]) {
+            if (!item) continue;
+            const side = hand === 'right' ? 'правая' : 'левая';
+            controls.push(line("stowWeaponInSheath('" + hand + "')", 'Убрать «' + item.name + '» в ножны (' + side + ')', stowReason(item) || bonus));
+        }
+        for (const [slot, entry] of Object.entries(sheathSlots)) {
+            const item = playerInventory.find(i => i.itemId === entry.holds && i.count > 0);
+            const info = sheathInfo(sheathItemAt(slot));
+            if (!item || !info || info.kind !== weaponSheathKind(item)) continue;
+            const sides = item.slot === 'shield' ? ['left'] : handsTwoHanded(item) ? ['right'] : ['right', 'left'];
+            for (const side of sides) {
+                const destination = handsTwoHanded(item) ? 'обе руки' : side === 'right' ? 'правая' : 'левая';
+                controls.push(line("drawWeaponFromSheath('" + slot + "','" + side + "')",
+                    'Достать «' + item.name + '» из ножен (' + SHEATH_SLOT_NAMES[slot] + ', ' + destination + ')',
+                    drawReason(item, side, hands) || bonus));
+            }
+        }
+        document.getElementById('hands-sheath-actions').innerHTML = controls.join('');
+        const options = (left, current) => '<option value="">— пусто —</option>' +
+            playerInventory.filter(i => copiesOutsideSheaths(i) > 0 && (left
+                ? i.slot === 'shield' || (i.slot === 'melee' && !handsTwoHanded(i))
+                : i.slot === 'melee' || i.slot === 'ranged')).map(i =>
+                `<option value="${escHtml(i.itemId)}"${current?.itemId === i.itemId ? ' selected' : ''}>${escHtml(i.name)}</option>`).join('');
+        document.getElementById('swap-main-select').innerHTML = options(false, hands.main);
+        document.getElementById('swap-left-select').innerHTML = options(true, hands.left);
+        document.getElementById('swap-note').textContent = inCombatNow()
+            ? 'В бою каждое движение через ножны стоит 1 бонусное действие. Смена через рюкзак стоит 1 основное действие.'
+            : 'Вне боя действия с оружием свободны.';
+    };
+
+    function changeHandsFromBackpack(main, left) {
+        const hands = currentHandItems();
+        if (main === hands.main && left === hands.left &&
+            (main || !hands.mainOccupied) && (left || !hands.leftOccupied)) { alert('В руках уже это.'); return false; }
+        if (main && left && handsTwoHanded(main)) { alert('«' + main.name + '» держат обеими руками.'); return false; }
+        if ([main, left].some(i => i && (isKastetItem(i) && equippedSlots.gloves))) { alert('Сначала сними перчатки.'); return false; }
+        for (const item of [main, left]) {
+            if (item && copiesOutsideSheaths(item) < (main === left ? 2 : 1)) {
+                alert('В рюкзаке не хватает экземпляров «' + item.name + '». Оружие из ножен достаётся отдельно.');
+                return false;
+            }
+        }
+        if (!combatActionAllowed('swap')) return false;
+        _handsBatch = true;
+        try {
+            unequipHand('meleeWeaponOffhand');
+            unequipHand('shield');
+            unequipHand('meleeWeapon');
+            if (hands.mainKey === 'rangedWeapon' && main?.slot !== 'ranged') unequipHand('rangedWeapon');
+            document.getElementById('active-combat-weapon').value = 'melee';
+            if (main) {
+                applyItemToSlot(main, main.slot);
+                if (main.slot === 'ranged') document.getElementById('active-combat-weapon').value = 'ranged';
+            }
+            if (left) applyItemToSlot(left, left.slot === 'shield' ? 'shield' : 'melee_offhand');
+        } finally { _handsBatch = false; }
+        finishHandsChange('меняет оружие через рюкзак', 'main');
         return true;
     }
     window.swapWeaponsInCombat = function () {
-        const mainId = document.getElementById('swap-main-select').value, leftId = document.getElementById('swap-left-select').value;
-        const mainIt = mainId ? playerInventory.find(i => i.itemId === mainId) : null, leftIt = leftId ? playerInventory.find(i => i.itemId === leftId) : null;
-        const mainTwo = mainIt && (mainIt.slot === 'ranged' || String(mainIt.category || '').indexOf('Двуруч') !== -1 || /^twohand/.test(String(mainIt.weaponType || '')));
-        if (mainTwo && leftIt) { alert('«' + mainIt.name + '» держат обеими руками — левую руку оставь пустой.'); return; }
-        if (mainIt && leftIt && mainIt.itemId === leftIt.itemId && mainIt.count < 2) { alert('Это один предмет — в обе руки не взять.'); return; }
-        doHandsChange(mainIt, leftIt);
+        const selected = id => playerInventory.find(i => i.itemId === document.getElementById(id).value) || null;
+        return changeHandsFromBackpack(selected('swap-main-select'), selected('swap-left-select'));
     };
-    window.sheatheWeaponsInCombat = function () { doHandsChange(null, null); };
-    // Переключатель «Используемое в бою оружие» в бою — это тоже смена оружия в руках.
+    window.putWeaponsInBackpack = function () { return changeHandsFromBackpack(null, null); };
     window.onActiveWeaponChanged = function (sel) {
-        const want = sel.value, prev = want === 'ranged' ? 'melee' : 'ranged';
-        if (!inCombatNow()) { updateAll(); saveLocalStorage(); if (window.renderWeaponSwapBox) window.renderWeaponSwapBox(); return; }
-        sel.value = prev; // откатываем: смену проведёт doHandsChange со стоимостью действия
-        const inv = id => id ? playerInventory.find(i => i.itemId === id && i.count > 0) : null;
-        const target = want === 'ranged' ? inv(equippedSlots.rangedWeapon) : inv(equippedSlots.meleeWeapon);
+        const want = sel.value;
+        const target = playerInventory.find(i => i.itemId === equippedSlots[want === 'ranged' ? 'rangedWeapon' : 'meleeWeapon']);
+        if (target && copiesOutsideSheaths(target) < 1) {
+            sel.value = want === 'ranged' ? 'melee' : 'ranged';
+            alert('Достань это оружие из ножен в блоке «В руках».');
+            return;
+        }
+        if (!inCombatNow()) { updateAll(); saveLocalStorage(); return; }
+        sel.value = want === 'ranged' ? 'melee' : 'ranged';
         if (want === 'ranged' && !target) { alert('Лук/арбалет не надет.'); return; }
-        doHandsChange(target, null);
+        changeHandsFromBackpack(target || null, null);
     };
-    function weaponWhereLabel(it) {
-        const k = sheathSlotOfWeapon(it.itemId);
-        const cur = currentHandItems();
-        if ((cur.main && cur.main.itemId === it.itemId) || (cur.left && cur.left.itemId === it.itemId)) return ' — в руках';
-        return k ? ' — в ножнах (' + SHEATH_SLOT_NAMES[k] + ', бонусное действие)' : ' — в рюкзаке';
-    }
 
     // ---------- Ножны и колчаны ----------
     // Слоты: belt1, belt2 (пояс), back1, back2 (спина). В слоте — ножны (предмет инвентаря) и, если это ножны оружия,
@@ -1035,10 +1127,10 @@
         return Object.keys(sheathSlots || {}).some(k => { const inf = sheathInfo(sheathItemAt(k)); return inf && inf.meta.quiver === ammo; });
     }
     function sheathSlotOfWeapon(itemId) { return Object.keys(sheathSlots).find(k => sheathSlots[k].holds === itemId && sheathItemAt(k)) || null; }
-    // Свободные ножны под это оружие (не занятые и не «зарезервированные» под другое в этой же смене).
-    function freeSheathFor(item, reserved) {
+    // Свободные ножны под это оружие.
+    function freeSheathFor(item) {
         const kind = weaponSheathKind(item); if (!kind) return null;
-        return Object.keys(sheathSlots).find(k => { const inf = sheathInfo(sheathItemAt(k)); return inf && inf.kind === kind && !sheathSlots[k].holds && (reserved || []).indexOf(k) === -1; }) || null;
+        return Object.keys(sheathSlots).find(k => { const inf = sheathInfo(sheathItemAt(k)); return inf && inf.kind === kind && !sheathSlots[k].holds; }) || null;
     }
     // Сколько штук предмета уже «занято» (в руках + в ножнах) — нельзя повесить один меч в две ножны.
     function itemUsedCount(itemId) {
@@ -1072,8 +1164,8 @@
             if (inf && !inf.meta.quiver) {
                 const w = sl.holds ? playerInventory.find(i => i.itemId === sl.holds) : null;
                 const fits = playerInventory.filter(i => i.count > 0 && weaponSheathKind(i) === inf.kind && (i.itemId === sl.holds || itemUsedCount(i.itemId) < i.count));
-                inner = w ? `<span>⚔ ${escHtml(w.name)}</span> <button type="button" style="width:auto; padding:1px 8px; font-size:12px;" onclick="sheathTake('${k}')">В рюкзак</button>`
-                    : (fits.length ? `<select id="sheath-put-${k}" style="width:auto; font-size:12px;">${fits.map(i => `<option value="${escHtml(i.itemId)}">${escHtml(i.name)}</option>`).join('')}</select> <button type="button" style="width:auto; padding:1px 8px; font-size:12px;" onclick="sheathPut('${k}')">Вложить</button>` : `<span style="opacity:.6;">пусто — подходящего оружия (${inf.meta.label}) нет</span>`);
+                inner = w ? `<span>⚔ ${escHtml(w.name)}</span> <button type="button" style="width:auto; padding:1px 8px; font-size:12px;" onclick="sheathTake('${k}')">В рюкзак${inCombatNow() ? ' · 1 основное' : ''}</button>`
+                    : (fits.length ? `<select id="sheath-put-${k}" style="width:auto; font-size:12px;">${fits.map(i => `<option value="${escHtml(i.itemId)}">${escHtml(i.name)}</option>`).join('')}</select> <button type="button" style="width:auto; padding:1px 8px; font-size:12px;" onclick="sheathPut('${k}')">Вложить из рюкзака${inCombatNow() ? ' · 1 основное' : ''}</button>` : `<span style="opacity:.6;">пусто — подходящего оружия (${inf.meta.label}) нет</span>`);
             } else if (inf && inf.meta.quiver) inner = `<span style="opacity:.75;">🏹 ${inf.meta.quiver === 'arrow' ? 'стрелы — без лишнего действия' : 'болты — без лишнего действия'}</span>`;
             return `<div class="slot-row st-sheath-row"><span>${back ? '🎒' : '🪢'} ${SHEATH_SLOT_NAMES[k]}:</span>
                 <select style="flex:0 1 220px;" onchange="sheathEquip('${k}', this.value)">${opts}</select>
@@ -1112,7 +1204,11 @@
         if (combatMarks.bonus === turnKeyNow()) { alert(`Бонусное действие в этом ходу уже потрачено — ${what} можно в следующем ходу.`); return false; }
         return true;
     }
-    function markBonusAction() { if (inCombatNow()) combatMarks.bonus = turnKeyNow(); }
+    function markBonusAction() {
+        if (!inCombatNow()) return;
+        combatMarks.bonus = turnKeyNow();
+        if (document.getElementById('weapon-swap-box')?.open) window.renderWeaponSwapBox();
+    }
     // Стрельба без колчана: стрелу/болт надо достать из рюкзака — это действие хода, выстрел в следующем ходу.
     function rangedAmmoReady() {
         if (!inCombatNow()) return true;
