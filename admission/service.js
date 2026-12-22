@@ -59,20 +59,25 @@ async function admission(db, uid, input, now = Date.now()) {
   const queue = db.collection('joinQueues').doc(code);
   const result = id => db.collection('joinResults').doc(id).collection('codes').doc(code);
   return db.runTransaction(async tx => {
-    const data = (await tx.get(session)).data();
+    // Read both documents when starting the transaction. A second BatchGet
+    // after contention can replay a transaction ID already closed by Firestore.
+    const [sessionDoc, queueDoc] = await tx.getAll(session, queue);
+    const data = sessionDoc.data();
     if (!data || data.status !== 'active') return unavailable;
     const owner = uid === data.gmUid;
     if (action !== 'join' && !owner) return unavailable;
-    const requests = (await tx.get(queue)).data()?.requests || {};
+    const requests = queueDoc.data()?.requests || {};
     function finish(id, status, entry) {
       tx.set(result(id), { status, requestId: entry.requestId });
       if (status === 'accepted') {
+        const removeRequest = own(requests, id);
         delete requests[id];
+        if (removeRequest || !queueDoc.exists) tx.set(queue, { requests });
         tx.update(session, { ['participants.' + id]: { name: entry.name } });
       } else {
         requests[id] = { ...entry, status };
+        tx.set(queue, { requests });
       }
-      tx.set(queue, { requests });
       return { status, requestId: entry.requestId };
     }
     if (action === 'close') {
