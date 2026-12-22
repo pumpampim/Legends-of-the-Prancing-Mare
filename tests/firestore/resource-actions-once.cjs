@@ -1,0 +1,61 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {randomUUID}=require('node:crypto');
+const {opener,run}=require('./site.cjs');
+const sleep=n=>new Promise(r=>setTimeout(r,n));
+async function scenario(browser){
+  const errors=[],gm=await opener(await browser.newContext(),errors)('gm.html');
+  await gm.waitForSelector('#no-session-block');await gm.evaluate(()=>createSession());
+  await gm.waitForFunction(()=>localStorage.getItem('ttrpg_gm_session_code'));
+  const code=await gm.evaluate(()=>localStorage.getItem('ttrpg_gm_session_code')), id=randomUUID(),open=opener(browser,errors);
+  const pc=await open('index.html',id);
+  await pc.waitForFunction(()=>CloudSync.isDataReady());
+  await pc.evaluate(()=>{document.getElementById('char-name').value='Цель спасброска';finishCreation();updateAll();saveLocalStorage(true);});
+  await pc.waitForFunction(()=>document.querySelector('#st-save-badge.st-save-saved'));
+  const join=async p=>{await p.evaluate(code=>{document.getElementById('session-code-input').value=code;joinSession();},code);await p.waitForFunction(()=>CloudSync.isDataReady()&&CloudSync.getSessionData()?.status==='active');};
+  await join(pc);
+  const uid=await pc.evaluate(()=>firebase.auth().currentUser.uid), char='characters/'+uid,session='sessions/'+code;
+  const read=path=>gm.evaluate(async path=>(await firebase.firestore().doc(path).get({source:'server'})).data(),path);
+  const send=e=>gm.evaluate(([session,uid,e])=>firebase.firestore().doc(session).update({['participants.'+uid+'.pendingStatusEffects']:firebase.firestore.FieldValue.arrayUnion(e)}),[session,uid,e]);
+  async function until(label,fn){const d=Date.now()+25000;while(!await fn()){if(Date.now()>d)throw Error(label);await sleep(250);}}
+  await pc.evaluate(()=>{craftOrders.push({id:'o1',npc:'Кузнец',itemName:'Железный слиток',qty:1,reward:40,status:'active',shared:true},{id:'o2',npc:'Кузнец',itemName:'Железный слиток',qty:1,reward:40,status:'active',shared:true});addToInventory('Железный слиток','Железный слиток',2,1,'Материалы','',{});saveLocalStorage(true);});
+  const ingot=async()=>(await read(char)).inventory.find(i=>i.name==='Железный слиток')?.count||0;
+  await until('orders saved',async()=>(await read(char)).craftOrders?.some(o=>o.id==='o2')&&await ingot()>=2);
+  const gold=Number((await read(char)).gold),baseIng=await ingot();
+  await pc.evaluate(()=>{
+    const db=firebase.firestore(),orig=db.runTransaction;
+    db.runTransaction=function(fn){return orig.call(this,async tx=>{
+      const update=tx.update.bind(tx);let prepared=false;
+      tx.update=(ref,patch,...args)=>{if(Object.keys(patch).includes('craftOrderClaims.o1'))prepared=true;return update(ref,patch,...args);};
+      const r=await fn(tx);if(prepared){window.statusPrepared=true;await new Promise(()=>{});}return r;
+    });};CloudSync.claimCraftOrder('o1','Игрок').catch(()=>{});
+  });
+  await pc.waitForFunction(()=>window.statusPrepared===true);
+  await pc.close();assert.equal(Number((await read(char)).gold),gold);assert.ok(!(await read(session)).craftOrderClaims?.o1);assert.equal(await ingot(),baseIng);
+  const [a,b]=await Promise.all([open('index.html',id,true),open('index.html',id,true)]);
+  await Promise.all([a,b].map(p=>p.waitForFunction(()=>CloudSync.isDataReady())));
+  await Promise.all([a,b].map(join));
+  const race=await Promise.all([a,b].map(p=>p.evaluate(async()=>{try{await CloudSync.claimCraftOrder('o1','Игрок');return 'ok';}catch(e){return e.message;}})));
+  assert.equal(race.filter(x=>x==='ok').length,1);assert.equal(Number((await read(char)).gold),gold+40);assert.equal(await ingot(),baseIng-1);
+  await a.waitForFunction(()=>craftOrders.find(o=>o.id==='o1')?.status==='done');
+  await a.evaluate(()=>{const fn=CloudSync.claimCraftOrder;CloudSync.claimCraftOrder=(...args)=>fn(...args).then(()=>{window.orderClaimed=true;return new Promise(()=>{});});CloudSync.claimCraftOrder('o2','Игрок');});
+  await a.waitForFunction(()=>window.orderClaimed);await a.close();
+  assert.equal(Number((await read(char)).gold),gold+80);assert.equal(await ingot(),baseIng-2);
+  const enemy={id:'pocket',name:'Карманник',curHp:100,maxHp:100,corpseLoot:{gold:80,items:[{name:'Хлеб',qty:1,category:'Еда',weight:0.5,price:2}]}};
+  await gm.evaluate(([session,enemy])=>firebase.firestore().doc(session).update({enemies:[enemy]}),[session,enemy]);
+  await b.waitForFunction(()=>CloudSync.getSessionData()?.enemies?.some(e=>e.id==='pocket'));
+  await b.evaluate(()=>{const fn=CloudSync.pickpocketEnemy;CloudSync.pickpocketEnemy=(...args)=>fn(...args).then(()=>{window.pocketDone=true;return new Promise(()=>{});});CloudSync.pickpocketEnemy('pocket',null);});
+  await b.waitForFunction(()=>window.pocketDone);await b.close();
+  assert.equal(Number((await read(char)).gold),gold+160);assert.equal((await read(session)).enemies[0].corpseLoot.gold,0);
+  const [c,d]=await Promise.all([open('index.html',id,true),open('index.html',id,true)]);
+  await Promise.all([c,d].map(p=>p.waitForFunction(()=>CloudSync.isDataReady())));
+  await Promise.all([c,d].map(join));
+  const theft=await Promise.all([c,d].map(p=>p.evaluate(async()=>{try{return await CloudSync.pickpocketEnemy('pocket','Хлеб');}catch(e){return {error:e.message};}})));
+  assert.equal(theft.filter(x=>x.item?.name==='Хлеб').length,1);
+  const stolen=(await read(char)).inventory.filter(i=>i.itemId==='Хлеб#stolen');
+  assert.equal(stolen.length,1);assert.equal(stolen[0].count,1);assert.equal(stolen[0].stolen,true);assert.equal((await read(session)).enemies[0].corpseLoot.items.length,0);
+  await c.reload();await c.waitForFunction(n=>CloudSync.isDataReady()&&Number(document.getElementById('char-gold').value)===n&&craftOrders.find(o=>o.id==='o2')?.status==='done',gold+160);
+  assert.deepEqual(errors,[]);
+  console.log('OK: общий заказ, предметы и золото атомарны, две вкладки, прерванные транзакции, кошелёк и краденая вещь после перезагрузки');
+}
+run(scenario).catch(e=>{console.error(e);process.exitCode=1;});

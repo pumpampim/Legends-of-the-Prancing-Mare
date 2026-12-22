@@ -500,6 +500,7 @@
             chkSneakAttack: document.getElementById('chk-sneak-attack').checked,
             chkBowDrawn: document.getElementById('chk-bow-drawn').checked,
             counterHits: counterHits,
+            counterLives: counterLives,
             chkDefensiveStance: document.getElementById('chk-defensive-stance').checked,
             keeperBarrierLeft: keeperBarrierLeft,
             wepRDmg: document.getElementById('wep-ranged-dmg').value,
@@ -575,6 +576,7 @@
             customSpells: customSpells,
             mapNotes: playerMapNotes,
             resistances: computeTotalResistances(),
+            wardResistBase: window.wardResistBase,
             // бонусы богов, которые мастер применяет при атаках врагов по игроку
             godGM: { daedraUndeadResist: gb('daedraUndeadResist'), spellAbsorb: gb('spellAbsorb'), ignoreMagicDmg: gb('ignoreMagicDmg'), fearChance: gb('fearChance'), potionPower: gb('potionPower') }
         };
@@ -658,6 +660,12 @@
     };
     function applyGmControlledFields(data) {
         if (!data) return;
+        // Другая вкладка могла уже записать команду, но ещё не удалить её
+        // из очереди. Принимаем подтверждённые ID до обновления навыков и
+        // отложенного applyGmCmds, даже если полный лист ждёт нашу запись.
+        if(Array.isArray(data.gmCmdsApplied)){
+            gmCmdsApplied=[...new Set([...data.gmCmdsApplied,...(Array.isArray(gmCmdsApplied)?gmCmdsApplied:[])])].slice(-200);
+        }
         let changed = false; // true, если за этот вызов реально что-то поменялось — updateAll()
                               // в конце запускаем только тогда, не безусловно на каждый snapshot.
         // Задача K: прогресс гильдий приходит вместе со всем остальным документом —
@@ -857,7 +865,23 @@
         if (reason) alert(reason);
         return !reason;
     }
-    function markCombatAction(kind) { if (inCombatNow()) { combatMarks[kind] = turnKeyNow(); } }
+    function markCombatAction(kind) {
+        if (!inCombatNow()) return;
+        const key=turnKeyNow(),fresh=combatMarks[kind]!==key;
+        combatMarks[kind]=key;
+        if (fresh && String(kind).startsWith('summon:')) {
+            const s=activeSummons.find(x=>x.id===kind.slice(7));
+            if(s?.curseArmor?.ownTurnsRemaining>0){
+                if(--s.curseArmor.ownTurnsRemaining<=0)delete s.curseArmor;
+                renderActiveSummonsList();saveLocalStorage();
+            }
+        }
+    }
+    window.finishSummonCurseTurn = function(id){
+        const s=activeSummons.find(x=>x.id===id);
+        if(!s?.curseArmor||!inCombatNow()||combatMarks['summon:'+id]===turnKeyNow())return;
+        markCombatAction('summon:'+id);
+    };
 
     var WEAPON_HAND_SLOTS = ['melee', 'melee_offhand', 'ranged', 'shield']; // var: applyItemToSlot может вызваться раньше этой строки
     var _handsBatch = false; // Отметка действия и запись листа после завершения смены.
@@ -1451,7 +1475,7 @@
                     penanceAllowed = true;
                     msgs.push('покаяние пройдено — можно снова выбрать бога-аэдра');
                 } else if (c.type === 'hitTaken' && c.enemyId) { // «Контрудар»: счёт попаданий по игроку от этого врага
-                    counterHits[c.enemyId] = (counterHits[c.enemyId] || 0) + 1;
+                    recordCounterHit(c);
                 } else if (c.type === 'petHp') {
                     const m = applyPetHpDelta(c.petId, parseInt(c.delta) || 0);
                     if (m) msgs.push(m);
@@ -1470,7 +1494,7 @@
                     if (typeof renderQuestList === 'function') renderQuestList();
                 }
             } catch (e) { console.error('Правка мастера не применилась:', c, e); }
-            gmCmdsApplied.push(c.id);
+            finally { if (!gmCmdsApplied.includes(c.id)) gmCmdsApplied.push(c.id); }
         });
         if (typeof renderLevelPanel === 'function') renderLevelPanel();
         updateAll();

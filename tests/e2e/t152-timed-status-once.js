@@ -1,0 +1,42 @@
+const assert=require('node:assert/strict');
+const S=require('./setup');
+(async()=>{
+ const {gm,players:[pc],H,code}=await S.setupSession();
+ const sess=()=>H.store['sessions/'+code].doc,sheet=()=>H.store['characters/p1'].doc;
+ const queue=()=>sess().participants.p1.pendingStatusEffects||[];
+ const status=n=>sheet().activeTimedEffects.find(e=>e.effectName===n);
+ const send=e=>gm.evaluate(([code,e])=>firebase.firestore().doc('sessions/'+code).update({'participants.p1.pendingStatusEffects':firebase.firestore.FieldValue.arrayUnion(e)}),[code,e]);
+ const deliver=async e=>{await send(e);await S.until('receipt '+e.id,()=>!queue().length&&sess().participants.p1.instantEffectReceipts?.includes(e.id));};
+ try {
+  await pc.evaluate(()=>{finishCreation();updateAll();saveLocalStorage(true);});
+  const slow={id:'slow-audit-once',effectName:'Замедление',name:'Враг',description:'-10 фт. скорости.',speed:-10,turnsRemaining:3,fromGm:true};
+  await deliver(slow);assert.equal(status(slow.effectName)?.turnsRemaining,3);
+  await S.gmNextTurn(pc);await S.until('one tick',()=>status(slow.effectName)?.turnsRemaining===2);
+  await pc.reload();await pc.waitForFunction(()=>CloudSync.isDataReady());
+  await deliver(slow);assert.equal(status(slow.effectName)?.turnsRemaining,2);
+  await deliver({...slow,id:'fresh-slow'});assert.equal(status(slow.effectName)?.turnsRemaining,3);
+  await pc.evaluate(()=>{document.getElementById('cur-hp').value=50;updateAll();saveLocalStorage(true);});
+  await S.until('hp set',()=>Number(sheet().vitals[0])===50);
+  const max=Number(sheet().vitals[2]), hp={id:'hp-buff-once',effectName:'Проверка ХП',name:'Союзник',hp:20,turnsRemaining:5,sustainKey:'test-hp'};
+  await deliver(hp);await S.until('hp buff',()=>Number(sheet().vitals[0])===70&&Number(sheet().vitals[2])===max+20);
+  await pc.evaluate(()=>{document.getElementById('cur-hp').value=55;updateAll();saveLocalStorage(true);});
+  await S.until('damage',()=>Number(sheet().vitals[0])===55);
+  await deliver(hp);assert.equal(Number(sheet().vitals[0]),55);
+  const temp={id:'temp-once',effectName:'Проверка временных ХП',name:'Союзник',tempHp:15,turnsRemaining:5};
+  await deliver(temp);assert.equal(Number(sheet().vitals[0]),70);
+  await deliver({...temp,id:'temp-fresh'});assert.equal(Number(sheet().vitals[0]),70);
+  const remove={id:'remove-hp-once',effectName:hp.effectName,remove:true,sustainKey:'test-hp'};
+  await deliver(remove);assert.equal(status(hp.effectName),undefined);
+  await deliver(hp);assert.equal(status(hp.effectName),undefined);
+  const fresh={...hp,id:'hp-new'};await deliver(fresh);assert.ok(status(hp.effectName));
+  await deliver(remove);assert.ok(status(hp.effectName));
+  const clear={id:'clear-once',effectName:'Снятие',clearPositive:true,turnsRemaining:1,fromGm:true};
+  await deliver(clear);assert.equal(status(hp.effectName),undefined);assert.ok(status(slow.effectName));
+  const postClear={...hp,id:'hp-post-clear'};await deliver(postClear);await deliver(clear);assert.ok(status(hp.effectName));
+  const disease={id:'disease-once',effectName:'Болезнь: проверка',permanent:true,turnsRemaining:null,fromGm:true};
+  await deliver(disease);assert.ok(status(disease.effectName));
+  await pc.reload();await pc.waitForFunction(()=>CloudSync.isDataReady());
+  assert.equal(await pc.evaluate(n=>activeTimedEffects.find(e=>e.effectName===n).turnsRemaining===Infinity,disease.effectName),true);
+  console.log('PASS duration, fresh ID, HP, temporary HP, sustain removal, dispel, permanent disease');
+ }finally{await H.close();}
+})().catch(err=>{console.error(err);process.exitCode=1;});

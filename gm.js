@@ -1398,17 +1398,22 @@
         if (n !== undefined) cmd.n = n;
         const patch = {};
         if (action === 'revive') {
-            // Воскрешение мастер записывает сам — в лист персонажа (ХП, «пал») и в сессию. Раньше уходила только команда
-            // игроку: если его лист закрыт или не успел её прочитать, персонаж так и оставался павшим у всех.
-            const maxHp = parseInt(p.maxHp) || 0;
-            const hpNow = parseInt(p.curHp) || 0;
-            const hp = Math.max(hpNow, 1, Math.ceil((maxHp || 1) * 0.5)); // как у игрока: половина максимума (WAKE_HP_FRACTION)
-            cmd.hp = hp;
-            patch['participants.' + uid + '.curHp'] = hp;
-            patch['participants.' + uid + '.fallen'] = false;
-            updateCharacterVitals(uid, v => { const mx = parseInt(v[2]) || maxHp || 1; v[0] = Math.max(parseInt(v[0]) || 0, 1, Math.ceil(mx * 0.5)); },
-                { 'deathState.fallen': false, 'deathState.minimized': false })
-                .catch(e => console.error('Ошибка записи воскрешения в лист персонажа:', e));
+            // Мастер может воскресить даже отключённого участника. Лист,
+            // число падений и отряд фиксируются вместе; повторная очередь
+            // больше не лечит героя заново после следующего удара.
+            const code=currentCode, ref=db.collection('characters').doc(uid), sess=db.collection('sessions').doc(code);
+            return db.runTransaction(async tx=>{
+                const sheet=(await tx.get(ref)).data(),data=(await tx.get(sess)).data();
+                if(!sheet||!data?.participants?.[uid])throw Error('Лист или участник не найден.');
+                const vitals=(sheet.vitals||[0,0,0,0]).slice(), mx=Number(vitals[2])||Number(p.maxHp)||1;
+                vitals[0]=Math.max(Number(vitals[0])||0,1,Math.ceil(mx*.5));
+                const deathState={...(sheet.deathState||{})};
+                if(deathState.fallen)deathState.deaths=(Number(deathState.deaths)||0)+1;
+                deathState.fallen=false;deathState.minimized=false;
+                const seq=(Number(sheet.saveSeq)||0)+1,pref='participants.'+uid+'.';
+                tx.update(ref,{vitals,deathState,saveBy:'death:'+cmd.id,saveSeq:seq,saveBase:sheet.saveBy?(Number(sheet.saveSeq)||0)+':'+sheet.saveBy:null,saveHash:null});
+                tx.update(sess,{[pref+'curHp']:vitals[0],[pref+'fallen']:false,combatLog:firebase.firestore.FieldValue.arrayUnion({id:cmd.id,ts:Date.now(),author:'Мастер',text:`✨ ${p.name||'Игрок'} воскрешён(а) мастером (ХП ${vitals[0]}/${mx}).`})});
+            }).catch(e=>alert('Ошибка воскрешения: '+e.message));
         }
         patch['participants.' + uid + '.pendingStatusEffects'] = firebase.firestore.FieldValue.arrayUnion(cmd);
         patch.combatLog = firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: 'Мастер', text: '⚰️ ' + (p.name || '?') + ': ' + label + '.' });
@@ -1506,8 +1511,20 @@
     window.gmEnemyHands = gmEnemyHands;
     window.gmSetEnemyHands = function (id, v) {
         const en = (lastData.enemies || []).find(x => x.id === id);
-        window.setEnemyField(id, 'hands', v);
-        if (en) gmPostLogEntryText(`✋ ${en.name}: в руках — ${(GM_HANDS_LABEL[v] || v).replace(/^\S+\s/, '')} (смена оружия — действие хода).`);
+        if (!en || !GM_HANDS_LABEL[v] || gmEnemyHands(en) === v) return;
+        const code = currentCode;
+        const ids = (en.statusEffects || []).filter(x => x?.id && (Number.isFinite(x.nextOwnActionPenalty)||Number(x.ownTurnsRemaining)>0)).map(x => x.id);
+        const enemies = (lastData.enemies || []).map(x => x.id === id ? { ...x, hands: v } : x);
+        gmUpdateEnemies(enemies, { absolute: true }).then(() => gmConsumeOwnActionPenalty(id, ids, false, code)).then(() => {
+            if (currentCode === code) gmPostLogEntryText(`✋ ${en.name}: в руках — ${GM_HANDS_LABEL[v].replace(/^\S+\s/, '')} (смена оружия — действие хода).`);
+        }).catch(e => console.error(e));
+    };
+    // Для пропущенного/неавтоматизированного собственного хода. Не
+    // расходует штрафы, которые должны сняться лишь реальным действием.
+    window.gmFinishEnemyTurn = function(id){
+        const enemy=(lastData.enemies||[]).find(e=>e.id===id);if(!enemy)return;
+        const ids=(enemy.statusEffects||[]).filter(s=>s.id&&s.ownTurnsRemaining>0).map(s=>s.id);
+        return gmConsumeOwnActionPenalty(id,ids,false,currentCode).catch(e=>alert(e.message));
     };
     // Экипировка врага на карточке: что в руках, что надето, колчан на поясе со стрелами (число правится — подобрал/потратил).
     function gmEnemyEquipHtml(e) {
@@ -1542,8 +1559,9 @@
             // чистым текстом, теперь реально накладываются сюда. Тикаются вручную (кнопка "Снять") —
             // не завязано на автоматический счётчик ходов, чтобы не требовать точной синхронизации
             // между листом игрока и сессией.
+            const statusOwnTurns = (e.statusEffects||[]).some(s=>s.ownTurnsRemaining>0);
             const statusLine = (e.statusEffects && e.statusEffects.length)
-                ? e.statusEffects.map((s, si) => `<div style="font-size:12px; color:#c9986c; margin-top:2px; display:flex; align-items:center; gap:4px;">🌀 <strong>${escapeHtml(s.name)}</strong>${s.turns ? ` (${s.turns} х.)` : ''} — ${escapeHtml(s.desc || '')} <button class="btn-danger" style="width:auto; padding:1px 6px; font-size:11px;" onclick="removeEnemyStatus('${e.id}','${s.id}')">Снять</button></div>`).join('')
+                ? e.statusEffects.map((s, si) => `<div style="font-size:12px; color:#c9986c; margin-top:2px; display:flex; align-items:center; gap:4px;">🌀 <strong>${escapeHtml(s.name)}</strong>${s.ownTurnsRemaining ? ` (${s.ownTurnsRemaining} собств. х.)` : s.turns ? ` (${s.turns} х.)` : ''} — ${escapeHtml(s.desc || '')} <button class="btn-danger" style="width:auto; padding:1px 6px; font-size:11px;" onclick="removeEnemyStatus('${e.id}','${s.id}')">Снять</button></div>`).join('') + (statusOwnTurns ? `<button style="width:auto;padding:2px 6px;font-size:11px" onclick="gmFinishEnemyTurn('${e.id}')">Завершить ход врага</button>` : '')
                 : '';
             // Урон оружием — теперь редактируемое поле, не просто текст. Раньше поправить урон
             // можно было только удалив и заново добавив противника с нуля.
@@ -2041,7 +2059,7 @@
             const sHp = parseInt(s.curHp) || 0, cHp = parseInt(c.curHp) || 0;
             if (cHp < sHp) {
                 if (Array.isArray(c.statusEffects)) c.statusEffects = c.statusEffects.filter(st => !(st && (st.breakOnDamage || (window.StCombat && window.StCombat.statusRule && window.StCombat.statusRule(st.name).breakOnDamage))));
-                if (sHp > 0 && cHp <= 0 && (c.diedAtTurn === undefined || c.diedAtTurn === s.diedAtTurn)) c.diedAtTurn = turnNow || 0;
+                if (sHp > 0 && cHp <= 0) { if (c.diedAtTurn === undefined || c.diedAtTurn === s.diedAtTurn) c.diedAtTurn = turnNow || 0; c.deathSeq = (Number(s.deathSeq) || 0) + 1; }
             }
             out.push(c);
         });
@@ -2073,7 +2091,19 @@
     window.gmUndoLast = function () {
         if (!gmUndoAvailable()) { gmUndoRefresh(); return; }
         const u = window._gmUndo;
-        db.collection('sessions').doc(currentCode).update({ enemies: stripUndefinedDeep(u.enemies) }).then(() => {
+        const ref = db.collection('sessions').doc(currentCode);
+        db.runTransaction(async tx => {
+            const doc = await tx.get(ref);
+            if (!doc.exists) throw Error('Сессия не найдена.');
+            const now = doc.data().enemies || [];
+            const restored = u.enemies.map(e => {
+                const before = now.find(x => x.id === e.id);
+                if (!before) return e;
+                const deathSeq = Math.max(Number(e.deathSeq) || 0, Number(before.deathSeq) || 0) + ((before.curHp || 0) > 0 && (e.curHp || 0) <= 0 ? 1 : 0);
+                return deathSeq ? Object.assign({}, e, { deathSeq }) : e;
+            });
+            tx.update(ref, { enemies: stripUndefinedDeep(restored) });
+        }).then(() => {
             window._gmUndo = null; gmUndoRefresh();
             gmPostLogEntryText('↶ Мастер отменил последнее действие.');
         }).catch(e => alert('Ошибка отката: ' + e.message));
@@ -2189,7 +2219,8 @@
     // и «Защита от стихий» (+50% к огню/холоду/электричеству). Без щита или перков галочка ничего не даёт.
     const GM_ELEM_TYPES = ['fire', 'frost', 'shock'];
     function gmPlayerIncomingResist(data, dmgType, opts) {
-        const res = (data && data.resistances) || {};
+        const res = Object.assign({}, (data && data.resistances) || {});
+        if (dmgType === 'physical') res.physical = window.StCombat.wardPhysicalResist(data, currentCode, lastData?.sessionTickCounter);
         const notes = [];
         let r = res[dmgType] || 0;
         if (r) notes.push('резист ' + r + '%');
@@ -2437,7 +2468,7 @@
                     const oldHp = copy.curHp || 0, oldMp = copy.curMp || 0;
                     copy.curHp = Math.max(0, Math.min(copy.maxHp || oldHp, oldHp + dHp));
                     copy.curMp = Math.max(0, Math.min(copy.maxMp || oldMp, oldMp + dMp));
-                    if (oldHp > 0 && copy.curHp <= 0) copy.diedAtTurn = turnNow || 0;
+                    if (oldHp > 0 && copy.curHp <= 0) { copy.diedAtTurn = turnNow || 0; copy.deathSeq = (Number(copy.deathSeq) || 0) + 1; }
                     if (copy.curHp < oldHp) copy.statusEffects = copy.statusEffects.filter(st => !(st && (st.breakOnDamage || (window.StCombat && window.StCombat.statusRule(st.name).breakOnDamage)))); // урон по ходу тоже снимает «спадающие от урона»
                     const parts = [];
                     if (copy.curHp !== oldHp) parts.push(`${copy.curHp - oldHp > 0 ? '+' : ''}${copy.curHp - oldHp} хп`);
@@ -2447,7 +2478,7 @@
             }
             if (Array.isArray(copy.statusEffects) && copy.statusEffects.length) {
                 copy.statusEffects = copy.statusEffects
-                    .map(s => ({ ...s, turns: s.turns != null ? s.turns - 1 : s.turns }))
+                    .map(s => ({ ...s, turns: s.name === 'Шатается' ? null : s.turns != null ? s.turns - 1 : s.turns }))
                     .filter(s => s.turns == null || s.turns > 0);
             }
             Object.keys(copy).forEach(k => {
@@ -4467,7 +4498,7 @@
             if (i < 0) throw new Error('Заявка уже обработана.');
             const c = claims[i]; claims.splice(i, 1);
             const decisions = Array.isArray(d.questDecisions) ? d.questDecisions.slice() : [];
-            decisions.push({ uid: c.uid, questId: c.questId, ok: !!ok, ts: Date.now() });
+            decisions.push({ id:c.id, uid: c.uid, questId: c.questId, ok: !!ok, ts: Date.now() });
             tx.update(ref, { questClaims: claims, questDecisions: decisions });
         })).catch(e => alert('Ошибка: ' + e.message));
     };
@@ -5852,7 +5883,36 @@
     }
     window.gmWithQuiverLoot = gmWithQuiverLoot;
 
+    // Снимаем только те одноразовые статусы, которые были на враге
+    // при его собственном действии. Новый статус от другого игрока не теряется.
+    function gmConsumeOwnActionPenalty(enemyId, ids, clearInvisibility, code = currentCode) {
+        if ((!ids?.length && !clearInvisibility) || !code) return Promise.resolve();
+        const ref = db.collection('sessions').doc(code);
+        return db.runTransaction(async tx => {
+            const data = (await tx.get(ref)).data();
+            const enemies = (data?.enemies || []).slice();
+            const i = enemies.findIndex(e => e.id === enemyId);
+            if (i < 0) return;
+            const prev = enemies[i].statusEffects || [], tick = Number(data.sessionTickCounter) || 0;
+            let changed=false;
+            const next=prev.flatMap(x=>{
+                if(clearInvisibility&&x.name==='Невидимость'){changed=true;return [];}
+                if(!ids?.includes(x.id))return [x];
+                if(Number.isFinite(x.nextOwnActionPenalty)){changed=true;return [];}
+                if(Number(x.ownTurnsRemaining)>0&&x.lastOwnTick!==tick){
+                    changed=true;
+                    return x.ownTurnsRemaining>1?[{...x,ownTurnsRemaining:x.ownTurnsRemaining-1,lastOwnTick:tick}]:[];
+                }
+                return [x];
+            });
+            if (changed) {
+                enemies[i] = Object.assign({}, enemies[i], {statusEffects: next});
+                tx.update(ref, {enemies});
+            }
+        });
+    }
     window.rollGmAttack = function () {
+        if (pendingGmAttack?.wardApplying) return;
         const attackerId = el('gm-attack-attacker-select').value;
         const tgt = gmResolveAttackTarget(el('gm-attack-target-select').value);
         const targetUid = tgt.uid;
@@ -5869,6 +5929,10 @@
         }
         if (actionVal === 'weapon' && gmEnemyHands(enemy) === 'free' && enemy.weaponDmg && !confirm(`У «${enemy.name}» руки свободны (оружие убрано). Всё равно атаковать оружием?`)) return;
         const enemyFlags = window.StCombat.statusFlags(enemy);
+        const actionPenalties = (enemy.statusEffects || []).filter(x => x?.id && Number.isFinite(x.nextOwnActionPenalty));
+        const actionPenaltyIds = actionPenalties.map(x => x.id).concat((enemy.statusEffects || []).filter(x=>x?.id&&Number(x.ownTurnsRemaining)>0).map(x=>x.id));
+        const actionSessionCode = currentCode;
+        const ownPenalty = actionPenalties.reduce((sum, st) => sum + st.nextOwnActionPenalty, 0);
         // Колчан: стрелок с пустым колчаном бьёт луком/арбалетом вблизи (половина урона оружия + СИЛ).
         const noAmmo = actionVal === 'weapon' && !!enemy.isRanged && !!enemy.ammo && (enemy.ammo.qty || 0) <= 0;
         const shooter = noAmmo ? Object.assign({}, enemy, { isRanged: false, weaponDmg: Math.round((enemy.weaponDmg || 0) / 2) }) : enemy;
@@ -5925,13 +5989,13 @@
                     const healAmt = parseInt(s.dmg) || ENEMY_HEAL_DEFAULT[s.name] || 0;
                     const healed = Math.max(0, Math.min((enemy.maxHp || 0) - (enemy.curHp || 0), healAmt));
                     const after = (lastData.enemies || []).map(e => e.id === enemy.id ? Object.assign({}, e, { curHp: (e.curHp || 0) + healed, curMp: pay.tracked ? pay.left : e.curMp }) : e);
-                    gmUpdateEnemies(after).catch(e => console.error(e));
+                    gmUpdateEnemies(after).then(() => gmConsumeOwnActionPenalty(enemy.id, actionPenaltyIds, false, actionSessionCode)).catch(e => console.error(e));
                     parts.push(`восстанавливает ${healed} ХП`);
                 } else if (sup === 'invis') {
                     const after = (lastData.enemies || []).map(e => e.id === enemy.id ? Object.assign({}, e, { curMp: pay.tracked ? pay.left : e.curMp, statusEffects: (e.statusEffects || []).filter(x => x.name !== 'Невидимость').concat([{ id: 'st' + Date.now(), name: 'Невидимость', desc: 'не виден, пока не атакует', turns: 3 }]) }) : e);
-                    gmUpdateEnemies(after).catch(e => console.error(e));
+                    gmUpdateEnemies(after).then(() => gmConsumeOwnActionPenalty(enemy.id, actionPenaltyIds, false, actionSessionCode)).catch(e => console.error(e));
                     parts.push('становится невидимым');
-                } else parts.push('колдует на себя');
+                } else { parts.push('колдует на себя'); gmConsumeOwnActionPenalty(enemy.id, actionPenaltyIds, false, actionSessionCode).catch(e => console.error(e)); }
                 gmPostLogEntryText(`✨ ${enemy.name}: «${s.name}» — ${parts.join(', ')}${pay.tracked ? ` (−${costS} МП, осталось ${pay.left})` : ''}.`);
                 return;
             }
@@ -5958,6 +6022,7 @@
         if (gridChk && gridChk.onGrid && gridChk.penalty) { atkMod += gridChk.penalty; actionLabel += ` (дальность ${gridChk.feet} фт: ${gridChk.penalty})`; }
         else if (gridChk && gridChk.onGrid) actionLabel += ` (${gridChk.feet} фт)`;
         if (enemyFlags.rollPenalty) { atkMod += enemyFlags.rollPenalty; actionLabel += ` (статусы на враге: ${enemyFlags.rollPenalty} к кубам)`; }
+        if (ownPenalty) { atkMod += ownPenalty; actionLabel += ` (Телекинетическая нова: ${ownPenalty} к кубам собственного действия)`; }
         if (enemyFlags.frenzy) actionLabel += ` (🌀 «${enemyFlags.frenzy.name}»: бьёт любую цель, включая своих)`;
         let enemyRoll, enemyTotal, playerRoll, rerolls = 0;
         do {
@@ -5974,7 +6039,7 @@
         if (!statusKey && actionVal.indexOf('spell:') === 0) statusKey = gmEnemyControlStatus(enemy.spells[parseInt(actionVal.slice(6))]);
 
         pendingGmAttack = {
-            targetUid, enemyId: enemy.id, dmg: hit ? dmg : 0, dmgType, statusKey: hit ? statusKey : '', enemyName: enemy.name, targetName, hit,
+            targetUid, enemyId: enemy.id, enemyLife: Number(enemy.deathSeq) || 0, actionPenaltyIds, dmg: hit ? dmg : 0, dmgType, statusKey: hit ? statusKey : '', enemyName: enemy.name, targetName, hit,
             targetKind: tgt.kind, compId: tgt.id || null, // существо игрока: урон идёт ему, а не хозяину
             isRangedAtk: (actionVal === 'weapon' && !!shooter.isRanged) || physShot,
             enemyUndeadDaedra: (enemy.kind === 'undead' || enemy.kind === 'daedra' || /скелет|драугр|нежить|привед|зомби|вампир|гончая смерти|жрец-дракон|дремора|атронах|даэдр/i.test(enemy.name || '')),
@@ -6110,13 +6175,49 @@
         Promise.all(chores).then(() => done(logExtra)).catch(e => alert('Ошибка: ' + e.message));
     }
 
+    // Запас оберега и возврат маны фиксируются в одном документе одной
+    // транзакцией. Отдельная команда wardHit раньше провоцировала автосохранение
+    // игрока со старой маной, затирая уже начисленный возврат.
+    async function gmAbsorbWard(uid, incoming) {
+        const ref = db.collection('characters').doc(uid);
+        const stamp = 'ward:' + genId('gm-');
+        const code = currentCode, sessionRef = db.collection('sessions').doc(code);
+        return db.runTransaction(async tx => {
+            const sheet = (await tx.get(ref)).data(), party = (await tx.get(sessionRef)).data();
+            if (!sheet || !party) return null;
+            const effects = (sheet.activeTimedEffects || []).slice();
+            const idx = effects.findIndex(x => x && x.ward && (x.ward.left || 0) > 0 && x.turnsRemaining !== 0 && !window.StCombat.wardExpired(x.ward, code, party.sessionTickCounter));
+            if (idx < 0) return null;
+            const effect = effects[idx], w = effect.ward;
+            const absorbed = Math.min(incoming, Number(w.left) || 0);
+            const left = Math.max(0, w.left - absorbed);
+            const vitals = (sheet.vitals || [0,0,0,0]).slice();
+            const before = parseInt(vitals[1]) || 0, max = parseInt(vitals[3]) || 0;
+            const perk = !!sheet.perkStates?.['skill11-perk7-step1'];
+            const gain = Math.max(0, Math.min(max - before, window.StCombat.wardManaGain(effect, absorbed, perk)));
+            vitals[1] = before + gain;
+            if (left > 0) effects[idx] = Object.assign({}, effect, {ward: Object.assign({}, w, {left})});
+            else effects.splice(idx, 1);
+            // Новая метка заставляет уже открытые листы принять обновлённый
+            // запас и ману вместе, не перезаписывая их старой вкладкой.
+            const seq = (parseInt(sheet.saveSeq) || 0) + 1;
+            const base = sheet.saveBy ? (parseInt(sheet.saveSeq) || 0) + ':' + sheet.saveBy : null;
+            tx.update(ref, { vitals, activeTimedEffects: effects, saveBy: stamp, saveSeq: seq, saveBase: base, saveHash: null });
+            return { absorbed, left, gain, name: effect.effectName || effect.name, vitals, effects };
+        });
+    }
     window.applyGmAttackDamage = function () {
-        if (!pendingGmAttack) return;
+        if (!pendingGmAttack || pendingGmAttack.wardApplying) return;
+        // Пока магический удар по игроку подтверждается, повторная кнопка
+        // не должна расходовать оберег или начислять ману второй раз.
+        const applyingWardAttack = !!pendingGmAttack.isSpell && (!pendingGmAttack.targetKind || pendingGmAttack.targetKind === 'player');
+        if (applyingWardAttack) pendingGmAttack.wardApplying = true;
+        const attackCode = currentCode;
         gmChargePendingMana(pendingGmAttack);
-        // «Невидимость» врага: «не виден, пока не атакует» — атака её снимает
+        // Атака (даже промах) расходует штраф собственного действия и снимает невидимость.
         { const atk = (lastData.enemies || []).find(e => e.id === pendingGmAttack.enemyId);
-          if (atk && (atk.statusEffects || []).some(x => x && x.name === 'Невидимость'))
-              gmUpdateEnemies((lastData.enemies || []).map(e => e.id === atk.id ? Object.assign({}, e, { statusEffects: (e.statusEffects || []).filter(x => !(x && x.name === 'Невидимость')) }) : e)).catch(e => console.error(e)); }
+          if (atk) gmConsumeOwnActionPenalty(atk.id, pendingGmAttack.actionPenaltyIds,
+              (atk.statusEffects || []).some(x => x && x.name === 'Невидимость')).catch(e => console.error(e)); }
         if (pendingGmAttack.targetKind && pendingGmAttack.targetKind !== 'player') { gmApplyAttackToCompanion(); return; }
         const { targetUid, dmg, dmgType, statusKey, logTextBase, targetName } = pendingGmAttack; // раньше targetName здесь не доставался — ниже, в ветке заражения болезнью, был ReferenceError
         gmVerminaFearCheck(targetUid, pendingGmAttack.enemyId, pendingGmAttack.enemyName);
@@ -6127,7 +6228,7 @@
             el('gm-attack-roll-result').style.display = 'none';
             return;
         }
-        db.collection('characters').doc(targetUid).get().then(doc => {
+        db.collection('characters').doc(targetUid).get().then(async doc => {
             const data = doc.exists ? doc.data() : {};
             const ir = gmPlayerIncomingResist(data, dmgType, { shieldBlock: gmShieldBlockChecked() && !pendingGmAttack.blockRolled, isRangedAtk: pendingGmAttack.isRangedAtk });
             const resist = ir.resist;
@@ -6210,18 +6311,17 @@
                 sunNote = ' (☀️ уязвимость вампира к солнцу — урон ×2)';
             }
             const chores = [];
-            // Оберег (Восстановление): поглощает урон ЗАКЛИНАНИЙ из своего запаса. С перком «Оберег-поглотитель»
-            // половина поглощённого уходит игроку в ману. Запас уменьшается командой в лист игрока (gmCmds 'wardHit').
-            let wardGainMp = 0;
+            // Оберег поглощает заклинания. Сначала фиксируем расход запаса
+            // и возврат маны по актуальному листу, затем считаем остаток удара.
+            let wardMpAfter;
             if (finalDmg > 0 && pendingGmAttack.isSpell) {
-                const wEff = (Array.isArray(data.activeTimedEffects) ? data.activeTimedEffects : []).find(x => x && x.ward && (x.ward.left || 0) > 0 && x.turnsRemaining !== 0);
-                if (wEff) {
-                    const absorbed = Math.min(finalDmg, parseInt(wEff.ward.left) || 0);
-                    finalDmg -= absorbed;
-                    const absorbPerk = !!((data.perkStates || {})['skill11-perk7-step1']);
-                    if (absorbPerk) { wardGainMp = Math.floor(absorbed / 2); absorbedMp = (absorbedMp || 0) + wardGainMp; } // мана — тем же путём, что «Атронах»
-                    defNotes.push(`🔰 Оберег «${wEff.name}»: поглощено ${absorbed}${absorbPerk ? `, +${wardGainMp} маны («Оберег-поглотитель»)` : ''}`);
-                    chores.push(db.collection('characters').doc(targetUid).update({ gmCmds: firebase.firestore.FieldValue.arrayUnion({ id: 'gmc-w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(), type: 'wardHit', effId: wEff.id || null, name: wEff.name, absorbed }) }).catch(() => { }));
+                const wardResult = await gmAbsorbWard(targetUid, finalDmg);
+                if (wardResult) {
+                    finalDmg -= wardResult.absorbed;
+                    data.vitals = wardResult.vitals;
+                    data.activeTimedEffects = wardResult.effects;
+                    wardMpAfter = Number(wardResult.vitals[1]) || 0;
+                    defNotes.push(`🔰 Оберег «${wardResult.name}»: поглощено ${wardResult.absorbed}${wardResult.gain ? `, +${wardResult.gain} маны` : ''}${wardResult.left ? '' : ', рассеялся'}`);
                 }
             }
             // «Перчатки Хранителя»: в защитной стойке барьер поглощает урон из запаса (350 в день). Запас уменьшается командой в лист игрока.
@@ -6233,7 +6333,7 @@
             }
             // «Контрудар» (Одноручное): попадания по игроку считаются по врагу — +1 к кубам за каждые 2 до его смерти (счёт в листе игрока).
             if ((data.perkStates || {})['skill0-perk5-step1'] && pendingGmAttack.enemyId) {
-                chores.push(db.collection('characters').doc(targetUid).update({ gmCmds: firebase.firestore.FieldValue.arrayUnion({ id: 'gmc-c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(), type: 'hitTaken', enemyId: pendingGmAttack.enemyId }) }).catch(() => { }));
+                chores.push(db.collection('characters').doc(targetUid).update({ gmCmds: firebase.firestore.FieldValue.arrayUnion({ id: 'gmc-c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(), type: 'hitTaken', enemyId: pendingGmAttack.enemyId, enemyLife: pendingGmAttack.enemyLife || 0 }) }).catch(() => { }));
             }
             // Верхом (лист игрока: riding + живая лошадь): 70% урона принимает лошадь, 30% — всадник.
             // ХП лошади меняется командой в лист игрока (gmCmds), как и другие правки мастера.
@@ -6248,7 +6348,7 @@
                     chores.push(db.collection('characters').doc(targetUid).update({ gmCmds: firebase.firestore.FieldValue.arrayUnion({ id: 'gmc-h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(), type: 'petHp', petId: horse.id, delta: -toHorse }) }).catch(() => { }));
                 }
             }
-            let logExtra = '', newHp, newMp;
+            let logExtra = '', newHp, newMp = wardMpAfter;
             // Заклинание «Барьер» (Изменение): pct% ФИЗИЧЕСКОГО входящего урона уходит в ману (rate маны за 1 урона) — по таблице магии.
             // Мана кончилась — барьер падает: ошеломление (−2 к кубам на 2 хода) и снятие всех положительных эффектов.
             let barrierBroke = false;
@@ -6401,16 +6501,31 @@
             const mirror = {};
             if (newHp !== undefined) mirror['participants.' + targetUid + '.curHp'] = newHp;
             if (newMp !== undefined) mirror['participants.' + targetUid + '.curMp'] = newMp;
-            const chain = Object.keys(mirror).length
-                ? db.collection('sessions').doc(currentCode).update(mirror)
-                : Promise.resolve();
+            const session = db.collection('sessions').doc(attackCode);
+            // Два удара могут завершиться не по порядку. После атомарного
+            // расхода оберега отражаем подтверждённые виталы, а не старый снимок.
+            const chain = !Object.keys(mirror).length ? Promise.resolve() :
+                applyingWardAttack ? db.runTransaction(async tx => {
+                    const sheet = (await tx.get(db.collection('characters').doc(targetUid))).data();
+                    const party = (await tx.get(session)).data();
+                    if (!sheet?.vitals || !party?.participants?.[targetUid]) return;
+                    if (newHp !== undefined) mirror['participants.' + targetUid + '.curHp'] = Number(sheet.vitals[0]) || 0;
+                    if (newMp !== undefined) mirror['participants.' + targetUid + '.curMp'] = Number(sheet.vitals[1]) || 0;
+                    tx.update(session, mirror);
+                }) : session.update(mirror);
             return chain.then(() => logExtra);
         }).then(logExtra => {
             gmPostLogEntryText(logTextBase + logExtra + '.');
             alert('Применено.');
             pendingGmAttack = null;
             el('gm-attack-roll-result').style.display = 'none';
-        }).catch(e => alert('Ошибка: ' + e.message));
+        }).catch(e => {
+            if (applyingWardAttack) {
+                pendingGmAttack = null;
+                el('gm-attack-roll-result').style.display = 'none';
+                alert('Ошибка применения заклинания: ' + e.message + '. Проверь ХП, ману и оберег цели перед новой атакой.');
+            } else alert('Ошибка: ' + e.message);
+        });
     };
 
     // ---------- Тематические сундуки — теперь тип сундука в ОДНОМ блоке с обычным генератором лута ----------
@@ -6942,18 +7057,19 @@
         let loot = null, items = [], gold = 0;
         const charRefL = db.collection('characters').doc(targetUid);
         const sessRefL = db.collection('sessions').doc(currentCode);
-        // Сначала «занимаем» труп транзакцией по свежим данным сессии: отметка «обыскан» ставится ДО выдачи.
-        // Раньше она ставилась после выдачи по снимку мастера — двойной клик или обыск игроком в ту же секунду давали добычу дважды.
+        // Читаем сессию и лист до записи: либо обе записи фиксируются, либо ни одна.
         const setEnemy = (en, id, patch) => (en || []).map(e => e && e.id === id ? Object.assign({}, e, patch) : e);
-        db.runTransaction(tx => tx.get(sessRefL).then(sd => {
-            const en = ((sd.exists && sd.data()) || {}).enemies || [];
-            const cur = en.find(e => e && e.id === enemyId);
-            if (!cur) throw new Error('Противник уже убран из боя.');
-            if (cur.looted) throw new Error('Этот труп уже обыскан.');
-            loot = gmWithQuiverLoot(cur.corpseLoot || rollEnemyCorpseLoot(cur), cur);
-            items = loot.items || []; gold = loot.gold || 0;
-            tx.update(sessRefL, { enemies: stripUndefinedDeep(setEnemy(en, enemyId, { corpseLoot: null, looted: true })) });
-        })).then(() => db.runTransaction(tx => tx.get(charRefL).then(doc => { // инвентарь и золото — одной транзакцией (гонка с автосохранением игрока)
+        db.runTransaction(async tx => {
+            const sd=await tx.get(sessRefL),doc=await tx.get(charRefL);
+            const party=sd.data()||{},en=party.enemies||[];
+            const cur=en.find(e=>e&&e.id===enemyId);
+            if(!cur)throw new Error('Противник уже убран из боя.');
+            if(Number(cur.curHp)>0)throw new Error('Противник ещё жив.');
+            if(cur.looted)throw new Error('Этот труп уже обыскан.');
+            const target=party.participants?.[targetUid];
+            if(!target||target.fallen||(target.curHp!==undefined&&(Number(target.curHp)||0)<=0))throw new Error('Выбранный игрок пал или вышел.');
+            loot=gmWithQuiverLoot(cur.corpseLoot||rollEnemyCorpseLoot(cur),cur);
+            items=loot.items||[];gold=loot.gold||0;
             const data = doc.exists ? doc.data() : {};
             const inv = Array.isArray(data.inventory) ? data.inventory.slice() : [];
             items.forEach((it, idx) => {
@@ -6974,12 +7090,8 @@
             const newGold = (parseInt(data.gold) || 0) + gold;
             const patchL = { inventory: stripUndefinedDeep(inv), gold: newGold };
             if (doc.exists) tx.update(charRefL, patchL); else tx.set(charRefL, patchL, { merge: true });
-        })).catch(err => { // выдать не вышло — возвращаем труп необысканным с той же добычей
-            return db.runTransaction(tx => tx.get(sessRefL).then(sd => {
-                const en = ((sd.exists && sd.data()) || {}).enemies || [];
-                tx.update(sessRefL, { enemies: stripUndefinedDeep(setEnemy(en, enemyId, { corpseLoot: loot, looted: false })) });
-            })).catch(() => { }).then(() => { throw err; });
-        })).then(() => {
+            tx.update(sessRefL,{enemies:stripUndefinedDeep(setEnemy(en,enemyId,{corpseLoot:null,looted:true}))});
+        }).then(() => {
             const pname = (lastData.participants[targetUid] || {}).name || targetUid;
             const summary = [gold ? gold + ' септ.' : '', describeLootItems(items)].filter(Boolean).join(', ') || 'ничего ценного';
             alert(`Добыча с трупа «${enemy.name}» выдана игроку ${pname}: ${summary}.`);
@@ -8204,7 +8316,7 @@
         if (!enemies.length) { alert('Врагов нет — нечего сохранять.'); return; }
         const name = (prompt('Название заготовки:', enemies.length + ' врагов') || '').trim(); if (!name) return;
         // Сохраняем «свежими»: полное здоровье, без статусов/меток трупа — заготовка описывает встречу, а не её ход.
-        const copy = JSON.parse(JSON.stringify(enemies)).map(e => { e.curHp = e.maxHp; e.curMp = e.maxMp; delete e.statusEffects; delete e.looted; delete e.ashes; delete e.diedAtTurn; delete e.soulTaken; delete e.soulTrap; delete e.killedBy; delete e.lastHitBy; return gmTemplateClean(e); });
+        const copy = JSON.parse(JSON.stringify(enemies)).map(e => { e.curHp = e.maxHp; e.curMp = e.maxMp; delete e.statusEffects; delete e.looted; delete e.ashes; delete e.diedAtTurn; delete e.deathSeq; delete e.soulTaken; delete e.soulTrap; delete e.killedBy; delete e.lastHitBy; return gmTemplateClean(e); });
         const encs = lsGet(ENC_KEY, {}); encs['enc_' + Date.now()] = { name, enemies: copy };
         lsSet(ENC_KEY, encs); renderEncounterSelect();
     };

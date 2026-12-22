@@ -708,10 +708,10 @@
         return before - activeTimedEffects.length;
     }
     // Ауры призыва («Некроаура урона/защиты», «Аура защиты призыва») — сумма по активным эффектам.
-    function getSummonAuras() {
+    function getSummonAuras(effects = activeTimedEffects) {
         const t = { dmg: 0, armor: 0, resMagic: 0, resElem: 0, dmgPct: 0, resPct: 0 };
-        (activeTimedEffects || []).forEach(e => {
-            if (!e.summonAura || !(e.turnsRemaining > 0 || e.turnsRemaining === Infinity)) return;
+        (effects || []).forEach(e => {
+            if (!e?.summonAura || !(e.turnsRemaining > 0 || e.turnsRemaining === Infinity || e.turnsRemaining == null)) return;
             t.dmgPct += e.summonAura.dmgPct || 0; t.resPct += e.summonAura.resPct || 0;
             t.dmg += e.summonAura.dmg || 0; t.armor += e.summonAura.armor || 0;
             t.resMagic += e.summonAura.resMagic || 0; t.resElem += e.summonAura.resElem || 0;
@@ -720,8 +720,9 @@
     }
     // Защита призванного существа от вражеских атак: своей брони у призывов нет, только ауры призыва
     // (броня: 10 ед. = 1% физ. резиста, как у игрока). Синхронизируется в сессию — мастер считает урон по существу.
-    function summonDefense() {
-        const au = getSummonAuras();
+    function summonDefense(summon, effects = activeTimedEffects) {
+        const au = getSummonAuras(effects);
+        if (summon?.curseArmor?.ownTurnsRemaining > 0) au.armor += Number(summon.curseArmor.bonus)||0;
         const cap = v => Math.max(0, Math.min(85, Math.round(v || 0)));
         const elem = au.resElem + au.resPct + au.resMagic;
         return { armor: au.armor, res: { physical: cap(au.armor / 10 + au.resPct), fire: cap(elem), frost: cap(elem), shock: cap(elem), magic: cap(au.resMagic), poison: 0 } };

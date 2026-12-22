@@ -322,6 +322,7 @@
             document.getElementById('chk-sneak-attack').checked = !!data.chkSneakAttack;
             document.getElementById('chk-bow-drawn').checked = !!data.chkBowDrawn;
             counterHits = (data.counterHits && typeof data.counterHits === 'object') ? data.counterHits : {};
+            counterLives = (data.counterLives && typeof data.counterLives === 'object') ? data.counterLives : {};
             document.getElementById('chk-defensive-stance').checked = !!data.chkDefensiveStance;
             keeperBarrierLeft = typeof data.keeperBarrierLeft === 'number' ? data.keeperBarrierLeft : KEEPER_BARRIER_MAX;
             document.getElementById('wep-ranged-name').value = data.wepRName || '';

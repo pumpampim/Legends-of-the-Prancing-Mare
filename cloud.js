@@ -93,12 +93,13 @@
         }
     }
 
-    // Только подтверждённые удары мастера по версии этой вкладки. Обычная установка
-    // ХП, лечение и чужой лист не являются уроном. Счётчик привязан к saveSeq/saveBy.
-    let seenDamage = null;
-    function damageFor(sheet) {
+    // Только подтверждённые удары мастера по версии листа. Для локальной
+    // корректировки берём собственную метку, для транзакции — любую совпавшую
+    // базу (в том числе оберег). Обычная установка ХП и лечение не являются уроном.
+    let seenDamage = null,seenDamageAnyStamp=null;
+    function damageFor(sheet,ownTabOnly=true) {
         const d = sheet && sheet.gmHpDamage;
-        return d && sheet.saveBy === TAB_ID && d.stamp === saveStampOf(sheet) &&
+        return d && (!ownTabOnly||sheet.saveBy === TAB_ID) && d.stamp === saveStampOf(sheet) &&
             Array.isArray(sheet.vitals) && Number(sheet.vitals[0]) === d.hp &&
             Number.isFinite(d.total) && d.total > 0 ? d : null;
     }
@@ -308,6 +309,10 @@
             window.setTaughtCookRecipes?.(doc.data()?.taughtCookRecipes);
             if (!doc.exists) { awaitingOwnDoc = false; return; }
             const data = doc.data();
+            const priorSynced=syncedData,localPendingBefore=!!(saveInFlight||saveQueued||pendingSave||window._dirty);
+            // Снимок уже содержит этот урон; новый save на его основе не должен
+            // списать его ещё раз. Метка может принадлежать оберегу/эффекту.
+            seenDamageAnyStamp=damageFor(data,false);
             inventoryBase = inventoryOf(data);
             const resumed = awaitingOwnDoc;
             awaitingOwnDoc = false;
@@ -326,6 +331,18 @@
                 fields = Object.assign({}, data, { vitals });
             }
             const adjustedHp = fields !== data;
+            // Пока правка листа в пути, внешний снимок мог изменить только
+            // соседнюю величину (например, ХП). Не перезаписываем несохранённую
+            // МП старым облачным значением, иначе ответ транзакции примет этот
+            // откат за новое локальное редактирование.
+            if(localPendingBefore&&Array.isArray(fields.vitals)&&Array.isArray(priorSynced?.vitals)){
+                const v=fields.vitals.slice(),base=priorSynced.vitals;
+                for(const [i,id] of [[0,'cur-hp'],[1,'cur-mp']]){
+                    const local=el(id)?.value;
+                    if(local!=null&&Number.isFinite(Number(local))&&Number(local)!==Number(base[i])&&Number(v[i])===Number(base[i]))v[i]=local;
+                }
+                if(stableJson(v)!==stableJson(fields.vitals))fields={...fields,vitals:v};
+            }
             const gold = receiveGold(data);
             if (gold !== undefined) fields = Object.assign({}, fields, { gold });
             if (window.applyGmControlledFields) window.applyGmControlledFields(fields);
@@ -358,7 +375,9 @@
         if (data.saveHash && data.saveHash === lastSaveHash && !(!resumed && (pendingSave || window._dirty))) { lastSaveStamp = syncedStamp = st; syncedData = data; lastSaveSeq = Math.max(lastSaveSeq, parseInt(data.saveSeq) || 0); return; }
         // Предохранитель: если вкладки почему-то перекидываются листом без конца — останавливаемся и просим закрыть лишние.
         const now = Date.now();
-        staleActs = staleActs.filter(t => now - t < 60000); staleActs.push(now);
+        staleActs = staleActs.filter(t => now - t < 60000);
+        // Входящие транзакции лечения и оберега не являются конфликтом вкладок.
+        if (!/^(heal|ward|effect|death):/.test(String(data.saveBy))) staleActs.push(now);
         if (staleActs.length > 8) {
             sheetIsStale = true; clearTimeout(saveTimer); pendingSave = null;
             showStaleSheetBanner();
@@ -381,6 +400,7 @@
     }
     // Взять лист из облака вместо своего (его изменили на другом устройстве) — без записи обратно в облако.
     function takeCloudSheet(data, lostEdits, merged, submitted) {
+        seenDamageAnyStamp=damageFor(data,false);
         inventoryBase = inventoryOf(data);
         goldBase = goldOf(data);
         lastSaveHash = data.saveHash || null;
@@ -393,11 +413,26 @@
         if (submitted && typeof window.stBuildSheet === 'function') {
             const local = window.stBuildSheet();
             apply = Object.assign({}, local);
-            Object.keys(data).forEach(k => { if (SAVE_META.includes(k) || stableJson(data[k]) !== stableJson(submitted[k])) apply[k] = data[k]; });
+            Object.keys(data).forEach(k => {
+                if(k==='vitals'){
+                    // Ответ на предыдущую запись может принести новый максимум,
+                    // пока игрок уже исправил текущие ХП/МП следующим действием.
+                    const v=mergeVitalValues(submitted[k],local[k],data[k]);
+                    if(v){apply[k]=v.values;if(v.conflict){lostEdits=Array.isArray(lostEdits)?lostEdits.slice():[];if(!lostEdits.includes(k))lostEdits.push(k);}return;}
+                }
+                if (SAVE_META.includes(k) || stableJson(data[k]) !== stableJson(submitted[k])) apply[k] = data[k];
+            });
             more = Object.keys(apply).some(k => !SAVE_META.includes(k) && stableJson(apply[k]) !== stableJson(data[k]));
         }
         window.applyCharacterData(apply);
+        if (lastSessionData && window.syncCounterLives?.(lastSessionData)) more = true;
         if (window.updateAll) window.updateAll();
+        // Входящий оберег меняет класс брони. После принятия атомарного
+        // статуса пересчитываем производные поля мастера из нового листа.
+        if (/^(ward|effect):/.test(String(data.saveBy)) && typeof window.stBuildSheet === 'function') {
+            const derived = window.stBuildSheet();
+            if (['resistances','speed','wardResistBase','effectiveSkills','vitals'].some(k => stableJson(derived[k]) !== stableJson(data[k]))) more = true;
+        }
         if (more && typeof window.stForceSave === 'function') window.stForceSave();
         else if (typeof window.stMarkSynced === 'function') window.stMarkSynced();
         if (lostEdits && lostEdits.length || !merged) showSyncNotice('Лист изменили на другом устройстве — загружена свежая версия.'
@@ -406,7 +441,7 @@
     // Трёхстороннее слияние листа по полям верхнего уровня: base — лист, на котором построены наши правки (последний
     // загруженный/записанный), mine — наш текущий лист, cloud — то, что сейчас в облаке. Возвращает поля, которые надо дописать.
     const SAVE_META = ['saveSeq', 'saveBy', 'saveBase', 'saveHash'];
-    const QUIET_FIELDS = ['restState', 'resistances', 'godGM', 'turnSync']; // служебное/пересчитываемое — о расхождении не сообщаем
+    const QUIET_FIELDS = ['restState', 'resistances', 'wardResistBase', 'godGM', 'turnSync']; // служебное/пересчитываемое — о расхождении не сообщаем
     function stableJson(v) {
         if (v === undefined) return 'u';
         if (v === null || typeof v !== 'object') return JSON.stringify(v);
@@ -438,6 +473,19 @@
         return result;
     }
 
+    // ХП, МП и их максимумы — независимые величины. Облачное значение
+    // выигрывает только при настоящем конфликте одной и той же величины.
+    function mergeVitalValues(base,mine,cloud){
+        if(![base,mine,cloud].every(v=>Array.isArray(v)&&v.length===4&&v.every(n=>n!==null&&n!==''&&Number.isFinite(Number(n)))))return null;
+        const values=cloud.slice();let conflict=false;
+        for(let i=0;i<4;i++){
+            const bv=Number(base[i]),mv=Number(mine[i]),cv=Number(cloud[i]);
+            if(mv===bv||mv===cv)continue;
+            if(cv===bv)values[i]=mine[i];else conflict=true;
+        }
+        return {values,conflict};
+    }
+
     function mergeSheets(base, mine, cloud) {
         const patch = {}, lost = []; let changed = false;
         if (!base) return { patch, lost: ['весь лист'], changed: false }; // не знаем, на чём построен наш лист — верим облаку
@@ -445,6 +493,14 @@
             if (SAVE_META.includes(k)) return;
             const m = stableJson(mine[k]), b = stableJson(base[k]), c = stableJson(cloud[k]);
             if (m === b || m === c) return;            // здесь не меняли или уже то же самое
+            if(k==='vitals'){
+                const v=mergeVitalValues(base[k],mine[k],cloud[k]);
+                if(v){
+                    if(stableJson(v.values)!==c){patch[k]=v.values;changed=true;}
+                    if(v.conflict)lost.push(k);
+                    return;
+                }
+            }
             if (c === b) { patch[k] = mine[k]; changed = true; } // меняли только здесь
             else if (!QUIET_FIELDS.includes(k)) lost.push(k); // меняли и там, и тут — остаётся облачное
         });
@@ -477,6 +533,7 @@
     function loadCharacterFromCloud(uid) {
         db.collection('characters').doc(uid).get().then(doc => {
             if (doc.exists) { lastSaveStamp = syncedStamp = saveStampOf(doc.data()); syncedData = doc.data(); lastSaveSeq = parseInt(doc.data().saveSeq) || 0; lastSaveHash = doc.data().saveHash || null; }
+            seenDamageAnyStamp=doc.exists?damageFor(doc.data(),false):null;
             if (doc.exists && window.applyCharacterData) {
                 inventoryBase = inventoryOf(doc.data());
                 goldBase = goldOf(doc.data());
@@ -484,6 +541,7 @@
                 if (window.updateAll) window.updateAll();
             }
             cloudDataReady = true;
+            if (lastSessionData && window.syncCounterLives?.(lastSessionData)) window.stForceSave?.();
             if (doc.exists && !doc.metadata?.fromCache && !doc.metadata?.hasPendingWrites) window.SheetInsight?.confirmed(doc.data(), uid);
             updateStatusBar();
             if (lastSessionData?.status === 'active' && window.processTrades) window.processTrades(lastSessionData.trades || {});
@@ -580,6 +638,33 @@
         };
     }
 
+    // Выдача добычи в черновик серверного инвентаря без изменений DOM.
+    function mergeLootInventory(inventory,loot,corpseKey='',doubleArrows=false){
+        const names=[];
+        for(const [idx,it] of (loot.items||[]).entries()){
+            const name=window.GearLegacy?.renameName(it.name)||it.name;
+            const enchanted=!!(corpseKey&&it.enchantment);
+            const id=enchanted?name+'#'+corpseKey+'-'+idx:name;
+            const qty=enchanted?1:Math.max(1,Math.min(999,(parseInt(it.qty)||1)*(doubleArrows&&/стрел|болт/i.test(name)?2:1)));
+            const category=corpseKey&&/^Яд/i.test(it.category||'')?'Яд':/^Зель/i.test(it.category||'')?'Зелье':it.category||'';
+            const extra=stripUndefinedForCloud({slot:it.slot,armorValue:it.armor,weaponDmg:it.dmg,price:it.price,alchemyEffects:it.alchemyEffects,enchantment:it.enchantment,chargeDaysLeft:typeof it.chargeDaysLeft==='number'?it.chargeDaysLeft:undefined});
+            const existing=inventory.find(i=>i.itemId===id)||(extra.alchemyEffects&&window.findSameStack(inventory,{itemId:id,name,category,...extra}));
+            if(existing){
+                existing.count=(Number(existing.count)||0)+qty;if(it.effect)existing.effect=it.effect;Object.assign(existing,extra);
+                window.GearLegacy?.fixItem(existing);fixFailedDish(existing);normalizeWeaponFields(existing);
+            }else inventory.push(enrichItemFromDb({itemId:id,name,count:qty,weight:it.weight||0,category,effect:it.effect||'',...extra}));
+            names.push(name+(qty>1?' ×'+qty:''));
+        }
+        return names;
+    }
+    function awardLoot(draft,sheet,loot,corpseKey='',doubleArrows=false){
+        const inventory=(sheet.inventory||[]).map(i=>({...i}));
+        const names=mergeLootInventory(inventory,loot,corpseKey,doubleArrows);
+        if(loot.items?.length)draft.patch.inventory=inventory;
+        draft.cost=-(parseInt(loot.gold)||0);
+        return names;
+    }
+
     // Цена и результат операции фиксируются вместе. Поле золота в форме
     // обновляет обычная подписка листа, в том числе при закрытии до ответа.
     async function sessionPayment(cost, patchFor, withItems = false) {
@@ -614,6 +699,10 @@
                 !Number.isSafeInteger(amount - draft.cost)) throw new Error('Не удалось проверить баланс.');
             if (amount < draft.cost) throw new Error('Не хватает золота: нужно ' + draft.cost + '.');
             if (draft.cost) draft.patch.gold = amount - draft.cost;
+            if(draft.patch.craftOrders){
+                Object.assign(draft.patch,{saveBy:'effect:'+TAB_ID,saveSeq:(parseInt(sheet.saveSeq)||0)+1,saveBase:saveStampOf(sheet)});
+                draft.patch.saveHash=sheetHash({...sheet,...draft.patch});
+            }
             if (Object.keys(draft.patch).length) tx.update(character, stripUndefinedForCloud(draft.patch));
             tx.update(session, patch);
             return { stolen: draft.stolen };
@@ -631,7 +720,7 @@
         // ещё-старые данные из Firestore и своей записью (или наоборот, задержанной записью
         // игрока чуть позже) стирал только что залутанное золото/предметы.
         saveCharacter: function (data, immediate) {
-            const damageAtEdit = seenDamage;
+            const damageAtEdit = seenDamageAnyStamp;
             const inventoryAtEdit = inventoryBase;
             const goldAtEdit = goldBase;
             if (!currentUser || !db || !cloudDataReady || sheetIsStale) return;
@@ -663,7 +752,7 @@
                     if (!(cur && cur.saveBy && cur.saveBy !== TAB_ID && saveStampOf(cur) !== base && cur.saveHash !== data.saveHash)) {
                         // Транзакция может увидеть удар до подписки. При конфликте
                         // пересчитываем из исходного листа, не меняя его между попытками.
-                        const delta = saveStampOf(cur) === base ? newDamage(damageFor(cur), damageAtEdit) : 0;
+                        const delta = saveStampOf(cur) === base ? newDamage(damageFor(cur,false), damageAtEdit) : 0;
                         let write = data;
                         if (delta && Array.isArray(data.vitals)) {
                             write = Object.assign({}, data, { vitals: data.vitals.slice() });
@@ -728,14 +817,11 @@
                 });
             };
             const syncSessionVitals = (data) => {
-                if (currentSessionCode) {
+                if (currentSessionCode && currentUser) {
+                    const code = currentSessionCode, uid = currentUser.uid;
                     const vitals = data.vitals || [0, 0, 0, 0];
                     const patch = {};
                     patch['participants.' + currentUser.uid + '.name'] = data.name || 'Без имени';
-                    patch['participants.' + currentUser.uid + '.curHp'] = Number(vitals[0]) || 0;
-                    patch['participants.' + currentUser.uid + '.curMp'] = Number(vitals[1]) || 0;
-                    patch['participants.' + currentUser.uid + '.maxHp'] = Number(vitals[2]) || 0;
-                    patch['participants.' + currentUser.uid + '.maxMp'] = Number(vitals[3]) || 0;
                     // Свободные жизни и состояние «пал» — для панели «Отряд» у мастера
                     patch['participants.' + currentUser.uid + '.lives'] = Number(data.lives) || 0;
                     patch['participants.' + currentUser.uid + '.portraitThumb'] = (typeof data.portraitThumb === 'string' ? data.portraitThumb : '');
@@ -749,13 +835,14 @@
                     // с полосками жизни как у самих игроков. Оружие (category:'weapon') не входит —
                     // это экипируемый предмет, не боевой юнит сам по себе.
                     // armor/res — защита существа (ауры призыва): по ней мастер считает урон, когда враг бьёт существо.
-                    const sDef = typeof window.getSummonDefense === 'function' ? window.getSummonDefense() : { armor: 0, res: {} };
-                    patch['participants.' + currentUser.uid + '.summons'] = summons.map(s => ({
+                    patch['participants.' + currentUser.uid + '.summons'] = summons.map(s => {
+                        const sDef = typeof window.getSummonDefense === 'function' ? window.getSummonDefense(s, data.activeTimedEffects || []) : { armor: 0, res: {} };
+                        return {
                         id: s.id, name: s.name, curHp: s.curHp || 0, maxHp: s.maxHp || 1, dmgType: s.dmgType || '',
                         curMp: s.curMp || 0, maxMp: s.maxMp || 0, dmg: s.dmg || 0, speed: s.speed || 30, // для подписей и лимита хода на боевой сетке мастера
                         armor: sDef.armor || 0, res: sDef.res || {},
                         rangeFt: typeof window.getSummonRangeFt === 'function' ? window.getSummonRangeFt(s.category) : 15 // как далеко от хозяина можно поставить на сетке
-                    }));
+                    }; });
                     // Живые животные игрока — тоже цель для атаки врага (у мастера в «Атаке противника» и на сетке).
                     patch['participants.' + currentUser.uid + '.pets'] = (Array.isArray(data.pets) ? data.pets : []).filter(pt => pt && !pt.dead)
                         .map(pt => ({ id: pt.id, name: pt.name || 'Животное', icon: pt.icon || '🐾', hp: parseInt(pt.hp) || 0, maxHp: parseInt(pt.maxHp) || 1, rideable: !!pt.rideable }));
@@ -771,8 +858,23 @@
                     // какие длительные зоны игрока ещё держатся (мастер убирает с сетки зоны, чьих эффектов больше нет)
                     patch['participants.' + currentUser.uid + '.zoneEffs'] = (Array.isArray(data.activeTimedEffects) ? data.activeTimedEffects : [])
                         .filter(e => e && e.gridZoneId && (e.turnsRemaining === null || e.turnsRemaining > 0 || e.turnsRemaining === Infinity)).map(e => e.gridZoneId);
-                    db.collection('sessions').doc(currentSessionCode).update(patch)
-                        .catch(e => console.error('Ошибка синхронизации с сессией:', e));
+                    const character = db.collection('characters').doc(uid);
+                    const session = db.collection('sessions').doc(code);
+                    const prefix = 'participants.' + uid + '.';
+                    // Лечение или входящий урон могли сохраниться после записи листа.
+                    // Читаем ХП/МП в транзакции, чтобы поздняя сводка не затёрла их у мастера.
+                    db.runTransaction(async tx => {
+                        const sheet = (await tx.get(character)).data();
+                        if (!sheet || currentSessionCode !== code || currentUser?.uid !== uid) return;
+                        const latest = sheet.vitals || vitals;
+                        tx.update(session, {
+                            ...patch,
+                            [prefix + 'curHp']: Number(latest[0]) || 0,
+                            [prefix + 'curMp']: Number(latest[1]) || 0,
+                            [prefix + 'maxHp']: Number(latest[2]) || 0,
+                            [prefix + 'maxMp']: Number(latest[3]) || 0
+                        });
+                    }).catch(e => console.error('Ошибка синхронизации с сессией:', e));
                 }
             };
             clearTimeout(saveTimer);
@@ -813,9 +915,10 @@
         // dmgType (необязательно): 'physical'/'fire'/'frost'/'shock'/'poison'/'magic' — если у врага
         // есть resist[dmgType], урон уменьшается (или увеличивается, если там отрицательное число —
         // это уязвимость, как у тролля к огню).
-        applyDamageToEnemy: function (enemyId, dmgAmount, authorName, logText, dmgType, penetrationPct, intrinsicHit, weaponSlows) {
+        applyDamageToEnemy: function (enemyId, dmgAmount, authorName, logText, dmgType, penetrationPct, intrinsicHit, { weaponSlows, novaPenalty } = {}) {
             if (!currentSessionCode || !db) return Promise.reject(new Error('Не в сессии.'));
             const ref = db.collection('sessions').doc(currentSessionCode);
+            const novaStatusId = novaPenalty ? 'nova-' + Date.now() + Math.random().toString(36).slice(2, 8) : null;
             let __txRes; // транзакция: два игрока бьют одного врага одновременно — ни один удар не теряется
             return db.runTransaction(tx => tx.get(ref).then(doc => {
                 if (!doc.exists) throw new Error('Сессия не найдена.');
@@ -854,7 +957,7 @@
                 const patch = { curHp: newHp };
                 // Штампуем момент смерти (номер общего счётчика ходов сессии) — труп поднимаемый
                 // заклинанием только первые 5 ходов после этого.
-                if (wasAlive && newHp <= 0) patch.diedAtTurn = data.sessionTurnCounter || 0;
+                if (wasAlive && newHp <= 0) { patch.diedAtTurn = data.sessionTurnCounter || 0; patch.deathSeq = (Number(enemies[idx].deathSeq) || 0) + 1; }
                 markEnemyHitBy(patch, finalDmg > 0, wasAlive && newHp <= 0);
                 if (finalDmg > 0 && Array.isArray(enemies[idx].statusEffects) && enemies[idx].statusEffects.some(stBreaksOnDamage)) {
                     patch.statusEffects = enemies[idx].statusEffects.filter(st => !stBreaksOnDamage(st)); // Полиморф и т.п. спадают от урона
@@ -865,6 +968,13 @@
                     const turn = (enemies[idx].ownTurn?.seq || 0) + 1;
                     patch.weaponSlows = (enemies[idx].weaponSlows || []).filter(slow => slow.turn !== turn || !slows.has(slow.source))
                         .concat(Array.from(slows.values(), slow => ({ ...slow, turn })));
+                }
+                if (novaStatusId && wasAlive && newHp > 0) {
+                    const statuses = patch.statusEffects || enemies[idx].statusEffects || [];
+                    patch.statusEffects = statuses.filter(x => x.name !== 'Телекинетическая нова').concat([{
+                        id: novaStatusId, name: 'Телекинетическая нова', desc: '−1 к кубам на следующее собственное действие; не тикает по общим ходам',
+                        turns: null, nextOwnActionPenalty: -1
+                    }]);
                 }
                 enemies[idx] = Object.assign({}, enemies[idx], patch);
                 const update = { enemies: enemies };
@@ -878,11 +988,115 @@
                     finalLogText += ' · следующий ход цели: ' + Array.from(slows.values(), slow =>
                         '«' + slow.source + '» ' + window.StCombat.weaponSlowAmount(slow)).join(', ') + ' скорости.';
                 }
+                if (novaStatusId && wasAlive && newHp > 0 && finalLogText) finalLogText += ' · −1 к кубам на следующее собственное действие цели.';
                 if (finalLogText) {
                     update.combatLog = firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: authorName || 'Игрок', text: finalLogText });
                 }
                 tx.update(ref, update); __txRes = ({ newHp, enemyName: enemies[idx].name, finalDmg, resist, killed: wasAlive && newHp <= 0, enemy: enemies[idx] });
             })).then(() => __txRes);
+        },
+
+        // Нестабильное напряжение: один атомарный удар по всей цепи.
+        // Сетка и ХП/МП взяты из свежей транзакции, а не из старого снимка игрока.
+        applyChainLightning: function (targetId, dmg, drain, authorName, logText, penetrationPct) {
+            if (!currentSessionCode || !db) return Promise.reject(new Error('Не в сессии.'));
+            const ref = db.collection('sessions').doc(currentSessionCode);
+            return db.runTransaction(async tx => {
+                const doc = await tx.get(ref);
+                if (!doc.exists) throw new Error('Сессия не найдена.');
+                const data = doc.data(), enemies = (data.enemies || []).slice();
+                const ids = window.GridCore.chainEnemyIds(data.grid, enemies, targetId, 15);
+                if (!ids.length) throw new Error('Цель уже не в бою.');
+                const results = [];
+                for (const id of ids) {
+                    const i = enemies.findIndex(e => e.id === id), e = enemies[i];
+                    const pv = window.StCombat.previewDamage(e, dmg, 'shock', penetrationPct);
+                    const newHp = Math.max(0, Number(e.curHp) - pv.finalDmg);
+                    const oldMp = Number(e.curMp) || 0, newMp = Math.max(0, oldMp - drain);
+                    const killed = newHp <= 0, patch = { curHp:newHp, curMp:newMp };
+                    if (killed) { patch.diedAtTurn = data.sessionTurnCounter || 0; patch.deathSeq = (Number(e.deathSeq) || 0) + 1; }
+                    markEnemyHitBy(patch, pv.finalDmg > 0, killed);
+                    if (pv.finalDmg > 0 && Array.isArray(e.statusEffects)) patch.statusEffects = e.statusEffects.filter(st => !stBreaksOnDamage(st));
+                    enemies[i] = Object.assign({}, e, patch);
+                    results.push({ newHp, enemyName:e.name, finalDmg:pv.finalDmg, resist:pv.resist, killed, enemy:enemies[i], mpLost:oldMp-newMp });
+                }
+                const first = results[0], detail = results.map(r => `«${r.enemyName}»: ${r.finalDmg} ХП, ${r.mpLost} МП`).join(' → ');
+                const primaryLog = (logText || '⚡ Нестабильное напряжение').replace(/(ПОПАДАНИЕ, )урон \d+(?:\.\d+)?/, `$1урон ${first.finalDmg}`);
+                const text = `${primaryLog} · Цепь: ${detail}.` +
+                    (!window.GridCore.tokenOf(data.grid,'e',targetId) ? ' Без сетки: дополнительные цели определяет мастер.' : '');
+                tx.update(ref, { enemies, combatLog:firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author:authorName||'Игрок',text}) });
+                return Object.assign({}, first, { chainHits:results.length, chainDetail:detail });
+            });
+        },
+
+        // Хватка теней: прямой урон, перемещение и разрушение брони одной записью.
+        applyShadowGrasp: function (targetId, dmg, dmgType, armor, authorName, logText, penetrationPct) {
+            if (!currentSessionCode || !db || !currentUser) return Promise.reject(new Error('Не в сессии.'));
+            const ref = db.collection('sessions').doc(currentSessionCode), uid=currentUser.uid;
+            const statusId='shadow-'+Date.now()+Math.random().toString(36).slice(2,8);
+            return db.runTransaction(async tx => {
+                const doc=await tx.get(ref); if(!doc.exists) throw Error('Сессия не найдена.');
+                const data=doc.data(),enemies=(data.enemies||[]).slice(),i=enemies.findIndex(e=>e.id===targetId);
+                if(i<0||!(enemies[i].curHp>0))throw Error('Цель уже не в бою.');
+                const e=enemies[i],pv=window.StCombat.previewDamage(e,dmg,dmgType,penetrationPct),newHp=Math.max(0,e.curHp-pv.finalDmg),killed=newHp<=0;
+                const patch={curHp:newHp};
+                if(killed){patch.diedAtTurn=data.sessionTurnCounter||0;patch.deathSeq=(Number(e.deathSeq)||0)+1;}
+                markEnemyHitBy(patch,pv.finalDmg>0,killed);
+                let statuses=(e.statusEffects||[]).filter(s=>!pv.finalDmg||!stBreaksOnDamage(s));
+                let pulled=null;
+                if(!killed){
+                    statuses=statuses.filter(s=>s.name!=='Хватка теней').concat([{id:statusId,name:'Хватка теней',desc:`Броня −${armor}; два собственных хода цели`,turns:null,ownTurnsRemaining:2,armorBreak:armor}]);
+                    pulled=window.GridCore.pullEnemyTowardCaster(data.grid,targetId,uid);
+                }
+                patch.statusEffects=statuses;enemies[i]=Object.assign({},e,patch);
+                const update={enemies};
+                if(pulled?.moved)update.grid=Object.assign({},data.grid,{tokens:Object.assign({},data.grid.tokens,{[window.GridCore.tokenKey('e',targetId)]:pulled.token})});
+                const detail=killed?'цель погибла':`броня −${armor} на два собственных хода; ${pulled?`притянута на ${pulled.moved} фт${pulled.adjacent?'':' (препятствие)'}`:'без сетки — перемещение решает мастер'}`;
+                update.combatLog=firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author:authorName||'Игрок',text:`${(logText||'Хватка теней').replace(/(ПОПАДАНИЕ, )урон \d+(?:\.\d+)?/,`$1урон ${pv.finalDmg}`)} · ${detail}.`});
+                tx.update(ref,update);return{newHp,enemyName:e.name,finalDmg:pv.finalDmg,resist:pv.resist,killed,enemy:enemies[i],shadowDetail:detail};
+            });
+        },
+
+        // Проклятие ужаса: направленный от заклинателя конус 15×15 фт.
+        // Враги и очередь лечения призывов публикуются одной транзакцией;
+        // каждый хозяин получает свою команду, не записываем чужие листы.
+        applyCurseOfHorror: function(targetId,dmg,dmgType,enhanced,authorName,logText,penetrationPct){
+            if(!currentSessionCode||!db||!currentUser)return Promise.reject(Error('Не в сессии.'));
+            const ref=db.collection('sessions').doc(currentSessionCode), uid=currentUser.uid, castId='curse-'+Date.now()+Math.random().toString(36).slice(2,8);
+            return db.runTransaction(async tx=>{
+                const doc=await tx.get(ref);if(!doc.exists)throw Error('Сессия не найдена.');
+                const data=doc.data(),enemies=(data.enemies||[]).slice(),primary=enemies.find(e=>e.id===targetId&&e.curHp>0);
+                if(!primary)throw Error('Цель уже не в бою.');
+                const G=window.GridCore,grid=data.grid,origin=G.tokenOf(grid,'p',uid),aim=G.tokenOf(grid,'e',targetId);
+                const cone=origin&&aim?G.coneTokens(grid,origin,aim,15,15):null;
+                if(cone&&!cone.some(t=>t.kind==='e'&&t.ref===targetId))throw Error('Первичная цель вне конуса 15 футов.');
+                const ids=new Set(cone?cone.filter(t=>t.kind==='e').map(t=>t.ref):[targetId]), bonus=enhanced?70:50;
+                const hits=[],allies=new Map();
+                for(let i=0;i<enemies.length;i++){
+                    const e=enemies[i];if(!ids.has(e.id)||!(e.curHp>0))continue;
+                    const pv=window.StCombat.previewDamage(e,dmg,dmgType,penetrationPct),newHp=Math.max(0,e.curHp-pv.finalDmg),killed=newHp<=0;
+                    const patch={curHp:newHp};
+                    if(killed){patch.diedAtTurn=data.sessionTurnCounter||0;patch.deathSeq=(Number(e.deathSeq)||0)+1;}
+                    markEnemyHitBy(patch,pv.finalDmg>0,killed);
+                    let statuses=(e.statusEffects||[]).filter(s=>!pv.finalDmg||!stBreaksOnDamage(s));
+                    if(!killed)statuses=statuses.filter(s=>s.name!=='Проклятие ужаса').concat([{id:castId+'-'+e.id,name:'Проклятие ужаса',desc:`Броня −${bonus}; четыре собственных хода цели`,turns:null,ownTurnsRemaining:4,armorBreak:bonus}]);
+                    patch.statusEffects=statuses;enemies[i]=Object.assign({},e,patch);
+                    hits.push({id:e.id,newHp,enemyName:e.name,finalDmg:pv.finalDmg,resist:pv.resist,killed,enemy:enemies[i]});
+                }
+                (cone||[]).filter(t=>t.kind==='s').forEach(t=>{
+                    const participant=data.participants?.[t.owner];
+                    const s=participant?.summons?.find(x=>x.id===t.ref&&x.curHp>0);
+                    if(!s||data.kicked?.[t.owner])return;
+                    if(!allies.has(t.owner))allies.set(t.owner,new Set());allies.get(t.owner).add(t.ref);
+                });
+                const update={enemies};
+                for(const [owner,ids] of allies)update['participants.'+owner+'.pendingStatusEffects']=firebase.firestore.FieldValue.arrayUnion({id:castId+'-'+owner,cmd:'curseSummon',summonIds:[...ids],enhanced:!!enhanced});
+                const first=hits.find(x=>x.id===targetId),detail=hits.map(r=>`«${r.enemyName}»: ${r.finalDmg} ХП${r.killed?'':`, броня −${bonus} на 4 собств. хода`}`).join('; ');
+                const allyCount=[...allies.values()].reduce((n,s)=>n+s.size,0);
+                const text=`${(logText||'Проклятие ужаса').replace(/(ПОПАДАНИЕ, )урон \d+(?:\.\d+)?/,`$1урон ${first.finalDmg}`)} · Конус: ${detail}; призывов союзников: ${allyCount}.`+(!cone?' Без сетки: дополнительные цели определяет мастер.':'');
+                update.combatLog=firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author:authorName||'Игрок',text});
+                tx.update(ref,update);return Object.assign({},first,{curseDetail:detail+'; призывов союзников: '+allyCount});
+            });
         },
 
         // Статус-эффекты на врагах (Страх/Успокоение/Ярость/Полиморф и т.п.) — раньше у объекта
@@ -917,7 +1131,7 @@
         },
 
         // Снимает со статусов врага одноразовый флаг (напр. 'advantage' после атаки с преимуществом): статус целиком убирается, если у него нет других эффектов.
-        clearEnemyStatusFlag: function (enemyId, flag) {
+        clearEnemyStatusFlag: function (enemyId, flag, observedIds) {
             if (!currentSessionCode || !db) return Promise.resolve();
             const ref = db.collection('sessions').doc(currentSessionCode);
             let __txRes; // транзакция: два игрока бьют одного врага одновременно — ни один удар не теряется
@@ -928,7 +1142,7 @@
                 const idx = enemies.findIndex(e => e.id === enemyId);
                 if (idx === -1) return;
                 const before = Array.isArray(enemies[idx].statusEffects) ? enemies[idx].statusEffects : [];
-                const after = before.filter(st => !(st && ((window.StCombat ? Object.assign(window.StCombat.statusRule(st.name), st) : st)[flag])));
+                const after = before.filter(st => !(st && (!observedIds || observedIds.includes(st.id)) && ((window.StCombat ? Object.assign(window.StCombat.statusRule(st.name), st) : st)[flag])));
                 if (after.length === before.length) return;
                 enemies[idx] = Object.assign({}, enemies[idx], { statusEffects: after });
                 tx.update(ref, { enemies: enemies }); __txRes = (undefined);
@@ -1020,7 +1234,7 @@
                 const newHp = Math.max(0, Math.min(en.maxHp || en.curHp || 0, (en.curHp || 0) + (dHp || 0)));
                 const newMp = Math.max(0, Math.min(en.maxMp || en.curMp || 0, (en.curMp || 0) + (dMp || 0)));
                 const patch = { curHp: newHp, curMp: newMp };
-                if (wasAlive && newHp <= 0) patch.diedAtTurn = data.sessionTurnCounter || 0;
+                if (wasAlive && newHp <= 0) { patch.diedAtTurn = data.sessionTurnCounter || 0; patch.deathSeq = (Number(enemies[idx].deathSeq) || 0) + 1; }
                 markEnemyHitBy(patch, newHp < (en.curHp || 0), wasAlive && newHp <= 0);
                 if (newHp < (en.curHp || 0) && Array.isArray(en.statusEffects) && en.statusEffects.some(stBreaksOnDamage)) patch.statusEffects = en.statusEffects.filter(st => !stBreaksOnDamage(st));
                 enemies[idx] = Object.assign({}, en, patch);
@@ -1112,7 +1326,7 @@
                     });
                     if (dealt > 0) for (let k = statuses.length - 1; k >= 0; k--) if (stBreaksOnDamage(statuses[k])) statuses.splice(k, 1);
                 }
-                if (wasAlive && (en.curHp || 0) <= 0) en.diedAtTurn = data.sessionTurnCounter || 0;
+                if (wasAlive && (en.curHp || 0) <= 0) { en.diedAtTurn = data.sessionTurnCounter || 0; en.deathSeq = (Number(en.deathSeq) || 0) + 1; }
                 markEnemyHitBy(en, true, wasAlive && (en.curHp || 0) <= 0); // яд тикает и дальше у мастера — убийцей считается отравитель
                 en.statusEffects = statuses;
                 enemies[idx] = en;
@@ -1240,94 +1454,94 @@
                 tx.update(ref, { placedTraps: list });
             }));
         },
-        // Убирает применённые листом команды мастера (characters/{uid}.gmCmds). Повтор не страшен — id применённых хранятся в сейве.
+        // Подтверждение после фиксации листа, а не после изменения DOM.
+        // Закрытие страницы между изменением игрока и сохранением не должно
+        // удалять команду, квитанция которой ещё не дошла до сервера.
         ackGmCmds: function (cmds) {
             if (!currentUser || !db || !Array.isArray(cmds) || !cmds.length) return Promise.resolve();
-            return db.collection('characters').doc(currentUser.uid).update({ gmCmds: firebase.firestore.FieldValue.arrayRemove.apply(null, cmds) });
+            const ref=db.collection('characters').doc(currentUser.uid);
+            return db.runTransaction(async tx=>{
+                const doc=await tx.get(ref);if(!doc.exists)return;
+                const d=doc.data(),confirmed=new Set(Array.isArray(d.gmCmdsApplied)?d.gmCmdsApplied:[]);
+                const removable=(d.gmCmds||[]).filter(c=>!c?.id||confirmed.has(c.id));
+                if(removable.length)tx.update(ref,{gmCmds:firebase.firestore.FieldValue.arrayRemove(...removable)});
+            });
         },
 
-        // ТЗ-2, эпик 2.4: обыск контейнера данжа. Транзакция только по сессии: контейнер атомарно помечается
-        // обысканным, двое одновременно — повезёт одному («Этот контейнер уже обыскан»). Вещи и золото игрок
-        // кладёт себе САМ (как с трупами, lootCorpseForSelf) — запись в characters/{uid} из транзакции стёрло бы
-        // ближайшее автосохранение листа, которое держит инвентарь у себя в памяти.
-        takeFromDungeon: function (containerId) {
-            if (!currentSessionCode || !db || !currentUser) return Promise.reject(new Error('Нет соединения с сессией.'));
-            const ref = db.collection('sessions').doc(currentSessionCode);
-            let got = null;
-            return db.runTransaction(tx => tx.get(ref).then(doc => {
-                if (!doc.exists) throw new Error('Сессия не найдена.');
-                const dungeon = (doc.data() || {}).currentDungeon;
-                if (!dungeon) throw new Error('Нет активного данжа.');
-                const taken = Array.isArray(dungeon.lootTaken) ? dungeon.lootTaken : [];
-                if (taken.indexOf(containerId) !== -1) throw new Error('Этот контейнер уже обыскан.');
-                const container = (dungeon.items || []).find(c => c.id === containerId);
-                if (!container) throw new Error('Контейнер не найден.');
-                tx.update(ref, { 'currentDungeon.lootTaken': taken.concat([containerId]) });
-                got = { container: container, gold: parseInt(container.gold) || 0, items: container.items || [], dungeon: dungeon.name || '' };
-            })).then(() => got);
+        // Обыск контейнера и выдачу его вещей/золота фиксируем вместе.
+        takeFromDungeon: async function (containerId) {
+            let got;
+            await sessionPayment(0,(party,draft,sheet)=>{
+                const dungeon=party.currentDungeon;
+                if(!dungeon)throw new Error('Нет активного данжа.');
+                const taken=Array.isArray(dungeon.lootTaken)?dungeon.lootTaken:[];
+                if(taken.includes(containerId))throw new Error('Этот контейнер уже обыскан.');
+                const container=(dungeon.items||[]).find(c=>c.id===containerId);
+                if(!container)throw new Error('Контейнер не найден.');
+                got={container,gold:parseInt(container.gold)||0,items:container.items||[],dungeon:dungeon.name||''};
+                awardLoot(draft,sheet,got);
+                return {'currentDungeon.lootTaken':taken.concat(containerId)};
+            },true);
+            return got;
         },
 
-        lootCorpseForSelf: function (enemyId) {
-            if (!currentSessionCode || !db) return Promise.reject(new Error('Не в сессии.'));
-            const ref = db.collection('sessions').doc(currentSessionCode);
-            let got = null;
-            // ТРАНЗАКЦИЯ: раньше get()+update() — двое игроков, нажавших «Обыскать» одновременно,
-            // оба видели добычу и оба её забирали (дубль золота и вещей).
-            return db.runTransaction(tx => tx.get(ref).then(doc => {
-                if (!doc.exists) throw new Error('Сессия не найдена.');
-                const data = doc.data();
-                const enemies = Array.isArray(data.enemies) ? data.enemies.slice() : [];
-                const idx = enemies.findIndex(e => e.id === enemyId);
-                if (idx === -1) throw new Error('Противник не найден.');
-                const me = (data.participants || {})[currentUser.uid] || {};
-                if (me.fallen || (me.curHp !== undefined && (parseInt(me.curHp) || 0) <= 0)) throw new Error('Павший персонаж не может обыскивать трупы.');
-                let corpseLoot = enemies[idx].corpseLoot;
-                // Враг из базы: добыча ещё не брошена (как у мастера и у карманной кражи) — бросаем по тексту лута сейчас.
-                if (!corpseLoot && !enemies[idx].looted && enemies[idx].loot && window.EnemyLoot) {
-                    corpseLoot = JSON.parse(JSON.stringify(window.EnemyLoot.rollFromText(enemies[idx].loot, { pool: lootPool(), level: enemies[idx].level || 1, enemy: enemies[idx] }) || { gold: 0, items: [] }));
-                }
-                if (corpseLoot && enemies[idx].ammo && window.EnemyLoot && window.EnemyLoot.withQuiver) corpseLoot = JSON.parse(JSON.stringify(window.EnemyLoot.withQuiver(corpseLoot, enemies[idx], lootPool()))); // остаток стрел/болтов стрелка
-                if (!corpseLoot) throw new Error('Труп уже обыскан или добычи нет.');
-                enemies[idx] = Object.assign({}, enemies[idx], { corpseLoot: null, looted: true });
-                tx.update(ref, { enemies: enemies });
-                got = corpseLoot;
-            })).then(() => got);
+        lootCorpseForSelf: async function(enemyId){
+            let got;
+            const lootKey='loot-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+            const doubleArrows=!!window.perkBonuses?.arrowRecoverDouble;
+            await sessionPayment(0,(data,draft,sheet,uid)=>{
+                const enemies=Array.isArray(data.enemies)?data.enemies.slice():[];
+                const idx=enemies.findIndex(e=>e.id===enemyId);
+                if(idx===-1)throw new Error('Противник не найден.');
+                const me=data.participants?.[uid]||{};
+                if(me.fallen||(me.curHp!==undefined&&(parseInt(me.curHp)||0)<=0))throw new Error('Павший персонаж не может обыскивать трупы.');
+                const enemy=enemies[idx];
+                if(Number(enemy.curHp)>0)throw new Error('Противник ещё жив.');
+                if(enemy.looted)throw new Error('Труп уже обыскан или добычи нет.');
+                let corpseLoot=enemy.corpseLoot;
+                if(!corpseLoot&&enemy.loot&&window.EnemyLoot)corpseLoot=JSON.parse(JSON.stringify(window.EnemyLoot.rollFromText(enemies[idx].loot, { pool: lootPool(), level: enemies[idx].level || 1, enemy: enemies[idx] })||{gold:0,items:[]}));
+                if(corpseLoot&&enemy.ammo&&window.EnemyLoot?.withQuiver)corpseLoot=JSON.parse(JSON.stringify(window.EnemyLoot.withQuiver(corpseLoot,enemy,lootPool())));
+                if(!corpseLoot)throw new Error('Труп уже обыскан или добычи нет.');
+                awardLoot(draft,sheet,corpseLoot,lootKey,doubleArrows);
+                enemies[idx]={...enemy,corpseLoot:null,looted:true};got=corpseLoot;
+                return {enemies};
+            },true);
+            return got;
         },
 
         // Карманная кража у противника в сцене: золото или одна вещь из его заранее брошенной добычи (corpseLoot),
         // чтобы украденное потом не выпало ещё раз с трупа. Транзакция — как у обыска трупа.
         // want: null — кошелёк; строка — конкретная вещь; { min, max } — случайная вещь этой цены (добыча ещё не брошена).
-        pickpocketEnemy: function (enemyId, want) {
-            if (!currentSessionCode || !db) return Promise.reject(new Error('Не в сессии.'));
-            const ref = db.collection('sessions').doc(currentSessionCode);
-            let got = { gold: 0, item: null };
-            return db.runTransaction(tx => tx.get(ref).then(doc => {
-                if (!doc.exists) throw new Error('Сессия не найдена.');
-                const enemies = Array.isArray(doc.data().enemies) ? doc.data().enemies.slice() : [];
-                const idx = enemies.findIndex(e => e.id === enemyId);
-                if (idx === -1) throw new Error('Противник не найден.');
-                let loot = enemies[idx].corpseLoot;
-                // У врагов из базы добыча бросается только при обыске трупа — бросаем её сейчас по тексту лута,
-                // чтобы украденное не выпало потом ещё раз.
-                if (!loot && !enemies[idx].looted && enemies[idx].loot && window.EnemyLoot) loot = window.EnemyLoot.rollFromText(enemies[idx].loot, { pool: lootPool(), level: enemies[idx].level || 1, enemy: enemies[idx] });
-                if (!loot) throw new Error('Карманы оказались пусты.');
-                const nl = JSON.parse(JSON.stringify({ gold: loot.gold || 0, items: loot.items || [] })); // без undefined — Firestore их не принимает
-                if (!want) { got.gold = nl.gold; nl.gold = 0; }
-                else {
-                    const fit = it => it && !it.slot && (typeof want === 'string' ? it.name === want : ((it.price || 0) >= want.min && (it.price || 0) <= want.max));
-                    const cand = nl.items.map((it, k) => fit(it) ? k : -1).filter(k => k >= 0);
-                    const i = cand.length ? cand[Math.floor(Math.random() * cand.length)] : -1;
-                    if (i === -1 && typeof want === 'string') throw new Error('Этой вещи в карманах уже нет.');
-                    if (i === -1) { enemies[idx] = Object.assign({}, enemies[idx], { corpseLoot: nl }); tx.update(ref, { enemies: enemies }); return; }
-                    const it = Object.assign({}, nl.items[i]);
-                    const q = parseInt(it.qty) || 1;
-                    if (q > 1) nl.items[i] = Object.assign({}, it, { qty: q - 1 }); else nl.items.splice(i, 1);
-                    delete it.qty;
-                    got.item = it;
+        pickpocketEnemy: async function (enemyId,want){
+            let got;
+            await sessionPayment(0,(party,draft)=>{
+                got={gold:0,item:null}; // свежий черновик при повторе транзакции
+                const enemies=(party.enemies||[]).slice(),idx=enemies.findIndex(e=>e.id===enemyId);
+                if(idx===-1)throw new Error('Противник не найден.');
+                const enemy=enemies[idx];
+                if(Number(enemy.curHp)<=0||enemy.looted)throw new Error('Противник уже мёртв.');
+                let loot=enemy.corpseLoot;
+                if(!loot&&enemy.loot&&window.EnemyLoot)loot=window.EnemyLoot.rollFromText(enemies[idx].loot, { pool: lootPool(), level: enemies[idx].level || 1, enemy: enemies[idx] });
+                if(!loot)throw new Error('Карманы оказались пусты.');
+                const nl=JSON.parse(JSON.stringify({gold:loot.gold||0,items:loot.items||[]}));
+                if(!want){got.gold=parseInt(nl.gold)||0;nl.gold=0;draft.cost=-got.gold;}
+                else{
+                    const fit=it=>it&&!it.slot&&(typeof want==='string'?it.name===want:((it.price||0)>=want.min&&(it.price||0)<=want.max));
+                    const cand=nl.items.map((it,k)=>fit(it)?k:-1).filter(k=>k>=0);
+                    const i=cand.length?cand[Math.floor(Math.random()*cand.length)]:-1;
+                    if(i===-1&&typeof want==='string')throw new Error('Этой вещи в карманах уже нет.');
+                    if(i>=0){
+                        const it={...nl.items[i]},q=parseInt(it.qty)||1;
+                        if(q>1)nl.items[i]={...it,qty:q-1};else nl.items.splice(i,1);
+                        delete it.qty;got.item=it;
+                        const entry=stripUndefinedForCloud({itemId:it.name+'#stolen',name:it.name,weight:it.weight||0,category:it.category||'',effect:it.effect||'',price:it.price||0,alchemyEffects:it.alchemyEffects,stolen:true});
+                        const stack=draft.add(entry,1);if(it.effect)stack.effect=it.effect;stack.price=entry.price;stack.stolen=true;if(entry.alchemyEffects)stack.alchemyEffects=entry.alchemyEffects;
+                    }
                 }
-                enemies[idx] = Object.assign({}, enemies[idx], { corpseLoot: nl });
-                tx.update(ref, { enemies: enemies });
-            })).then(() => got);
+                enemies[idx]={...enemy,corpseLoot:nl};
+                return {enemies};
+            },true);
+            return got;
         },
 
         // Пойман на карманной краже: заявка мастеру (gm.js renderTheftCases) с предложенным штрафом.
@@ -1558,18 +1772,29 @@
             }));
         },
 
-        // Заказ NPC «всем игрокам»: сдать может только первый. Транзакция по sessions.craftOrderClaims —
-        // второй игрок, нажавший «Сдать» в ту же секунду, получит отказ, вещи у него не спишутся.
-        claimCraftOrder: function (orderId, name) {
-            if (!currentUser || !db || !currentSessionCode) return Promise.reject(new Error('Сдать общий заказ можно только в активной сессии.'));
-            const ref = db.collection('sessions').doc(currentSessionCode);
-            const uid = currentUser.uid;
-            return db.runTransaction(tx => tx.get(ref).then(doc => {
-                if (!doc.exists) throw new Error('Сессия не найдена.');
-                const c = ((doc.data() || {}).craftOrderClaims || {})[orderId];
-                if (c && c.uid !== uid) throw new Error('Этот заказ уже сдал(а) ' + (c.name || 'другой игрок') + '.');
-                tx.update(ref, { ['craftOrderClaims.' + orderId]: { uid: uid, name: name || 'Игрок', ts: Date.now() } });
-            }));
+        // Предметы, награда, статус и право сдачи общего заказа — один коммит.
+        claimCraftOrder: async function(orderId,name){
+            let completed;
+            await sessionPayment(0,(party,draft,sheet,uid)=>{
+                const orders=(sheet.craftOrders||[]).map(o=>({...o})),order=orders.find(o=>o.id===orderId);
+                if(!order||order.status!=='active')throw new Error('Заказ уже закрыт или не найден.');
+                const claim=party.craftOrderClaims?.[orderId];
+                if(order.shared&&claim&&claim.uid!==uid)throw new Error('Этот заказ уже сдал(а) '+(claim.name||'другой игрок')+'.');
+                const rank=i=>i.itemId===order.itemName?0:/#stolen$/.test(i.itemId)?2:1;
+                const stacks=(sheet.inventory||[]).filter(i=>i.name===order.itemName&&(i.count||0)>0).sort((a,b)=>rank(a)-rank(b));
+                let left=parseInt(order.qty)||1;
+                if(stacks.reduce((n,i)=>n+(Number(i.count)||0),0)<left)throw new Error('Не хватает предметов для заказа.');
+                for(const it of stacks){
+                    if(left<=0)break;
+                    const count=Math.min(left,Number(it.count)||0);draft.take(it.itemId,count);left-=count;
+                }
+                order.status='done';if(order.shared)order.claimed=true;
+                draft.patch.craftOrders=orders;draft.cost=-(parseInt(order.reward)||0);completed={...order};
+                const patch={combatLog:firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author:name||'Игрок',text:'📋 '+(name||'Игрок')+' сдал заказ «'+order.npc+'»: '+order.qty+'× '+order.itemName+' (+'+order.reward+' зол.)'})};
+                if(order.shared)patch['craftOrderClaims.'+orderId]={uid,name:name||'Игрок',ts:Date.now()};
+                return patch;
+            },true);
+            return completed;
         },
 
         // Квесты гильдий: игрок подаёт ЗАЯВКУ, +1 заказ и награды начисляются только после решения мастера (gm.js: resolveQuestClaim).
@@ -1587,16 +1812,9 @@
                 tx.update(ref, { questClaims: list });
             }));
         },
-        // Игрок применил решение мастера — убираем его из очереди решений.
-        ackQuestDecision: function (questId) {
-            if (!currentUser || !db || !currentSessionCode) return Promise.resolve();
-            const ref = db.collection('sessions').doc(currentSessionCode);
-            const uid = currentUser.uid;
-            return db.runTransaction(tx => tx.get(ref).then(doc => {
-                if (!doc.exists) return;
-                const list = Array.isArray((doc.data() || {}).questDecisions) ? doc.data().questDecisions.filter(x => !(x.uid === uid && x.questId === questId)) : [];
-                tx.update(ref, { questDecisions: list });
-            })).catch(() => { });
+        // Решение мастера обрабатывается только по серверной очереди.
+        processQuestDecisions: function(){
+            if(currentUser&&currentSessionCode&&cloudDataReady)processInstantEffects(currentUser.uid,currentSessionCode);
         },
 
         // Задача K: читает одно поле СВОЕГО ЖЕ документа персонажа (например guildsData) —
@@ -1852,6 +2070,16 @@
         // при касте баф-заклинания). Идёт через ту же очередь pendingStatusEffects, что и
         // статус-эффекты от НПС-атак мастера — цель подхватывает её сама через уже существующий
         // листенер сессии (applyIncomingStatusEffects в index.html), без перезагрузки страницы.
+        // Проверяем только пригодность выбранной цели, не публикуем тип
+        // или состояние союзника в отряде. Нужен свежий серверный лист.
+        canReceiveUndeadHealing: async function (targetUid) {
+            const code = currentSessionCode, uid = currentUser?.uid;
+            if (!code || !uid || targetUid === uid || lastSessionData?.status !== 'active' || !lastSessionData.participants?.[targetUid]) return false;
+            const doc = await db.collection('characters').doc(targetUid).get({source:'server'});
+            if (currentSessionCode !== code || currentUser?.uid !== uid || lastSessionData?.status !== 'active' || !lastSessionData.participants?.[targetUid] || !doc.exists) return false;
+            const state = doc.data()?.supernaturalState;
+            return !!state?.vampirism || Number(state?.lich?.stage) >= 1;
+        },
         pushEffectToPlayer: function (targetUid, effectPayload) {
             if (!currentSessionCode || !db) return Promise.reject(new Error('Не в сессии.'));
             const patch = {};
@@ -2352,6 +2580,7 @@
         el('party-date').hidden = false;
         const clockChanged = resumed || GameClock.now(lastSessionData) !== GameClock.now(data);
         lastSessionData = data;
+        if (cloudDataReady && window.syncCounterLives?.(data)) window.stForceSave?.();
         if (clockChanged) {
             el('party-clock').hidden = GameClock.now(data) === null;
             el('party-clock').textContent = '🕐 ' + GameClock.label(data);
@@ -2378,7 +2607,6 @@
         renderParty(data.participants || {});
         renderJournal(data.journal || {}, { hold: (data.partyPos && data.partyPos.hold) || data.currentHold || '' });
         if (typeof window.processTrades === 'function') window.processTrades(data.trades || {});
-        if (typeof window.processQuestDecisions === 'function') { try { window.processQuestDecisions(data.questDecisions || []); } catch (e) { console.error(e); } }
         if (typeof window.processCraftOrderClaims === 'function') { try { window.processCraftOrderClaims(data.craftOrderClaims || {}); } catch (e) { console.error(e); } }
         renderPlayerDungeon(data.currentDungeon || null);
         renderEnemies(data.enemies || []);
@@ -2440,20 +2668,423 @@
         if (died) target.killedBy = currentUser.uid;
     }
 
+    // Мгновенные эффекты меняют ресурс листа. Нельзя сначала менять DOM, а
+    // потом отдельно очищать очередь: два снимка/две вкладки лечат дважды, а
+    // закрытие страницы между очисткой и сохранением теряет лечение.
+    const instantInFlight = new Set(),instantRerun=new Set();
+    function isInstantEffect(e) { return !!(e && e.instant && !e.cmd && !e.remove); }
+    // Страх/паралич от мастера требуют ровно одного спасброска. Простые статусы
+    // без отдельных побочных действий можно зафиксировать вместе с очередью.
+    function isSavingStatus(e) {
+        return !!(e && !e.cmd && !e.instant && !e.remove && Number(e.save?.dc) > 0 &&
+            !e.hp && !e.mp && !e.armor && !e.tempHp && !e.clearPositive && !e.ward &&
+            !e.barrier && !e.sustainKey && !e.permanent && !e.undeadOnly &&
+            !e.percentEffects?.length && !e.weight && !e.unarmedDmg && !e.fearImmune);
+    }
+    function isIncomingWard(e) {
+        return !!(e && !e.cmd && !e.instant && !e.remove && Number(e.ward?.absorb) > 0 &&
+            !e.hp && !e.mp && !e.tempHp && !e.clearPositive && !e.barrier && !e.sustainKey &&
+            !e.undeadOnly && !e.save && !e.percentEffects?.length && !e.weight && !e.unarmedDmg && !e.fearImmune);
+    }
+    function isCurseSummonEffect(e) { return !!(e && e.cmd === 'curseSummon' && Array.isArray(e.summonIds)); }
+    function isDamageNotice(e) { return !!(e && e.cmd==='damaged'); }
+    function isAoeNotice(e) { return !!(e && e.cmd==='aoeHit'); }
+    function isRewardCommand(e) { return !!(e && ['dungeonLoot','craftOrder'].includes(e.cmd)); }
+    function isTimedIncoming(e) { return !!(e && !e.cmd && !e.instant); }
+    function isDeathCommand(e) { return !!(e && e.cmd==='death' && ['addLives','loseItems','revive','allyRevive','fall'].includes(e.action)); }
+    function isAtomicIncomingEffect(e) { return isInstantEffect(e) || isSavingStatus(e) || isIncomingWard(e) || isCurseSummonEffect(e) || isDamageNotice(e) || isAoeNotice(e) || isDeathCommand(e) || isTimedIncoming(e) || isRewardCommand(e); }
+
+    async function processInstantEffects(uid, code) {
+        const key = uid + ':' + code;
+        if (instantInFlight.has(key)) { instantRerun.add(key); return; }
+        instantInFlight.add(key);
+        let retry = false,questProgress=false;
+        const stillHere = () => currentUser?.uid === uid && currentSessionCode === code && cloudDataReady;
+        try {
+            // Отправить уже начатые локальные правки до чтения сохранённых ХП/МП.
+            if (window._dirty) window.stForceSave();
+            window.CloudSync.flushSave();
+            if (saveInFlight) await sheetWrite;
+            if (!stillHere()) return;
+            if (awaitingOwnDoc || sheetIsStale || saveInFlight || pendingSave || window._dirty) { retry = true; return; }
+            const session = db.collection('sessions').doc(code);
+            const character = db.collection('characters').doc(uid);
+            const result = await db.runTransaction(async tx => {
+                const party = (await tx.get(session)).data();
+                const participant = party?.participants?.[uid];
+                if (!participant || party.kicked?.[uid]) return null;
+                // Берём только очередь на сервере внутри транзакции. Старый снимок
+                // после её фиксации больше не может повторить лечение.
+                const pending = (participant.pendingStatusEffects || []).filter(isAtomicIncomingEffect);
+                const decisions=(party.questDecisions||[]).filter(d=>d?.uid===uid);
+                if (!pending.length&&!decisions.length) return null;
+                const sheet = (await tx.get(character)).data();
+                if (!sheet || !Array.isArray(sheet.vitals) || sheet.vitals.length !== 4)
+                    throw new Error('Лист недоступен для лечения.');
+                const vitals = sheet.vitals.slice();
+                const effects = Array.isArray(sheet.activeTimedEffects) ? sheet.activeTimedEffects.map(e => ({...e})) : [];
+                const summons = (sheet.activeSummons || []).map(s=>({...s}));
+                const pets=(sheet.pets||[]).map(p=>({...p})), inventory=(sheet.inventory||[]).map(it=>({...it}));
+                let riding=!!sheet.riding, keeperLeft=typeof sheet.keeperBarrierLeft==='number'? sheet.keeperBarrierLeft : KEEPER_BARRIER_MAX;
+                let gold=Number(sheet.gold)||0;
+                const craftOrders=(sheet.craftOrders||[]).map(o=>({...o}));
+                const quests=(sheet.playerQuests||[]).map(q=>({...q})),guilds={...(sheet.guildsData||{})};
+                const questReceipts=new Set(participant.questDecisionReceipts||[]),questDone=[],guildRanks=[];
+                let lives=sheet.lives==null||sheet.lives===''?50:Number(sheet.lives)||0;
+                const death={...(sheet.deathState||{})};
+                const skills=(sheet.skills||[]).slice(), progress={...(sheet.skillProgress||{})};
+                let levelProgress=Number(sheet.levelUpProgress)||0;
+                const applied = new Set(Array.isArray(participant.instantEffectReceipts) ? participant.instantEffectReceipts : []);
+                const names = [], ignored = [], saves = [], wards = [], curseSummons = [], damageNotes = [], armorNotes = [], timedNames = [], removedNames = [], rewardNotes = [], saveLogs = [];
+                const hurtPet=(pet,dmg)=>{pet.hp=Math.max(0,Math.min(pet.maxHp,(Number(pet.hp)||0)-dmg));if(pet.hp<=0){pet.dead=true;if(!pets.some(p=>p.rideable&&!p.dead))riding=false;}};
+                for (const e of pending) {
+                    if (e.id && applied.has(e.id)) continue;
+                    if (e.id) applied.add(e.id);
+                    if (isDeathCommand(e)) {
+                        const who=sheet.name||'Игрок';
+                        if(e.action==='addLives'){
+                            lives=Math.max(0,lives+(parseInt(e.n)||0));damageNotes.push('Мастер изменил свободные жизни: '+lives+'.');
+                        }else if(e.action==='loseItems'){
+                            const worn=new Set(Object.values(sheet.equippedSlots||{}).filter(Boolean));
+                            const pool=inventory.filter(it=>it?.count>0&&!worn.has(it.itemId)), lost=[];
+                            const n=Math.max(1,parseInt(e.n)||(1+Math.floor(Math.random()*4)));
+                            for(let k=0;k<n&&pool.length;k++){
+                                const it=pool.splice(Math.floor(Math.random()*pool.length),1)[0],qty=it.count>1?Math.ceil(it.count/2):1;
+                                lost.push(it.name+(qty>1?' ×'+qty:''));it.count-=qty;if(it.count<=0)inventory.splice(inventory.indexOf(it),1);
+                            }
+                            const text=' потеря вещей: '+(lost.join(', ')||'терять нечего');
+                            saveLogs.push({...(e.id?{id:e.id}:{}),ts:Date.now(),author:who,text:'🎒 '+who+':'+text+'.'});damageNotes.push(text);
+                        }else if(e.action==='revive'||e.action==='allyRevive'){
+                            if(e.action==='revive'||death.fallen){
+                                const wasFallen=!!death.fallen;
+                                death.fallen=false;death.minimized=false;
+                                if(e.action==='revive'&&wasFallen)death.deaths=(Number(death.deaths)||0)+1;
+                                const mx=Number(vitals[2])||1,pct=e.action==='allyRevive'?(parseInt(e.hpPct)||50)/100:WAKE_HP_FRACTION;
+                                vitals[0]=String(e.action==='allyRevive'?Math.max(1,Math.ceil(mx*pct)):Math.max(Number(vitals[0])||0,1,Math.ceil(mx*pct)));
+                                saveLogs.push({...(e.id?{id:e.id}:{}),ts:Date.now(),author:who,text:`✨ ${who} возвращён(а) к жизни (ХП ${vitals[0]}/${mx}).`});
+                                damageNotes.push('Ты возвращён(а) к жизни. ХП: '+vitals[0]);
+                            }
+                        }else if(e.action==='fall'){vitals[0]='0';damageNotes.push('Вся партия пала.');}
+                        continue;
+                    }
+                    let noticeDmg=Number(e.dmg)||0;
+                    if (isAoeNotice(e)) {
+                        const source=e.from||'Площадное заклинание',who=sheet.name||'Игрок';
+                        if(e.summonId){
+                            const sm=summons.find(x=>x.id===e.summonId&&x.category!=='weapon'&&x.category!=='armor');
+                            const pet=pets.find(x=>x.id===e.summonId&&!x.dead);
+                            if(e.knock){damageNotes.push(source+': существо подброшено');continue;}
+                            if(sm&&sm.curHp>0){
+                                const res=e.final?0:(window.getSummonDefense(sm,effects).res[e.dmgType||'physical']||0);
+                                const dmg=Math.max(0,Math.round(noticeDmg*(1-res/100)));
+                                sm.curHp=Math.max(0,(Number(sm.curHp)||0)-dmg);damageNotes.push(`${source}: «${sm.name}» −${dmg} ХП.`);
+                                if(sm.curHp<=0){
+                                    const ret=sm.returnItem!==undefined?sm.returnItem:sm.permanent?'Кучка костей':null;
+                                    if(ret){
+                                        const it=inventory.find(x=>x.itemId===ret),base=(window.allItems||[]).find(x=>x.name===ret);
+                                        if(it)it.count=(Number(it.count)||0)+1;
+                                        else inventory.push({itemId:ret,name:ret,count:1,weight:base?.weight||1,category:base?.category||'Бытовые предметы',effect:base?.effect||'',price:base?.price||0});
+                                    }
+                                    summons.splice(summons.indexOf(sm),1);
+                                    damageNotes.push(`«${sm.name}» погиб(ла).`);
+                                }
+                            }else if(pet&&noticeDmg>0){hurtPet(pet,noticeDmg);damageNotes.push(`${source}: «${pet.name}» −${noticeDmg} ХП.`);}
+                            continue;
+                        }
+                        if(e.knock){
+                            const entry={id:'eff-knock',name:source,effectName:'Подброшен',description:'Подброшен потоком воды: −2 к кубам',turnsRemaining:1,rollPenalty:-2};
+                            const old=effects.find(s=>(s.effectName||s.name)===entry.effectName);
+                            if(old)Object.assign(old,entry,{id:old.id});else effects.push(entry);
+                            damageNotes.push(source+': −2 к кубам на ход');continue;
+                        }
+                        const res=Object.assign({},sheet.resistances||{});
+                        if(e.dmgType==='physical')res.physical=window.StCombat.wardPhysicalResist({...sheet,activeTimedEffects:effects},code,party.sessionTickCounter);
+                        let dmg=Math.max(0,Math.round(noticeDmg*(1-window.StCombat.playerIncomingResist(res,e.dmgType||'physical')/100)));
+                        if(dmg>0&&e.dmgType==='fire'&&sheet.sign==='lord')dmg+=2+Math.floor(Math.random()*6)+Math.floor(Math.random()*6);
+                        const wi=effects.findIndex(s=>s?.ward&&(s.ward.left||0)>0&&s.turnsRemaining!==0&&!window.StCombat.wardExpired(s.ward,code,party.sessionTickCounter));
+                        if(dmg>0&&wi>=0){
+                            const s=effects[wi],w=s.ward,absorbed=Math.min(dmg,Number(w.left)||0),left=w.left-absorbed;
+                            dmg-=absorbed;const before=Number(vitals[1])||0,max=Number(vitals[3])||0;
+                            const gain=Math.max(0,Math.min(max-before,window.StCombat.wardManaGain(s,absorbed,!!sheet.perkStates?.['skill11-perk7-step1'])));
+                            vitals[1]=String(before+gain);
+                            if(left>0)effects[wi]={...s,ward:{...w,left}};else effects.splice(wi,1);
+                            damageNotes.push(`Оберег: поглощено ${absorbed}${gain?', +'+gain+' МП':''}.`);
+                        }
+                        const wearsKeeper=Object.values(sheet.equippedSlots||{}).some(id=>id&&inventory.some(it=>it.itemId===id&&it.count>0&&String(it.name).replace(/\s*\[[^\]]+\]$/,'')==='Перчатки Хранителя'));
+                        if(dmg>0&&keeperLeft>0&&sheet.chkDefensiveStance&&wearsKeeper){const ab=Math.min(dmg,keeperLeft);dmg-=ab;keeperLeft-=ab;damageNotes.push(`Барьер Хранителя: поглощено ${ab}.`);}
+                        const horse=riding&&pets.find(p=>p.rideable&&!p.dead);
+                        if(dmg>0&&horse){const toHorse=Math.min(Math.round(dmg*((window.PET_RIDING||{}).horseShare||.7)),Number(horse.hp)||0);dmg-=toHorse;hurtPet(horse,toHorse);damageNotes.push(`Лошадь «${horse.name}» приняла ${toHorse} ХП.`);}
+                        vitals[0]=String(Math.max(0,(Number(vitals[0])||0)-dmg));
+                        damageNotes.push(`${source}: −${dmg} ХП.`);
+                        saveLogs.push({...(e.id?{id:'aoe:'+e.id}:{}),ts:Date.now(),author:who,text:`💥 ${who}: ${source} — ${dmg} ХП после защиты.`});
+                        noticeDmg=dmg;
+                        if(!dmg)continue;
+                    }
+                    if (isDamageNotice(e) || isAoeNotice(e)) {
+                        // ХП уже списаны мастером. Это сообщение лишь о проверке
+                        // концентрации и опыте брони; они тоже должны быть одноразовыми.
+                        if (noticeDmg>0 && (isAoeNotice(e)||!e.ts || Date.now()-e.ts<120000)) {
+                            const i=effects.findIndex(s=>s?.concentration&&(s.turnsRemaining>0||s.turnsRemaining==null||s.turnsRemaining===Infinity));
+                            if(i>=0){
+                                const s=effects[i], stat=s.concSchool==='illus'?'wis':'con', mod=Math.floor(((Number(sheet.effectiveStats?.[stat])||10)-10)/2), dc=10+(Number(s.concTier)||1);
+                                const adv=sheet.sign==='mage', r1=1+Math.floor(Math.random()*20),r2=adv?1+Math.floor(Math.random()*20):0,roll=Math.max(r1,r2),ok=roll+mod>=dc;
+                                const who=sheet.name||'Игрок';
+                                const text=`🧠 ${who}: концентрация на «${s.concSpell||s.effectName}» — д20 ${adv?`${r1}/${r2} (преимущество «Мага») → ${roll}`:roll}${mod>=0?'+':''}${mod} = ${roll+mod} против ${dc}: ${ok?'удержал(а)':'сорвалось, эффект снят'}.`;
+                                saveLogs.push({...(e.id?{id:e.id}:{}),ts:Date.now(),author:who,text});
+                                damageNotes.push(text);if(!ok)effects.splice(i,1);
+                            }
+                        }
+                        if (!e.dmgType || e.dmgType==='physical') {
+                            for (const cls of wornArmorClasses(sheet.inventory||[],sheet.equippedSlots||{},sheet.armorClass)) {
+                                const name=cls==='heavy'?'Тяжелая броня':'Легкая броня',i=skillNames.indexOf(name);
+                                if(i<0||!skills.length)continue;
+                                const raw=Number(skills[i])||10,own=Math.min(SKILL_MAX,raw+((raceSkillBonuses[sheet.race]||{})[name]||0));
+                                const needed=getSuccessesNeededForSkill(own);
+                                const gain=effects.some(s=>s?.id==='eff-wellrested')?Math.round(ARMOR_HIT_PROGRESS*1.1*100)/100:ARMOR_HIT_PROGRESS;
+                                progress[i]=Math.round(((Number(progress[i])||0)+gain)*100)/100;
+                                armorNotes.push('На листе · '+name+' · попадание +'+gain);
+                                if(progress[i]>=needed){
+                                    progress[i]=Math.round((progress[i]-needed)*100)/100;
+                                    if(raw<100){skills[i]=String(Math.min(100,raw+1));levelProgress++;damageNotes.push(`Навык «${name}» вырос.`);}
+                                }
+                            }
+                        }
+                        continue;
+                    }
+                    if (isCurseSummonEffect(e)) {
+                        const allowed = new Set(e.summonIds), heal = e.enhanced ? 90 : 60, bonus = e.enhanced ? 70 : 50;
+                        for (const s of summons) {
+                            if (!allowed.has(s.id) || s.category==='weapon'||s.category==='armor'||!(Number(s.curHp)>0)||!(Number(s.maxHp)>0)) continue;
+                            const before=Number(s.curHp);
+                            s.curHp=Math.min(Number(s.maxHp),before+heal);
+                            s.curseArmor={bonus,ownTurnsRemaining:4};
+                            curseSummons.push(`${s.name}: +${s.curHp-before} ХП, +${bonus} брони на 4 собственных хода`);
+                        }
+                        continue;
+                    }
+                    if (isIncomingWard(e)) {
+                        if (window.StCombat.wardExpired(e.ward, code, party.sessionTickCounter)) { ignored.push(e.effectName + ' (срок истёк)'); continue; }
+                        const entry = { id: 'eff-' + (e.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
+                            name: e.name || 'Союзник', effectName: e.effectName, description: e.description || '',
+                            turnsRemaining: e.effectName === 'Малый оберег' ? 1 : e.turnsRemaining || 1,
+                            hp: 0, mp: 0, armor: e.armor || 0, speed: e.speed || 0, value: e.value || 0, percentEffects: [],
+                            ward: { ...e.ward, left: e.ward.left ?? e.ward.absorb, ...(e.effectName === 'Малый оберег' && !Number.isFinite(e.ward.endsAtTick) ? {sessionCode:code, endsAtTick:(Number(party.sessionTickCounter)||0)+1} : {}) } };
+                        const existing = effects.find(x => (x.effectName || x.name) === (entry.effectName || entry.name));
+                        if (existing) Object.assign(existing, entry, { id: existing.id }); else effects.push(entry);
+                        wards.push(e.effectName);
+                        continue;
+                    }
+                    if (isSavingStatus(e)) {
+                        const labels = { con: 'Телосложения', wis: 'Мудрости', dex: 'Ловкости', str: 'Силы' };
+                        const stat = labels[e.save.stat] ? e.save.stat : 'con';
+                        const value = Number(sheet.effectiveStats?.[stat]) || Number(el('stat-' + stat)?.value) || 10;
+                        const mod = Math.floor((value - 10) / 2), roll = 1 + Math.floor(Math.random() * 20);
+                        const ok = roll + mod >= Number(e.save.dc);
+                        const txt = `спасбросок ${labels[stat]} ${roll}${mod >= 0 ? '+' : ''}${mod}=${roll + mod} против СЛ ${e.save.dc}`;
+                        const outcome = ok ? 'устоял(а)' : 'не устоял(а)';
+                        const who = sheet.name || 'Игрок';
+                        saveLogs.push({ ...(e.id ? { id: e.id } : {}), ts: Date.now(), author: who, text: `🛡 ${who}: «${e.effectName}» — ${txt} — ${outcome}.` });
+                        saves.push(`${e.effectName} — ${txt}, ${outcome}`);
+                        if (!ok) {
+                            const entry = { id: 'eff-' + (e.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
+                                name: e.name || 'Противник', effectName: e.effectName, description: e.description || '',
+                                turnsRemaining: e.turnsRemaining || 1, hp: 0, mp: 0, armor: 0, speed: e.speed || 0,
+                                value: e.value || 0, percentEffects: [] };
+                            if (e.rollPenalty) entry.rollPenalty = e.rollPenalty;
+                            if (e.fromGm) entry.fromGm = true;
+                            const existing = effects.find(x => (x.effectName || x.name) === (entry.effectName || entry.name));
+                            if (existing) Object.assign(existing, entry, { id: existing.id }); else effects.push(entry);
+                        }
+                        continue;
+                    }
+                    // Выданный мастером контейнер/заказ должен пережить закрытие листа.
+                    if(isRewardCommand(e)){
+                        if(e.cmd==='dungeonLoot'){
+                            const names=mergeLootInventory(inventory,e);
+                            gold+=parseInt(e.gold)||0;
+                            rewardNotes.push('Мастер отдал «'+(e.label||'контейнер')+'»: '+[e.gold?e.gold+' зол.':'',...names].filter(Boolean).join(', '));
+                        }else if(!craftOrders.some(o=>o.id===e.orderId)){
+                            craftOrders.push({id:e.orderId,npc:e.npc,hold:e.hold||'',itemName:e.itemName,qty:parseInt(e.qty)||1,reward:parseInt(e.reward)||0,status:'active',shared:!!e.shared});
+                            rewardNotes.push('Новый заказ от '+e.npc);
+                        }
+                        continue;
+                    }
+                    // Обычные длящиеся статусы, баффы и снятие поддержания.
+                    // Они также фиксируются с квитанцией, иначе повтор ID
+                    // после нового хода восстанавливает прежнюю длительность.
+                    if(isTimedIncoming(e)){
+                        if(e.undeadOnly&&!sheet.supernaturalState?.vampirism){ignored.push(e.effectName);continue;}
+                        if(e.save?.dc){
+                            const labels={con:'Телосложения',wis:'Мудрости',dex:'Ловкости',str:'Силы'};
+                            const stat=labels[e.save.stat]?e.save.stat:'con',mod=Math.floor(((Number(sheet.effectiveStats?.[stat])||10)-10)/2),roll=1+Math.floor(Math.random()*20),ok=roll+mod>=e.save.dc;
+                            const who=sheet.name||'Игрок',txt=`спасбросок ${labels[stat]} ${roll}${mod>=0?'+':''}${mod}=${roll+mod} против СЛ ${e.save.dc}`,outcome=ok?'устоял(а)':'не устоял(а)';
+                            saveLogs.push({...(e.id?{id:e.id}:{}),ts:Date.now(),author:who,text:`🛡 ${who}: «${e.effectName}» — ${txt} — ${outcome}.`});
+                            saves.push(`${e.effectName} — ${txt}, ${outcome}`);if(ok)continue;
+                        }
+                        if(e.ward&&window.StCombat.wardExpired(e.ward,code,party.sessionTickCounter)){ignored.push(e.effectName+' (срок истёк)');continue;}
+                        const sum=key=>effects.reduce((n,s)=>n+(!s?.plCircle||typeof plInCircle!=='function'||plInCircle(s)?Number(s?.[key])||0:0),0);
+                        const oldHp=sum('hp'),oldMp=sum('mp');
+                        let giveHp=0,tempGrant=0;
+                        if(e.remove){
+                            const before=effects.length;
+                            for(let i=effects.length-1;i>=0;i--)if(e.sustainKey&&effects[i].sustainKey===e.sustainKey)effects.splice(i,1);
+                            if(effects.length!==before)removedNames.push(e.effectName);
+                        }else{
+                            if(e.clearPositive){
+                                const before=effects.length;
+                                for(let i=effects.length-1;i>=0;i--)if(!isNegativeTimedEffect(effects[i]))effects.splice(i,1);
+                                timedNames.push('снято положительных эффектов: '+(before-effects.length));
+                            }
+                            const entry={id:'eff-'+(e.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6)),name:e.name||'Противник',
+                                effectName:e.effectName,description:e.description||'',
+                                turnsRemaining:(e.permanent||/^Болезнь:/.test(e.effectName||'')||e.turnsRemaining===Infinity)?null:(e.effectName==='Малый оберег'?1:e.turnsRemaining||1),
+                                hp:Number(e.hp)||0,mp:Number(e.mp)||0,armor:Number(e.armor)||0,speed:Number(e.speed)||0,value:e.value||0,percentEffects:e.percentEffects||[]};
+                            for(const k of ['rollPenalty','weight','unarmedDmg','fearImmune','tempHp','fromGm','barrier','sustainKey'])if(e[k])entry[k]=e[k];
+                            if(e.ward?.absorb)entry.ward={...e.ward,left:e.ward.left??e.ward.absorb};
+                            const existing=effects.find(s=>(s.effectName||s.name)===(entry.effectName||entry.name));
+                            const hadTempSame=!!e.tempHp&&effects.some(s=>s.effectName===e.effectName&&s.tempHp&&(s.turnsRemaining>0||s.turnsRemaining==null));
+                            giveHp=Math.max(0,entry.hp-(Number(existing?.hp)||0));
+                            if(existing)Object.assign(existing,entry,{id:existing.id});else effects.push(entry);
+                            if(e.tempHp&&!hadTempSame)tempGrant=Number(e.tempHp)||0;
+                            timedNames.push(e.effectName);
+                        }
+                        const maxHp=Math.max(1,(Number(vitals[2])||1)+(sheet.locks?.[0]?0:sum('hp')-oldHp)),maxMp=Math.max(0,(Number(vitals[3])||0)+(sheet.locks?.[1]?0:sum('mp')-oldMp));
+                        const curHp=Number(vitals[0])||0,curMp=Number(vitals[1])||0;
+                        const temp=effects.reduce((n,s)=>n+((s?.tempHp&&(s.turnsRemaining>0||s.turnsRemaining==null))?Number(s.tempHp)||0:0),0);
+                        const restored=Math.max(curHp,Math.min(maxHp,curHp+giveHp));
+                        vitals[0]=String(Math.min(maxHp+temp,restored+tempGrant));vitals[1]=String(Math.min(maxMp,curMp));vitals[2]=String(maxHp);vitals[3]=String(maxMp);
+                        continue;
+                    }
+                    // Проверяем и старые очереди без нового флага, и состояние
+                    // цели в момент фиксации, если оно изменилось после каста.
+                    const undeadHeal = e.undeadHealOnly || /^(Некромантское лечение|Лечение нежити)$/i.test(String(e.effectName || '').trim());
+                    const lich = Number(sheet.supernaturalState?.lich?.stage) >= 1;
+                    const vampire = !!sheet.supernaturalState?.vampirism;
+                    if ((undeadHeal && !(vampire || lich)) || (e.undeadOnly && !undeadHeal && !vampire) ||
+                        (e.restorationHpHeal && lich && !undeadHeal)) { ignored.push(e.effectName); continue; }
+                    for (const [field, i] of [['hp', 0], ['mp', 1]]) {
+                        if (!e[field]) continue;
+                        const cur = parseInt(vitals[i]) || 0, max = parseInt(vitals[i + 2]) || 0;
+                        vitals[i] = String(Math.max(cur, Math.min(max, cur + Number(e[field]))));
+                    }
+                    names.push(e.effectName);
+                }
+                // Одним коммитом меняем квест, прогресс гильдии, награду и очередь.
+                for(const d of decisions){
+                    const id=d.id||[d.questId,d.ts||0,!!d.ok].join('|');
+                    if(questReceipts.has(id)){questDone.push(d);continue;}
+                    const q=quests.find(q=>q.id===d.questId);
+                    if(!q)continue; // выдача квеста мастером ещё может ждать записи в лист
+                    questDone.push(d);questReceipts.add(id);
+                    if(q.status==='done'||q.status==='abandoned')continue;
+                    if(!d.ok){
+                        if(q.status==='review'){q.status='active';rewardNotes.push('Мастер: квест «'+q.title+'» пока не выполнен.');}
+                        continue;
+                    }
+                    q.status='done';rewardNotes.push('Квест «'+q.title+'» выполнен.');
+                    if(!q.guild)continue;
+                    const gd=guilds[q.guild],before=typeof gd==='number'?gd:parseInt(gd?.orders)||0,after=before+1;
+                    guilds[q.guild]={...(typeof gd==='number'?{member:gd>0}:gd||{}),orders:after};
+                    const crossed=(GUILD_RANK_TIERS[q.guild]||[]).filter(t=>t.at>0&&t.at>before&&t.at<=after).pop();
+                    if(crossed)saveLogs.push({ts:Date.now(),author:sheet.name||'Игрок',text:'🏅 '+(sheet.name||'Игрок')+' достиг ранга «'+crossed.name+'» в гильдии «'+q.guild+'» — мастеру нужно выдать награду/броню'});
+                    if(q.guild==='Соратники')guildRanks.push(q.guild);
+                    if(q.guild==='Гильдия воров'&&after%5===0){gold+=500;rewardNotes.push('Гильдия воров: '+after+' заказов, +500 септимов.');}
+                    const reward=(GUILD_ARMOR_REWARDS[q.guild]||[]).find(r=>r.at===after);
+                    if(reward){
+                        for(const name of reward.items){
+                            const entry=stripUndefinedForCloud(guildRewardItemData(name)),existing=inventory.find(i=>i.itemId===name);
+                            if(existing){existing.count=(Number(existing.count)||0)+1;Object.assign(existing,entry.extra);if(entry.effect)existing.effect=entry.effect;enrichItemFromDb(existing);}
+                            else inventory.push(enrichItemFromDb({itemId:name,name,count:1,weight:entry.weight,category:entry.category,effect:entry.effect,...entry.extra}));
+                        }
+                        rewardNotes.push('Гильдия «'+q.guild+'» выдаёт награду: '+reward.items.join(', ')+'.');
+                    }
+                }
+                if(!pending.length&&!questDone.length)return null;
+                const prefix = 'participants.' + uid + '.';
+                const patch = {
+                    ...(pending.length?{[prefix + 'pendingStatusEffects']: firebase.firestore.FieldValue.arrayRemove(...pending)}:{}),
+                    ...(questDone.length?{questDecisions:firebase.firestore.FieldValue.arrayRemove(...questDone),[prefix+'questDecisionReceipts']:[...questReceipts].slice(-256)}:{}),
+                    // Защита недавних ID лечения и спасбросков от повторной доставки отправителем;
+                    // транзакция защищает эти эффекты очереди даже без старого ID.
+                    [prefix + 'instantEffectReceipts']: [...applied].slice(-256)
+                };
+                const statusChanged = stableJson(effects) !== stableJson(sheet.activeTimedEffects || []);
+                const summonsChanged = stableJson(summons) !== stableJson(sheet.activeSummons || []);
+                const skillChanged=stableJson(skills)!==stableJson(sheet.skills||[])||stableJson(progress)!==stableJson(sheet.skillProgress||{})||levelProgress!==(Number(sheet.levelUpProgress)||0);
+                const petsChanged=stableJson(pets)!==stableJson(sheet.pets||[])||riding!==!!sheet.riding;
+                const invChanged=stableJson(inventory)!==stableJson(sheet.inventory||[]);
+                const keeperChanged=keeperLeft!==(typeof sheet.keeperBarrierLeft==='number'?sheet.keeperBarrierLeft:KEEPER_BARRIER_MAX);
+                const deathChanged=stableJson(death)!==stableJson(sheet.deathState||{}), livesChanged=lives!==(sheet.lives==null||sheet.lives===''?50:Number(sheet.lives)||0);
+                const goldChanged=gold!==(Number(sheet.gold)||0),ordersChanged=stableJson(craftOrders)!==stableJson(sheet.craftOrders||[]);
+                const questsChanged=stableJson(quests)!==stableJson(sheet.playerQuests||[]),guildsChanged=stableJson(guilds)!==stableJson(sheet.guildsData||{});
+                const extraChanged=petsChanged||invChanged||keeperChanged||deathChanged||livesChanged||goldChanged||ordersChanged||questsChanged||guildsChanged;
+                if (stableJson(vitals) !== stableJson(sheet.vitals) || statusChanged || summonsChanged || skillChanged || extraChanged) {
+                    const write = { vitals, ...(statusChanged ? { activeTimedEffects: effects } : {}), ...(summonsChanged ? {activeSummons:summons} : {}), ...(skillChanged?{skills,skillProgress:progress,levelUpProgress:levelProgress}:{}), ...(petsChanged?{pets,riding}:{}), ...(invChanged?{inventory:stripUndefinedForCloud(inventory)}:{}), ...(goldChanged?{gold}:{}), ...(ordersChanged?{craftOrders}:{}), ...(questsChanged?{playerQuests:quests}:{}), ...(guildsChanged?{guildsData:guilds}:{}), ...(deathChanged?{deathState:death}:{}), ...(livesChanged?{lives:String(lives)}:{}), ...(keeperChanged?{keeperBarrierLeft:keeperLeft,gearSpecial:{...(sheet.gearSpecial||{}),keeperBarrier:keeperLeft}}:{}), saveBy: ((statusChanged || summonsChanged || skillChanged || extraChanged) ? 'effect:' : 'heal:') + TAB_ID, saveSeq: (parseInt(sheet.saveSeq) || 0) + 1, saveBase: saveStampOf(sheet) };
+                    write.saveHash = sheetHash(Object.assign({}, sheet, write));
+                    tx.update(character, write);
+                    patch[prefix + 'curHp'] = Number(vitals[0]) || 0;
+                    patch[prefix + 'curMp'] = Number(vitals[1]) || 0;
+                    if(deathChanged)patch[prefix+'fallen']=!!death.fallen;
+                    if(livesChanged)patch[prefix+'lives']=lives;
+                    if (summonsChanged) {
+                        patch[prefix+'summons'] = (participant.summons || []).filter(old=>summons.some(s=>s.id===old.id)).map(old => {
+                            const s=summons.find(x=>x.id===old.id);
+                            const def=window.getSummonDefense(s,effects);
+                            return {...old,curHp:s.curHp,armor:def.armor,res:def.res};
+                        });
+                        patch[prefix+'summonNames']=patch[prefix+'summons'].map(s=>s.name);
+                    }
+                    if(petsChanged){
+                        patch[prefix+'pets']=(participant.pets||[]).filter(old=>pets.some(p=>p.id===old.id&&!p.dead)).map(old=>({...old,hp:pets.find(p=>p.id===old.id).hp}));
+                    }
+                }
+                if (saveLogs.length) patch.combatLog = firebase.firestore.FieldValue.arrayUnion(...saveLogs);
+                tx.update(session, patch);
+                return { names, ignored, saves, wards, curseSummons, damageNotes, armorNotes, timedNames, removedNames, rewardNotes, guildRanks, questProgress:questDone.length>0 };
+            });
+            if (result && stillHere()) {
+                questProgress=!!result.questProgress;
+                const messages = [];
+                if (result.names.length) messages.push('⚠ На тебя наложено: ' + result.names.join(', ') + ' (мгновенно)!');
+                if (result.ignored.length) messages.push('Не действует на эту цель: ' + result.ignored.join(', ') + '.');
+                if (result.saves.length) messages.push('⚠ Спасброски: ' + result.saves.join('; '));
+                if (result.wards.length) messages.push('⚠ На тебя наложено: ' + result.wards.join(', '));
+                if (result.timedNames.length) messages.push('⚠ На тебя наложено: '+result.timedNames.filter(Boolean).join(', '));
+                if(result.guildRanks.includes('Соратники'))setTimeout(()=>companionsNotifyRewards(),200);
+                if (result.rewardNotes.length) messages.push(result.rewardNotes.join('\n'));
+                if (result.removedNames.length) messages.push('Эффект снят: '+result.removedNames.filter(Boolean).join(', '));
+                if (result.curseSummons.length) messages.push('Проклятие ужаса: '+result.curseSummons.join('; '));
+                result.armorNotes.forEach(note=>window.SheetInsight?.record(note));
+                if (result.damageNotes.length) { if (typeof window.alchToast === 'function') window.alchToast(result.damageNotes.map(escHtml).join('<br>')); else messages.push(result.damageNotes.join('\n')); }
+                if (messages.length) alert(messages.join('\n\n'));
+            }
+        } catch (e) {
+            retry = true;
+            console.error('Ошибка применения мгновенных эффектов:', e);
+        } finally {
+            instantInFlight.delete(key);
+            const rerun=instantRerun.delete(key);
+            // Новое лечение могло прийти, пока предыдущая транзакция шла.
+            if (stillHere() && (rerun || retry || (questProgress&&lastSessionData?.questDecisions?.some(d=>d?.uid===uid)) || lastSessionData?.participants?.[uid]?.pendingStatusEffects?.some(isAtomicIncomingEffect)))
+                setTimeout(() => { if (stillHere()) processInstantEffects(uid, code); }, retry ? 2000 : 250);
+        }
+    }
+
     function processMyPendingEffects(data) {
         if (!data || !currentUser || !data.participants || !data.participants[currentUser.uid]) return;
         if (!cloudDataReady) return; // применим сразу после загрузки персонажа (loadCharacterFromCloud)
-        const pending = data.participants[currentUser.uid].pendingStatusEffects;
-        if (Array.isArray(pending) && pending.length && typeof window.applyIncomingStatusEffects === 'function') {
-            window.applyIncomingStatusEffects(pending);
-            if (currentSessionCode) {
-                // Убираем из очереди только применённое: если мастер успел дописать ещё что-то (урон, потом болезнь),
-                // раньше запись пустого списка стирала и это.
-                db.collection('sessions').doc(currentSessionCode).update({
-                    ['participants.' + currentUser.uid + '.pendingStatusEffects']: firebase.firestore.FieldValue.arrayRemove(...pending)
-                }).catch(e => console.error('Ошибка очистки статус-эффектов:', e));
-            }
+        const pending = data.participants[currentUser.uid].pendingStatusEffects||[];
+        if (!currentSessionCode) return;
+        if(data.questDecisions?.some(d=>d?.uid===currentUser.uid))processInstantEffects(currentUser.uid,currentSessionCode);
+        if (!Array.isArray(pending) || !pending.length) return;
+        const other = pending.filter(e => !isAtomicIncomingEffect(e));
+        if (other.length && typeof window.applyIncomingStatusEffects === 'function') {
+            window.applyIncomingStatusEffects(other);
+            db.collection('sessions').doc(currentSessionCode).update({
+                ['participants.' + currentUser.uid + '.pendingStatusEffects']: firebase.firestore.FieldValue.arrayRemove(...other)
+            }).catch(e => console.error('Ошибка очистки статус-эффектов:', e));
         }
+        if (pending.some(isAtomicIncomingEffect)) processInstantEffects(currentUser.uid, currentSessionCode);
     }
 
     // Кэш по имени — та же защита, что в gm.js (см. подробный комментарий там). Функция чистая,

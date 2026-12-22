@@ -1,0 +1,58 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {randomUUID}=require('node:crypto');
+const {opener,run}=require('./site.cjs');
+const sleep=n=>new Promise(r=>setTimeout(r,n));
+async function scenario(browser){
+ const errors=[],gm=await opener(await browser.newContext(),errors)('gm.html');
+ await gm.waitForSelector('#no-session-block');await gm.evaluate(()=>createSession());
+ await gm.waitForFunction(()=>localStorage.getItem('ttrpg_gm_session_code'));
+ const code=await gm.evaluate(()=>localStorage.getItem('ttrpg_gm_session_code')), id=randomUUID(),open=opener(browser,errors);
+ const pc=await open('index.html',id);await pc.waitForFunction(()=>CloudSync.isDataReady());
+ await pc.evaluate(()=>{document.getElementById('char-name').value='Цель команд';finishCreation();updateAll();saveLocalStorage(true);});
+ const uid=await pc.evaluate(()=>firebase.auth().currentUser.uid),char='characters/'+uid,session='sessions/'+code;
+ const read=path=>gm.evaluate(async path=>(await firebase.firestore().doc(path).get({source:'server'})).data(),path);
+ const queue=async()=>((await read(session)).participants[uid]?.pendingStatusEffects||[]);
+ const send=e=>gm.evaluate(([session,uid,e])=>firebase.firestore().doc(session).update({['participants.'+uid+'.pendingStatusEffects']:firebase.firestore.FieldValue.arrayUnion(e)}),[session,uid,e]);
+ async function until(label,fn){const d=Date.now()+25000;while(!await fn()){if(Date.now()>d)throw Error(label);await sleep(250);}}
+ await until('established character',async()=>(await read(char))?.name==='Цель команд');
+ await pc.waitForFunction(()=>document.querySelector('#st-save-badge.st-save-saved'));
+ const join=async p=>{await p.evaluate(code=>{document.getElementById('session-code-input').value=code;joinSession();},code);await p.waitForFunction(()=>CloudSync.isDataReady()&&CloudSync.getSessionData()?.status==='active');};
+ await join(pc);
+ await pc.evaluate(()=>{
+  document.getElementById('char-lives').value=5;
+  addToInventory('Железная кираса','Железная кираса',1,5,'Тяжелая броня','',{slot:'chest',armorType:'heavy',armorValue:20});applyItemToSlot(playerInventory.find(x=>x.itemId==='Железная кираса'),'chest');
+  addToInventory('loss-stack','Проверочная стопка',10,1,'Бытовые предметы','');
+  updateAll();document.getElementById('cur-hp').value=50;saveLocalStorage(true);
+ });
+ await until('fixture',async()=>{const c=await read(char);return Number(c.lives)===5&&c.equippedSlots.chest==='Железная кираса'&&c.inventory.some(i=>i.itemId==='loss-stack'&&i.count===10);});
+ await pc.waitForFunction(()=>document.querySelector('#st-save-badge.st-save-saved'));
+ await pc.evaluate(()=>firebase.firestore().disableNetwork());
+ await gm.evaluate(uid=>gmDeathCmd(uid,'addLives',1),uid);
+ await until('life queued',async()=>(await queue()).some(e=>e.action==='addLives'));
+ const life=(await queue()).find(e=>e.action==='addLives');
+ const other=await open('index.html',id,true);await other.waitForFunction(()=>CloudSync.isDataReady());await join(other);
+ await pc.evaluate(()=>firebase.firestore().enableNetwork());
+ await until('life once',async()=>Number((await read(char)).lives)===6&&!(await queue()).length);
+ await send(life);await until('duplicate life cleared',async()=>!(await queue()).length);assert.equal(Number((await read(char)).lives),6);
+ await Promise.all([pc,other].map(p=>p.evaluate(()=>firebase.firestore().disableNetwork())));
+ await gm.evaluate(uid=>gmDeathCmd(uid,'loseItems',1),uid);
+ await until('loss queued',async()=>(await queue()).some(e=>e.action==='loseItems'));
+ const loss=(await queue()).find(e=>e.action==='loseItems');
+ await Promise.all([pc,other].map(p=>p.evaluate(()=>firebase.firestore().enableNetwork())));
+ await until('one loss',async()=>{const c=await read(char);return c.inventory.find(i=>i.itemId==='loss-stack')?.count===5&&!(await queue()).length;});
+ await send(loss);await until('replay loss cleared',async()=>!(await queue()).length);
+ assert.equal((await read(char)).inventory.find(i=>i.itemId==='loss-stack').count,5);
+ assert.equal((await read(char)).equippedSlots.chest,'Железная кираса');
+ await gm.evaluate(()=>gmPartyFell());await until('fallen',async()=>{const c=await read(char);return c.deathState?.fallen&&Number(c.vitals[0])===0&&!(await queue()).length;});
+ const n=(await read(char)).deathState.deaths||0;
+ await Promise.all([pc,other].map(p=>p.evaluate(()=>firebase.firestore().disableNetwork())));
+ await gm.evaluate(uid=>gmDeathCmd(uid,'revive'),uid);
+ await until('revive offline',async()=>{const c=await read(char);return !c.deathState.fallen&&Number(c.vitals[0])>0&&c.deathState.deaths===n+1;});
+ await Promise.all([pc,other].map(p=>p.evaluate(()=>firebase.firestore().enableNetwork())));
+ for(const p of [pc,other])await p.waitForFunction(()=>!deathState.fallen&&Number(document.getElementById('cur-hp').value)>0);
+ assert.equal((await read(char)).deathState.deaths,n+1);
+ assert.deepEqual(errors,[]);
+ console.log('OK: реальные +жизнь и потеря вещей один раз при двух вкладках, сохранённое снаряжение, воскрешение мастером офлайн');
+}
+run(scenario).catch(e=>{console.error(e);process.exitCode=1;});

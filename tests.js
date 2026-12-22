@@ -523,9 +523,47 @@
     eq((W.allItems || []).filter(i => i.name === 'Соль').map(i => i.category), ['Ингредиенты для алхимии'], 'Данные: «Соль» — одна запись (ингредиент алхимии)');
     ok(!Object.prototype.hasOwnProperty.call(W.cookingIngredients || {}, 'Сырая'), 'Данные: в кулинарии нет мусорной записи «Сырая»');
 
+    if (W.GridCore) {
+        const enemies = ['a','b','c','d'].map(id=>({id,curHp:100}));
+        const grid={w:20,h:20,cells:{},tokens:{e_a:{x:1,y:1,size:1},e_b:{x:4,y:1,size:1},e_c:{x:7,y:1,size:1},e_d:{x:11,y:1,size:1}}};
+        eq(W.GridCore.chainEnemyIds(grid,enemies,'a',15),['a','b','c'],'Цепная молния: следующий прыжок от последней цели');
+        eq(W.GridCore.chainEnemyIds(grid,enemies,'a',10),['a'],'Цепная молния: ограничение расстояния');
+        eq(W.GridCore.chainEnemyIds(null,enemies,'a',15),['a'],'Без сетки только исходная цель');
+        grid.cells['2_1']='wall';
+        eq(W.GridCore.chainEnemyIds(grid,enemies,'a',15),['a'],'Цепь не проходит через стену');
+        grid.cells={}; enemies[1].curHp=0;
+        eq(W.GridCore.chainEnemyIds(grid,enemies,'a',15),['a'],'Мёртвые враги не служат звеном цепи');
+        const pullGrid={w:12,h:12,cells:{},tokens:{p_p:{x:1,y:3,size:1},e_a:{x:6,y:3,size:2}}};
+        const pulled=W.GridCore.pullEnemyTowardCaster(pullGrid,'a','p');
+        eq(W.GridCore.feet(pulled.token,pullGrid.tokens.p_p),5,'Хватка притягивает крупную цель краем вплотную');
+        for(let y=0;y<12;y++)pullGrid.cells['3_'+y]='water';
+        eq(W.GridCore.pullEnemyTowardCaster(pullGrid,'a','p').token.x,4,'Хватка не перемещает сквозь препятствие');
+        const cg={w:12,h:12,cells:{'3_2':'wall'},tokens:{a:{kind:'e',ref:'a',x:4,y:3},b:{kind:'e',ref:'b',x:3,y:4},side:{kind:'e',ref:'side',x:4,y:5},blocked:{kind:'e',ref:'blocked',x:4,y:2},far:{kind:'e',ref:'far',x:5,y:3}}};
+        eq(W.GridCore.coneTokens(cg,{x:1,y:3},{x:4,y:3},15,15).map(t=>t.ref),['a','b'],'Конус 15×15: дальний край, бок, стены');
+        eq(W.GridCore.coneTokens({w:12,h:12,cells:{},tokens:{target:{x:4,y:4,ref:'target'}}},{x:1,y:1},{x:4,y:4},15,15).map(t=>t.ref),['target'],'Конус по диагонали: три клетки = 15 футов');
+
+
+    }
+
     // ---------- Расчёт урона по врагу (combat-calc.js) — один на предпросмотр и на реальное применение ----------
     if (W.StCombat) {
         const pd = W.StCombat.previewDamage;
+        const gain = W.StCombat.wardManaGain;
+        eq(gain({ward:{manaGainPct:25}},36,false),9,'Усиленный оберег: 25% поглощённого');
+        eq(gain({ward:{manaGainPct:25}},36,true),27,'Усиленный оберег и перк: 75% поглощённого');
+        eq(gain({ward:{manaGainPct:0}},36,true),18,'Обычный оберег и перк: 50%');
+        eq(gain({effectName:'Малый оберег',description:'поглощая при этом 25 % последнего в магическую энергию',ward:{}},36,false),9,'Старый усиленный оберег с текстом усиления');
+        eq(gain({effectName:'Малый оберег',description:'Усиленный эффект поглощая при этом 25 %',ward:{}},36,false),0,'Старый базовый свиток не получает усиление');
+        const wardSheet = {wardResistBase:{armorWithoutWards:25,nonArmor:3,afterCap:-2}, activeTimedEffects:[{armor:88,turnsRemaining:1,ward:{left:48,sessionCode:'TEST',endsAtTick:4}}]};
+        eq(W.StCombat.wardExpired(wardSheet.activeTimedEffects[0].ward,'TEST',3),false,'Оберег: до границы хода');
+        eq(W.StCombat.wardExpired(wardSheet.activeTimedEffects[0].ward,'TEST',4),true,'Оберег: исчезает на следующем тике');
+        eq(W.StCombat.wardPhysicalResist(wardSheet,'TEST',3),12,'Броня оберега до истечения, с округлением и уязвимостью');
+        eq(W.StCombat.wardPhysicalResist(wardSheet,'TEST',4),4,'Броня оберега не действует после истечения, даже без листа игрока');
+        eq(W.StCombat.wardPhysicalResist({resistances:{physical:17}},'TEST',4),17,'Старый лист без расчёта оберега');
+        eq(pd({resist:{physical:30},statusEffects:[{armorBreak:80}]},100,'physical',0).finalDmg,78,'Хватка: разрушение 80 брони = −8%');
+        eq(pd({resist:{physical:5},statusEffects:[{armorBreak:80}]},100,'physical',0).finalDmg,100,'Хватка: не создаёт отрицательную броню');
+        eq(pd({resist:{physical:30},statusEffects:[{armorBreak:140}]},100,'physical',0).finalDmg,84,'Хватка усиленная: разрушение 140 брони');
+        eq(pd({resist:{physical:30},statusEffects:[{armorBreak:80}]},100,'physical',100).finalDmg,100,'Разрушение брони и сквозной удар не дают лишней уязвимости');
         eq(pd({ resist: { physical: 25 } }, 34, 'physical', 0).finalDmg, 26, 'Урон: резист 25% и урон 34 → 26');
         eq(pd({ resist: { fire: -50 } }, 20, 'fire', 0).finalDmg, 30, 'Урон: уязвимость к огню −50% → ×1.5');
         eq(pd({ resist: { physical: 40 } }, 100, 'physical', 15).finalDmg, 75, 'Урон: пробитие 15% снижает резист 40% → 25%');
@@ -541,6 +579,10 @@
             'Рукавицы Мастера: уязвимость не исчезает');
         eq(hit({ resist: { physical: 50, bleed: 25 } }, 6, 'physical', 0, { bleed: 12 }).finalDmg, 12,
             'Кровотечение: применяется сразу, по своей защите и независимо от брони');
+        eq(hit({ resist: { physical: 50, poison: 100, magic: 100 } }, 10, 'physical', 0,
+            { components: [{ type: 'poison', dmg: 10 }] }).finalDmg, 5, 'Рой: физический и яд независимо от магической защиты');
+        eq(hit({ resist: { physical: 0, poison: 50 } }, 25, 'physical', 0,
+            { components: [{ type: 'poison', dmg: 20 }] }).finalDmg, 35, 'Усиленный рой: 25 + частично поглощённый яд');
         eq(pd({}, 50, undefined, 0).finalDmg, 50, 'Урон: без типа резисты не применяются');
         ok(pd({ resist: { physical: 200 } }, 10, 'physical', 0).finalDmg === 0, 'Урон: не уходит в минус');
         ok(/физический 25%/.test(W.StCombat.resistSummary({ resist: { physical: 25 } })) && /огонь −50%/.test(W.StCombat.resistSummary({ resist: { fire: -50 } })), 'Урон: подпись резистов для списка целей');
