@@ -35,26 +35,51 @@
     // урон в dmg/damage/weaponDmg, тип в weaponType (иногда onehand_sword/onehand_dagger) или вовсе без типа.
     // Без нормализации при экипировке «залипал» тип прошлого оружия (меч бил как молот, −4 к кубам), уникальные мечи
     // не получали «Мечника», Бритва Мерунеса не считалась кинжалом, а найденное двуручное надевалось со щитом.
-    var WEAPON_TYPE_ALIASES = { onehand_sword: 'onehand', onehand_dagger: 'dagger', onehand_axe: 'onehand:топор', onehand_mace: 'onehand:булава',
-        onehand_spear: 'onehand:копьё', twohand_greatsword: 'twohand_sword', twohand_battleaxe: 'twohand_axe', twohand_warhammer: 'twohand_hammer', bow: 'ranged', crossbow: 'ranged:арбалет' };
-    var SHEATH_KIND_TO_WEAPON_TYPE = { dagger: 'dagger', sword: 'onehand', axe: 'onehand:топор', mace: 'onehand:булава', spear: 'onehand:копьё',
+    var WEAPON_TYPE_ALIASES = { onehand_sword: 'onehand:меч', onehand_dagger: 'dagger', onehand_axe: 'onehand:топор', onehand_mace: 'onehand:булава',
+        onehand_spear: 'onehand:копьё', 'onehand:копье': 'onehand:копьё', twohand_greatsword: 'twohand_sword', twohand_battleaxe: 'twohand_axe', twohand_warhammer: 'twohand_hammer', bow: 'ranged', crossbow: 'ranged:арбалет', pike: 'twohand:пика', staff: 'twohand:посох',
+        twohand_pike: 'twohand:пика', twohand_staff: 'twohand:посох' };
+    var SHEATH_KIND_TO_WEAPON_TYPE = { dagger: 'dagger', sword: 'onehand:меч', axe: 'onehand:топор', mace: 'onehand:булава', spear: 'onehand:копьё',
         greatsword: 'twohand_sword', battleaxe: 'twohand_axe', warhammer: 'twohand_hammer', pike: 'twohand:пика', staff: 'twohand:посох', bow: 'ranged', crossbow: 'ranged:арбалет' };
     function inferWeaponType(it) {
         if (it.slot !== 'melee' && it.slot !== 'ranged') return null;
         if (typeof isKastetItem === 'function' && isKastetItem(it)) return 'onehand:кастет';
-        const kind = typeof weaponSheathKind === 'function' ? weaponSheathKind(Object.assign({}, it, { weaponType: undefined })) : null;
+        if (it.slot === 'ranged' && (it.isStaff || /посох/i.test(it.name || ''))) return 'twohand:посох';
+        const kind = typeof weaponSheathKind === 'function' ? weaponSheathKind(Object.assign({}, it, { weaponType: undefined, category: it.category || 'Оружие' })) : null;
         if (kind && SHEATH_KIND_TO_WEAPON_TYPE[kind]) return SHEATH_KIND_TO_WEAPON_TYPE[kind];
         if (it.slot === 'ranged') return 'ranged';
         return String(it.category || '').indexOf('Двуруч') !== -1 ? 'twohand_sword' : 'onehand';
     }
+    const catalogWeaponTypes = new Map();
+    for (const list of [window.allItems, window.weaponRecipes, window.weaponsNonCraftable, window.uniqueWeaponsData]) {
+        for (const item of list || []) {
+            const fromRecipe = item.subcat === 'Мечи' ? 'onehand:меч' : window.SMITH_SUBCAT_TO_WEAPON_TYPE?.[item.subcat];
+            const type = item.weaponType && item.weaponType !== 'onehand' ? item.weaponType : fromRecipe || item.weaponType;
+            const canonical = WEAPON_TYPE_ALIASES[type] || type;
+            if (canonical && canonical !== 'onehand') {
+                catalogWeaponTypes.set(item.name, canonical);
+                if (item.id) catalogWeaponTypes.set(item.id, canonical);
+            }
+        }
+    }
+
+    function resolveWeaponType(it) {
+        if (!it || (it.slot !== 'melee' && it.slot !== 'ranged')) return null;
+        const saved = WEAPON_TYPE_ALIASES[it.weaponType] || it.weaponType;
+        // «onehand» в старом листе — общий режим, не фактический подтип.
+        if (saved && saved !== 'onehand' && saved !== 'ranged') return saved;
+        const id = String(it.itemId || '').split('#')[0];
+        const name = String(it.name || '').replace(/\s*\[[^\]]+\]$/, '');
+        const baseName = typeof temperBaseName === 'function' ? temperBaseName({ ...it, name }) : name;
+        return catalogWeaponTypes.get(id) || catalogWeaponTypes.get(name) || catalogWeaponTypes.get(baseName) || inferWeaponType(it);
+    }
+
     function normalizeWeaponFields(it) {
         if (!it || (it.slot !== 'melee' && it.slot !== 'ranged')) return it;
         if (typeof it.weaponDmg !== 'number') {
             const d = typeof it.dmg === 'number' ? it.dmg : typeof it.damage === 'number' ? it.damage : null;
             if (d !== null) it.weaponDmg = d;
         }
-        if (it.weaponType && WEAPON_TYPE_ALIASES[it.weaponType]) it.weaponType = WEAPON_TYPE_ALIASES[it.weaponType];
-        if (!it.weaponType) { const t = inferWeaponType(it); if (t) it.weaponType = t; }
+        it.weaponType = resolveWeaponType(it);
         return it;
     }
     // Тип оружия → пункт списка «тип оружия» на листе (в списке нет отдельных пунктов под топор/булаву/копьё/кастет —

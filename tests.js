@@ -551,11 +551,11 @@
         eq(hammer2.totalDmg, 35, 'Перки: «Сокрушительный удар» усиливает двуручное (×1.75)');
         const sprint = B.computePlayerWeaponAttack(Object.assign({}, base, { isSprintAttack: true, perks: { oneHandSprintDouble: true } }));
         eq(sprint.totalDmg, 30, 'Перки: «Рывок» (одноручное) не открывает рывок-атаку двуручным');
-        const spear = B.computePlayerWeaponAttack(Object.assign({}, base, { isPowerAttack: false, melee: { dmg: 10, type: 'onehand', name: 'Железное копьё' }, perks: { spearBleedDamage: 5, spearResistDamage: 5, pikeBleedDamage: 8, pikeResistDamage: 8 } }));
+        const spear = B.computePlayerWeaponAttack(Object.assign({}, base, { isPowerAttack: false, melee: { dmg: 10, type: 'onehand', weaponType: 'onehand:копьё', name: 'Железное копьё' }, perks: { spearBleedDamage: 5, spearResistDamage: 5, pikeBleedDamage: 8, pikeResistDamage: 8 } }));
         eq([spear.totalDmg, spear.trueDmg], [25, 5], 'Перки: копьё — только «Копейщик», урон через сопротивление отдельно');
         const pike = B.computePlayerWeaponAttack(Object.assign({}, base, { isPowerAttack: false, melee: { dmg: 10, type: 'twohand_pike', name: 'Железная пика' }, perks: { spearBleedDamage: 5, spearResistDamage: 5, pikeBleedDamage: 8, pikeResistDamage: 8 } }));
         eq([pike.totalDmg, pike.trueDmg, pike.hitModifier], [28, 8, 0], 'Перки: пика — только «Пикосажатель», пика без штрафа к кубам');
-        const mace = B.computePlayerWeaponAttack(Object.assign({}, base, { isPowerAttack: false, melee: { dmg: 10, type: 'onehand', name: 'Железная булава' }, perks: { maceArmorPenetration: 0.45, martialArtsTrueDmg: 15, martialArtsHitBonus: 2 } }));
+        const mace = B.computePlayerWeaponAttack(Object.assign({}, base, { isPowerAttack: false, melee: { dmg: 10, type: 'onehand', weaponType: 'onehand:булава', name: 'Железная булава' }, perks: { maceArmorPenetration: 0.45, martialArtsTrueDmg: 15, martialArtsHitBonus: 2 } }));
         eq([mace.armorIgnore, mace.trueDmg, mace.hitModifier], [0.45, 0, 0], 'Перки: «Костолом» игнорирует 45% брони, «Боевые искусства» не усиливают булаву');
         const martial2h = B.computePlayerWeaponAttack(Object.assign({}, base, { isPowerAttack: false, perks: { martialArtsTrueDmg: 15, martialArtsHitBonus: 2 } }));
         eq([martial2h.trueDmg, martial2h.hitModifier], [0, -4], 'Перки: «Боевые искусства» не действуют на двуручное');
@@ -579,6 +579,32 @@
             eq([gauntletAndSword.hitModifier, gauntletAndSword.trueDmg], [trained.hitModifier, trained.trueDmg],
                 'Боевые искусства: меч в левой руке не добавляет бонуса, ранг ' + rank);
         }
+        const named = (weaponType, name, extra = {}) => B.computePlayerWeaponAttack({
+            ...base, isPowerAttack: false,
+            melee: { type: 'onehand', dmg: 12, weaponType, name },
+            perks: { maceArmorPenetration: 0.45, spearBleedDamage: 5, spearResistDamage: 5, axeBleedDamage: 7, swordPowerAttackHitBonus: 3 },
+            ...extra
+        });
+        for (const [type, plain, unique] of [
+            ['onehand:булава', 'Стальная булава', 'Хладная Погибель'],
+            ['onehand:копьё', 'Стальное копьё', 'Серебристая пыль'],
+            ['onehand:меч', 'Стальной меч', 'Клинок Болара'],
+            ['onehand:топор', 'Стальной боевой топор', 'Окин']
+        ]) {
+            const outcome = name => {
+                const r = named(type, name, { isPowerAttack: true });
+                return [r.totalDmg, r.trueDmg, r.hitModifier, r.armorIgnore];
+            };
+            eq(outcome(plain), outcome(unique), 'Перки: равный расчёт для ' + plain + ' и ' + unique);
+        }
+        const mixed = named('onehand:меч', 'Топор на этикетке', {
+            isDualWield: true, isPowerAttack: true,
+            melee: { type: 'onehand', weaponType: 'onehand:меч', dmg: 12, name: 'Топор на этикетке',
+                offhandType: 'onehand', offhandWeaponType: 'onehand:копьё', offhandDmg: 12, offhandName: 'Серебристая пыль' }
+        });
+        eq([mixed.totalDmg, mixed.trueDmg, mixed.hitModifier], [59, 5, 2], 'Перки: вклад обеих рук и один бросок от правой');
+        const wrong = named('dagger', 'Меч-топор-булава');
+        eq([wrong.totalDmg, wrong.trueDmg, wrong.armorIgnore, wrong.hitModifier], [22, 0, 0, 0], 'Перки: название не переопределяет тип');
         const ham = B.computePlayerWeaponAttack(Object.assign({}, base, { isPowerAttack: false, perks: { hammerArmorPenetration: 0.75, staffArmorPenetration: 20 } }));
         eq(ham.armorIgnore, 0.75, 'Перки: «Крушитель черепов» работает, «Отшельник» на молот не действует');
         eq(W.StBonuses.collectEnemyAttackBonuses({ weaponDmg: 7, dex: 4, isRanged: true }).total, 11, 'Удар врага: лук + ЛОВ');
