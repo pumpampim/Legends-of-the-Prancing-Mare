@@ -15,12 +15,31 @@ async function scenario(browser){
   const join=async p=>{await p.evaluate(code=>{document.getElementById('session-code-input').value=code;joinSession();},code);await p.waitForFunction(()=>CloudSync.isDataReady()&&CloudSync.getSessionData()?.status==='active');};
   await join(pc);
   const uid=await pc.evaluate(()=>firebase.auth().currentUser.uid), char='characters/'+uid,session='sessions/'+code;
-  const read=path=>gm.evaluate(async path=>(await firebase.firestore().doc(path).get({source:'server'})).data(),path);
+  const read=path=>gm.evaluate(path=>{
+    const db=firebase.firestore();
+    return db.runTransaction(async tx=>(await tx.get(db.doc(path))).data());
+  },path);
   const send=e=>gm.evaluate(([session,uid,e])=>firebase.firestore().doc(session).update({['participants.'+uid+'.pendingStatusEffects']:firebase.firestore.FieldValue.arrayUnion(e)}),[session,uid,e]);
   async function until(label,fn){const d=Date.now()+25000;while(!await fn()){if(Date.now()>d)throw Error(label);await sleep(250);}}
   const slow={id:'slow-one',effectName:'Замедление',name:'Мастер',speed:-10,turnsRemaining:3,fromGm:true};
   const get=async n=>(await read(char)).activeTimedEffects.find(e=>e.effectName===n);
-  const deliver=async e=>{await send(e);await until('receipt '+e.id,async()=>{const p=(await read(session)).participants[uid];return !p.pendingStatusEffects?.length && p.instantEffectReceipts?.includes(e.id);});};
+  const deliver=async e=>{
+    await send(e);
+    let confirmed;
+    await until('receipt '+e.id,async()=>{
+      confirmed=await gm.evaluate(([session,char,uid])=>{
+        const db=firebase.firestore();
+        return db.runTransaction(async tx=>{
+          const participant=(await tx.get(db.doc(session))).data().participants[uid];
+          const sheet=(await tx.get(db.doc(char))).data();
+          return {participant,sheet};
+        });
+      },[session,char,uid]);
+      const p=confirmed.participant;
+      return !p.pendingStatusEffects?.length&&p.instantEffectReceipts?.includes(e.id);
+    });
+    return confirmed.sheet;
+  };
   await pc.evaluate(()=>{
     const db=firebase.firestore(),orig=db.runTransaction;
     db.runTransaction=function(fn){return orig.call(this,async tx=>{
@@ -38,8 +57,10 @@ async function scenario(browser){
   await until('slow received',async()=>{const p=(await read(session)).participants[uid];return !p.pendingStatusEffects?.length&&(await get(slow.effectName))?.turnsRemaining===3;});
   await gm.evaluate(async code=>{const ref=firebase.firestore().doc('sessions/'+code);await ref.update({sessionTickCounter:firebase.firestore.FieldValue.increment(1)});},code);
   await until('duration two',async()=>(await get(slow.effectName))?.turnsRemaining===2);
-  await deliver(slow);assert.equal((await get(slow.effectName))?.turnsRemaining,2);
-  const fresh={...slow,id:'fresh-slow'};await deliver(fresh);assert.equal((await get(slow.effectName))?.turnsRemaining,3);
+  await Promise.all([a,b].map(p=>p.waitForFunction(()=>sessionTurnSync.tick===1&&activeTimedEffects.some(e=>e.effectName==='Замедление'&&e.turnsRemaining===2))));
+  const duration=sheet=>sheet.activeTimedEffects.find(e=>e.effectName===slow.effectName)?.turnsRemaining;
+  assert.equal(duration(await deliver(slow)),2);
+  const fresh={...slow,id:'fresh-slow'};assert.equal(duration(await deliver(fresh)),3);
   const buff={id:'buff-one',effectName:'Прирост ХП',name:'Союзник',hp:20,turnsRemaining:5,sustainKey:'test'};
   const before=(await read(char)).vitals.map(Number);
   await deliver(buff);await until('hp max',async()=>Number((await read(char)).vitals[2])===before[2]+20);
