@@ -123,17 +123,22 @@
         if (n !== undefined) cmd.n = n;
         const patch = {};
         if (action === 'revive') {
-            // Воскрешение мастер записывает сам — в лист персонажа (ХП, «пал») и в сессию. Раньше уходила только команда
-            // игроку: если его лист закрыт или не успел её прочитать, персонаж так и оставался павшим у всех.
-            const maxHp = parseInt(p.maxHp) || 0;
-            const hpNow = parseInt(p.curHp) || 0;
-            const hp = Math.max(hpNow, 1, Math.ceil((maxHp || 1) * 0.5)); // как у игрока: половина максимума (WAKE_HP_FRACTION)
-            cmd.hp = hp;
-            patch['participants.' + uid + '.curHp'] = hp;
-            patch['participants.' + uid + '.fallen'] = false;
-            updateCharacterVitals(uid, v => { const mx = parseInt(v[2]) || maxHp || 1; v[0] = Math.max(parseInt(v[0]) || 0, 1, Math.ceil(mx * 0.5)); },
-                { 'deathState.fallen': false, 'deathState.minimized': false })
-                .catch(e => console.error('Ошибка записи воскрешения в лист персонажа:', e));
+            // Мастер может воскресить даже отключённого участника. Лист,
+            // число падений и отряд фиксируются вместе; повторная очередь
+            // больше не лечит героя заново после следующего удара.
+            const code=currentCode, ref=db.collection('characters').doc(uid), sess=db.collection('sessions').doc(code);
+            return db.runTransaction(async tx=>{
+                const sheet=(await tx.get(ref)).data(),data=(await tx.get(sess)).data();
+                if(!sheet||!data?.participants?.[uid])throw Error('Лист или участник не найден.');
+                const vitals=(sheet.vitals||[0,0,0,0]).slice(), mx=Number(vitals[2])||Number(p.maxHp)||1;
+                vitals[0]=Math.max(Number(vitals[0])||0,1,Math.ceil(mx*.5));
+                const deathState={...(sheet.deathState||{})};
+                if(deathState.fallen)deathState.deaths=(Number(deathState.deaths)||0)+1;
+                deathState.fallen=false;deathState.minimized=false;
+                const seq=(Number(sheet.saveSeq)||0)+1,pref='participants.'+uid+'.';
+                tx.update(ref,{vitals,deathState,saveBy:'death:'+cmd.id,saveSeq:seq,saveBase:sheet.saveBy?(Number(sheet.saveSeq)||0)+':'+sheet.saveBy:null,saveHash:null});
+                tx.update(sess,{[pref+'curHp']:vitals[0],[pref+'fallen']:false,combatLog:firebase.firestore.FieldValue.arrayUnion({id:cmd.id,ts:Date.now(),author:'Мастер',text:`✨ ${p.name||'Игрок'} воскрешён(а) мастером (ХП ${vitals[0]}/${mx}).`})});
+            }).catch(e=>alert('Ошибка воскрешения: '+e.message));
         }
         patch['participants.' + uid + '.pendingStatusEffects'] = firebase.firestore.FieldValue.arrayUnion(cmd);
         patch.combatLog = firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: 'Мастер', text: '⚰️ ' + (p.name || '?') + ': ' + label + '.' });
@@ -231,8 +236,20 @@
     window.gmEnemyHands = gmEnemyHands;
     window.gmSetEnemyHands = function (id, v) {
         const en = (lastData.enemies || []).find(x => x.id === id);
-        window.setEnemyField(id, 'hands', v);
-        if (en) gmPostLogEntryText(`✋ ${en.name}: в руках — ${(GM_HANDS_LABEL[v] || v).replace(/^\S+\s/, '')} (смена оружия — действие хода).`);
+        if (!en || !GM_HANDS_LABEL[v] || gmEnemyHands(en) === v) return;
+        const code = currentCode;
+        const ids = (en.statusEffects || []).filter(x => x?.id && (Number.isFinite(x.nextOwnActionPenalty)||Number(x.ownTurnsRemaining)>0)).map(x => x.id);
+        const enemies = (lastData.enemies || []).map(x => x.id === id ? { ...x, hands: v } : x);
+        gmUpdateEnemies(enemies, { absolute: true }).then(() => gmConsumeOwnActionPenalty(id, ids, false, code)).then(() => {
+            if (currentCode === code) gmPostLogEntryText(`✋ ${en.name}: в руках — ${GM_HANDS_LABEL[v].replace(/^\S+\s/, '')} (смена оружия — действие хода).`);
+        }).catch(e => console.error(e));
+    };
+    // Для пропущенного/неавтоматизированного собственного хода. Не
+    // расходует штрафы, которые должны сняться лишь реальным действием.
+    window.gmFinishEnemyTurn = function(id){
+        const enemy=(lastData.enemies||[]).find(e=>e.id===id);if(!enemy)return;
+        const ids=(enemy.statusEffects||[]).filter(s=>s.id&&s.ownTurnsRemaining>0).map(s=>s.id);
+        return gmConsumeOwnActionPenalty(id,ids,false,currentCode).catch(e=>alert(e.message));
     };
     // Экипировка врага на карточке: что в руках, что надето, колчан на поясе со стрелами (число правится — подобрал/потратил).
     function gmEnemyEquipHtml(e) {
@@ -267,8 +284,9 @@
             // чистым текстом, теперь реально накладываются сюда. Тикаются вручную (кнопка "Снять") —
             // не завязано на автоматический счётчик ходов, чтобы не требовать точной синхронизации
             // между листом игрока и сессией.
+            const statusOwnTurns = (e.statusEffects||[]).some(s=>s.ownTurnsRemaining>0);
             const statusLine = (e.statusEffects && e.statusEffects.length)
-                ? e.statusEffects.map((s, si) => `<div style="font-size:12px; color:#c9986c; margin-top:2px; display:flex; align-items:center; gap:4px;">🌀 <strong>${escapeHtml(s.name)}</strong>${s.turns ? ` (${s.turns} х.)` : ''} — ${escapeHtml(s.desc || '')} <button class="btn-danger" style="width:auto; padding:1px 6px; font-size:11px;" onclick="removeEnemyStatus('${e.id}','${s.id}')">Снять</button></div>`).join('')
+                ? e.statusEffects.map((s, si) => `<div style="font-size:12px; color:#c9986c; margin-top:2px; display:flex; align-items:center; gap:4px;">🌀 <strong>${escapeHtml(s.name)}</strong>${s.ownTurnsRemaining ? ` (${s.ownTurnsRemaining} собств. х.)` : s.turns ? ` (${s.turns} х.)` : ''} — ${escapeHtml(s.desc || '')} <button class="btn-danger" style="width:auto; padding:1px 6px; font-size:11px;" onclick="removeEnemyStatus('${e.id}','${s.id}')">Снять</button></div>`).join('') + (statusOwnTurns ? `<button style="width:auto;padding:2px 6px;font-size:11px" onclick="gmFinishEnemyTurn('${e.id}')">Завершить ход врага</button>` : '')
                 : '';
             // Урон оружием — теперь редактируемое поле, не просто текст. Раньше поправить урон
             // можно было только удалив и заново добавив противника с нуля.
@@ -766,7 +784,7 @@
             const sHp = parseInt(s.curHp) || 0, cHp = parseInt(c.curHp) || 0;
             if (cHp < sHp) {
                 if (Array.isArray(c.statusEffects)) c.statusEffects = c.statusEffects.filter(st => !(st && (st.breakOnDamage || (window.StCombat && window.StCombat.statusRule && window.StCombat.statusRule(st.name).breakOnDamage))));
-                if (sHp > 0 && cHp <= 0 && (c.diedAtTurn === undefined || c.diedAtTurn === s.diedAtTurn)) c.diedAtTurn = turnNow || 0;
+                if (sHp > 0 && cHp <= 0) { if (c.diedAtTurn === undefined || c.diedAtTurn === s.diedAtTurn) c.diedAtTurn = turnNow || 0; c.deathSeq = (Number(s.deathSeq) || 0) + 1; }
             }
             out.push(c);
         });
@@ -798,7 +816,19 @@
     window.gmUndoLast = function () {
         if (!gmUndoAvailable()) { gmUndoRefresh(); return; }
         const u = window._gmUndo;
-        db.collection('sessions').doc(currentCode).update({ enemies: stripUndefinedDeep(u.enemies) }).then(() => {
+        const ref = db.collection('sessions').doc(currentCode);
+        db.runTransaction(async tx => {
+            const doc = await tx.get(ref);
+            if (!doc.exists) throw Error('Сессия не найдена.');
+            const now = doc.data().enemies || [];
+            const restored = u.enemies.map(e => {
+                const before = now.find(x => x.id === e.id);
+                if (!before) return e;
+                const deathSeq = Math.max(Number(e.deathSeq) || 0, Number(before.deathSeq) || 0) + ((before.curHp || 0) > 0 && (e.curHp || 0) <= 0 ? 1 : 0);
+                return deathSeq ? Object.assign({}, e, { deathSeq }) : e;
+            });
+            tx.update(ref, { enemies: stripUndefinedDeep(restored) });
+        }).then(() => {
             window._gmUndo = null; gmUndoRefresh();
             gmPostLogEntryText('↶ Мастер отменил последнее действие.');
         }).catch(e => alert('Ошибка отката: ' + e.message));
@@ -914,7 +944,8 @@
     // и «Защита от стихий» (+50% к огню/холоду/электричеству). Без щита или перков галочка ничего не даёт.
     const GM_ELEM_TYPES = ['fire', 'frost', 'shock'];
     function gmPlayerIncomingResist(data, dmgType, opts) {
-        const res = (data && data.resistances) || {};
+        const res = Object.assign({}, (data && data.resistances) || {});
+        if (dmgType === 'physical') res.physical = window.StCombat.wardPhysicalResist(data, currentCode, lastData?.sessionTickCounter);
         const notes = [];
         let r = res[dmgType] || 0;
         if (r) notes.push('резист ' + r + '%');
@@ -1162,7 +1193,7 @@
                     const oldHp = copy.curHp || 0, oldMp = copy.curMp || 0;
                     copy.curHp = Math.max(0, Math.min(copy.maxHp || oldHp, oldHp + dHp));
                     copy.curMp = Math.max(0, Math.min(copy.maxMp || oldMp, oldMp + dMp));
-                    if (oldHp > 0 && copy.curHp <= 0) copy.diedAtTurn = turnNow || 0;
+                    if (oldHp > 0 && copy.curHp <= 0) { copy.diedAtTurn = turnNow || 0; copy.deathSeq = (Number(copy.deathSeq) || 0) + 1; }
                     if (copy.curHp < oldHp) copy.statusEffects = copy.statusEffects.filter(st => !(st && (st.breakOnDamage || (window.StCombat && window.StCombat.statusRule(st.name).breakOnDamage)))); // урон по ходу тоже снимает «спадающие от урона»
                     const parts = [];
                     if (copy.curHp !== oldHp) parts.push(`${copy.curHp - oldHp > 0 ? '+' : ''}${copy.curHp - oldHp} хп`);
@@ -1172,7 +1203,7 @@
             }
             if (Array.isArray(copy.statusEffects) && copy.statusEffects.length) {
                 copy.statusEffects = copy.statusEffects
-                    .map(s => ({ ...s, turns: s.turns != null ? s.turns - 1 : s.turns }))
+                    .map(s => ({ ...s, turns: s.name === 'Шатается' ? null : s.turns != null ? s.turns - 1 : s.turns }))
                     .filter(s => s.turns == null || s.turns > 0);
             }
             Object.keys(copy).forEach(k => {

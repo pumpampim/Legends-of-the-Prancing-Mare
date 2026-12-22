@@ -903,7 +903,7 @@
             if (i < 0) throw new Error('Заявка уже обработана.');
             const c = claims[i]; claims.splice(i, 1);
             const decisions = Array.isArray(d.questDecisions) ? d.questDecisions.slice() : [];
-            decisions.push({ uid: c.uid, questId: c.questId, ok: !!ok, ts: Date.now() });
+            decisions.push({ id:c.id, uid: c.uid, questId: c.questId, ok: !!ok, ts: Date.now() });
             tx.update(ref, { questClaims: claims, questDecisions: decisions });
         })).catch(e => alert('Ошибка: ' + e.message));
     };

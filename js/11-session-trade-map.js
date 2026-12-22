@@ -238,8 +238,8 @@
             if (c.isEnemy) {
                 const want = c.what === 'purse' ? null : pocket ? pocket[Math.floor(Math.random() * pocket.length)].name : { min: c.tier.minPrice, max: c.tier.maxPrice };
                 window.CloudSync.pickpocketEnemy(enemy.id, want).then(got => {
-                    if (got.gold) { goldEl.value = (parseInt(goldEl.value) || 0) + got.gold; finish(`Вытащил(а) ${got.gold} септимов.`); }
-                    else if (got.item) { giveStolen(got.item, 1); finish(`Вытащил(а) «${escHtml(got.item.name)}».`); }
+                    if (got.gold) { finish(`Вытащил(а) ${got.gold} септимов.`); }
+                    else if (got.item) { finish(`Вытащил(а) «${escHtml(got.item.name)}».`); }
                     else { // нечего брать — это не удача: ни победы в счёт, ни опыта навыка
                         st.wins[c.vk] = Math.max(0, (st.wins[c.vk] || 1) - 1);
                         say(html + '<span style="color:#e67e22;">Карманы оказались пусты — взять нечего.</span>'); updateTheftInfo(); saveLocalStorage(true);
@@ -816,6 +816,31 @@
 
     let pendingPlayerAttack = null; // { targetId, dmg, dmgType, logText }
     var counterHits = {}; // «Контрудар»: id врага → сколько раз он попал по игроку (до его смерти)
+    var counterLives = {}; // id врага → номер смерти, известный листу; переживает отключение/возрождение в тот же ход
+    window.syncCounterLives = function (data) {
+        if (!data || data.status !== 'active') return false;
+        let changed = false;
+        (data.enemies || []).forEach(e => {
+            const life = Number(e.deathSeq) || 0, known = Number(counterLives[e.id]) || 0;
+            // Более старый снимок не должен сбрасывать попадания новой жизни.
+            if (life < known) return;
+            if (life > known && (counterHits[e.id] || counterLives[e.id] !== undefined)) {
+                counterHits[e.id] = 0; counterLives[e.id] = life; changed = true;
+            } else if ((e.curHp || 0) <= 0 && counterHits[e.id]) {
+                counterHits[e.id] = 0; counterLives[e.id] = life; changed = true;
+            }
+        });
+        return changed;
+    };
+    function recordCounterHit(c) {
+        const id = c.enemyId, life = Number(c.enemyLife) || 0;
+        const enemy = window.CloudSync?.getSessionData()?.enemies?.find(e => e.id === id);
+        const known = Number(counterLives[id]) || 0;
+        if (life < known || life < (Number(enemy?.deathSeq) || 0)) return;
+        if (life > known) counterHits[id] = 0;
+        counterLives[id] = life;
+        counterHits[id] = (counterHits[id] || 0) + 1;
+    }
 
     // Определяет тип урона по названию заклинания/эффекта — для вычета резиста цели.
     // Урон по мане из описания: «здоровью и магии» — столько же, «вдвое меньший урон магии» — половина,

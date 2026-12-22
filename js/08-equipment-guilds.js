@@ -167,12 +167,14 @@
     window.deliverCraftOrder = function (id) {
         const o = craftOrders.find(x => x.id === id && x.status === 'active'); if (!o) return;
         if (craftOrderHave(o.itemName) < o.qty) { alert('Не хватает: нужно ' + o.qty + '× ' + o.itemName + ', у тебя ' + craftOrderHave(o.itemName) + '.'); return; }
-        if (o.shared && !o.claimed) { // заказ «всем»: сначала занимаем его в сессии — сдать может только первый
-            if (!window.CloudSync || !window.CloudSync.claimCraftOrder) { alert('Общий заказ сдаётся только в сессии.'); return; }
-            window.CloudSync.claimCraftOrder(o.id, stMyName()).then(() => { o.claimed = true; window.deliverCraftOrder(id); })
-                .catch(e => { o.status = 'taken'; renderCraftOrders(); saveLocalStorage(true); alert(e.message || ('Ошибка: ' + e)); });
+        if(window.CloudSync?.isInSession()){
+            saveLocalStorage(true);
+            window.CloudSync.claimCraftOrder(o.id,stMyName()).then(done=>{
+                alchToast('📋 Заказ сдан: +'+done.reward+' зол.');
+            }).catch(e=>{alert(e.message||('Ошибка: '+e));});
             return;
         }
+        if(o.shared){alert('Общий заказ сдаётся только в сессии.');return;}
         { let left = o.qty;
           craftOrderStacks(o.itemName).forEach(st => { if (left <= 0) return; const t = Math.min(left, st.count); st.count -= t; left -= t; });
           playerInventory = playerInventory.filter(i => !(i.name === o.itemName && i.count <= 0));
@@ -745,14 +747,18 @@
         alert('🧒 Ученик приносит 250 септимов.');
     };
     // Награда гильдии — с весом, слотом, бронёй/уроном и эффектом из базы (items-data.js, «Броня/Оружие гильдий»).
-    function giveGuildRewardItem(name) {
+    function guildRewardItemData(name) {
         const p = (window.allItems || []).find(i => i.name === name) || {};
         const extra = { price: p.price };
         if (p.slot) extra.slot = p.slot;
         if (typeof p.armor === 'number') { extra.armorValue = p.armor; extra.armorType = p.armorType || 'Лёгкая'; }
         if (typeof p.damage === 'number') { extra.weaponDmg = p.damage; extra.weaponType = p.weaponType || (p.slot === 'ranged' ? 'ranged' : 'onehand'); }
         if (p.material) extra.material = p.material;
-        addToInventory(name, name, 1, p.weight || 1, p.category || 'Броня (награда гильдии)', p.effect || '', extra);
+        return {weight:p.weight||1,category:p.category||'Броня (награда гильдии)',effect:p.effect||'',extra};
+    }
+    function giveGuildRewardItem(name) {
+        const p=guildRewardItemData(name);
+        addToInventory(name,name,1,p.weight,p.category,p.effect,p.extra);
     }
 
     // ====================== Соратники: скидка у кузнецов и награды за 15 / 20 поручений ======================
@@ -1110,18 +1116,7 @@
         completeQuest(id);
     };
     // Решения мастера по заявкам (приходят из сессии): подтверждён — начисляем как раньше; нет — квест снова активен.
-    window.processQuestDecisions = function (list) {
-        const me = window.CloudSync && window.CloudSync.getCurrentUid ? window.CloudSync.getCurrentUid() : null;
-        if (!me || !Array.isArray(list)) return;
-        list.filter(d => d && d.uid === me).forEach(d => {
-            const q = playerQuests.find(x => x.id === d.questId);
-            if (q && q.status === 'review') {
-                if (d.ok) completeQuest(q.id);
-                else { q.status = 'active'; renderQuestList(); saveLocalStorage(); setTimeout(() => alert('Мастер: квест «' + q.title + '» пока не выполнен.'), 30); }
-            }
-            if (window.CloudSync.ackQuestDecision) window.CloudSync.ackQuestDecision(d.questId);
-        });
-    };
+    window.processQuestDecisions = function () { window.CloudSync?.processQuestDecisions(); };
     function completeQuest(id) {
         const q = playerQuests.find(x => x.id === id);
         if (!q || q.status === 'abandoned' || q.status === 'done') return; // раньше повторный вызов начислял прогресс гильдии и награду второй раз
@@ -1416,6 +1411,7 @@
                             ${s.maxHp ? `ХП: <input type="number" value="${s.curHp}" style="width:65px; display:inline;" onchange="setSummonHp('${s.id}', this.value)"> / ${s.maxHp} · ` : ''}
                             ${s.dmg !== null ? `Урон: ${s.dmg} (${escHtml(s.dmgType || '')}) · ` : ''}${s.equipSlot ? '⚔️ занимает слот оружия · ' : ''}${s.category === 'armor' ? '🛡️ занимает кирасу · ' : ''}Скорость: ${s.speed} фт.
                         </div>
+                        ${s.curseArmor?.ownTurnsRemaining>0 ? `<div style="font-size:12px;color:#c9986c">Проклятие ужаса: +${s.curseArmor.bonus} брони, ${s.curseArmor.ownTurnsRemaining} собств. х.</div><button style="width:auto;margin-top:2px;" ${combatMarks['summon:'+s.id]===turnKeyNow()?'disabled':''} onclick="finishSummonCurseTurn('${s.id}')">Завершить ход существа</button>` : ''}
                         <button style="width:100%; margin-top:2px;" onclick="dismissSummon('${s.id}')">Развеять/Отпустить</button>
                     </div>`).join('');
             }

@@ -444,6 +444,16 @@
         return window.GridCore.attackCheck(grid, geo.from, to, geo.mode, geo.reach, geo.opts);
     }
     window.gridCheckFor = gridCheckFor;
+    // У новы исходный урон один, но множители нежити/скелета считаются для каждой цели.
+    function novaDamageForTarget(profile, target) {
+        let dmg = profile.base;
+        const undead = !!target && getEnemyMeta(target).kind === 'undead';
+        if (undead && profile.necromage) dmg *= 2;
+        if (profile.doubleSkeleton && target && /скелет/i.test(target.name || '')) dmg *= 2;
+        if (undead && profile.undeadPct) dmg += Math.round(dmg * profile.undeadPct / 100);
+        if (profile.auraPct) dmg += Math.round(dmg * profile.auraPct / 100);
+        return dmg;
+    }
     // Площадное заклинание: тот же урон всем фигурам в радиусе (враги, другие игроки, существа — и сам заклинатель, если взрыв рядом).
     function gridApplyAoe(pa, myName) {
         const grid = sessGrid(); const G = window.GridCore; if (!grid || !pa.area) return;
@@ -451,20 +461,24 @@
         const center = pa.area.center === 'self' ? myTok : tgtTok; if (!center) return;
         const sess = window.CloudSync.getSessionData() || {};
         const hits = [];
+        const baseDmg = pa.area.novaDamage ? novaDamageForTarget(pa.area.novaDamage, null) : pa.dmg;
         G.tokensInRadius(grid, center, pa.area.radiusFt).forEach(t => {
             if (t.kind === 'e') {
                 if (t.ref === pa.targetId) return;
                 const en = (sess.enemies || []).find(x => x.id === t.ref); if (!en || (en.curHp || 0) <= 0) return;
                 hits.push(en.name);
-                window.CloudSync.applyDamageToEnemy(t.ref, pa.dmg, myName, `💥 «${pa.area.spell}» (${myName}) задевает «${en.name}»: урон ${pa.dmg}`, pa.dmgType, 0).catch(() => { });
+                const dmg = pa.area.novaDamage ? novaDamageForTarget(pa.area.novaDamage, en) : pa.dmg;
+                window.CloudSync.applyDamageToEnemy(t.ref, dmg, myName, `💥 «${pa.area.spell}» (${myName}) задевает «${en.name}»: урон ${dmg}`, pa.dmgType, 0, null, { novaPenalty: pa.novaPenalty }).catch(() => { });
             } else if (t.kind === 'p') {
-                if (t.ref === me) { if (pa.area.center === 'self') return; gridAoeHit({ dmg: pa.dmg, dmgType: pa.dmgType, from: pa.area.spell }); hits.push('ты сам(а)'); return; }
+                if (t.ref === me) { if (pa.area.center === 'self') return; gridAoeHit({ dmg: baseDmg, dmgType: pa.dmgType, from: pa.area.spell }); hits.push('ты сам(а)'); return; }
                 const pn = ((sess.participants || {})[t.ref] || {}).name || 'союзник'; hits.push(pn);
-                window.CloudSync.pushEffectToPlayer(t.ref, { id: 'aoe' + Date.now() + Math.random().toString(36).slice(2, 6), cmd: 'aoeHit', dmg: pa.dmg, dmgType: pa.dmgType, from: pa.area.spell }).catch(() => { });
+                window.CloudSync.pushEffectToPlayer(t.ref, { id: 'aoe' + Date.now() + Math.random().toString(36).slice(2, 6), cmd: 'aoeHit', dmg: baseDmg, dmgType: pa.dmgType, from: pa.area.spell }).catch(() => { });
             } else if (t.kind === 's') {
-                if (t.owner === me) { gridAoeHit({ dmg: pa.dmg, dmgType: pa.dmgType, from: pa.area.spell, summonId: t.ref }); hits.push('твоё существо'); return; }
+                const creature = t.owner === me ? activeSummons.find(s => s.id === t.ref) : sess.participants?.[t.owner]?.summons?.find(s => s.id === t.ref);
+                const summonDmg = pa.area.novaDamage ? novaDamageForTarget(pa.area.novaDamage, creature) : pa.dmg;
+                if (t.owner === me) { gridAoeHit({ dmg: summonDmg, dmgType: pa.dmgType, from: pa.area.spell, summonId: t.ref }); hits.push('твоё существо'); return; }
                 hits.push('существо союзника');
-                window.CloudSync.pushEffectToPlayer(t.owner, { id: 'aoe' + Date.now() + Math.random().toString(36).slice(2, 6), cmd: 'aoeHit', dmg: pa.dmg, dmgType: pa.dmgType, from: pa.area.spell, summonId: t.ref }).catch(() => { });
+                window.CloudSync.pushEffectToPlayer(t.owner, { id: 'aoe' + Date.now() + Math.random().toString(36).slice(2, 6), cmd: 'aoeHit', dmg: summonDmg, dmgType: pa.dmgType, from: pa.area.spell, summonId: t.ref }).catch(() => { });
             }
         });
         if (hits.length) {
@@ -571,18 +585,28 @@
     }
     // Защиты, которые мастер учитывает в атаке врага, — и для урона руны, площадного заклинания и ловушки:
     // оберег (только против заклинаний), барьер Перчаток Хранителя, лошадь под всадником (70% урона ей).
+    // В действующей модели игроки получают следующий комплект действий
+    // на общем тике. Отмечаем абсолютную границу, чтобы поздняя доставка
+    // союзного оберега или отключённый лист не продлевали его срок.
+    function lesserWardWindow(spellName) {
+        const session = window.CloudSync?.getSessionData();
+        if (spellName !== 'Малый оберег' || !window.CloudSync?.isInSession() || !sessionTurnSync.code || !session) return {};
+        return { sessionCode: sessionTurnSync.code, endsAtTick: (Number(session.sessionTickCounter) || 0) + 1 };
+    }
     function playerSoakIncoming(dmg, isSpell) {
         const notes = [];
         if (dmg > 0 && isSpell) {
-            const w = (activeTimedEffects || []).find(x => x && x.ward && (x.ward.left || 0) > 0 && x.turnsRemaining !== 0);
+            const w = (activeTimedEffects || []).find(x => x && x.ward && (x.ward.left || 0) > 0 && x.turnsRemaining !== 0 && !window.StCombat.wardExpired(x.ward, sessionTurnSync.code, window.CloudSync?.getSessionData()?.sessionTickCounter));
             if (w) {
                 const ab = Math.min(dmg, parseInt(w.ward.left) || 0);
                 dmg -= ab; w.ward.left = Math.max(0, (w.ward.left || 0) - ab);
-                let gain = 0;
-                if ((document.getElementById('perk-11-7-1') || {}).checked) { // «Оберег-поглотитель»: половина поглощённого — в ману
-                    gain = Math.floor(ab / 2);
-                    const mpEl = document.getElementById('cur-mp'), mx = parseInt((document.getElementById('max-mp') || {}).value) || Infinity;
-                    if (mpEl && gain) mpEl.value = Math.min(mx, (parseInt(mpEl.value) || 0) + gain);
+                const absorbPerk = !!(document.getElementById('perk-11-7-1') || {}).checked;
+                let gain = window.StCombat.wardManaGain(w, ab, absorbPerk);
+                const mpEl = document.getElementById('cur-mp'), mx = parseInt((document.getElementById('max-mp') || {}).value) || Infinity;
+                if (mpEl && gain) {
+                    const before = parseInt(mpEl.value) || 0;
+                    gain = Math.max(0, Math.min(gain, mx - before));
+                    mpEl.value = before + gain;
                 }
                 notes.push(`🔰 оберег «${w.name}» поглотил ${ab}${gain ? `, +${gain} маны` : ''}${w.ward.left > 0 ? '' : ' и рассеялся'}`);
                 if (w.ward.left <= 0) activeTimedEffects = activeTimedEffects.filter(x => x !== w);
@@ -618,7 +642,7 @@
             }
             if (e.knock) { alchToast('💦 ' + who + ' подбрасывает «' + escHtml(sm.name) + '».'); return; }
             // e.final — урон уже посчитан мастером с защитой существа (атака врага); иначе (руна, площадь) — резист тут
-            const resS = e.final ? 0 : ((summonDefense().res || {})[e.dmgType || 'physical'] || 0);
+            const resS = e.final ? 0 : ((summonDefense(sm).res || {})[e.dmgType || 'physical'] || 0);
             const dmgS = Math.max(0, Math.round((parseInt(e.dmg) || 0) * (1 - resS / 100)));
             sm.curHp = Math.max(0, (sm.curHp || 0) - dmgS);
             alchToast('💥 ' + who + ': «' + escHtml(sm.name) + '» −' + dmgS + (resS ? ' (защита ' + resS + '%)' : ''));
@@ -691,11 +715,11 @@
         if (auto) { sel.value = auto; sel.disabled = true; sel.title = 'Выставляется по надетой броне'; }
         else { sel.disabled = false; sel.title = 'Класс части брони неизвестен — выбери сам'; if (sel.value === 'cloth') sel.value = 'light'; }
     }
-    function wornArmorClasses() {
+    function wornArmorClasses(inventory=playerInventory, equipped=equippedSlots, fallback=(document.getElementById('eq-armor') || {}).value) {
         const set = new Set(); let anyPiece = false;
-        const inv = new Map(playerInventory.map(i => [i.itemId, i]));
+        const inv = new Map((inventory||[]).map(i => [i.itemId, i]));
         ARMOR_SLOTS_FOR_SKILL.forEach(sl => {
-            const it = equippedSlots[sl] ? inv.get(equippedSlots[sl]) : null;
+            const it = equipped?.[sl] ? inv.get(equipped[sl]) : null;
             if (!it) return;
             if (!(parseInt(it.armorValue) > 0 || sl !== 'shield')) return;
             const c = armorPieceClass(it);
@@ -703,7 +727,7 @@
             anyPiece = true;
             if (c) set.add(c);
         });
-        if (anyPiece && !set.size) { const g = (document.getElementById('eq-armor') || {}).value; if (g === 'heavy' || g === 'light') set.add(g); }
+        if (anyPiece && !set.size && (fallback === 'heavy' || fallback === 'light')) set.add(fallback);
         return [...set];
     }
     function armorHitProgress(dmgType) {
@@ -795,7 +819,7 @@
             const hadTempSame = !!e.tempHp && activeTimedEffects.some(x => x.effectName === e.effectName && x.tempHp && (x.turnsRemaining > 0 || x.turnsRemaining === Infinity));
             if (e.fromGm) incoming.fromGm = true;
             if (e.barrier) incoming.barrier = e.barrier;
-            if (e.ward && e.ward.absorb) incoming.ward = { absorb: e.ward.absorb, left: e.ward.left || e.ward.absorb }; // оберег от союзника тоже поглощает магию
+            if (e.ward && e.ward.absorb) incoming.ward = { absorb: e.ward.absorb, left: e.ward.left ?? e.ward.absorb, ...(Number.isFinite(e.ward.manaGainPct) ? { manaGainPct: e.ward.manaGainPct } : {}), ...(Number.isFinite(e.ward.endsAtTick) ? { endsAtTick: e.ward.endsAtTick, sessionCode: e.ward.sessionCode } : {}) }; // оберег от союзника тоже поглощает магию
             if (e.sustainKey) incoming.sustainKey = e.sustainKey;
             pushOrRefreshTimedEffect(incoming);
             if (e.tempHp && !hadTempSame) { const hpElI = document.getElementById('cur-hp'); hpElI.value = (parseInt(hpElI.value) || 0) + e.tempHp; } // временные ХП от Мужества/Ободрения
@@ -1532,6 +1556,9 @@
         if (lichPerk('visage')) res.frost += 10;                                 // Лик смерти: холод +10%
         if (lichStage() >= 1) { res.frost += 50; vulnAfter.shock = (vulnAfter.shock || 0) - 25; } // лич: холод +50%, электричество −25%
         if (snVampire()) { res.frost += 50 + vampHungerResistDelta(); vulnAfter.fire = (vulnAfter.fire || 0) - 50 - vampHungerResistDelta(); } // вампир: холод +50%, огонь −50% (как в Skyrim)
+        const wardArmorNow = (activeTimedEffects || []).reduce((n,e) => n + (e?.ward ? Number(e.armor) || 0 : 0), 0);
+        const physicalRaw = res.physical, physicalCapped = Math.min(85, Math.max(0, physicalRaw));
+        window.wardResistBase = { armorWithoutWards: totalArmor - wardArmorNow, nonArmor: physicalRaw - Math.round(totalArmor / 10), afterCap: 0 };
         Object.keys(res).forEach(k => { res[k] = Math.min(85, Math.max(0, res[k])); }); // потолок 85%, как в ваниле
         if (snVampire()) { res.poison = 100; res.disease = 100; } // вампир: полный иммунитет к ядам и болезням
         if (lichStage() >= 1 && lichAlive()) { res.poison = 100; res.disease = 100; } // лич: иммунитет к ядам и болезням (кроме «Заёмной жизни»)
@@ -1548,6 +1575,7 @@
         // Шеогорат — качели физ. защиты за ход, тоже без клампа до 0 (может УМЕНЬШИТЬ реальный
         // резист ниже нуля в "плохой" ход, не просто занулить).
         if (typeof sheogorathRoll !== 'undefined' && sheogorathRoll.defSwing) ['physical', 'fire', 'frost', 'shock', 'poison', 'magic'].forEach(k => { if (res[k] !== undefined) res[k] += sheogorathRoll.defSwing; }); // Шеогорат: снижение всего получаемого урона
+        window.wardResistBase.afterCap = res.physical - physicalCapped;
         return res;
     }
 

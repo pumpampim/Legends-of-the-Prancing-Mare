@@ -15,6 +15,26 @@
         const r = rollNd(tier, 6);
         return { n: tier, sum: r.sum, rolls: r.rolls };
     }
+    // Одинаковая база роя для книги, свитка и посоха; типы защиты различны.
+    function swarmDamageParts(desc, enhanced) {
+        const seg = splitEnhancedDesc(desc, enhanced) || '';
+        const phys = seg.match(/(\d+)\s*физ[а-яё.]*\s*урон/i);
+        const poison = seg.match(/(\d+)\s*урон[а-яё]*\s+ядом/i);
+        return { physical: phys ? Number(phys[1]) : (enhanced ? 25 : 10),
+            poison: poison ? Number(poison[1]) : (enhanced ? 20 : 10) };
+    }
+    function swarmTotal(desc, enhanced) {
+        const parts = swarmDamageParts(desc, enhanced);
+        return parts.physical + parts.poison;
+    }
+    function isTelekineticNova(name) {
+        return name === 'Телекенитичекая нова' || name === 'Телекинетическая нова';
+    }
+    function novaItemArea(name, desc, base) {
+        const area = window.GridCore?.spellArea(desc, name);
+        return area ? Object.assign({ spell: name, novaDamage: { base, doubleSkeleton: true,
+            necromage: false, undeadPct: gb('undeadDmg') || 0, auraPct: 0 } }, area) : null;
+    }
     // Весь расчёт урона заклинания: бонус огня, баффы силы заклинаний, боги, усиление навыка, Шеогорат.
     function computeSpellDamage(spellName, school, baseDmg, forceType) {
         const spellPowerPct = (typeof getActivePercentBonuses === 'function') ? getActivePercentBonuses().spellPower : 0;
@@ -166,8 +186,9 @@
             // раньше читались как урон. Плащи и прочие зоны на боевой сетке ставятся кнопкой «Каст»; без сетки остаются здесь как удар по одной цели.
             if (/оберег|барьер/i.test(s.name) || s.name === 'Священное оружие') return;
             if (GRID_ZONE_SPELLS[s.name] && typeof gridZoneAvailable === 'function' && gridZoneAvailable()) return;
-            const dmg = parseSpellDamageFromDesc(s.desc);
-            const enhDmg = parseSpellDamageFromDesc(s.desc, true);
+            const swarm = s.name === 'Вызов роя';
+            const dmg = swarm ? swarmTotal(liveSpellDesc(s), false) : parseSpellDamageFromDesc(s.desc);
+            const enhDmg = swarm ? swarmTotal(liveSpellDesc(s), true) : parseSpellDamageFromDesc(s.desc, true);
             if (dmg) {
                 const schoolLabel = SCHOOL_CODE_TO_SKILL[s.school] || '';
                 const enhSuffix = (enhDmg && enhDmg !== dmg) ? `, усиленно ~${enhDmg}` : '';
@@ -179,11 +200,11 @@
         (playerInventory || []).filter(i => (i.category || '').indexOf('Свит') === 0).forEach(i => {
             if (findSummonTemplateBySpellName(i.scrollSpellName || i.name.replace(/^Свиток:\s*/, ''))) return;
             if (/оберег|барьер|Священное оружие/i.test(i.scrollSpellName || i.name)) return; // бафы на себя, не атака
-            const dmg = parseSpellDamageFromDesc(i.effect || '');
+            const dmg = (i.scrollSpellName || i.name.replace(/^Свиток:\s*/, '')) === 'Вызов роя' ? swarmTotal(i.effect || '', false) : parseSpellDamageFromDesc(i.effect || '');
             if (dmg) opts += `<option value="scroll:${escHtml(i.itemId)}">📜 ${escHtml(i.name)} (свиток, ~${dmg} урона, есть: ${i.count})</option>`;
         });
         (playerInventory || []).filter(i => i.isMagicStaff && i.usesLeft > 0).forEach(i => { // посохи-заклинатели с уроном
-            const dmg = parseSpellDamageFromDesc(i.effect || '');
+            const dmg = (i.spellName || i.name.replace(/^Посох-заклинатель:\s*/, '')) === 'Вызов роя' ? swarmTotal(i.effect || '', false) : parseSpellDamageFromDesc(i.effect || '');
             if (dmg) opts += `<option value="mstaff:${escHtml(i.itemId)}">🪄 ${escHtml(i.name)} (~${dmg} урона, зарядов: ${i.usesLeft})</option>`;
         });
         (activeSummons || []).forEach(s => {
@@ -573,7 +594,8 @@ function updateHungerPenalty() {
         } else if (val && val.indexOf('spell:') === 0) {
             const spell = customSpells.find(s => s.id === val.slice(6));
             const dmg = spell ? parseSpellDamageFromDesc(liveSpellDesc(spell)) : null;
-            infoEl.textContent = spell ? `Базовый урон из описания заклинания: ${dmg}. Бросок — 1d20 + модификатор характеристики школы.` : '';
+            const parts = spell?.name === 'Вызов роя' ? swarmDamageParts(liveSpellDesc(spell), document.getElementById('chk-enhanced-cast').checked) : null;
+            infoEl.textContent = spell ? `Базовый урон из описания заклинания: ${parts ? parts.physical + ' физ. + ' + parts.poison + ' ядом' : dmg}. Бросок — 1d20 + модификатор характеристики школы.` : '';
         } else {
             infoEl.textContent = '';
         }
@@ -631,15 +653,27 @@ function updateHungerPenalty() {
         // Боевая сетка: досягаемость и видимость проверяем ДО траты маны/стрел; штраф за дальность — к броску ниже.
         const gridChk = gridCheckFor(origActionVal, targetId);
         if (gridChk && gridChk.onGrid && !gridChk.ok) { alert('Не достать «' + target.name + '»: ' + gridChk.reason + '.'); return; }
+        const curseItem = /^(scroll|mstaff):/.test(actionVal) ? playerInventory.find(i=>i.itemId===actionVal.slice(7)) : null;
+        const curseSource = actionVal.startsWith('spell:') ? customSpells.find(s=>s.id===actionVal.slice(6))?.name :
+            actionVal.startsWith('scroll:') ? curseItem?.scrollSpellName || String(curseItem?.name||'').replace(/^Свиток:\s*/,'') :
+            actionVal.startsWith('mstaff:') ? curseItem?.spellName || String(curseItem?.name||'').replace(/^Посох-заклинатель:\s*/,'') : '';
+        if(curseSource==='Проклятие ужаса'){
+            const G=window.GridCore,g=sessGrid(),origin=G.tokenOf(g,'p',myUidG()),aim=G.tokenOf(g,'e',targetId);
+            if(origin&&aim&&!G.coneTokens(g,origin,aim,15,15).some(t=>t.kind==='e'&&t.ref===targetId)){
+                alert('Первичная цель вне конуса 15 футов. Мана/предмет не потрачены.');return;
+            }
+        }
 
         let dmg = 0, mod = 0, actionLabel = '', skillNameForProgress = null, dmgType = 'physical';
         let aoeArea = null; // площадное заклинание: { radiusFt, center, spell }
+        let novaPenalty = false, chainLightning = null, shadowGrasp = null, curseHorror = null;
 
         let adrenalineDmg = 0;
         let controlStatus = null; // {name, turns, desc} — для заклинаний Страх/Полиморф и т.п., см. ниже
         let lifestealPct = gb('physMagicVamp'); // Молаг Бал — универсальный вампиризм, добавляется всегда
         let penetrationPct = 0;
         let extraElem = null; // дополнительный стихийный удар «духа» на оружии
+        let spellHitParts = null; // разные типы урона одного попадания заклинания
         let trueDmgNow = 0;   // урон «через сопротивление» от перков оружия (отдельным ударом без резиста)
         let onHit = null;     // эффекты луча при попадании (замедление / вытягивание маны)
         let spellPerkInfo = null, bashInfo = null, powerShotNow = false; // данные для перков после попадания
@@ -818,19 +852,34 @@ function updateHungerPenalty() {
                 baseDmg = h1;
                 lichHalf2 = computeSpellDamage(spell.name, spell.school, h2, lichDual[1]);
             }
-            const cd = computeSpellDamage(spell.name, spell.school, baseDmg, lichDual ? lichDual[0] : undefined);
+            const swarm = spell.name === 'Вызов роя';
+            if (swarm) {
+                // Рой — физический удар и яд одного попадания, а не один удар магией.
+                const parts = swarmDamageParts(liveSpellDesc(spell), enhancedCast);
+                baseDmg = parts.physical;
+                const extra = computeSpellDamage(spell.name, spell.school, parts.poison, 'poison');
+                spellHitParts = [{ type: 'poison', dmg: extra.dmg }];
+            }
+            const cd = computeSpellDamage(spell.name, spell.school, baseDmg, swarm ? 'physical' : lichDual ? lichDual[0] : undefined);
             const spellPowerPct = cd.spellPowerPct;
             dmg = cd.dmg;
             dmgType = cd.dmgType;
+            const nova = isTelekineticNova(spell.name);
+            const novaDouble = nova; // по решению автора ×2 действует и усиленно
+            novaPenalty = nova;
+            if (nova && aoeArea) {
+                aoeArea.novaDamage = { base: dmg, doubleSkeleton: novaDouble,
+                    necromage: !!window.perkBonuses?.necromage, undeadPct: gb('undeadDmg') || 0, auraPct: 0 };
+            }
             if (lichHalf2) extraElem = { name: spell.name + ' (холод)', type: lichDual[1], dmg: lichHalf2.dmg, count: 1, icon: '❄️', logText: `❄️ «${spell.name}» (холод): урон ${lichHalf2.dmg}` };
             if (spell.school !== 'illus' && lichMaskKind() === 'illusion') { activeTimedEffects = activeTimedEffects.filter(e => !(e && e.lichMask === 'illusion')); renderActiveEffects(); alertSafe('🎭 Иллюзорная маска спала: ты колдуешь заклинание другой школы.'); }
             spellPerkInfo = { school: spell.school, dmgType: cd.dmgType, dual: !!enhancedCast };
             // «Некромаг»: ВСЕ заклинания вдвое эффективнее против нежити (раньше — только Восстановление).
-            if ((window.perkBonuses || {}).necromage && getEnemyMeta(target).kind === 'undead') { dmg *= 2; rangeNote += ' (☠ «Некромаг»: ×2 против нежити)'; }
+            if ((window.perkBonuses || {}).necromage && getEnemyMeta(target).kind === 'undead') { dmg *= 2; if (spellHitParts) spellHitParts.forEach(p => { p.dmg *= 2; }); rangeNote += ' (☠ «Некромаг»: ×2 против нежити)'; }
             if (cd.elemPerkPct) rangeNote += ` (🔥 перк стихии +${cd.elemPerkPct}%)`;
             { // «Скелеты получают двойной урон» (Импульс, Телекинетический столп), «Механизмы получают половину урона» (Увядание)
               const dsc = liveSpellDesc(spell);
-              if (/скелет[а-яё]*\s+получа[а-яё]*\s+двойн/i.test(dsc) && /скелет/i.test(target.name || '')) { dmg *= 2; rangeNote += ' (💀 скелет: ×2)'; }
+              if ((nova ? novaDouble : /скелет[а-яё]*\s+получа[а-яё]*\s+двойн/i.test(dsc)) && /скелет/i.test(target.name || '')) { dmg *= 2; rangeNote += ' (💀 скелет: ×2)'; }
               if (/механизм[а-яё]*\s+получа[а-яё]*\s+половин/i.test(dsc) && getEnemyMeta(target).kind === 'automaton') { dmg = Math.round(dmg / 2); rangeNote += ' (⚙ механизм: ½ урона)'; } }
             if (maraLivingPct) { dmg = Math.round(dmg * maraLivingPct / 100); rangeNote += ` (Мара: по живым ${maraLivingPct}% урона)`; }
             { // Плащи и ауры (Огненный/Морозный плащ, Плащ молний, Круг огня, Гудящий камень…) без сетки: раньше били один раз за всю цену.
@@ -859,6 +908,9 @@ function updateHungerPenalty() {
             { const gspA = getGearSpecialBonuses(); // Роба разрушения: «+20% урона по мане», «−5 к скорости при замедлении»
               if (onHit && onHit.mpDrain && gspA.mpDmgPct) onHit.mpDrain = Math.round(onHit.mpDrain * (1 + gspA.mpDmgPct / 100));
               if (onHit && onHit.slow && gspA.slowExtraFt) onHit.slow += gspA.slowExtraFt; }
+            if (spell.name === 'Нестабильное напряжение') chainLightning = { drain: onHit?.mpDrain || 25 };
+            if (spell.name === 'Хватка теней') shadowGrasp = {armor: enhancedCast ? 140 : 80};
+            if (spell.name === 'Проклятие ужаса') curseHorror={enhanced:enhancedCast};
             if (spell.name === 'Увядание') { const wa = parseInt(((splitSpellDescByEnhancement(liveSpellDesc(spell))[enhancedCast ? 'enhanced' : 'base'] || '').match(/Разрушает\s+(\d+)\s+брони/i) || [])[1]) || 50;
               onHit = Object.assign(onHit || { name: spell.name }, { armorBreak: wa }); }
             lifestealPct += gb('spellVampire');
@@ -872,6 +924,18 @@ function updateHungerPenalty() {
             dmgType = detectDmgTypeFromName(item.scrollSpellName || item.name);
             const scrollSpName = item.scrollSpellName || String(item.name || '').replace(/^Свиток:\s*/, '');
             let scrollNote = '';
+            if (scrollSpName === 'Вызов роя') {
+                const parts = swarmDamageParts(findSpellDescByName(scrollSpName) || item.effect || '', false);
+                dmg = parts.physical; dmgType = 'physical'; spellHitParts = [{ type: 'poison', dmg: parts.poison }];
+            }
+            if (scrollSpName === 'Проклятие ужаса') curseHorror={enhanced:false};
+            if (scrollSpName === 'Хватка теней') shadowGrasp = {armor:80};
+            if (scrollSpName === 'Нестабильное напряжение') { chainLightning = { drain: 25 }; scrollNote += ' (+25 урона по МП каждой цели цепи)'; }
+            if (isTelekineticNova(scrollSpName)) {
+                novaPenalty = true;
+                aoeArea = novaItemArea(scrollSpName, findSpellDescByName(scrollSpName) || item.effect || '', dmg);
+                if (/скелет/i.test(target.name || '')) { dmg *= 2; scrollNote += ' (💀 скелет: ×2)'; }
+            }
             if (/урон[а-яё]*\s+нежит|ищ[а-яё]+\s+нежит/i.test(findSpellDescByName(scrollSpName) || item.effect || '') && !isUndeadTargetForSpell(target)) {
                 alert(`«${scrollSpName}» ранит только нежить, а «${target.name}» — не нежить. Свиток не потрачен.`); return;
             }
@@ -896,9 +960,22 @@ function updateHungerPenalty() {
             }
             dmg = parseSpellDamageFromDesc(item.effect || '') || 0;
             dmgType = detectDmgTypeFromName(stSp);
+            if (stSp === 'Вызов роя') {
+                const parts = swarmDamageParts(findSpellDescByName(stSp) || item.effect || '', false);
+                dmg = parts.physical; dmgType = 'physical'; spellHitParts = [{ type: 'poison', dmg: parts.poison }];
+            }
+            let staffNovaNote = '';
+            if (stSp === 'Проклятие ужаса') curseHorror={enhanced:false};
+            if (stSp === 'Хватка теней') shadowGrasp = {armor:80};
+            if (stSp === 'Нестабильное напряжение') { chainLightning = { drain: 25 }; staffNovaNote += ' (+25 урона по МП каждой цели цепи)'; }
+            if (isTelekineticNova(stSp)) {
+                novaPenalty = true;
+                aoeArea = novaItemArea(stSp, findSpellDescByName(stSp) || item.effect || '', dmg);
+                if (/скелет/i.test(target.name || '')) { dmg *= 2; staffNovaNote = ' (💀 скелет: ×2)'; }
+            }
             mod = 0; // посох срабатывает без бонуса навыка, как свиток
             item.usesLeft -= 1;
-            actionLabel = `посохом «${item.name}» (осталось зарядов ${item.usesLeft}/${item.maxUses})`;
+            actionLabel = `посохом «${item.name}» (осталось зарядов ${item.usesLeft}/${item.maxUses})${staffNovaNote}`;
             renderMagicStaffList(); renderAttackActionSelect(); saveLocalStorage();
         } else if (actionVal.indexOf('summon:') === 0) {
             const summon = activeSummons.find(s => s.id === actionVal.slice(7));
@@ -970,7 +1047,7 @@ function updateHungerPenalty() {
         const tgtPoisoned = tgtSt.some(x => /^яд/i.test(String(x.source || '')) || /яд|отравл/i.test(String(x.name || '')));
         const godExtra = []; // доп. удары своей стихией после основного: {type, dmg, label, pen, heal}
         if (dmg && (actionVal === 'melee' || actionVal === 'ranged')) actionLabel += lichBladeExtras(godExtra); // «Клинок морозного огня»
-        let intrinsicHit = null;
+        let intrinsicHit = spellHitParts ? { components: spellHitParts } : null;
         const weaponSlows = [];
         let uniqueKillMp = 0; // «убийство +N маны» (Рубиновый Тронный Кинжал)
         if (dmg && isWeaponAtk) {
@@ -1039,7 +1116,7 @@ function updateHungerPenalty() {
             const ens = ((sdU && sdU.enemies) || []).filter(e => (e.curHp === undefined || e.curHp > 0) && getEnemyMeta(e).kind === 'undead');
             if (myT) nU = ens.filter(e => { const t = G.tokenOf(grid, 'e', e.id); return t && G.feet(myT, t) <= 50; }).length;
             else nU = ens.length;
-            if (nU) { const aU = Math.round(dmg * gb('undeadAuraBonus') * nU / 100); dmg += aU; actionLabel += ` (Меридия: ${nU} нежити рядом, +${aU})`; }
+            if (nU) { const auraPct = gb('undeadAuraBonus') * nU; if (aoeArea?.novaDamage) aoeArea.novaDamage.auraPct = auraPct; const aU = Math.round(dmg * auraPct / 100); dmg += aU; actionLabel += ` (Меридия: ${nU} нежити рядом, +${aU})`; }
         }
         if (gridChk && gridChk.onGrid) { if (gridChk.penalty) { mod += gridChk.penalty; actionLabel += ` (дальность ${gridChk.feet} фт: ${gridChk.penalty})`; } else actionLabel += ` (${gridChk.feet} фт)`; }
         if (actionVal === 'ranged') { const wr = weatherMods().ranged; if (wr) { mod += wr; actionLabel += ` (погода ${wr})`; } }
@@ -1068,10 +1145,10 @@ function updateHungerPenalty() {
         // Берсерк (орк): преимущество на атаку в каждый второй ход. Выброс адреналина (редгард): +d10 к броску.
         const berserkAdv = (actionVal === 'melee' || actionVal === 'ranged') && isBerserkAdvantageNow();
         const adrenalineOn = (actionVal === 'melee' || actionVal === 'ranged') && isPowerFlagActive('adrenaline');
-        let adrenalineAtk = 0;
+        let adrenalineAtk = 0, advantageDice = null;
         do {
             playerRoll = Math.floor(Math.random() * 20) + 1;
-            if (berserkAdv || stFl.advantage) { const second = Math.floor(Math.random() * 20) + 1; if (second > playerRoll) playerRoll = second; }
+            if (berserkAdv || stFl.advantage) { const second = Math.floor(Math.random() * 20) + 1; advantageDice = [playerRoll, second]; if (second > playerRoll) playerRoll = second; }
             adrenalineAtk = adrenalineOn ? rollNd(1, 10).sum : 0;
             playerTotal = playerRoll + mod + adrenalineAtk;
             gmRoll = Math.floor(Math.random() * 20) + 1 + (stFl.rollPenalty || 0);
@@ -1080,7 +1157,7 @@ function updateHungerPenalty() {
         } while (rerolls < 20);
 
         if (berserkAdv) actionLabel += ' (🪓 Берсерк: преимущество)';
-        if (stFl.advantage) { actionLabel += ' (⚖ цель потеряла равновесие: преимущество)'; if (window.CloudSync && window.CloudSync.clearEnemyStatusFlag) window.CloudSync.clearEnemyStatusFlag(targetId, 'advantage').catch(function () { }); }
+        if (stFl.advantage) { actionLabel += ' (⚖ цель потеряла равновесие: преимущество)'; if (window.CloudSync && window.CloudSync.clearEnemyStatusFlag) window.CloudSync.clearEnemyStatusFlag(targetId, 'advantage', (target.statusEffects || []).map(s => s.id)).catch(function () { }); }
         if (stFl.rollPenalty) actionLabel += ` (цель: ${stFl.rollPenalty} к кубам от статуса)`;
         if (adrenalineOn) actionLabel += ` (⚡ Адреналин: +${adrenalineAtk} к броску${adrenalineDmg ? `, +${adrenalineDmg} к урону` : ''})`;
         let hit = playerTotal > gmRoll;
@@ -1127,7 +1204,7 @@ function updateHungerPenalty() {
         if (hit && dmg > 0 && !isSummonAct && plHolyActive()) { const holy = Math.max(1, Math.round(dmg * 0.10 * (isDaedraTarget ? 2 : 1))); trueDmgNow += holy; actionLabel += ` (☀ святая магия круга Стендарра +${holy}${isDaedraTarget ? ', по даэдра вдвое' : ''})`; }
         pendingPlayerAttack = hit ? {
             weaponSlot: (actionVal === 'melee' || actionVal === 'ranged') ? actionVal : null,
-            targetId, dmg, dmgType, healPct, penetrationPct, intrinsicHit, weaponSlows, controlStatus, zoneDot, poison: attackPoison, extraElem, onHit, healFlat, devourSummonId, area: aoeArea, trueDmg: trueDmgNow,
+            targetId, dmg, dmgType, healPct, penetrationPct, intrinsicHit, weaponSlows, controlStatus, zoneDot, poison: attackPoison, extraElem, onHit, healFlat, devourSummonId, area: aoeArea, novaPenalty, chainLightning, shadowGrasp, curseHorror, trueDmg: trueDmgNow,
             spellPerk: spellPerkInfo, bash: bashInfo, powerShot: powerShotNow, killMp: uniqueKillMp,
             godProcs: (actionVal === 'melee' || actionVal === 'ranged') ? {
                 kill: gb('instantKillChance'), // Мерунес Дагон: любая атака оружием
@@ -1147,7 +1224,7 @@ function updateHungerPenalty() {
         // Два шага: сначала бросок попадания (✅ Попал / ❌ Промах), урон и «Применить» — только после «Попал».
         // Раньше бросок, урон и «Применить» показывались одним блоком сразу.
         SheetInsight.record('Бросок · ' + actionLabel + ' · к20 ' + playerRoll + ' · поправка ' + mod + ' → ' + playerTotal + (hit ? ' · попадание' : ' · промах'));
-        let rollHtml = `<strong>Игрок:</strong> 1d20 (${playerRoll}) ${mod >= 0 ? '+' : ''}${mod} = <strong style="color:var(--accent-color);">${playerTotal}</strong><br>` +
+        let rollHtml = `<strong>Игрок:</strong> ${advantageDice ? `2d20 (${advantageDice.join(", ")}; преимущество → ${playerRoll})` : `1d20 (${playerRoll})`} ${mod >= 0 ? '+' : ''}${mod} = <strong style="color:var(--accent-color);">${playerTotal}</strong><br>` +
             `<strong>Мастер:</strong> 1d20 = <strong style="color:var(--accent-color);">${gmRoll}</strong>${rerolls ? `<br><span style="opacity:.7;">Перекид из-за ничьей: ×${rerolls}</span>` : ''}<br>` +
             (hit ? '<strong style="color:#2ecc71;">✅ Попадание!</strong>' : '<strong style="color:#e74c3c;">❌ Промах.</strong>');
         if (invisNote) rollHtml += `<br><span style="font-size:13px;">${invisNote}</span>`;
@@ -1159,6 +1236,7 @@ function updateHungerPenalty() {
             if (penetrationPct) dmgHtml += `<br><span style="font-size:12px; opacity:.75;">🗡️ Пробитие защиты цели: ${penetrationPct}% (снижает её резист на этот удар)</span>`;
             if (intrinsicHit?.armorBypass) dmgHtml += '<br>Базовые ' + intrinsicHit.armorBypass + ' урона игнорируют броню.';
             if (intrinsicHit?.bleed) dmgHtml += '<br>Кровотечение сразу: +' + intrinsicHit.bleed + ' урона до защиты.';
+            if (intrinsicHit?.components) intrinsicHit.components.forEach(part => { dmgHtml += '<br>' + escHtml(window.StCombat.TYPE_LABEL[part.type] || part.type) + ': +' + part.dmg + ' урона до защиты.'; });
             godExtra.forEach(g => { dmgHtml += `<br><span style="font-size:13px;">${escHtml(g.label)}: ещё <strong>${g.dmg}</strong> урона</span>`; });
             if (extraElem) dmgHtml += `<br><span style="font-size:13px;">${extraElem.icon} «${escHtml(extraElem.name)}»: ещё <strong>${extraElem.dmg * (extraElem.count || 1)}</strong> урона${extraElem.count > 1 ? ` (${extraElem.count} руки)` : ''}</span>`;
             if (trueDmgNow) dmgHtml += `<br><span style="font-size:13px;">🩸 Сквозь сопротивление: ещё <strong>${trueDmgNow}</strong> урона (резист цели не режет)</span>`;
@@ -1273,11 +1351,15 @@ function updateHungerPenalty() {
         const attackTargetId = pendingPlayerAttack.targetId;
         const elemNow = pendingPlayerAttack.extraElem || null;
         const attack = pendingPlayerAttack;
-        const guardedHit = attack.intrinsicHit || attack.weaponSlows.length;
+        const guardedHit = attack.intrinsicHit || attack.weaponSlows.length || attack.novaPenalty || attack.chainLightning || attack.shadowGrasp || attack.curseHorror;
         if (guardedHit && attack.applying) return;
         if (guardedHit) attack.applying = true;
-        let mainHit = window.CloudSync.applyDamageToEnemy(attack.targetId, attack.dmg, playerName || 'Игрок',
-            attack.logText, attack.dmgType, attack.penetrationPct, attack.intrinsicHit, attack.weaponSlows);
+        let mainHit = attack.chainLightning
+            ? window.CloudSync.applyChainLightning(attack.targetId, attack.dmg, attack.chainLightning.drain, playerName || 'Игрок', attack.logText, attack.penetrationPct)
+            : attack.shadowGrasp ? window.CloudSync.applyShadowGrasp(attack.targetId, attack.dmg, attack.dmgType, attack.shadowGrasp.armor, playerName || 'Игрок', attack.logText, attack.penetrationPct)
+            : attack.curseHorror ? window.CloudSync.applyCurseOfHorror(attack.targetId, attack.dmg, attack.dmgType, attack.curseHorror.enhanced, playerName || 'Игрок', attack.logText, attack.penetrationPct)
+            : window.CloudSync.applyDamageToEnemy(attack.targetId, attack.dmg, playerName || 'Игрок',
+                attack.logText, attack.dmgType, attack.penetrationPct, attack.intrinsicHit, { weaponSlows: attack.weaponSlows, novaPenalty: attack.novaPenalty });
         if (guardedHit) mainHit = mainHit.catch(error => {
             attack.applying = false;
             throw error;
@@ -1331,7 +1413,7 @@ function updateHungerPenalty() {
         const onHitNow = pendingPlayerAttack.onHit || null;
         if (onHitNow) mainHit = mainHit.then(r0 => {
             let pp = Promise.resolve();
-            if (onHitNow.mpDrain) pp = pp.then(() => window.CloudSync.modifyEnemyVitals(attackTargetId, 0, -onHitNow.mpDrain, playerName || 'Игрок', `⚡ «${onHitNow.name}»: цель теряет ${onHitNow.mpDrain} маны`));
+            if (onHitNow.mpDrain && !attack.chainLightning) pp = pp.then(() => window.CloudSync.modifyEnemyVitals(attackTargetId, 0, -onHitNow.mpDrain, playerName || 'Игрок', `⚡ «${onHitNow.name}»: цель теряет ${onHitNow.mpDrain} маны`));
             if (onHitNow.mpGain) pp = pp.then(() => gainOwnMp(onHitNow.mpGain)); // оружие «крадёт МП»: мана владельцу
             if (onHitNow.oblivion === 'banish' && !(r0 && r0.killed)) pp = pp.then(r => window.CloudSync.banishEnemy(attackTargetId, playerName || 'Игрок', `🌀 ${playerName || 'Игрок'}: призванное оружие изгоняет врага в Обливион («Изгнание в Обливион»)`).catch(() => null));
             if (onHitNow.oblivion === 'flee' && !(r0 && r0.killed)) pp = pp.then(() => window.CloudSync.applyStatusToEnemy(attackTargetId, 'Страх', 'Бежит с поля боя («Изгнание в Обливион»)', 3, playerName || 'Игрок', { unique: true }));
@@ -1374,7 +1456,7 @@ function updateHungerPenalty() {
             r0.perkMsgs = r0.perkMsgs || [];
             let chain = Promise.resolve(r0);
             const addSt = (n, d, t, msg, extra) => { chain = chain.then(x => CS.applyStatusToEnemy(attackTargetId, n, d, t, pName, extra).then(() => { x.perkMsgs.push(msg); return x; })); };
-            if (ppk && ppk.school === 'destr' && ppk.dual && pbP.staggerWave) addSt('Шатается', 'Ударная волна: преимущество на следующую атаку по цели', 1, '🌊 «Ударная волна»: цель потеряла равновесие.');
+            if (ppk && ppk.school === 'destr' && ppk.dual && pbP.staggerWave) addSt('Шатается', 'Ударная волна: преимущество на следующую атаку по цели', null, '🌊 «Ударная волна»: цель потеряла равновесие.');
             const mxP = r0.enemy && r0.enemy.maxHp ? r0.enemy.maxHp : 0;
             const lowP = ppk && ppk.school === 'destr' && mxP > 0 && r0.newHp > 0 && r0.newHp / mxP < 0.05;
             if (lowP && ppk.dmgType === 'fire' && pbP.fireLowHpFlee) addSt('Бегство', '«Жаркое пламя»: обращён в бегство огнём', 5, '🔥 «Жаркое пламя»: цель в бегстве (5 х.).');
@@ -1389,7 +1471,7 @@ function updateHungerPenalty() {
             if (bashNow && bashNow.basic) {
                 addSt('Оглушён щитом', 'Удар щитом: −1 к кубам на следующий ход', 1, '🛡 Удар щитом: цель оглушена (−1 к кубам).', { rollPenalty: -1 });
             } else if (bashNow) {
-                addSt('Шатается', 'Удар щитом: преимущество на следующую атаку по цели', 1, '🛡 Удар щитом: цель потеряла равновесие.');
+                addSt('Шатается', 'Удар щитом: преимущество на следующую атаку по цели', null, '🛡 Удар щитом: цель потеряла равновесие.');
                 if (bashNow.disarm && Math.random() < 0.25) addSt('Обезоружен', 'Обезоружен ударом щита: урон оружием −80%', 3, '🗡 «Обезоруживание» (25%): враг потерял оружие (−80% урона, 3 х.)!', { dmgPct: -80 });
             }
             if (godP) { // Мерунес Дагон: 1–2% мгновенно убить любой атакой оружием
@@ -1462,7 +1544,7 @@ function updateHungerPenalty() {
                 if (healMsg) updateVitalBars(); // полоска ХП — сразу после вампиризма/Жизнеотвода
                 const spiritMsg = res.spirit ? ` + ${res.spirit.icon} «${res.spirit.name}»: ${res.spirit.dmg} ед.${res.spirit.resist ? ` (резист ${res.spirit.resist}%)` : ''}${res.spirit.hits > 1 ? ` (${res.spirit.hits} руки)` : ''}` : '';
                 SheetInsight.record('Основной урон · до защиты ' + pendingPlayerAttack.dmg + ' → применено ' + res.finalDmg);
-                alert(`Урон применён! «${res.enemyName}»: ${res.resist ? `${res.finalDmg} ед. (резист ${res.resist}%)` : res.finalDmg + ' ед.'}${spiritMsg}, осталось ${res.newHp} HP.${healMsg}${soulMsg}`);
+                alert(`Урон применён! «${res.enemyName}»: ${res.resist ? `${res.finalDmg} ед. (резист ${res.resist}%)` : res.finalDmg + ' ед.'}${spiritMsg}, осталось ${res.newHp} HP.${res.chainDetail ? '\nЦепь: ' + res.chainDetail : ''}${res.shadowDetail ? '\n' + res.shadowDetail : ''}${res.curseDetail ? '\nКонус: ' + res.curseDetail : ''}${healMsg}${soulMsg}`);
                 if (devourIdNow && activeSummons.some(s => s.id === devourIdNow)) { // «Пожирающая сила»: закончил ход — умирает
                     const smD = activeSummons.find(s => s.id === devourIdNow);
                     window.dismissSummon(devourIdNow);
@@ -1501,7 +1583,9 @@ function updateHungerPenalty() {
         if (!window.CloudSync || !window.CloudSync.takeFromDungeon) return;
         if (!confirm('Обыскать?')) return;
         window.CloudSync.takeFromDungeon(containerId).then(result => {
-            const parts = applyDungeonLoot(result);
+            const parts = [];// Добыча уже записана в лист вместе с отметкой обыска.
+            if(result.gold)parts.push(result.gold+' зол.');
+            (result.items||[]).forEach(it=>parts.push('«'+it.name+'»'+((parseInt(it.qty)||1)>1?' ×'+it.qty:'')));
             const name = (document.getElementById('char-name') || {}).value || 'Игрок';
             if (window.CloudSync.postCombatLog) window.CloudSync.postCombatLog('🔍 ' + name + ' обыскал(а) «' + ((result.container && result.container.label) || 'контейнер') + '»: ' + (parts.join(', ') || 'пусто'), name);
             alert('Найдено: ' + (parts.join(', ') || 'ничего'));
@@ -1522,31 +1606,12 @@ function updateHungerPenalty() {
     window.playerLootCorpse = function (enemyId) {
         if (!window.CloudSync) return;
         window.CloudSync.lootCorpseForSelf(enemyId).then(corpseLoot => {
-            (corpseLoot.items || []).forEach((it, idxL) => {
-                const qtyL = Math.max(1, Math.min(999, (parseInt(it.qty) || 1) * (((window.perkBonuses || {}).arrowRecoverDouble && /стрел|болт/i.test(it.name || '')) ? 2 : 1)));
-                const catL = /^Яд/i.test(it.category || '') ? 'Яд' : /^Зель/i.test(it.category || '') ? 'Зелье' : (it.category || '');
-                const extraL = { slot: it.slot, armorValue: it.armor, weaponDmg: it.dmg, price: it.price, alchemyEffects: it.alchemyEffects };
-                // Зачарованное оружие драугра и т.п. — со своими чарами и зарядом, отдельной записью (как у мастера), не в стопку обычных.
-                if (it.enchantment) {
-                    extraL.enchantment = JSON.parse(JSON.stringify(it.enchantment));
-                    if (typeof it.chargeDaysLeft === 'number') extraL.chargeDaysLeft = it.chargeDaysLeft;
-                    addToInventory(it.name + '#' + Date.now() + idxL, it.name, 1, it.weight || 0, catL, it.effect || '', extraL);
-                    return;
-                }
-                addToInventory(it.name, it.name, qtyL, it.weight || 0, catL, it.effect || '', extraL);
-            });
-            if (corpseLoot.gold) {
-                const goldInput = document.getElementById('char-gold');
-                goldInput.value = (parseInt(goldInput.value) || 0) + corpseLoot.gold;
-            }
             const myName = document.getElementById('char-name').value;
             if (window.CloudSync.postCombatLog) {
                 window.CloudSync.postCombatLog(`💀 ${myName} обыскал(а) труп и забрал(а) добычу.`, myName);
             }
             alert(`Найдено: 💰${corpseLoot.gold || 0} золота` + (corpseLoot.items || []).map(i => ', ' + i.name).join(''));
-            renderInventoryList();
-            updateAll();
-            saveLocalStorage(true); // немедленно — без окна гонки с мастером сразу после лута
+            // Инвентарь и золото поступят из подтверждённого листа облака.
         }).catch(e => alert('Ошибка: ' + e.message));
     };
 

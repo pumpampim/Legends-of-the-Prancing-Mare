@@ -150,6 +150,66 @@
         });
         return out;
     }
+    // Одна цепочка, каждый следующий прыжок от последней поражённой
+    // фигуры. Ближайший ещё не поражённый враг; при равном расстоянии
+    // стабильный порядок по ID. Ни союзники, ни стены не проводят прыжок.
+    function chainEnemyIds(grid, enemies, startId, radiusFt) {
+        const alive = (enemies || []).filter(e => e && Number(e.curHp) > 0);
+        if (!alive.some(e => e.id === startId)) return [];
+        const ids = [startId], seen = new Set(ids);
+        let last = tokenOf(grid, 'e', startId);
+        if (!last) return ids;
+        for (;;) {
+            const next = alive.filter(e => !seen.has(e.id)).map(e => ({ id: e.id, token: tokenOf(grid, 'e', e.id) }))
+                .filter(e => e.token && feet(last, e.token) <= radiusFt && losFigures(grid, last, e.token))
+                .sort((a,b) => feet(last,a.token)-feet(last,b.token) || String(a.id).localeCompare(String(b.id)))[0];
+            if (!next) break;
+            seen.add(next.id); ids.push(next.id); last = next.token;
+        }
+        return ids;
+    }
+    // Притягивание: только шаги, приближающие фигуру к ближайшему краю
+    // заклинателя; не пересекаем стены/занятые клетки и не расходуем скорость.
+    function pullEnemyTowardCaster(grid, enemyId, casterId) {
+        const target = tokenOf(grid,'e',enemyId), caster = tokenOf(grid,'p',casterId);
+        if (!target || !caster) return null;
+        const blockedCells = new Set();
+        for (const [k,t] of Object.entries(grid.tokens || {})) {
+            if (k === tokenKey('e',enemyId) || !t || !Number.isFinite(t.x) || !Number.isFinite(t.y)) continue;
+            footprint(t).forEach(p => blockedCells.add(key(p.x,p.y)));
+        }
+        const blocked = (x,y) => blockedCells.has(key(x,y));
+        let cur = {...target}, moved = 0;
+        while (feet(cur,caster) > FT) {
+            const candidates=[];
+            for (let dx=-1;dx<=1;dx++) for (let dy=-1;dy<=1;dy++) {
+                if (!dx&&!dy) continue;
+                const to = {...cur,x:cur.x+dx,y:cur.y+dy};
+                if (feet(to,caster)>=feet(cur,caster) || pathFeet(grid,cur,to,blocked,FT)!==FT) continue;
+                const centerDistance = (to.x+(sz(to)-1)/2-caster.x-(sz(caster)-1)/2)**2 + (to.y+(sz(to)-1)/2-caster.y-(sz(caster)-1)/2)**2;
+                candidates.push({to,centerDistance});
+            }
+            candidates.sort((a,b)=>a.centerDistance-b.centerDistance||a.to.x-b.to.x||a.to.y-b.to.y);
+            if (!candidates.length) break;
+            cur=candidates[0].to; moved+=FT;
+        }
+        return {token:cur,moved,adjacent:feet(cur,caster)<=FT};
+    }
+    // Конус: длина и полная ширина дальнего края в футах.
+    // Диагональ масштабируется как в остальной сетке (5 фт за клетку).
+    function coneTokens(grid, origin, aim, lengthFt, endWidthFt) {
+        if (!grid || !origin || !aim) return [];
+        const ox=origin.x+(sz(origin)-1)/2,oy=origin.y+(sz(origin)-1)/2;
+        const ax=aim.x+(sz(aim)-1)/2-ox,ay=aim.y+(sz(aim)-1)/2-oy;
+        const mag=Math.hypot(ax,ay);if(!mag)return [];
+        const ux=ax/mag,uy=ay/mag,scale=Math.max(Math.abs(ux),Math.abs(uy));
+        const length=lengthFt/FT,half=endWidthFt/(2*FT);
+        const eps=1e-8;
+        return Object.entries(grid.tokens||{}).filter(([,t])=>t&&Number.isFinite(t.x)&&Number.isFinite(t.y)&&footprint(t).some(p=>{
+            const dx=p.x-ox,dy=p.y-oy,along=(dx*ux+dy*uy)*scale,side=Math.abs(dx*uy-dy*ux)*scale;
+            return along>eps&&along<=length+eps&&side<=half*along/length+eps&&footprint(origin).some(o=>lineOfSight(grid,o,p));
+        })).map(([k,t])=>Object.assign({key:k},t));
+    }
     // Радиус площадного заклинания из описания и где центр: 'self' (вокруг заклинателя) или 'target'.
     function spellArea(desc, name) {
         const d = String(desc || '');
@@ -158,5 +218,5 @@
         const self = !/эпицентр/i.test(d) && (/нова/i.test(String(name || '')) || /вокруг\s+(?:заклинателя|мага|себя)|от\s+заклинателя|там\s+где\s+стоит/i.test(d));
         return { radiusFt: parseInt(m[1]) || 5, center: self ? 'self' : 'target' };
     }
-    window.GridCore = { FT, TERRAIN, RANGED_BASE_CELLS, key, cellType, passable, seeThrough, cells, feet, lineOfSight, losFigures, footprint, size: sz, pathFeet, reachable, defaultSize, tokenKey, tokenOf, attackCheck, tokensInRadius, spellArea, safe };
+    window.GridCore = { FT, TERRAIN, RANGED_BASE_CELLS, key, cellType, passable, seeThrough, cells, feet, lineOfSight, losFigures, footprint, size: sz, pathFeet, reachable, defaultSize, tokenKey, tokenOf, attackCheck, tokensInRadius, chainEnemyIds, pullEnemyTowardCaster, coneTokens, spellArea, safe };
 })();

@@ -26,11 +26,12 @@ const { setupSession, wait, gmAddEnemy, gmGive, plEquip } = require('./setup');
     return { item: p.name, skill: getGearTextBonuses().skill, hpBonus: getEquipmentEnchantBonuses().hp };
   });
   R.gold0 = await pl.evaluate(async () => { const d = (await firebase.firestore().collection('characters').doc('p1').get()).data(); d.gold = 0; applyCharacterData(d); return document.getElementById('char-gold').value; });
-  R.order = await pl.evaluate(() => {
+  R.order = await pl.evaluate(async () => {
     craftOrders.push({ id: 'o1', npc: 'Кузнец', itemName: 'Стальной меч', qty: 1, reward: 50, status: 'active' });
     addToInventory('Стальной меч#zen', 'Стальной меч', 1, 10, 'Оружие', '', { slot: 'melee', weaponDmg: 9 });
     const have = craftOrderHave('Стальной меч'); const g0 = parseInt(document.getElementById('char-gold').value);
     deliverCraftOrder('o1');
+    await new Promise(r=>setTimeout(r,1500));
     return { have, goldDelta: parseInt(document.getElementById('char-gold').value) - g0, left: playerInventory.filter(i => i.name === 'Стальной меч').length };
   });
   R.stolenIng = await pl.evaluate(() => {

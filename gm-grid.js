@@ -169,7 +169,7 @@
                     if (holyNew) {
                         z.holy[e.id] = (z.holy[e.id] || 0) + 1;
                         if (z.holy[e.id] >= 3) { e._banish = true; names.push(e.name + ' изгнан'); }
-                        else { const was = e.curHp || 0; e.curHp = Math.max(0, was - 5); if (was > 0 && e.curHp <= 0) e.diedAtTurn = d.sessionTurnCounter || 0; markHitBy(e, z.uid, true, was > 0 && e.curHp <= 0); names.push(e.name + ' −5 святого (' + z.holy[e.id] + '/3)'); }
+                        else { const was = e.curHp || 0; e.curHp = Math.max(0, was - 5); if (was > 0 && e.curHp <= 0) { e.diedAtTurn = d.sessionTurnCounter || 0; e.deathSeq = (Number(e.deathSeq) || 0) + 1; } markHitBy(e, z.uid, true, was > 0 && e.curHp <= 0); names.push(e.name + ' −5 святого (' + z.holy[e.id] + '/3)'); }
                     }
                 }
                 if (z.slow) {
@@ -184,7 +184,7 @@
                     const was = e.curHp || 0; e.curHp = Math.max(0, was - pv.finalDmg);
                     if (pv.finalDmg > 0 && Array.isArray(e.statusEffects)) e.statusEffects = e.statusEffects.filter(st => !(st && st.breakOnDamage)); // Полиморф и т.п. спадают от урона
                     if (z.mpDmg) e.curMp = Math.max(0, (e.curMp || 0) - z.mpDmg);
-                    if (was > 0 && e.curHp <= 0) e.diedAtTurn = d.sessionTurnCounter || 0;
+                    if (was > 0 && e.curHp <= 0) { e.diedAtTurn = d.sessionTurnCounter || 0; e.deathSeq = (Number(e.deathSeq) || 0) + 1; }
                     markHitBy(e, z.uid, pv.finalDmg > 0, was > 0 && e.curHp <= 0);
                     names.push(e.name + ' −' + pv.finalDmg + (e.curHp <= 0 ? ' ☠' : ''));
                 } else if (z.slow) names.push(e.name + ' замедлен');
@@ -471,7 +471,7 @@
                         const pv = window.StCombat ? window.StCombat.previewDamage(e, r.dmg || 0, R.dmgType || '', 0) : { finalDmg: r.dmg || 0 };
                         const was = e.curHp || 0; e.curHp = Math.max(0, was - pv.finalDmg);
                         if (pv.finalDmg > 0) breakOnDamageStatuses(e);
-                        if (was > 0 && e.curHp <= 0) e.diedAtTurn = dd.sessionTurnCounter || 0;
+                        if (was > 0 && e.curHp <= 0) { e.diedAtTurn = dd.sessionTurnCounter || 0; e.deathSeq = (Number(e.deathSeq) || 0) + 1; }
                         markHitBy(e, r.uid, pv.finalDmg > 0, was > 0 && e.curHp <= 0);
                         hit.push(e.name + ' −' + pv.finalDmg + (e.curHp <= 0 ? ' ☠' : ''));
                     } else if (!R.undeadOnly) {

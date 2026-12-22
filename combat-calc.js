@@ -31,6 +31,10 @@
         if (dmgType && dmgType !== 'magic' && MAGIC_TYPES.indexOf(dmgType) !== -1 && e.resist && e.resist.magic) {
             const before = resist; resist = Math.max(resist, Math.min(100, resist + e.resist.magic)); notes.push('резист магии +' + (resist - before) + '%');
         }
+        if (dmgType === 'physical' && resist > 0) {
+            const armorLost = (e.statusEffects || []).reduce((n,s)=>n+Math.max(0,Number(s?.armorBreak)||0),0);
+            if (armorLost) { const loss = Math.min(resist,Math.round(armorLost/10)); resist -= loss; notes.push('разрушенная броня −' + loss + '%'); }
+        }
         if (penetrationPct && resist > 0) {
             const before = resist;
             resist = Math.max(0, resist - penetrationPct);
@@ -74,7 +78,20 @@
             notes.push('кровотечение сразу: +' + wound.finalDmg +
                 (wound.resist ? ' (до защиты ' + bleed + ')' : ''));
         }
-        return { base: base + bleed, finalDmg, resist: 0, notes };
+        // Дополнительные типы одного попадания (например, физический урон
+        // и яд «Вызова роя») рассчитываются до единственной записи HP.
+        let extraBase = 0;
+        if (Array.isArray(intrinsic.components) && intrinsic.components.length) {
+            notes.unshift((TYPE_LABEL[type] || type) + ': ' + base + ' → ' + regular.finalDmg);
+            intrinsic.components.forEach(part => {
+                const extra = previewDamage(enemy, part.dmg, part.type, part.penetrationPct || 0);
+                extraBase += extra.base;
+                finalDmg += extra.finalDmg;
+                notes.push((TYPE_LABEL[part.type] || part.type) + ': ' + extra.base + ' → ' + extra.finalDmg +
+                    (extra.notes.length ? ' (' + extra.notes.join(', ') + ')' : ''));
+            });
+        }
+        return { base: base + bleed + extraBase, finalDmg, resist: 0, notes };
     }
 
     // Короткая подпись резистов врага для списков: «(резист: физический 25%, огонь −50%)»; пусто, если резистов нет.
@@ -163,5 +180,36 @@
         return Math.max(-100, Math.min(85, r));
     }
 
-    root.StCombat = { previewDamage, previewIntrinsicWeaponHit, resistSummary, TYPE_LABEL, statusRule, statusFlags, STATUS_RULES, playerIncomingResist, enemySpeed, weaponSlowAmount, weaponSlowSummary };
+    // Процент возврата берём из уже поглощённого урона, а не всего входящего.
+    // 25% усиленного Малого оберега + 50% «Оберега-поглотителя» = 75%.
+    function wardExpired(ward, code, tick) {
+        return !!(ward && code && ward.sessionCode === code && Number.isFinite(ward.endsAtTick) &&
+            (Number(tick) || 0) >= ward.endsAtTick);
+    }
+    // Заново учитываем только броню оберега, остальной расчёт берём из
+    // сохранённого листа (полезно мастеру, когда игрок отключился).
+    function wardPhysicalResist(sheet, code, tick) {
+        const base = sheet?.wardResistBase;
+        if (!base || !['armorWithoutWards','nonArmor','afterCap'].every(k => Number.isFinite(base[k])))
+            return sheet?.resistances?.physical || 0;
+        const armor = (sheet.activeTimedEffects || []).reduce((n,e) => n +
+            (e?.ward && e.ward.left > 0 && e.turnsRemaining !== 0 && !wardExpired(e.ward, code, tick) ? Number(e.armor) || 0 : 0), 0);
+        const raw = base.nonArmor + Math.round((base.armorWithoutWards + armor) / 10);
+        return Math.max(0, Math.min(85, raw)) + base.afterCap;
+    }
+    function wardManaGain(effect, absorbed, absorbPerk) {
+        const w = effect?.ward || {};
+        let innate = Number(w.manaGainPct);
+        if (!Number.isFinite(innate)) {
+            // Старый сохранённый усиленный оберег содержит именно текст усиления.
+            // Полный текст обычного свитка содержит обе версии — его не повышаем.
+            const desc = String(effect?.description || '');
+            innate = (effect?.effectName || effect?.name) === 'Малый оберег' &&
+                !/Усиленный эффект/i.test(desc) && /поглощая[^.\n]*25\s*%/i.test(desc) ? 25 : 0;
+        }
+        const pct = Math.max(0, Math.min(75, innate + (absorbPerk ? 50 : 0)));
+        return Math.floor(Math.max(0, Number(absorbed) || 0) * pct / 100);
+    }
+
+    root.StCombat = { previewDamage, previewIntrinsicWeaponHit, resistSummary, TYPE_LABEL, statusRule, statusFlags, STATUS_RULES, playerIncomingResist, enemySpeed, weaponSlowAmount, weaponSlowSummary, wardExpired, wardPhysicalResist, wardManaGain };
 })(typeof window !== 'undefined' ? window : globalThis);
