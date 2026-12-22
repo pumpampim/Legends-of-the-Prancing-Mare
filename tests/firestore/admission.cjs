@@ -38,9 +38,25 @@ test('Подтверждение, одновременные повторы и �
 test('Свободное подключение нескольких игроков, исключение и разрешение мастера', async () => {
   const gm = randomUUID(), a = randomUUID(), b = randomUUID();
   const { code } = await admission(db, gm, { action: 'create', requestId: randomUUID(), joinMode: 'open' });
-  const statuses = await Promise.all([join(a, code), join(b, code)]);
+  const queuePath = 'joinQueues/' + code;
+  let queueWrites = 0;
+  const observed = {
+    collection: name => db.collection(name),
+    runTransaction: fn => db.runTransaction(tx => fn({
+      get: tx.get.bind(tx),
+      getAll: tx.getAll.bind(tx),
+      set(ref, values) {
+        if (ref.path === queuePath) queueWrites++;
+        return tx.set(ref, values);
+      },
+      update: tx.update.bind(tx)
+    }))
+  };
+  const statuses = await Promise.all([a, b].map(uid =>
+    admission(observed, uid, { action: 'join', name: 'Ива', code })));
   assert.ok(statuses.every(r => r.status === 'accepted'));
   assert.deepEqual(Object.keys((await data(code)).participants).sort(), [a, b].sort());
+  assert.equal(queueWrites, 0, 'Прямое подключение без заявки не записывает очередь');
   await session(code).update({ kicked: { [a]: { name: 'Ива' } }, participants: { [b]: { name: 'Липа' } } });
   assert.equal((await join(a, code)).status, 'kicked');
   await session(code).update({ kicked: {} });
@@ -65,6 +81,9 @@ test('Старый код и участники, явный вход после 
   assert.deepEqual(await data(code), legacy);
   await session(code).update({ joinMode: 'open' });
   assert.equal((await join(player, code)).status, 'accepted');
+  const requests = (await db.doc('joinQueues/' + code).get()).data().requests;
+  assert.equal(requests[player], undefined);
+  assert.equal(requests[waiting].status, 'pending');
   await admission(db, gm, { action: 'close', code });
   const saved = await data(code);
   assert.equal(saved.status, 'closed');
