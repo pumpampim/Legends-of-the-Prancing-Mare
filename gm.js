@@ -1587,7 +1587,7 @@
                 '<div class="row-name"><span class="name-with-avatar"><input type="checkbox" class="st-enemy-sel" title="Выделить для массовых действий"' + (gmEnemySel.has(e.id) ? ' checked' : '') + ' onchange="gmToggleEnemySel(\'' + e.id + '\', this.checked)"><img class="enemy-avatar" src="' + enemyAvatarData(e) + '" alt=""><span>' + escapeHtml(e.name || '?') + '</span></span>' +
                 '<span style="display:flex; gap:4px;"><button style="width:auto;padding:2px 8px;font-size:12px;" onclick="gmToggleMark(\'' + e.id + '\')" title="Игроки увидят 🎯 и кнопку «Атаковать помеченного»">' + (isMarked ? '🎯 Снять метку' : '🎯 Пометить') + '</button>' +
                 '<button class="btn-danger" style="width:auto;padding:2px 8px;font-size:12px;" onclick="removeEnemy(\'' + e.id + '\')">Убрать</button></span></div>' +
-                gmGuideFor(e) + statsLine + statusLine + levelLine + summonedLine + dmgLine + resistLine + spellsHtml + lootLine + shoutsHtml +
+                gmGuideFor(e) + statsLine + gmEnemyOwnTurnHtml(e, enemies) + statusLine + levelLine + summonedLine + dmgLine + resistLine + spellsHtml + lootLine + shoutsHtml +
                 ((e.spells && e.spells.length) || e.weaponDmg ? '<div style="font-size:12px; margin-top:2px;">В руках: <select style="width:auto; font-size:12px; padding:1px 4px;" title="Смена хвата — действие врага в этом ходу. С двуручным/луком и с двумя предметами колдовать нельзя." onchange="gmSetEnemyHands(\'' + e.id + '\', this.value)">' +
                     Object.keys(GM_HANDS_LABEL).map(k => '<option value="' + k + '"' + (gmEnemyHands(e) === k ? ' selected' : '') + '>' + GM_HANDS_LABEL[k] + '</option>').join('') + '</select></div>' : '') +
                 '<div class="grid-2" style="gap:6px; margin-top:4px;">' +
@@ -2268,6 +2268,59 @@
     window.removeEnemy = function (id) {
         const enemies = (lastData.enemies || []).filter(e => e.id !== id);
         gmUpdateEnemies(enemies).catch(e => console.error(e));
+    };
+
+    function gmEnemyOwnTurnHtml(enemy, enemies) {
+        const { seq = 0, active = false } = enemy.ownTurn || {};
+        const occupied = !active && enemies.some(e => e.ownTurn?.active);
+        const dead = (enemy.curHp || 0) <= 0;
+        const token = lastData.grid?.tokens?.[window.GridCore.tokenKey('e', enemy.id)];
+        const speed = window.StCombat.enemySpeed(enemy, token?.speed);
+        const summary = window.StCombat.weaponSlowSummary(enemy);
+        return '<div class="gm-enemy-own-turn">' +
+            '<span>Скорость: ' + speed.feet + ' фт' + (summary ? ' · ' + escapeHtml(summary) : '') + '</span> ' +
+            '<button type="button" style="width:auto;padding:2px 8px;font-size:12px;" data-own-turn="' + (active ? 'end' : 'start') +
+            '" data-seq="' + seq + '" onclick="gmSetEnemyOwnTurn(this, event)"' +
+            (!active && (occupied || dead) ? ' disabled' : '') + '>' +
+            (active ? 'Завершить ход' : 'Начать ход') + '</button>' +
+            (occupied && !dead ? ' <small>Сначала заверши начатый ход.</small>' : '') + '</div>';
+    }
+
+    window.gmSetEnemyOwnTurn = async function (button, event) {
+        if (event?.detail > 1) return false;
+        const id = button.closest('[data-enemy-id]').dataset.enemyId;
+        const starting = button.dataset.ownTurn === 'start';
+        const expected = Number(button.dataset.seq);
+        const ref = db.collection('sessions').doc(currentCode);
+        button.disabled = true;
+        try {
+            return await db.runTransaction(async tx => {
+                const doc = await tx.get(ref);
+                const enemies = doc.data()?.enemies || [];
+                const index = enemies.findIndex(enemy => enemy.id === id);
+                if (index < 0) return false;
+                const enemy = enemies[index];
+                const { seq = 0, active = false } = enemy.ownTurn || {};
+                if (seq !== expected || active === starting) return false;
+                if (starting && ((enemy.curHp || 0) <= 0 || enemies.some(e => e.ownTurn?.active))) return false;
+                const updated = { ...enemy, ownTurn: { seq: seq + (starting ? 1 : 0), active: starting } };
+                const patch = { enemies };
+                if (!starting && enemy.weaponSlows?.some(slow => slow.turn === seq)) {
+                    updated.weaponSlows = enemy.weaponSlows.filter(slow => slow.turn > seq);
+                    patch.combatLog = firebase.firestore.FieldValue.arrayUnion({
+                        ts: Date.now(), author: 'Мастер', text: 'Ход «' + enemy.name + '» завершён. Оружейное замедление снято.'
+                    });
+                }
+                enemies[index] = updated;
+                tx.update(ref, patch);
+                return true;
+            });
+        } catch (error) {
+            alert('Ход не сохранился: ' + error.message);
+            return false;
+        } finally {
+            button.disabled = false;
+        }
     };
 
     // ---------- Инициатива ----------

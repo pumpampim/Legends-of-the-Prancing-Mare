@@ -462,6 +462,23 @@
         ok((W.weaponRecipes || []).filter(r => /Кастет/.test(r.subcat || '')).length === 12, 'Данные: кастетов ровно 12 (по одному на название)');
     })();
 
+    // Авторский комментарий E25 на листе «Уникальное оружие и броня».
+    {
+        const bow = W.uniqueWeaponsData.find(item => item.name === 'Лук Фроки');
+        eq([bow.damage, bow.weight, bow.price], [11, 3, 150], 'Лук Фроки: параметры из авторской таблицы');
+        ok(bow.effect.includes('Серозимняя застава'), 'Лук Фроки: место нахождения из авторской таблицы');
+        const pickaxe = W.uniqueWeaponsData.find(item => item.name === 'Кирка Белый Иней');
+        const target = { speed: 30, ownTurn: { seq: 1, active: true },
+            statusEffects: [{ name: 'Замедление (магия)', slowFt: 5 }],
+            weaponSlows: [{ ...bow.weaponSlow, turn: 1 }, { ...pickaxe.weaponSlow, turn: 2 }] };
+        const speed = () => W.StCombat.enemySpeed(target).feet;
+        eq(speed(), 15, 'Оружейное замедление: лук действует вместе с магией, кирка ждёт хода');
+        target.ownTurn.active = false;
+        eq(speed(), 25, 'Оружейное замедление: вне собственного хода остаётся только магия');
+        target.ownTurn = { seq: 2, active: true };
+        eq(speed(), 10, 'Оружейное замедление: кирка сохраняет величину в 50%');
+    }
+
     // ---------- Уникальная броня: свои названия из таблицы ----------
     (function () {
         const regular = new Set((W.armorRecipes || []).concat(W.armorNonCraftable || []).map(a => a.name.toLowerCase()));

@@ -98,6 +98,7 @@
         return null;
     }
     const robeCatalog = new Map((window.allItems || []).filter(i => i.slot === 'robe').map(i => [i.name,i]));
+    const frokiBow = (window.uniqueWeaponsData || []).find(item => item.name === 'Лук Фроки');
     function enrichItemFromDb(it) {
         if (it) {
             const book = window.skillBookForItem(it);
@@ -121,6 +122,17 @@
             if (u && typeof u.damage === 'number') it.weaponDmg = u.damage;
         }
         try { normalizeWeaponFields(it); } catch (e) { }
+        if (frokiBow && it.slot === 'ranged' &&
+            (String(it.itemId || '').split('#')[0] === frokiBow.name || temperBaseName(it) === frokiBow.name)) {
+            // Обновляем известные старые значения, сохраняя ранг улучшения и ручные параметры экземпляра.
+            const tier = it.temperTier || 0;
+            if (it.weight === 7) it.weight = frokiBow.weight;
+            if (it.price === temperValue(100, tier)) it.price = temperValue(frokiBow.price, tier);
+            if (it.basePrice === 100) it.basePrice = frokiBow.price;
+            if (it.weaponDmg === temperValue(8, tier)) it.weaponDmg = temperValue(frokiBow.damage, tier);
+            if (it.baseWeaponDmg === 8) it.baseWeaponDmg = frokiBow.damage;
+            if (!it.effect || it.effect.startsWith('Наносит 10 доп. урона выносливости цели')) it.effect = frokiBow.effect;
+        }
         try { if (window.GearLegacy) window.GearLegacy.fixItem(it); } catch (e) { } // вещи со старым уроном/бронёй до пересчёта баланса
         if (!it.sheathKind && window.allItems) { const ps = window.allItems.find(p => p.name === it.name && p.sheathKind); if (ps) { it.sheathKind = ps.sheathKind; it.slot = 'sheath'; if (ps.sheathArmor) it.sheathArmor = ps.sheathArmor; } }
         fixFailedDish(it);

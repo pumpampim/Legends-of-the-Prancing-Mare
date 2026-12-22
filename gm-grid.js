@@ -81,17 +81,22 @@
         return b.db().collection('sessions').doc(b.code()).update(patch).catch(e => alert('Сетка не сохранилась: ' + e.message));
     }
     const curTick = () => parseInt((data || {}).sessionTickCounter) || 0;
+    function movementStamp(en) {
+        return en.src?.ownTurn?.active ? { ownTurn: en.src.ownTurn.seq } : { tick: curTick() };
+    }
+    function movementUsed(token, en) {
+        const stamp = movementStamp(en);
+        const key = stamp.ownTurn === undefined ? 'tick' : 'ownTurn';
+        return token.mv?.[key] === stamp[key] ? (token.mv.ft || 0) : 0;
+    }
+    function tokenSpeed(token, en) {
+        if (en.kind === 'e') return window.StCombat.enemySpeed(en.src, token.speed);
+        const base = parseInt(token.speed) || en.speed;
+        return { base, feet: base };
+    }
     function moveLeft(key) {
         const t = grid.tokens[key], en = entities()[key]; if (!t || !en) return 0;
-        const used = (t.mv && t.mv.tick === curTick()) ? (t.mv.ft || 0) : 0;
-        let spd = parseInt(t.speed) || en.speed;
-        // Статусы врага: паралич/оглушение/заморозка — стоит на месте; замедление — минус футы из описания статуса.
-        if (en.kind === 'e' && en.src && window.StCombat) {
-            const fl = window.StCombat.statusFlags(en.src);
-            if (fl.immobile) return 0;
-            if (fl.slowFt) spd = Math.max(0, spd - fl.slowFt);
-        }
-        return Math.max(0, spd - used);
+        return Math.max(0, tokenSpeed(t, en).feet - movementUsed(t, en));
     }
 
     // ---------- зоны (плащи, ауры, круги, стены, камень) ----------
@@ -320,10 +325,9 @@
             const en = ents[selKey], t = grid.tokens[selKey];
             html += `<div class="gg-card"><strong>${esc(en.name)}</strong>${t ? ` · клетка ${t.x + 1}:${t.y + 1}` : ''}<br>❤ ${en.hp}/${en.maxHp}${en.maxMp ? ' · 🔷 ' + en.mp + '/' + en.maxMp : ''}${en.dmg ? ' · ⚔ ' + en.dmg : ''}`;
             if (t) {
-                const spd = parseInt(t.speed) || en.speed;
-                const flS = (en.kind === 'e' && en.src && window.StCombat) ? window.StCombat.statusFlags(en.src) : null;
-                html += `<br>🏃 Скорость ${spd} фт${flS && flS.immobile ? ' (обездвижен статусом)' : flS && flS.slowFt ? ` (замедление −${flS.slowFt})` : ''} · в этом ходу осталось <strong>${moveLeft(selKey)}</strong> фт`;
-                html += `<br><span class="gg-note">Скорость: </span><input type="number" min="0" max="200" value="${spd}" style="width:60px; margin:2px 0;" onchange="GmGrid.setSpeed('${selKey}', this.value)">`;
+                const speed = tokenSpeed(t, en);
+                html += `<br>🏃 Скорость ${speed.feet} фт${speed.flags?.immobile ? ' (обездвижен статусом)' : speed.feet < speed.base ? ` (базовая ${speed.base} фт)` : ''} · в этом ходу осталось <strong>${moveLeft(selKey)}</strong> фт`;
+                html += `<br><span class="gg-note">Базовая скорость: </span><input type="number" min="0" max="200" value="${speed.base}" style="width:60px; margin:2px 0;" onchange="GmGrid.setSpeed('${selKey}', this.value)">`;
                 if (en.kind === 'e') html += `<br><span class="gg-note">Размер: </span>${[1, 2, 3, 4].map(n => `<button type="button" style="width:auto; margin:1px; padding:1px 7px;${G().size(t) === n ? ' outline:2px solid #f1c40f;' : ''}" onclick="GmGrid.setSize('${selKey}', ${n})">${n}×${n}</button>`).join('')}`;
             }
             if (en.kind !== 'e' && !en.dead) html += `<br><button type="button" style="width:100%; margin-top:4px;" onclick="GmGrid.targetForEnemy('${selKey}')">🎯 Цель для атаки противника</button>`;
@@ -356,9 +360,8 @@
             const need = G().pathFeet(grid, prev, { x, y }, (xx, yy) => !!occupiedBy(xx, yy, key, grid, ents), null);
             const left = moveLeft(key);
             if (need === null && !confirm('Пути нет (стены/фигуры). Всё равно переставить?')) return false;
-            if (need !== null && need > left && !confirm(`«${en.name}» не успевает: нужно ${need} фт, а в этом ходу осталось ${left} фт (скорость ${parseInt(prev.speed) || en.speed}). Всё равно переместить?`)) return false;
-            const used = (prev.mv && prev.mv.tick === curTick()) ? (prev.mv.ft || 0) : 0;
-            grid.tokens[key] = Object.assign({}, prev, { x, y, mv: { tick: curTick(), ft: used + (need || 0) } });
+            if (need !== null && need > left && !confirm(`«${en.name}» не успевает: нужно ${need} фт, а в этом ходу осталось ${left} фт (скорость ${tokenSpeed(prev, en).feet}). Всё равно переместить?`)) return false;
+            grid.tokens[key] = Object.assign({}, prev, { x, y, mv: { ...movementStamp(en), ft: movementUsed(prev, en) + (need || 0) } });
         } else {
             // существо при призыве — не дальше 15 фт от хозяина (перки «Призыватель» / «Усиление связи» — дальше, лист игрока присылает rangeFt)
             if (en.kind === 's') {

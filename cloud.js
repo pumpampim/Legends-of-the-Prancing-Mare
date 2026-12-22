@@ -813,7 +813,7 @@
         // dmgType (необязательно): 'physical'/'fire'/'frost'/'shock'/'poison'/'magic' — если у врага
         // есть resist[dmgType], урон уменьшается (или увеличивается, если там отрицательное число —
         // это уязвимость, как у тролля к огню).
-        applyDamageToEnemy: function (enemyId, dmgAmount, authorName, logText, dmgType, penetrationPct, intrinsicHit) {
+        applyDamageToEnemy: function (enemyId, dmgAmount, authorName, logText, dmgType, penetrationPct, intrinsicHit, weaponSlows) {
             if (!currentSessionCode || !db) return Promise.reject(new Error('Не в сессии.'));
             const ref = db.collection('sessions').doc(currentSessionCode);
             let __txRes; // транзакция: два игрока бьют одного врага одновременно — ни один удар не теряется
@@ -859,6 +859,13 @@
                 if (finalDmg > 0 && Array.isArray(enemies[idx].statusEffects) && enemies[idx].statusEffects.some(stBreaksOnDamage)) {
                     patch.statusEffects = enemies[idx].statusEffects.filter(st => !stBreaksOnDamage(st)); // Полиморф и т.п. спадают от урона
                 }
+                // Удар и замедление записываются вместе. Если ход цели уже начался, этот удар ждёт её следующего хода.
+                const slows = new Map((weaponSlows || []).map(slow => [slow.source, slow]));
+                if (newHp > 0 && slows.size) {
+                    const turn = (enemies[idx].ownTurn?.seq || 0) + 1;
+                    patch.weaponSlows = (enemies[idx].weaponSlows || []).filter(slow => slow.turn !== turn || !slows.has(slow.source))
+                        .concat(Array.from(slows.values(), slow => ({ ...slow, turn })));
+                }
                 enemies[idx] = Object.assign({}, enemies[idx], patch);
                 const update = { enemies: enemies };
                 let finalLogText = logText;
@@ -866,6 +873,10 @@
                     finalLogText = logText.replace(/(ПОПАДАНИЕ, )урон \d+(?:\.\d+)?/, `$1урон ${finalDmg} (${hitNotes.join(', ')})`);
                 } else if (logText && resist) {
                     finalLogText = logText.replace(/урон (\d+)/, `урон ${finalDmg} (резист ${resist}%, было бы $1)`);
+                }
+                if (finalLogText && patch.weaponSlows) {
+                    finalLogText += ' · следующий ход цели: ' + Array.from(slows.values(), slow =>
+                        '«' + slow.source + '» ' + window.StCombat.weaponSlowAmount(slow)).join(', ') + ' скорости.';
                 }
                 if (finalLogText) {
                     update.combatLog = firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: authorName || 'Игрок', text: finalLogText });

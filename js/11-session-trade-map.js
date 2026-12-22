@@ -1106,7 +1106,11 @@
         // 🎯 — цель, помеченная мастером (session.markedTarget); у каждой цели — её резисты (раньше игрок узнавал их только после удара)
         const marked = session && session.markedTarget && alive.some(e => e.id === session.markedTarget) ? session.markedTarget : null;
         select.innerHTML = alive.length
-            ? alive.map(e => `<option value="${escHtml(e.id)}">${marked === e.id ? '🎯 ' : ''}${escHtml(e.name)} (HP ${e.curHp}/${e.maxHp})${window.StCombat && window.StCombat.resistSummary(e) ? ' ' + escHtml(window.StCombat.resistSummary(e)) : ''}</option>`).join('')
+            ? alive.map(e => {
+                const slows = window.StCombat?.weaponSlowSummary(e);
+                const resist = window.StCombat?.resistSummary(e);
+                return `<option value="${escHtml(e.id)}">${marked === e.id ? '🎯 ' : ''}${escHtml(e.name)} (HP ${e.curHp}/${e.maxHp})${resist ? ' ' + escHtml(resist) : ''}${slows ? ' · ' + escHtml(slows) : ''}</option>`;
+            }).join('')
             : '<option value="">Нет активных целей (зайди в сессию мастера на вкладке «Сессия»)</option>';
         if (alive.some(e => e.id === prev)) select.value = prev;
         else if (marked) select.value = marked;
