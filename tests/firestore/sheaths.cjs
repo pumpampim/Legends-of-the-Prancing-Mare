@@ -12,10 +12,18 @@ module.exports = async function sheaths({ gm, pc, firstPath, session, ready, rea
     saveLocalStorage(true);
   });
   const persisted = async expected => {
-    const data = await gm.evaluate(path => {
-      const db = firebase.firestore();
-      return db.runTransaction(async tx => (await tx.get(db.doc(path))).data());
-    }, firstPath);
+    const want = expected ? 'test-sword' : null;
+    const deadline = Date.now() + 15000;
+    let data;
+    do {
+      data = await gm.evaluate(path => {
+        const db = firebase.firestore();
+        return db.runTransaction(async tx => (await tx.get(db.doc(path))).data());
+      }, firstPath);
+      if (data.sheathSlots?.belt1.holds === want &&
+          data.equippedSlots?.meleeWeapon === (expected ? null : 'test-sword')) break;
+      await new Promise(resolve => setTimeout(resolve, 100));
+    } while (Date.now() < deadline);
     assert.equal(data.sheathSlots.belt1.holds, expected ? 'test-sword' : null);
     assert.equal(data.equippedSlots.meleeWeapon, expected ? null : 'test-sword');
     assert.equal(data.inventory.filter(i => i.itemId === 'test-sword').reduce((n, i) => n + i.count, 0), 1);

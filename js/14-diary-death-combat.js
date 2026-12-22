@@ -918,7 +918,7 @@
         updateAll();
         renderAttackActionSelect();
         refreshEnhancedButtons();
-        saveLocalStorage();
+        saveLocalStorage(true);
         const name = document.getElementById('char-name').value || 'Игрок';
         if (inCombatNow() && window.CloudSync?.postCombatLog) {
             window.CloudSync.postCombatLog('✋ ' + name + ' ' + description + ' — ' +
