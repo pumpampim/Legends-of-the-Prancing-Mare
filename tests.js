@@ -546,9 +546,29 @@
         const pike = B.computePlayerWeaponAttack(Object.assign({}, base, { isPowerAttack: false, melee: { dmg: 10, type: 'twohand_pike', name: 'Железная пика' }, perks: { spearBleedDamage: 5, spearResistDamage: 5, pikeBleedDamage: 8, pikeResistDamage: 8 } }));
         eq([pike.totalDmg, pike.trueDmg, pike.hitModifier], [28, 8, 0], 'Перки: пика — только «Пикосажатель», пика без штрафа к кубам');
         const mace = B.computePlayerWeaponAttack(Object.assign({}, base, { isPowerAttack: false, melee: { dmg: 10, type: 'onehand', name: 'Железная булава' }, perks: { maceArmorPenetration: 0.45, martialArtsTrueDmg: 15, martialArtsHitBonus: 2 } }));
-        eq([mace.armorIgnore, mace.trueDmg, mace.hitModifier], [0.45, 15, 2], 'Перки: «Костолом» игнорирует 45% брони, «Боевые искусства» — урон сквозь резист');
+        eq([mace.armorIgnore, mace.trueDmg, mace.hitModifier], [0.45, 0, 0], 'Перки: «Костолом» игнорирует 45% брони, «Боевые искусства» не усиливают булаву');
         const martial2h = B.computePlayerWeaponAttack(Object.assign({}, base, { isPowerAttack: false, perks: { martialArtsTrueDmg: 15, martialArtsHitBonus: 2 } }));
         eq([martial2h.trueDmg, martial2h.hitModifier], [0, -4], 'Перки: «Боевые искусства» не действуют на двуручное');
+        for (const rank of [0, 1, 2, 3]) {
+            const perks = { martialArtsHitBonus: Math.max(0, rank - 1), martialArtsTrueDmg: rank * 5 };
+            const input = (melee, extra = {}) => B.computePlayerWeaponAttack({
+                ...base, isPowerAttack: false, melee, perks, ...extra
+            });
+            const fist = input({ dmg: 2, type: 'unarmed' });
+            const gauntlet = { dmg: 15, type: 'unarmed', isKastet: true };
+            const trained = input(gauntlet, { perks: { ...perks, canUseGauntlets: true } });
+            const untrained = input(gauntlet);
+            eq([fist.hitModifier, fist.trueDmg, fist.baseDmg], [Math.max(0, rank - 1), rank * 5, 2], 'Боевые искусства: кулаки, ранг ' + rank);
+            eq([trained.hitModifier, trained.trueDmg, trained.baseDmg], [Math.max(0, rank - 1), rank * 5, 15], 'Боевые искусства: кастеты, ранг ' + rank);
+            eq([untrained.hitModifier, untrained.trueDmg, untrained.baseDmg], [Math.max(0, rank - 1), rank * 5, 2], 'Боевые искусства: без допуска кастет заменяется кулаком, ранг ' + rank);
+            const sword = input({ dmg: 10, type: 'onehand', offhandType: 'unarmed', offhandDmg: 15 }, { isDualWield: true });
+            const bothSwords = input({ dmg: 10, type: 'onehand', offhandType: 'onehand', offhandDmg: 12 }, { isDualWield: true });
+            const gauntletAndSword = input({ ...gauntlet, offhandType: 'onehand', offhandDmg: 12 }, { isDualWield: true, perks: { ...perks, canUseGauntlets: true } });
+            eq([sword.hitModifier, sword.trueDmg, bothSwords.hitModifier, bothSwords.trueDmg], [0, 0, 0, 0],
+                'Боевые искусства: меч не получает бонуса от второго оружия, ранг ' + rank);
+            eq([gauntletAndSword.hitModifier, gauntletAndSword.trueDmg], [trained.hitModifier, trained.trueDmg],
+                'Боевые искусства: меч в левой руке не добавляет бонуса, ранг ' + rank);
+        }
         const ham = B.computePlayerWeaponAttack(Object.assign({}, base, { isPowerAttack: false, perks: { hammerArmorPenetration: 0.75, staffArmorPenetration: 20 } }));
         eq(ham.armorIgnore, 0.75, 'Перки: «Крушитель черепов» работает, «Отшельник» на молот не действует');
         eq(W.StBonuses.collectEnemyAttackBonuses({ weaponDmg: 7, dex: 4, isRanged: true }).total, 11, 'Удар врага: лук + ЛОВ');

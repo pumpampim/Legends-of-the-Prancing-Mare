@@ -11,7 +11,7 @@
         "0-0": (step) => ({ oneHandedDamage: 0.20 * step }),
         "0-1": () => ({ powerAttackHitBonus: 1 }),
         "0-2": () => ({ canUseGauntlets: true }),
-        "0-3": (step) => ({ martialArtsHitBonus: step - 1, martialArtsTrueDmg: 5 * step }), // только одноручное; урон — сквозь сопротивление
+        "0-3": (step) => ({ martialArtsHitBonus: step - 1, martialArtsTrueDmg: 5 * step }), // кулаки и кастеты; урон — сквозь сопротивление
         "0-4": (step) => ({ swordPowerAttackHitBonus: step }),
         "0-5": () => ({ counterAttackBonus: true }),
         "0-6": (step) => ({ spearBleedDamage: 5 * step, spearResistDamage: 5 * step }),

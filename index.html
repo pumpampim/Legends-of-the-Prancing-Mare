@@ -108,7 +108,7 @@
                 { name: "Сильная рука", steps: 5, desc: "Базовый урон одноручного оружия увеличивается на 20% с каждым очком навыка (макс 100%)", req: { skill: "Одноручное оружие", thresholds: [0, 20, 40, 60, 80], prereq: [] } },
                 { name: "Боевая стойка", steps: 1, desc: "Силовые атаки одноручным оружием на успешнее (+1 к кубу)", req: { skill: "Одноручное оружие", thresholds: [20], prereq: [["Сильная рука"]] } },
                 { name: "Безоружный бой", steps: 1, desc: "Вы можете атаковать кастетами.", req: { skill: "Одноручное оружие", thresholds: [20], prereq: [["Сильная рука"]] } },
-                { name: "Боевые искусства", steps: 3, desc: "Шанс пошатнуть противника(+0/1/2 к кубам) и пробить его броню (5/10/15 урона через сопротивление)", req: { skill: "Одноручное оружие", thresholds: [30, 60, 90], prereq: [["Сильная рука"]] } },
+                { name: "Боевые искусства", steps: 3, desc: "Кулаки и кастеты: +0/1/2 к броску атаки и +5/10/15 урона через сопротивление", req: { skill: "Одноручное оружие", thresholds: [30, 60, 90], prereq: [["Сильная рука"]] } },
                 { name: "Мечник", steps: 3, desc: "На силовую атаку мечами враг не может ответить (+1/2/3 к кубам)", req: { skill: "Одноручное оружие", thresholds: [30, 60, 90], prereq: [["Сильная рука"]] } },
                 { name: "Контрудар", steps: 1, desc: "За каждые 2 попадания по вам вы получаете +1 к кубам до смерти противника.", req: { skill: "Одноручное оружие", thresholds: [45], prereq: [["Боевые искусства"], ["Безоружный бой"]] } },
                 { name: "Копейщик", steps: 3, desc: "Атаки копьем наносят дополнительный урон (+5/10/15) от кровопотери и доп(+5/10/15) через сопротивления", req: { skill: "Одноручное оружие", thresholds: [30, 60, 90], prereq: [["Сильная рука"]] } },
@@ -551,7 +551,7 @@
     <script src="vendor/firebase/firebase-app-compat.js?v=6430f95a"></script>
     <script src="vendor/firebase/firebase-auth-compat.js?v=be9a4a53"></script>
     <script src="vendor/firebase/firebase-firestore-compat.js?v=62807db1"></script>
-    <script src="perks.js?v=361f59d8"></script>
+    <script src="perks.js?v=d30e2b8f"></script>
     <script src="item-sort.js?v=241f111e"></script>
     <script src="items-data.js?v=1db6d74e"></script>
     <script src="cooking-data.js?v=ae1c514c"></script>
@@ -575,7 +575,7 @@
     <script src="enemy-loot.js?v=e5f318b3"></script>
     <script src="pets-data.js?v=698f56d0"></script>
     <script src="holds-map.js?v=e8a80b09"></script>
-    <script src="combat-bonuses.js?v=9fd14a77"></script>
+    <script src="combat-bonuses.js?v=a79184ae"></script>
     <script src="builds-data.js?v=2581d485"></script>
 <link rel="stylesheet" href="wayfinder.css?v=3b5eb5e2">
 <style>
