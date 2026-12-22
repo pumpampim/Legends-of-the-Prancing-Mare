@@ -280,7 +280,16 @@
   function collectPlayerAttackInputBase(finalStr, finalDex) {
     const val = id => document.getElementById(id).value;
     const mode = val('active-combat-weapon');
-    const meleeType = val('wep-melee-type');
+    const getWeapon = key => playerInventory.find(i => i.itemId === equippedSlots[key] && i.count > 0);
+    const main = getWeapon('meleeWeapon'), offhand = getWeapon('meleeWeaponOffhand'), ranged = getWeapon('rangedWeapon');
+    const meleeMode = val('wep-melee-type');
+    const mainType = resolveWeaponType(main || (meleeMode !== 'unarmed' ? {
+        slot: 'melee', name: val('wep-melee-name'), weaponType: meleeMode
+    } : null));
+    const offhandType = resolveWeaponType(offhand || (val('wep-melee-offhand-name').trim() ? {
+        slot: 'melee', name: val('wep-melee-offhand-name')
+    } : null));
+    const rangedType = resolveWeaponType(ranged || { slot: 'ranged', name: val('wep-ranged-name'), weaponType: val('wep-ranged-type') });
     // «Стальные кулаки»: класс брони надетых перчаток, только в тяжёлой броне (иначе 0 — бонуса нет).
     let steelFistsArmor = 0;
     if (equippedSlots.gloves) {
@@ -302,13 +311,14 @@
         // «Двойной вихрь/мясорубка» — только если во второй руке правда есть оружие (раньше хватало галочки)
         isDualWield: document.getElementById('chk-dual-wield').checked && (!!equippedSlots.meleeWeaponOffhand || ((parseInt(val('wep-melee-offhand-dmg')) || 0) > 0 && !!val('wep-melee-offhand-name').trim())),
         isSprintAttack: document.getElementById('chk-sprint-attack').checked,
-        melee: { dmg: parseInt(val('wep-melee-dmg')), type: meleeType, name: val('wep-melee-name'), offhandDmg: parseInt(val('wep-melee-offhand-dmg')) || 0, offhandName: val('wep-melee-offhand-name'),
-            offhandType: (() => { const o = equippedSlots.meleeWeaponOffhand ? playerInventory.find(i => i.itemId === equippedSlots.meleeWeaponOffhand) : null; const t = o && typeof weaponTypeToSelectValue === 'function' ? weaponTypeToSelectValue(o.weaponType) : null; return t || (/кинжал/i.test(val('wep-melee-offhand-name')) ? 'dagger' : 'onehand'); })(),
-            isKastet: (() => { const m = equippedSlots.meleeWeapon ? playerInventory.find(i => i.itemId === equippedSlots.meleeWeapon) : null; return !!(m && typeof isKastetItem === 'function' && isKastetItem(m)); })() },
+        melee: { dmg: parseInt(val('wep-melee-dmg')), type: weaponTypeToSelectValue(mainType) || meleeMode,
+            weaponType: mainType, name: val('wep-melee-name'), offhandDmg: parseInt(val('wep-melee-offhand-dmg')) || 0,
+            offhandName: val('wep-melee-offhand-name'), offhandType: weaponTypeToSelectValue(offhandType),
+            offhandWeaponType: offhandType, isKastet: mainType === 'onehand:кастет' },
         // Урон стрелы — только от заряженного боеприпаса (раньше ручное поле считалось всегда, а при «Применить» сверху
         // прибавлялся ещё урон надетой стрелы — урон стрелы шёл дважды, и предпросмотр расходился с итогом).
-        ranged: { dmg: parseInt(val('wep-ranged-dmg')), ammoDmg: (() => { const am = equippedSlots.ammo ? playerInventory.find(i => i.itemId === equippedSlots.ammo && i.count > 0) : null; const d = ammoDamageOf(am); const f = document.getElementById('ammo-dmg'); if (f) f.value = d; return d; })(), type: val('wep-ranged-type'), name: val('wep-ranged-name') || '',
-            isStaff: (() => { const r = equippedSlots.rangedWeapon ? playerInventory.find(i => i.itemId === equippedSlots.rangedWeapon) : null; return !!(r && (r.isStaff || /^Посох/.test(String(r.category || '')) || /посох/i.test(String(r.name || '')))); })() },
+        ranged: { dmg: parseInt(val('wep-ranged-dmg')), ammoDmg: (() => { const am = equippedSlots.ammo ? playerInventory.find(i => i.itemId === equippedSlots.ammo && i.count > 0) : null; const d = ammoDamageOf(am); const f = document.getElementById('ammo-dmg'); if (f) f.value = d; return d; })(), type: rangedType === 'ranged:арбалет' ? 'crossbow' : val('wep-ranged-type'), weaponType: rangedType,
+            name: val('wep-ranged-name') || '', isStaff: rangedType === 'twohand:посох' || !!ranged?.isStaff },
         enchantDmgMelee: getActiveWeaponEnchantDmg(true),
         enchantDmgRanged: getActiveWeaponEnchantDmg(false),
         offhandEnchantDmg: getOffhandWeaponEnchantDmg(),
@@ -1115,7 +1125,7 @@
         if (wt === 'onehand:булава' || /булав/.test(n)) return 'mace';
         if (wt === 'onehand:топор' || /топор/.test(n)) return 'axe';
         if (/кастет/.test(n) || wt === 'onehand:кастет') return null;
-        if (wt === 'onehand' || (/меч|клинок|сабл|ятаган|катан/.test(n) && (wt || item.slot === 'weapon' || /Оруж|Меч|Одноруч|Двуруч/i.test(cat)))) return 'sword';
+        if (wt === 'onehand' || wt === 'onehand:меч' || (/меч|клинок|сабл|ятаган|катан/.test(n) && (wt || item.slot === 'weapon' || /Оруж|Меч|Одноруч|Двуруч/i.test(cat)))) return 'sword';
         return null;
     }
     function sheathItemAt(slotKey) { const sl = sheathSlots[slotKey]; return sl && sl.id ? playerInventory.find(i => i.itemId === sl.id && i.count > 0) : null; }

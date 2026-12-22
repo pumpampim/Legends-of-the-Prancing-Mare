@@ -32,7 +32,7 @@
     // Урон оружием игрока. input — уже прочитанные значения листа (см. collectPlayerAttackInput в index.html):
     //   mode 'melee'|'ranged', starve, str, dex, wis, perks,
     //   isPowerAttack, isDualWield, isSprintAttack,
-    //   melee: { dmg, type, name, offhandDmg }, ranged: { dmg, ammoDmg, type, name }  (dmg — parseInt, может быть NaN),
+    //   melee: { dmg, type, weaponType, name, offhandDmg, offhandWeaponType }, ranged: { dmg, ammoDmg, type, weaponType, name }  (dmg — parseInt, может быть NaN),
     //   enchantDmgMelee, enchantDmgRanged, offhandEnchantDmg,
     //   weaponDmgPct, skillBoostPct: { 'стрельба', 'одноручное оружие', 'двуручное оружие' },
     //   unarmedBonus, steelFistsArmor (класс брони тяжёлых перчаток, 0 если не тяжёлая броня/нет перчаток),
@@ -62,6 +62,7 @@
         const dexMod = Math.floor((dex - 10) / 2);
         const isPowerAttack = !!I.isPowerAttack, isDualWield = !!I.isDualWield, isSprintAttack = !!I.isSprintAttack;
         const melee = I.melee || {}, ranged = I.ranged || {};
+        const mainKind = melee.weaponType || melee.type;
 
         if (mode === 'melee') {
             baseDmg = melee.dmg || 2;
@@ -81,8 +82,8 @@
 
             const isTwoHanded = TWO_HANDED.indexOf(wepType) !== -1;
             const isOneHandedWeapon = !isTwoHanded && wepType !== 'unarmed'; // перки ветки «Одноручное» — только одноручным оружием
-            const isSpear = wepType === 'onehand' && /коп[ьё]/.test(wepName);
-            const isPike = wepType === 'twohand_pike' || (isTwoHanded && /пик[аи]/.test(wepName));
+            const isSpear = isOneHandedWeapon && mainKind === 'onehand:копьё';
+            const isPike = isTwoHanded && (mainKind === 'twohand:пика' || mainKind === 'twohand_pike');
 
             // Бонусы от перков к базовому урону (дробные — округление только на множителях ниже, как и раньше)
             let perkBonus = 0;
@@ -93,7 +94,7 @@
             // Кровопотеря — обычный урон; «через сопротивление» — отдельно (trueDmg), резист цели его не режет.
             if (isSpear) { perkBonus += (perks.spearBleedDamage || 0); trueDmg += (perks.spearResistDamage || 0); }          // Копейщик
             if (isPike) { perkBonus += (perks.pikeBleedDamage || 0); trueDmg += (perks.pikeResistDamage || 0); }             // Пикосажатель
-            if (wepType === 'onehand' && wepName.includes('топ')) perkBonus += (perks.axeBleedDamage || 0);
+            if (isOneHandedWeapon && mainKind === 'onehand:топор') perkBonus += (perks.axeBleedDamage || 0);
             if (wepType === 'twohand_axe') perkBonus += (perks.greatAxeBleedDamage || 0);
             if (wepType === 'unarmed') {
                 const martialHit = perks.martialArtsHitBonus || 0;
@@ -104,7 +105,7 @@
             }
 
             // Игнор брони (доля резиста цели): Костолом — булавы, Крушитель черепов — молоты, Отшельник — посохи.
-            if (wepType === 'onehand' && wepName.includes('булав') && perks.maceArmorPenetration) {
+            if (isOneHandedWeapon && mainKind === 'onehand:булава' && perks.maceArmorPenetration) {
                 armorIgnore = Math.max(armorIgnore, perks.maceArmorPenetration);
                 infoNotes.push(`🔨 Костолом: игнорирует ${Math.round(perks.maceArmorPenetration * 100)}% брони цели`);
             }
@@ -129,7 +130,8 @@
             // Двойное оружие (одноручное/кинжал, не для двуручного)
             if (isDualWield && !isTwoHanded && wepType !== 'unarmed') {
                 if (perks.dualWieldHitBonus) hitModifier += perks.dualWieldHitBonus;
-                const offType = melee.offhandType || 'onehand', offName = String(melee.offhandName || '').toLowerCase();
+                const offType = melee.offhandType || 'onehand';
+                const offKind = melee.offhandWeaponType || offType;
                 const offBase = melee.offhandDmg || 0;
                 offhandDmg = offBase > 0 && offType === 'unarmed' && !perks.canUseGauntlets ? 2 : weaponBase(offBase);
                 offhandEnchantDmg = I.offhandEnchantDmg || 0;
@@ -138,9 +140,9 @@
                 // Попадание — один бросок, поэтому бонусы к попаданию по-прежнему только от правого оружия.
                 if (offhandDmg > 0 && offType !== 'unarmed' && TWO_HANDED.indexOf(offType) === -1) {
                     let offPerk = offhandDmg * (perks.oneHandedDamage || 0);                    // Сильная рука
-                    if (offType === 'onehand' && /коп[ьё]/.test(offName)) { offPerk += (perks.spearBleedDamage || 0); trueDmg += (perks.spearResistDamage || 0); } // Копейщик
-                    if (offType === 'onehand' && offName.includes('топ')) offPerk += (perks.axeBleedDamage || 0);           // кровотечение топора
-                    if (offType === 'onehand' && offName.includes('булав') && perks.maceArmorPenetration && perks.maceArmorPenetration > armorIgnore) {
+                    if (offKind === 'onehand:копьё') { offPerk += (perks.spearBleedDamage || 0); trueDmg += (perks.spearResistDamage || 0); } // Копейщик
+                    if (offKind === 'onehand:топор') offPerk += (perks.axeBleedDamage || 0);           // кровотечение топора
+                    if (offKind === 'onehand:булава' && perks.maceArmorPenetration && perks.maceArmorPenetration > armorIgnore) {
                         armorIgnore = perks.maceArmorPenetration;
                         infoNotes.push(`🔨 Костолом (второе оружие): игнорирует ${Math.round(perks.maceArmorPenetration * 100)}% брони цели`);
                     }
@@ -176,7 +178,7 @@
                 infoNotes.push('⚠️ Рывок-атака засчитывается только вместе с «Силовой атакой»');
             }
 
-            if (wepType === 'onehand' && isPowerAttack && wepName.includes('меч')) hitModifier += (perks.swordPowerAttackHitBonus || 0);
+            if (isOneHandedWeapon && isPowerAttack && mainKind === 'onehand:меч') hitModifier += (perks.swordPowerAttackHitBonus || 0);
             if (wepType === 'twohand_sword' && isPowerAttack) hitModifier += (perks.greatswordPowerAttackHitBonus || 0);
 
             if (perks.counterAttackBonus) infoNotes.push('🛡️ Контрудар активен: за каждые 2 полученных попадания +1 к кубам до смерти противника');
@@ -247,7 +249,7 @@
         if (gb('pureDmg')) godDmgNotes.push(`🩸 Намира: +${gb('pureDmg')} чистого урона (отдельным ударом)`);
         if (gb('poisonFlatDmg')) godDmgNotes.push(`☠ Намира: +${gb('poisonFlatDmg')} урона ядом (отдельным ударом)`);
         if (gb('fireWeaponDmg')) godDmgNotes.push(`🔥 Мерунес Дагон: +${gb('fireWeaponDmg')} урона огнём (отдельным ударом)`);
-        if (mode === 'melee' && gb('axeDmg') && (wepType === 'twohand_axe' || String(melee.name || '').toLowerCase().match(/топор|секир/))) {
+        if (mode === 'melee' && gb('axeDmg') && (wepType === 'twohand_axe' || mainKind === 'onehand:топор')) {
             mul('бог: топор', 1 + gb('axeDmg') / 100); godDmgNotes.push(`топор/секира (Талос) +${gb('axeDmg')}%`);
         }
         if (enchantDmgMain && gb('elementalWeaponDmg')) { // Азура: зачарованное стихийное оружие +10 урона (плоско)

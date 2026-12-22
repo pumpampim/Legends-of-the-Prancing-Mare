@@ -38,7 +38,13 @@ const { until } = require('./setup');
       recipes: knownBrewRecipes, skill: getAlchemySkillValue(), progress: skillProgress, level: levelUpProgress
     }));
     const saved = () => p.waitForFunction(() => document.querySelector('#st-save-badge.st-save-saved'));
-    await p.evaluate(() => { dismissOnboarding(); finishCreation(); });
+    await p.evaluate(() => {
+      // У подготовленного алхимика есть имя. Отложенное окно знакомства
+      // проверяет именно имя, поэтому не оставляем значение нового листа.
+      document.getElementById('char-name').value = 'Алхимик';
+      dismissOnboarding();
+      finishCreation();
+    });
     await until('создание персонажа', () => H.store['characters/alch']?.doc.creationState?.done);
     await saved();
     await p.evaluate(names => {
