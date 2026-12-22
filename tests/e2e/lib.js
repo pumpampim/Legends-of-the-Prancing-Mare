@@ -11,6 +11,7 @@ const store = {}; // path -> {doc, ver}
 const listeners = {}; // id -> {path, page}
 const issues = []; // {kind, page, text}
 const offline = new Set(); // страницы «без сети/во сне»: снапшоты им не приходят, пока не вызовут wake(page)
+const readGates = new WeakMap();
 
 function deepEq(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
 function clone(v) { return v === undefined ? undefined : structuredClone(v); }
@@ -74,7 +75,13 @@ async function notify(paths) {
   }
 }
 async function handle(page, op, a) {
-  if (op === 'get') { const e = store[a.path]; if (a.withVer) return e ? { doc: clone(e.doc), ver: e.ver } : null; return e ? clone(e.doc) : null; }
+  if (op === 'get') {
+    const gate = readGates.get(page);
+    if (gate?.path === a.path) await gate.ready;
+    const e = store[a.path];
+    if (a.withVer) return e ? { doc: clone(e.doc), ver: e.ver } : null;
+    return e ? clone(e.doc) : null;
+  }
   if (op === 'query') {
     const pref = a.path + '/';
     return Object.entries(store).filter(([p, e]) => p.startsWith(pref) && !p.slice(pref.length).includes('/') && a.filters.every(([f, o, v]) => o === '==' ? e.doc[f] === v : true)).map(([p, e]) => [p, clone(e.doc)]);
@@ -137,7 +144,13 @@ async function openPage(file, user, opts = {}) {
 
 function sleep(page) { offline.add(page); }
 function wake(page) { offline.delete(page); for (const [id, l] of Object.entries(listeners)) { if (l.page !== page) continue; const e = store[l.path]; page.evaluate(([id, d]) => window.__fsNotify && window.__fsNotify(id, d), [id, e ? e.doc : null]).catch(() => {}); } }
-module.exports = { launch, openPage, store, issues, sleep, wake, get browser() { return browser; }, close: async () => {
+function holdReads(page, path) {
+  let release;
+  const ready = new Promise(resolve => { release = resolve; });
+  readGates.set(page, { path, ready });
+  return () => { readGates.delete(page); release(); };
+}
+module.exports = { launch, openPage, store, issues, sleep, wake, holdReads, get browser() { return browser; }, close: async () => {
   await browser.close(); server.close();
   // Для CI: падение JS на странице = тест не прошёл.
   const errs = issues.filter(i => i.kind === 'pageerror');

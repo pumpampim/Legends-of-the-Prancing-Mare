@@ -69,16 +69,17 @@ const S=require('./setup');
   assert.equal(Number(sheet('p2').vitals[1]),mp);
   H.wake(ally);await S.until('expired ward removed after reconnect',()=>!ward('p2'));
   // An actual cast delivered after the next turn is obsolete.
-  // H.sleep only suppresses snapshots; a queued retry can still read the
-  // server. Hold the receiver's transactions until the simulated reconnect.
-  await ally.evaluate(()=>{const db=firebase.firestore(),orig=db.runTransaction;let release;
-   const gate=new Promise(r=>release=r);db.runTransaction=function(fn){return gate.then(()=>orig.call(this,fn));};
-   window.releaseWardTx=()=>{db.runTransaction=orig;release();};
-  });
-  H.sleep(ally);await cast('ally:p2',true);await S.until('late ward queued',()=>queue().some(e=>e.ward));
-  const late=queue().find(e=>e.ward);assert.equal(late.ward.endsAtTick,tick()+1);
-  await advance({waitAlly:false});await S.until('deadline committed',()=>tick()>=late.ward.endsAtTick);
-  await ally.evaluate(()=>window.releaseWardTx());H.wake(ally);await S.until('expired queue acknowledged',()=>!queue().length);
+  // Hold session reads at the fake server, including retries of transactions
+  // that had already started before the ally went offline.
+  const releaseReads=H.holdReads(ally,'sessions/'+code);
+  H.sleep(ally);
+  try {
+   await cast('ally:p2',true);await S.until('late ward queued',()=>queue().some(e=>e.ward));
+   const late=queue().find(e=>e.ward);assert.equal(late.ward.endsAtTick,tick()+1);
+   await advance({waitAlly:false});await S.until('deadline committed',()=>tick()>=late.ward.endsAtTick);
+   assert.equal(ward('p2'),undefined,'offline ally did not apply the queued ward');
+  } finally {releaseReads();H.wake(ally);}
+  await S.until('expired queue acknowledged',()=>!queue().length);
   assert.equal(ward('p2'),undefined);
   await cast('ally:p2',true);
   await S.until('new cast works after expiry',()=>ward('p2')?.ward.left===88);
