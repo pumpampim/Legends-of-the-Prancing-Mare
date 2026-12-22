@@ -213,6 +213,15 @@ async function scenario(browser) {
   await require('./turns.cjs')({ gm, pc, second, session, read, ready, openGM });
   await require('./sheaths.cjs')({ gm, pc, firstPath, session, ready, read });
   await require('./hold-merchants.cjs')({ gm, pc, session, ready, openGM });
+  const masterTab = await openGM('gm.html', null);
+  try {
+    await require('../weapon-slow.cjs')({ gm, pc, observer: second, tab: masterTab, session, ready,
+      read: path => gm.evaluate(path => {
+        const db = firebase.firestore();
+        return db.runTransaction(async tx => (await tx.get(db.doc(path))).data());
+      }, path)
+    });
+  } finally { await masterTab.close(); }
   assert.deepEqual(errors, []);
   console.log('OK reconnect, fresh device, vitals, inventory, gold, stash, map, initiative and combat log');
 }

@@ -9,7 +9,8 @@
 const uniqueWeaponsData = [
     // ---------- ЛУКИ ----------
     { name: "Лук Фроки", category: "Уникальное оружие", type: "weapon", slot: "ranged", weight: 3, price: 150, damage: 11, unique: true,
-      effect: "Наносит 10 доп. урона выносливости цели за попадание. Нахождение: Серозимняя застава." },
+      location: "Серозимняя застава", weaponSlow: { feet: 10 },
+      effect: "При попадании: −10 фт скорости на следующий собственный ход цели. Нахождение: Серозимняя застава." },
     { name: "Лук соловья", category: "Уникальное оружие", type: "weapon", slot: "ranged", weight: 9, price: 800, damage: 16, unique: true,
       effect: "Похищает 15 ед. здоровья цели за попадание (сильнее с более высоким рангом верности Ноктюрнал). Награда Гильдии воров, путь Соловья." },
     { name: "Лук Аурьеля", category: "Уникальное оружие", type: "weapon", slot: "ranged", weight: 8, price: 1000, damage: 14, unique: true,
@@ -106,7 +107,7 @@ uniqueWeaponsData.push(
     {"name": "Окин", "weight": 6.0, "price": 120, "unique": true, "location": "Волундруд. По квесту \"молчание языков)", "sourceCell": "C35", "category": "Уникальное оружие", "type": "weapon", "slot": "melee", "damage": 13, "weaponType": "onehand_axe", "effect": "(30 урона каждой стихией)"},
     {"name": "Атморанский боевой топор", "weight": 6.0, "price": 713, "unique": true, "location": "Волундруд. По квесту \"молчание языков)", "sourceCell": "C36", "category": "Уникальное оружие", "type": "weapon", "slot": "melee", "damage": 17, "weaponType": "onehand_axe", "effect": "(20 урона кровотечеинем)"},
     {"name": "Вересковый гейс", "weight": 6.0, "price": 300, "unique": true, "location": "С редким шансом может упасть с вереского сердца", "sourceCell": "C37", "category": "Уникальное оружие", "type": "weapon", "slot": "melee", "damage": 12, "weaponType": "onehand_axe", "effect": "Наносит доп 10 урона нордам"},
-    {"name": "Кирка Белый Иней", "weight": 5.0, "price": 946, "unique": true, "location": "Этот предмет находится у Ралиса Седариса в кургане Колбьорн", "sourceCell": "C38", "category": "Уникальное оружие", "type": "weapon", "slot": "melee", "damage": 5, "weaponType": "onehand_axe", "effect": "Урон холодом — 15 ед. Замедление — 50 % на 1 ход."}
+    {"name": "Кирка Белый Иней", "weight": 5.0, "price": 946, "unique": true, "location": "Этот предмет находится у Ралиса Седариса в кургане Колбьорн", "sourceCell": "C38", "category": "Уникальное оружие", "type": "weapon", "slot": "melee", "damage": 5, "weaponType": "onehand_axe", "weaponSlow": { percent: 50 }, "effect": "Урон холодом — 15 ед. При попадании: −50% скорости на следующий собственный ход цели."}
 );
 window.uniqueGearData = [
     {"name": "Кольцо Брурида", "weight": 0.25, "price": 351, "unique": true, "location": "Тревская застава", "sourceCell": "A38", "category": "Уникальные украшения", "type": "jewelry", "slot": "ring", "effect": "+50 ХП/МП"},

@@ -129,6 +129,27 @@
         return out;
     }
 
+    function weaponSlowAmount(slow) {
+        return slow.feet ? '−' + slow.feet + ' фт' : '−' + slow.percent + '%';
+    }
+
+    function weaponSlowSummary(enemy) {
+        return (enemy.weaponSlows || []).map(slow => {
+            const current = enemy.ownTurn?.active && enemy.ownTurn.seq === slow.turn;
+            return '«' + slow.source + '» ' + weaponSlowAmount(slow) + ' скорости · ' + (current ? 'этот ход' : 'следующий ход');
+        }).join(', ');
+    }
+
+    function enemySpeed(enemy, tokenSpeed) {
+        const base = parseInt(tokenSpeed) || parseInt(enemy.speed) || 30;
+        const flags = statusFlags(enemy);
+        const turn = enemy.ownTurn;
+        const activeSlows = turn?.active ? (enemy.weaponSlows || []).filter(slow => slow.turn === turn.seq) : [];
+        const weaponSlowFt = activeSlows.reduce((sum, slow) =>
+            sum + (slow.feet || base * slow.percent / 100), 0);
+        return { base, feet: flags.immobile ? 0 : Math.max(0, base - flags.slowFt - weaponSlowFt), flags };
+    }
+
     // Итоговое сопротивление ИГРОКА входящему урону (атака врага, ловушка, руна/зона — везде одинаково).
     // res — computeTotalResistances() листа; extra — разовые прибавки (стрелы, щит). Для огня/холода/электричества
     // прибавляется сопротивление магии. Потолок 85%, но иммунитет (100%, вампир к ядам) остаётся полным;
@@ -142,5 +163,5 @@
         return Math.max(-100, Math.min(85, r));
     }
 
-    root.StCombat = { previewDamage, previewIntrinsicWeaponHit, resistSummary, TYPE_LABEL, statusRule, statusFlags, STATUS_RULES, playerIncomingResist };
+    root.StCombat = { previewDamage, previewIntrinsicWeaponHit, resistSummary, TYPE_LABEL, statusRule, statusFlags, STATUS_RULES, playerIncomingResist, enemySpeed, weaponSlowAmount, weaponSlowSummary };
 })(typeof window !== 'undefined' ? window : globalThis);

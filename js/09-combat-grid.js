@@ -1584,9 +1584,10 @@
         if (!item) return o;
         const id = String(item.itemId || '').split('#')[0];
         const name = String(item.name || '');
-        const innate = (window.uniqueWeaponsData || []).find(entry => entry.intrinsicHit &&
+        const innate = (window.uniqueWeaponsData || []).find(entry => (entry.intrinsicHit || entry.weaponSlow) &&
             (entry.name === id || entry.name === name || name.startsWith(entry.name + ' [') || name.startsWith(entry.name + ' (')));
-        if (innate) o.intrinsicHit = innate.intrinsicHit;
+        if (innate?.intrinsicHit) o.intrinsicHit = innate.intrinsicHit;
+        if (innate?.weaponSlow) o.weaponSlow = { ...innate.weaponSlow, source: innate.name };
         if (item.enchantment) return o;
         const t = String(item.effect || '').toLowerCase();
         if (!t || /площад/.test(t)) return o;

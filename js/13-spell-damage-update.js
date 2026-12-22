@@ -971,6 +971,7 @@ function updateHungerPenalty() {
         const godExtra = []; // доп. удары своей стихией после основного: {type, dmg, label, pen, heal}
         if (dmg && (actionVal === 'melee' || actionVal === 'ranged')) actionLabel += lichBladeExtras(godExtra); // «Клинок морозного огня»
         let intrinsicHit = null;
+        const weaponSlows = [];
         let uniqueKillMp = 0; // «убийство +N маны» (Рубиновый Тронный Кинжал)
         if (dmg && isWeaponAtk) {
             if (gb('fireWeaponDmg')) godExtra.push({ type: 'fire', dmg: gb('fireWeaponDmg'), label: '🔥 Мерунес Дагон: огонь' });
@@ -981,14 +982,14 @@ function updateHungerPenalty() {
                 const uwI = throwShot ? null : playerInventory.find(i => i.itemId === (actionVal === 'ranged' ? equippedSlots.rangedWeapon : equippedSlots.meleeWeapon)); // свойства лука броску не передаются
                 const uw = uniqueWeaponHitProps(uwI);
                 const uwN = uwI ? uwI.name : 'оружие';
+                if (uw.weaponSlow) weaponSlows.push(uw.weaponSlow);
+                const offhand = actionVal === 'melee' && window.lastWeaponCombatCalc?.offhandDmg > 0
+                    ? playerInventory.find(i => i.itemId === equippedSlots.meleeWeaponOffhand) : null;
+                const offhandProps = uniqueWeaponHitProps(offhand);
+                if (offhandProps.weaponSlow) weaponSlows.push(offhandProps.weaponSlow);
                 if (actionVal === 'melee' && window.perkBonuses?.canUseGauntlets) {
                     if (isKastetItem(uwI)) intrinsicHit = uw.intrinsicHit || null;
-                    const calc = window.lastWeaponCombatCalc;
-                    // Вторая рука даёт свой эффект только если её удар вошёл в расчёт.
-                    if (!intrinsicHit && calc?.offhandDmg > 0) {
-                        const offhand = playerInventory.find(i => i.itemId === equippedSlots.meleeWeaponOffhand);
-                        if (isKastetItem(offhand)) intrinsicHit = uniqueWeaponHitProps(offhand).intrinsicHit || null;
-                    }
+                    if (!intrinsicHit && isKastetItem(offhand)) intrinsicHit = offhandProps.intrinsicHit || null;
                 }
                 uw.elem.forEach(e => godExtra.push({ type: e.type, dmg: e.dmg, label: `${e.label.split(' ')[0]} «${uwN}»: ${e.label.split(' ')[1]}` }));
                 if (uw.hpSteal) godExtra.push({ type: 'magic', dmg: uw.hpSteal, heal: true, label: `🩸 «${uwN}»: поглощение здоровья` });
@@ -1126,7 +1127,7 @@ function updateHungerPenalty() {
         if (hit && dmg > 0 && !isSummonAct && plHolyActive()) { const holy = Math.max(1, Math.round(dmg * 0.10 * (isDaedraTarget ? 2 : 1))); trueDmgNow += holy; actionLabel += ` (☀ святая магия круга Стендарра +${holy}${isDaedraTarget ? ', по даэдра вдвое' : ''})`; }
         pendingPlayerAttack = hit ? {
             weaponSlot: (actionVal === 'melee' || actionVal === 'ranged') ? actionVal : null,
-            targetId, dmg, dmgType, healPct, penetrationPct, intrinsicHit, controlStatus, zoneDot, poison: attackPoison, extraElem, onHit, healFlat, devourSummonId, area: aoeArea, trueDmg: trueDmgNow,
+            targetId, dmg, dmgType, healPct, penetrationPct, intrinsicHit, weaponSlows, controlStatus, zoneDot, poison: attackPoison, extraElem, onHit, healFlat, devourSummonId, area: aoeArea, trueDmg: trueDmgNow,
             spellPerk: spellPerkInfo, bash: bashInfo, powerShot: powerShotNow, killMp: uniqueKillMp,
             godProcs: (actionVal === 'melee' || actionVal === 'ranged') ? {
                 kill: gb('instantKillChance'), // Мерунес Дагон: любая атака оружием
@@ -1209,6 +1210,8 @@ function updateHungerPenalty() {
             if (pa.trueDmg) t += `; сквозь сопротивление: +${pa.trueDmg}`;
             const left = Math.max(0, target.curHp - total);
             t += left <= 0 ? ` → «${target.name}» падает (HP ${target.curHp}/${target.maxHp || '?'})` : ` → у «${target.name}» останется ~${left}/${target.maxHp || '?'} HP`;
+            if (left > 0 && pa.weaponSlows.length) t += '; следующий ход цели: ' +
+                pa.weaponSlows.map(slow => '«' + slow.source + '» ' + window.StCombat.weaponSlowAmount(slow)).join(', ') + ' скорости';
         }
         out.textContent = t;
         out.classList.remove('st-preview-flash'); void out.offsetWidth; out.classList.add('st-preview-flash');
@@ -1270,11 +1273,12 @@ function updateHungerPenalty() {
         const attackTargetId = pendingPlayerAttack.targetId;
         const elemNow = pendingPlayerAttack.extraElem || null;
         const attack = pendingPlayerAttack;
-        if (attack.intrinsicHit && attack.applying) return;
-        if (attack.intrinsicHit) attack.applying = true;
+        const guardedHit = attack.intrinsicHit || attack.weaponSlows.length;
+        if (guardedHit && attack.applying) return;
+        if (guardedHit) attack.applying = true;
         let mainHit = window.CloudSync.applyDamageToEnemy(attack.targetId, attack.dmg, playerName || 'Игрок',
-            attack.logText, attack.dmgType, attack.penetrationPct, attack.intrinsicHit);
-        if (attack.intrinsicHit) mainHit = mainHit.catch(error => {
+            attack.logText, attack.dmgType, attack.penetrationPct, attack.intrinsicHit, attack.weaponSlows);
+        if (guardedHit) mainHit = mainHit.catch(error => {
             attack.applying = false;
             throw error;
         });
