@@ -108,7 +108,7 @@
                 { name: "Сильная рука", steps: 5, desc: "Базовый урон одноручного оружия увеличивается на 20% с каждым очком навыка (макс 100%)", req: { skill: "Одноручное оружие", thresholds: [0, 20, 40, 60, 80], prereq: [] } },
                 { name: "Боевая стойка", steps: 1, desc: "Силовые атаки одноручным оружием на успешнее (+1 к кубу)", req: { skill: "Одноручное оружие", thresholds: [20], prereq: [["Сильная рука"]] } },
                 { name: "Безоружный бой", steps: 1, desc: "Вы можете атаковать кастетами.", req: { skill: "Одноручное оружие", thresholds: [20], prereq: [["Сильная рука"]] } },
-                { name: "Боевые искусства", steps: 3, desc: "Шанс пошатнуть противника(+0/1/2 к кубам) и пробить его броню (5/10/15 урона через сопротивление)", req: { skill: "Одноручное оружие", thresholds: [30, 60, 90], prereq: [["Сильная рука"]] } },
+                { name: "Боевые искусства", steps: 3, desc: "Кулаки и кастеты: +0/1/2 к броску атаки и +5/10/15 урона через сопротивление", req: { skill: "Одноручное оружие", thresholds: [30, 60, 90], prereq: [["Сильная рука"]] } },
                 { name: "Мечник", steps: 3, desc: "На силовую атаку мечами враг не может ответить (+1/2/3 к кубам)", req: { skill: "Одноручное оружие", thresholds: [30, 60, 90], prereq: [["Сильная рука"]] } },
                 { name: "Контрудар", steps: 1, desc: "За каждые 2 попадания по вам вы получаете +1 к кубам до смерти противника.", req: { skill: "Одноручное оружие", thresholds: [45], prereq: [["Боевые искусства"], ["Безоружный бой"]] } },
                 { name: "Копейщик", steps: 3, desc: "Атаки копьем наносят дополнительный урон (+5/10/15) от кровопотери и доп(+5/10/15) через сопротивления", req: { skill: "Одноручное оружие", thresholds: [30, 60, 90], prereq: [["Сильная рука"]] } },
@@ -551,7 +551,7 @@
     <script src="vendor/firebase/firebase-app-compat.js?v=6430f95a"></script>
     <script src="vendor/firebase/firebase-auth-compat.js?v=be9a4a53"></script>
     <script src="vendor/firebase/firebase-firestore-compat.js?v=62807db1"></script>
-    <script src="perks.js?v=361f59d8"></script>
+    <script src="perks.js?v=d30e2b8f"></script>
     <script src="item-sort.js?v=241f111e"></script>
     <script src="items-data.js?v=1db6d74e"></script>
     <script src="cooking-data.js?v=ae1c514c"></script>
@@ -568,14 +568,14 @@
     <script src="hunt-data.js?v=ce3ed3ba"></script>
     <script src="holidays-data.js?v=ba750361"></script>
     <script src="skill-books-data.js?v=b4eb4d70"></script>
-    <script src="unique-weapons-data.js?v=4ce8e5a0"></script>
+    <script src="unique-weapons-data.js?v=eb364a6e"></script>
     <script src="spell-tomes-data.js?v=1650ba61"></script>
 <script src="powers-data.js?v=4587d290"></script>
     <script src="enemies-data.js?v=b54718e9"></script>
     <script src="enemy-loot.js?v=e5f318b3"></script>
     <script src="pets-data.js?v=698f56d0"></script>
     <script src="holds-map.js?v=e8a80b09"></script>
-    <script src="combat-bonuses.js?v=9fd14a77"></script>
+    <script src="combat-bonuses.js?v=ac480af6"></script>
     <script src="builds-data.js?v=2581d485"></script>
 <link rel="stylesheet" href="wayfinder.css?v=3b5eb5e2">
 <style>
@@ -2215,22 +2215,22 @@
 <script src="js/06-trade-merchants.js?v=a9cae655"></script>
 <script src="js/07-craft-enchant-equip.js?v=a3efc662"></script>
 <script src="js/08-equipment-guilds.js?v=c3614efa"></script>
-<script src="js/09-combat-grid.js?v=7530d6bd"></script>
+<script src="js/09-combat-grid.js?v=8364dd4a"></script>
 <script src="js/10-resist-gear-fish-hunt.js?v=0f1f9905"></script>
 <script src="js/11-session-trade-map.js?v=8f4d5421"></script>
 <script src="js/12-supernatural-lich.js?v=bf7e0443"></script>
 <script src="js/19-cultist.js?v=8dcf1680"></script>
-<script src="js/13-spell-damage-update.js?v=fa76c1fd"></script>
-<script src="js/14-diary-death-combat.js?v=48154898"></script>
+<script src="js/13-spell-damage-update.js?v=19140944"></script>
+<script src="js/14-diary-death-combat.js?v=f508f008"></script>
 <script src="js/15-traps-boot.js?v=53e026c1"></script>
 
 <!-- Firebase: конфиг проекта + логика облачной синхронизации -->
 <script src="crime-core.js?v=600867f0"></script>
 <script src="session-admission.js?v=2bb0ef0c"></script>
 <script src="firebase-config.js?v=afb8108c"></script>
-<script src="combat-calc.js?v=6d3b7b7e"></script>
+<script src="combat-calc.js?v=4bbecfbd"></script>
 <script src="grid-core.js?v=f68b550b"></script>
-<script src="cloud.js?v=c80a7bcb"></script>
+<script src="cloud.js?v=19186213"></script>
 <script>
 /* ===== Эпик 6: UX (6.3 кубик, 6.5 поиск, 6.6 восстановление, 6.7 цифры вкладок) ===== */
 (function () {

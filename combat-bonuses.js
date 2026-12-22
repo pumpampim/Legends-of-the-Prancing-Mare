@@ -95,7 +95,13 @@
             if (isPike) { perkBonus += (perks.pikeBleedDamage || 0); trueDmg += (perks.pikeResistDamage || 0); }             // Пикосажатель
             if (wepType === 'onehand' && wepName.includes('топ')) perkBonus += (perks.axeBleedDamage || 0);
             if (wepType === 'twohand_axe') perkBonus += (perks.greatAxeBleedDamage || 0);
-            if (isOneHandedWeapon && perks.martialArtsTrueDmg) trueDmg += perks.martialArtsTrueDmg; // Боевые искусства
+            if (wepType === 'unarmed') {
+                const martialHit = perks.martialArtsHitBonus || 0;
+                const martialDamage = perks.martialArtsTrueDmg || 0;
+                hitModifier += martialHit;
+                trueDmg += martialDamage;
+                if (martialDamage) infoNotes.push(`👊 Боевые искусства: +${martialHit} к броску и +${martialDamage} сквозного урона`);
+            }
 
             // Игнор брони (доля резиста цели): Костолом — булавы, Крушитель черепов — молоты, Отшельник — посохи.
             if (wepType === 'onehand' && wepName.includes('булав') && perks.maceArmorPenetration) {
@@ -123,17 +129,17 @@
             // Двойное оружие (одноручное/кинжал, не для двуручного)
             if (isDualWield && !isTwoHanded && wepType !== 'unarmed') {
                 if (perks.dualWieldHitBonus) hitModifier += perks.dualWieldHitBonus;
-                offhandDmg = weaponBase(melee.offhandDmg || 0);
+                const offType = melee.offhandType || 'onehand', offName = String(melee.offhandName || '').toLowerCase();
+                const offBase = melee.offhandDmg || 0;
+                offhandDmg = offBase > 0 && offType === 'unarmed' && !perks.canUseGauntlets ? 2 : weaponBase(offBase);
                 offhandEnchantDmg = I.offhandEnchantDmg || 0;
                 if (offhandDmg > 0 || offhandEnchantDmg > 0) add('второе оружие', offhandDmg + offhandEnchantDmg);
                 // Второе оружие получает свои перки по своему типу и названию — как правое, но без Силы (решение Никиты 2026-11-01).
                 // Попадание — один бросок, поэтому бонусы к попаданию по-прежнему только от правого оружия.
-                const offType = melee.offhandType || 'onehand', offName = String(melee.offhandName || '').toLowerCase();
                 if (offhandDmg > 0 && offType !== 'unarmed' && TWO_HANDED.indexOf(offType) === -1) {
                     let offPerk = offhandDmg * (perks.oneHandedDamage || 0);                    // Сильная рука
                     if (offType === 'onehand' && /коп[ьё]/.test(offName)) { offPerk += (perks.spearBleedDamage || 0); trueDmg += (perks.spearResistDamage || 0); } // Копейщик
                     if (offType === 'onehand' && offName.includes('топ')) offPerk += (perks.axeBleedDamage || 0);           // кровотечение топора
-                    if (perks.martialArtsTrueDmg) trueDmg += perks.martialArtsTrueDmg;            // Боевые искусства
                     if (offType === 'onehand' && offName.includes('булав') && perks.maceArmorPenetration && perks.maceArmorPenetration > armorIgnore) {
                         armorIgnore = perks.maceArmorPenetration;
                         infoNotes.push(`🔨 Костолом (второе оружие): игнорирует ${Math.round(perks.maceArmorPenetration * 100)}% брони цели`);
@@ -170,7 +176,6 @@
                 infoNotes.push('⚠️ Рывок-атака засчитывается только вместе с «Силовой атакой»');
             }
 
-            if (perks.martialArtsHitBonus && isOneHandedWeapon) hitModifier += perks.martialArtsHitBonus; // Боевые искусства — только одноручным
             if (wepType === 'onehand' && isPowerAttack && wepName.includes('меч')) hitModifier += (perks.swordPowerAttackHitBonus || 0);
             if (wepType === 'twohand_sword' && isPowerAttack) hitModifier += (perks.greatswordPowerAttackHitBonus || 0);
 

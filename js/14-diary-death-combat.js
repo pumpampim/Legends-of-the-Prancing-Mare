@@ -373,7 +373,7 @@
     document.getElementById('main-panel-dmg').value = totalDmg;
 
     // Экспонируем последний расчёт наружу — читает инструмент «Разрешить атаку».
-    window.lastWeaponCombatCalc = { totalDmg, hitModifier, dieSize: 20, mode, wepType, sneakMult, trueDmg: calcR.trueDmg || 0, armorIgnore: calcR.armorIgnore || 0 };
+    window.lastWeaponCombatCalc = { totalDmg, hitModifier, dieSize: 20, mode, wepType, sneakMult, offhandDmg, trueDmg: calcR.trueDmg || 0, armorIgnore: calcR.armorIgnore || 0 };
 }
     
     // Сохранение всех параметров листа в LocalStorage
