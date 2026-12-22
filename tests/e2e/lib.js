@@ -12,6 +12,8 @@ const listeners = {}; // id -> {path, page}
 const issues = []; // {kind, page, text}
 const offline = new Set(); // страницы «без сети/во сне»: снапшоты им не приходят, пока не вызовут wake(page)
 const readGates = new WeakMap();
+const dialogAnswers = new Set();
+let closingBrowser = false;
 
 function deepEq(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
 function clone(v) { return v === undefined ? undefined : structuredClone(v); }
@@ -122,6 +124,16 @@ function serve(port) {
 let browser;
 async function launch() { await serve(+(process.env.PORT || 8765)); browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox'] }).catch(() => chromium.launch({ args: ['--no-sandbox'] })); return browser; }
 
+function answerDialog(page, dialog, onDialog) {
+  if (onDialog) return onDialog(dialog);
+  if (dialog.type() === 'prompt') {
+    const answers = page.__answers || [];
+    return dialog.accept(answers.length ? String(answers.shift()) : (page.__promptAnswer || ''));
+  }
+  if (dialog.type() === 'confirm' && page.__confirms?.shift() === false) return dialog.dismiss();
+  return dialog.accept();
+}
+
 // host: use 'localhost' or '127.0.0.1' etc. to separate localStorage; each call = new context.
 async function openPage(file, user, opts = {}) {
   const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1400, height: 900 }, hasTouch: !!opts.touch, isMobile: !!opts.touch });
@@ -135,7 +147,15 @@ async function openPage(file, user, opts = {}) {
   const tag = opts.tag || user.uid;
   page.on('pageerror', e => issues.push({ kind: 'pageerror', page: tag, text: String(e && e.stack || e).slice(0, 600) }));
   page.on('console', m => { if (m.type() === 'error') issues.push({ kind: 'console.error', page: tag, text: m.text().slice(0, 600) }); });
-  page.on('dialog', d => { (page.__dialogs = page.__dialogs || []).push(d.type() + ': ' + d.message()); if (opts.onDialog) opts.onDialog(d); else if (d.type() === 'prompt') { const q = page.__answers || []; d.accept(q.length ? String(q.shift()) : (page.__promptAnswer || '')); } else if (d.type() === 'confirm') { const q = page.__confirms || []; if (q.length && q.shift() === false) d.dismiss(); else d.accept(); } else d.accept(); });
+  page.on('dialog', dialog => {
+    page.__dialogs.push(dialog.type() + ': ' + dialog.message());
+    const answer = Promise.resolve().then(() => answerDialog(page, dialog, opts.onDialog)).catch(error => {
+      if (closingBrowser && String(error).includes('Target page, context or browser has been closed')) return;
+      issues.push({ kind: 'pageerror', page: tag, text: String(error).slice(0, 600) });
+    });
+    dialogAnswers.add(answer);
+    answer.then(() => dialogAnswers.delete(answer));
+  });
   await page.goto('http://localhost:' + (process.env.PORT || 8765) + '/' + file, { waitUntil: 'load' });
   if (file === 'index.html' && user) await page.waitForFunction(() => window.CloudSync?.isDataReady());
   else await page.waitForTimeout(1500);
@@ -151,7 +171,10 @@ function holdReads(page, path) {
   return () => { readGates.delete(page); release(); };
 }
 module.exports = { launch, openPage, store, issues, sleep, wake, holdReads, get browser() { return browser; }, close: async () => {
-  await browser.close(); server.close();
+  closingBrowser = true;
+  await browser.close();
+  await Promise.all(dialogAnswers);
+  server.close();
   // Для CI: падение JS на странице = тест не прошёл.
   const errs = issues.filter(i => i.kind === 'pageerror');
   if (errs.length) { console.log('FAIL pageerror x' + errs.length + ': ' + errs[0].text.split('\n')[0]); process.exitCode = 1; }
