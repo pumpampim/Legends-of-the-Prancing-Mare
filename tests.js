@@ -462,6 +462,13 @@
         ok((W.weaponRecipes || []).filter(r => /Кастет/.test(r.subcat || '')).length === 12, 'Данные: кастетов ровно 12 (по одному на название)');
     })();
 
+    // Авторский комментарий E25 на листе «Уникальное оружие и броня».
+    {
+        const bow = W.uniqueWeaponsData.find(item => item.name === 'Лук Фроки');
+        eq([bow.damage, bow.weight, bow.price], [11, 3, 150], 'Лук Фроки: параметры из авторской таблицы');
+        ok(bow.effect.includes('Серозимняя застава'), 'Лук Фроки: место нахождения из авторской таблицы');
+    }
+
     // ---------- Уникальная броня: свои названия из таблицы ----------
     (function () {
         const regular = new Set((W.armorRecipes || []).concat(W.armorNonCraftable || []).map(a => a.name.toLowerCase()));
