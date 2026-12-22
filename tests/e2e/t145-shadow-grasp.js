@@ -35,7 +35,7 @@ const S=require('./setup');
   await S.gmNextTurn(pc);const other=await S.gmAttack(gm,'b','p1','weapon',{tries:20});assert.ok(other.some(x=>x.hit));assert.equal(status('a').ownTurnsRemaining,2);
   const a=await S.gmAttack(gm,'a','p1','weapon',{tries:20});assert.ok(a.some(x=>x.hit));await S.until('first own turn',()=>status('a')?.ownTurnsRemaining===1);
   await gm.evaluate(()=>gmFinishEnemyTurn('a'));assert.equal(status('a').ownTurnsRemaining,1,'same shared step cannot consume twice');
-  await pc.reload();await pc.waitForFunction(()=>CloudSync.isDataReady());
+  await pc.reload();await pc.waitForFunction(()=>CloudSync.isDataReady()&&CloudSync.getSessionData()?.status==='active');
   assert.equal(status('a').ownTurnsRemaining,1);
   await S.gmNextTurn(pc);await gm.evaluate(()=>gmFinishEnemyTurn('a'));await S.until('second own turn removes',()=>!status('a'));
   await S.gmNextTurn(pc);await reset(true);r=await cast('spell:'+id,true);assert.equal(r.hit,true);assert.equal(r.mp,500);await check(140,410,4);

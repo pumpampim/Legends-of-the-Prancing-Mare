@@ -817,14 +817,11 @@
                 });
             };
             const syncSessionVitals = (data) => {
-                if (currentSessionCode) {
+                if (currentSessionCode && currentUser) {
+                    const code = currentSessionCode, uid = currentUser.uid;
                     const vitals = data.vitals || [0, 0, 0, 0];
                     const patch = {};
                     patch['participants.' + currentUser.uid + '.name'] = data.name || 'Без имени';
-                    patch['participants.' + currentUser.uid + '.curHp'] = Number(vitals[0]) || 0;
-                    patch['participants.' + currentUser.uid + '.curMp'] = Number(vitals[1]) || 0;
-                    patch['participants.' + currentUser.uid + '.maxHp'] = Number(vitals[2]) || 0;
-                    patch['participants.' + currentUser.uid + '.maxMp'] = Number(vitals[3]) || 0;
                     // Свободные жизни и состояние «пал» — для панели «Отряд» у мастера
                     patch['participants.' + currentUser.uid + '.lives'] = Number(data.lives) || 0;
                     patch['participants.' + currentUser.uid + '.portraitThumb'] = (typeof data.portraitThumb === 'string' ? data.portraitThumb : '');
@@ -861,8 +858,23 @@
                     // какие длительные зоны игрока ещё держатся (мастер убирает с сетки зоны, чьих эффектов больше нет)
                     patch['participants.' + currentUser.uid + '.zoneEffs'] = (Array.isArray(data.activeTimedEffects) ? data.activeTimedEffects : [])
                         .filter(e => e && e.gridZoneId && (e.turnsRemaining === null || e.turnsRemaining > 0 || e.turnsRemaining === Infinity)).map(e => e.gridZoneId);
-                    db.collection('sessions').doc(currentSessionCode).update(patch)
-                        .catch(e => console.error('Ошибка синхронизации с сессией:', e));
+                    const character = db.collection('characters').doc(uid);
+                    const session = db.collection('sessions').doc(code);
+                    const prefix = 'participants.' + uid + '.';
+                    // Лечение или входящий урон могли сохраниться после записи листа.
+                    // Читаем ХП/МП в транзакции, чтобы поздняя сводка не затёрла их у мастера.
+                    db.runTransaction(async tx => {
+                        const sheet = (await tx.get(character)).data();
+                        if (!sheet || currentSessionCode !== code || currentUser?.uid !== uid) return;
+                        const latest = sheet.vitals || vitals;
+                        tx.update(session, {
+                            ...patch,
+                            [prefix + 'curHp']: Number(latest[0]) || 0,
+                            [prefix + 'curMp']: Number(latest[1]) || 0,
+                            [prefix + 'maxHp']: Number(latest[2]) || 0,
+                            [prefix + 'maxMp']: Number(latest[3]) || 0
+                        });
+                    }).catch(e => console.error('Ошибка синхронизации с сессией:', e));
                 }
             };
             clearTimeout(saveTimer);

@@ -59,11 +59,30 @@ const S = require('./setup');
         }
         await pc.waitForFunction(() => document.getElementById('cur-hp').value === '55');
         assert.equal(await pc.locator('#stale-sheet-banner').count(), 0);
-        await pc.evaluate(() => {
+        await pc.evaluate(path => {
+            const call = window.__fsCall;
+            window.__fsCall = async (op, args) => {
+                const write = op === 'update' ? args :
+                    op === 'commit' ? args.ops.find(([, entry]) => entry.path === path && entry.data?.['participants.p1.name'])?.[1] : null;
+                if (!window.finishHeldVitals && write?.path === path && write.data['participants.p1.curHp'] === 55) {
+                    await new Promise(resolve => { window.finishHeldVitals = resolve; });
+                    const result = await call(op, args);
+                    window.heldVitalsFinished = true;
+                    return result;
+                }
+                return call(op, args);
+            };
             document.getElementById('char-notes').value = 'После частого лечения';
             saveLocalStorage(true);
-        });
+        }, 'sessions/' + code);
         await S.until('лист не заблокирован', () => sheet().notes === 'После частого лечения');
+        await pc.waitForFunction(() => typeof window.finishHeldVitals === 'function');
+        await send({ ...effect, id: 'heal-before-vitals-mirror', hp: 5 });
+        await S.until('лечение записано до отложенной сводки', () => hp() === 60 && player().curHp === 60);
+        await pc.evaluate(() => window.finishHeldVitals());
+        await pc.waitForFunction(() => window.heldVitalsFinished);
+        assert.equal(hp(), 60);
+        assert.equal(player().curHp, 60, 'отложенная сводка не отменяет лечение в отряде');
         console.log('OK: один эффект, повторные снимки и ID, новая доза, ХП/МП, перезагрузка, частое лечение');
     } finally { await H.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });
