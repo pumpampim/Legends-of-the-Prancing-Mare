@@ -813,7 +813,7 @@
         // dmgType (необязательно): 'physical'/'fire'/'frost'/'shock'/'poison'/'magic' — если у врага
         // есть resist[dmgType], урон уменьшается (или увеличивается, если там отрицательное число —
         // это уязвимость, как у тролля к огню).
-        applyDamageToEnemy: function (enemyId, dmgAmount, authorName, logText, dmgType, penetrationPct) {
+        applyDamageToEnemy: function (enemyId, dmgAmount, authorName, logText, dmgType, penetrationPct, intrinsicHit) {
             if (!currentSessionCode || !db) return Promise.reject(new Error('Не в сессии.'));
             const ref = db.collection('sessions').doc(currentSessionCode);
             let __txRes; // транзакция: два игрока бьют одного врага одновременно — ни один удар не теряется
@@ -825,9 +825,12 @@
                 if (idx === -1) throw new Error('Противник не найден (возможно, уже убран).');
                 const wasAlive = (enemies[idx].curHp || 0) > 0;
                 // Раньше формула была записана здесь; теперь — единый StCombat.previewDamage (combat-calc.js), тот же расчёт использует «🎯 Предпросмотр».
-                let resist, finalDmg;
+                let resist, finalDmg, hitNotes = [];
                 if (window.StCombat) {
-                    const pv = window.StCombat.previewDamage(enemies[idx], dmgAmount, dmgType, penetrationPct);
+                    const pv = intrinsicHit
+                        ? window.StCombat.previewIntrinsicWeaponHit(enemies[idx], dmgAmount, dmgType, penetrationPct, intrinsicHit)
+                        : window.StCombat.previewDamage(enemies[idx], dmgAmount, dmgType, penetrationPct);
+                    if (intrinsicHit) hitNotes = pv.notes;
                     resist = pv.resist; finalDmg = pv.finalDmg;
                 } else { // запасной расчёт без combat-calc.js (раньше let/const внутри затеняли внешние resist/finalDmg — урон выходил undefined)
                     resist = dmgType && enemies[idx].resist ? (enemies[idx].resist[dmgType] || 0) : 0;
@@ -858,7 +861,12 @@
                 }
                 enemies[idx] = Object.assign({}, enemies[idx], patch);
                 const update = { enemies: enemies };
-                const finalLogText = (logText && resist) ? logText.replace(/урон (\d+)/, `урон ${finalDmg} (резист ${resist}%, было бы $1)`) : logText;
+                let finalLogText = logText;
+                if (logText && intrinsicHit) {
+                    finalLogText = logText.replace(/(ПОПАДАНИЕ, )урон \d+(?:\.\d+)?/, `$1урон ${finalDmg} (${hitNotes.join(', ')})`);
+                } else if (logText && resist) {
+                    finalLogText = logText.replace(/урон (\d+)/, `урон ${finalDmg} (резист ${resist}%, было бы $1)`);
+                }
                 if (finalLogText) {
                     update.combatLog = firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: authorName || 'Игрок', text: finalLogText });
                 }

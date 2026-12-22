@@ -514,6 +514,16 @@
         eq(pd({ resist: { physical: 40 } }, 100, 'physical', 15).finalDmg, 75, 'Урон: пробитие 15% снижает резист 40% → 25%');
         eq(pd({ resist: { fire: -50 } }, 20, 'fire', 30).finalDmg, 30, 'Урон: пробитие не «лечит» уязвимость');
         eq(pd({ resist: { fire: 10 }, statusEffects: [{ res: { fire: 10, magic: 20 } }] }, 100, 'fire', 0).finalDmg, 60, 'Урон: статусы на цели добавляют резист (огонь + магия)');
+        const hit = W.StCombat.previewIntrinsicWeaponHit;
+        const armor = { resist: { physical: 80 }, statusEffects: [{ res: { physical: 40 } }] };
+        eq(hit(armor, 15, 'physical', 0, { armorBypass: 15 }).finalDmg, 9,
+            'Рукавицы Мастера: игнорируют броню, но сохраняют защиту статуса');
+        eq(hit(armor, 25, 'physical', 50, { armorBypass: 15 }).finalDmg, 12,
+            'Рукавицы Мастера: бонусный физический урон учитывает броню');
+        eq(hit({ resist: { physical: -20 } }, 15, 'physical', 0, { armorBypass: 15 }).finalDmg, 18,
+            'Рукавицы Мастера: уязвимость не исчезает');
+        eq(hit({ resist: { physical: 50, bleed: 25 } }, 6, 'physical', 0, { bleed: 12 }).finalDmg, 12,
+            'Кровотечение: применяется сразу, по своей защите и независимо от брони');
         eq(pd({}, 50, undefined, 0).finalDmg, 50, 'Урон: без типа резисты не применяются');
         ok(pd({ resist: { physical: 200 } }, 10, 'physical', 0).finalDmg === 0, 'Урон: не уходит в минус');
         ok(/физический 25%/.test(W.StCombat.resistSummary({ resist: { physical: 25 } })) && /огонь −50%/.test(W.StCombat.resistSummary({ resist: { fire: -50 } })), 'Урон: подпись резистов для списка целей');
@@ -564,7 +574,7 @@
             const sword = input({ dmg: 10, type: 'onehand', offhandType: 'unarmed', offhandDmg: 15 }, { isDualWield: true });
             const bothSwords = input({ dmg: 10, type: 'onehand', offhandType: 'onehand', offhandDmg: 12 }, { isDualWield: true });
             const gauntletAndSword = input({ ...gauntlet, offhandType: 'onehand', offhandDmg: 12 }, { isDualWield: true, perks: { ...perks, canUseGauntlets: true } });
-            eq([sword.hitModifier, sword.trueDmg, bothSwords.hitModifier, bothSwords.trueDmg], [0, 0, 0, 0],
+            eq([sword.hitModifier, sword.trueDmg, sword.offhandDmg, bothSwords.hitModifier, bothSwords.trueDmg], [0, 0, 2, 0, 0],
                 'Боевые искусства: меч не получает бонуса от второго оружия, ранг ' + rank);
             eq([gauntletAndSword.hitModifier, gauntletAndSword.trueDmg], [trained.hitModifier, trained.trueDmg],
                 'Боевые искусства: меч в левой руке не добавляет бонуса, ранг ' + rank);

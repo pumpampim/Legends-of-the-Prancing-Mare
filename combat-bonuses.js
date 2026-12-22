@@ -129,12 +129,13 @@
             // Двойное оружие (одноручное/кинжал, не для двуручного)
             if (isDualWield && !isTwoHanded && wepType !== 'unarmed') {
                 if (perks.dualWieldHitBonus) hitModifier += perks.dualWieldHitBonus;
-                offhandDmg = weaponBase(melee.offhandDmg || 0);
+                const offType = melee.offhandType || 'onehand', offName = String(melee.offhandName || '').toLowerCase();
+                const offBase = melee.offhandDmg || 0;
+                offhandDmg = offBase > 0 && offType === 'unarmed' && !perks.canUseGauntlets ? 2 : weaponBase(offBase);
                 offhandEnchantDmg = I.offhandEnchantDmg || 0;
                 if (offhandDmg > 0 || offhandEnchantDmg > 0) add('второе оружие', offhandDmg + offhandEnchantDmg);
                 // Второе оружие получает свои перки по своему типу и названию — как правое, но без Силы (решение Никиты 2026-11-01).
                 // Попадание — один бросок, поэтому бонусы к попаданию по-прежнему только от правого оружия.
-                const offType = melee.offhandType || 'onehand', offName = String(melee.offhandName || '').toLowerCase();
                 if (offhandDmg > 0 && offType !== 'unarmed' && TWO_HANDED.indexOf(offType) === -1) {
                     let offPerk = offhandDmg * (perks.oneHandedDamage || 0);                    // Сильная рука
                     if (offType === 'onehand' && /коп[ьё]/.test(offName)) { offPerk += (perks.spearBleedDamage || 0); trueDmg += (perks.spearResistDamage || 0); } // Копейщик

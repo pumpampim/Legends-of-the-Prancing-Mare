@@ -9,7 +9,7 @@
     'use strict';
 
     const MAGIC_TYPES = ['fire', 'frost', 'shock', 'magic'];
-    const TYPE_LABEL = { physical: 'физический', fire: 'огонь', frost: 'холод', shock: 'электричество', poison: 'яд', magic: 'магия' };
+    const TYPE_LABEL = { physical: 'физический', bleed: 'кровотечение', fire: 'огонь', frost: 'холод', shock: 'электричество', poison: 'яд', magic: 'магия' };
 
     // enemy: объект врага из сессии ({resist:{physical:25,…}, statusEffects:[{res:{…}}]}).
     // dmgType: 'physical'/'fire'/… (без типа резисты не применяются — как и раньше).
@@ -48,6 +48,33 @@
         }
         const finalDmg = Math.max(0, Math.round(base * (1 - resist / 100)));
         return { base, finalDmg, resist, notes };
+    }
+
+    // Именной кастет наносит эти части одним попаданием. Сначала считаем
+    // каждую по её защите, затем применяем общий итог одним изменением HP.
+    function previewIntrinsicWeaponHit(enemy, dmg, type, penetration, intrinsic) {
+        const base = Math.max(0, Number(dmg) || 0);
+        const bypass = type === 'physical' ? Math.min(base, intrinsic.armorBypass || 0) : 0;
+        const regular = previewDamage(enemy, base - bypass, type, penetration);
+        const notes = base > bypass ? regular.notes.slice() : [];
+        let finalDmg = regular.finalDmg;
+        if (bypass) {
+            // Положительный базовый физический резист в данных врага — броня.
+            // Уязвимость и защита от текущих статусов остаются в расчёте.
+            const armor = Math.max(0, Number(enemy?.resist?.physical) || 0);
+            const punch = previewDamage(enemy, bypass, 'physical', armor);
+            finalDmg += punch.finalDmg;
+            notes.push('сквозь броню: ' + bypass + ' → ' + punch.finalDmg +
+                (punch.resist ? ' (остальная защита ' + punch.resist + '%)' : ''));
+        }
+        const bleed = intrinsic.bleed || 0;
+        if (bleed) {
+            const wound = previewDamage(enemy, bleed, 'bleed', 0);
+            finalDmg += wound.finalDmg;
+            notes.push('кровотечение сразу: +' + wound.finalDmg +
+                (wound.resist ? ' (до защиты ' + bleed + ')' : ''));
+        }
+        return { base: base + bleed, finalDmg, resist: 0, notes };
     }
 
     // Короткая подпись резистов врага для списков: «(резист: физический 25%, огонь −50%)»; пусто, если резистов нет.
@@ -115,5 +142,5 @@
         return Math.max(-100, Math.min(85, r));
     }
 
-    root.StCombat = { previewDamage, resistSummary, TYPE_LABEL, statusRule, statusFlags, STATUS_RULES, playerIncomingResist };
+    root.StCombat = { previewDamage, previewIntrinsicWeaponHit, resistSummary, TYPE_LABEL, statusRule, statusFlags, STATUS_RULES, playerIncomingResist };
 })(typeof window !== 'undefined' ? window : globalThis);

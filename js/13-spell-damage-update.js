@@ -970,6 +970,7 @@ function updateHungerPenalty() {
         const tgtPoisoned = tgtSt.some(x => /^яд/i.test(String(x.source || '')) || /яд|отравл/i.test(String(x.name || '')));
         const godExtra = []; // доп. удары своей стихией после основного: {type, dmg, label, pen, heal}
         if (dmg && (actionVal === 'melee' || actionVal === 'ranged')) actionLabel += lichBladeExtras(godExtra); // «Клинок морозного огня»
+        let intrinsicHit = null;
         let uniqueKillMp = 0; // «убийство +N маны» (Рубиновый Тронный Кинжал)
         if (dmg && isWeaponAtk) {
             if (gb('fireWeaponDmg')) godExtra.push({ type: 'fire', dmg: gb('fireWeaponDmg'), label: '🔥 Мерунес Дагон: огонь' });
@@ -980,6 +981,15 @@ function updateHungerPenalty() {
                 const uwI = throwShot ? null : playerInventory.find(i => i.itemId === (actionVal === 'ranged' ? equippedSlots.rangedWeapon : equippedSlots.meleeWeapon)); // свойства лука броску не передаются
                 const uw = uniqueWeaponHitProps(uwI);
                 const uwN = uwI ? uwI.name : 'оружие';
+                if (actionVal === 'melee' && window.perkBonuses?.canUseGauntlets) {
+                    if (isKastetItem(uwI)) intrinsicHit = uw.intrinsicHit || null;
+                    const calc = window.lastWeaponCombatCalc;
+                    // Вторая рука даёт свой эффект только если её удар вошёл в расчёт.
+                    if (!intrinsicHit && calc?.offhandDmg > 0) {
+                        const offhand = playerInventory.find(i => i.itemId === equippedSlots.meleeWeaponOffhand);
+                        if (isKastetItem(offhand)) intrinsicHit = uniqueWeaponHitProps(offhand).intrinsicHit || null;
+                    }
+                }
                 uw.elem.forEach(e => godExtra.push({ type: e.type, dmg: e.dmg, label: `${e.label.split(' ')[0]} «${uwN}»: ${e.label.split(' ')[1]}` }));
                 if (uw.hpSteal) godExtra.push({ type: 'magic', dmg: uw.hpSteal, heal: true, label: `🩸 «${uwN}»: поглощение здоровья` });
                 if (uw.mpSteal) onHit = Object.assign({ name: uwN }, onHit || {}, { mpDrain: ((onHit && onHit.mpDrain) || 0) + uw.mpSteal, mpGain: uw.mpSteal });
@@ -1116,7 +1126,7 @@ function updateHungerPenalty() {
         if (hit && dmg > 0 && !isSummonAct && plHolyActive()) { const holy = Math.max(1, Math.round(dmg * 0.10 * (isDaedraTarget ? 2 : 1))); trueDmgNow += holy; actionLabel += ` (☀ святая магия круга Стендарра +${holy}${isDaedraTarget ? ', по даэдра вдвое' : ''})`; }
         pendingPlayerAttack = hit ? {
             weaponSlot: (actionVal === 'melee' || actionVal === 'ranged') ? actionVal : null,
-            targetId, dmg, dmgType, healPct, penetrationPct, controlStatus, zoneDot, poison: attackPoison, extraElem, onHit, healFlat, devourSummonId, area: aoeArea, trueDmg: trueDmgNow,
+            targetId, dmg, dmgType, healPct, penetrationPct, intrinsicHit, controlStatus, zoneDot, poison: attackPoison, extraElem, onHit, healFlat, devourSummonId, area: aoeArea, trueDmg: trueDmgNow,
             spellPerk: spellPerkInfo, bash: bashInfo, powerShot: powerShotNow, killMp: uniqueKillMp,
             godProcs: (actionVal === 'melee' || actionVal === 'ranged') ? {
                 kill: gb('instantKillChance'), // Мерунес Дагон: любая атака оружием
@@ -1146,6 +1156,8 @@ function updateHungerPenalty() {
         if (hit) {
             dmgHtml = `Урон: <span style="color:#e74c3c; font-size:17px; font-weight:bold;">${dmg}</span> ед. по «${escHtml(target.name)}»`;
             if (penetrationPct) dmgHtml += `<br><span style="font-size:12px; opacity:.75;">🗡️ Пробитие защиты цели: ${penetrationPct}% (снижает её резист на этот удар)</span>`;
+            if (intrinsicHit?.armorBypass) dmgHtml += '<br>Базовые ' + intrinsicHit.armorBypass + ' урона игнорируют броню.';
+            if (intrinsicHit?.bleed) dmgHtml += '<br>Кровотечение сразу: +' + intrinsicHit.bleed + ' урона до защиты.';
             godExtra.forEach(g => { dmgHtml += `<br><span style="font-size:13px;">${escHtml(g.label)}: ещё <strong>${g.dmg}</strong> урона</span>`; });
             if (extraElem) dmgHtml += `<br><span style="font-size:13px;">${extraElem.icon} «${escHtml(extraElem.name)}»: ещё <strong>${extraElem.dmg * (extraElem.count || 1)}</strong> урона${extraElem.count > 1 ? ` (${extraElem.count} руки)` : ''}</span>`;
             if (trueDmgNow) dmgHtml += `<br><span style="font-size:13px;">🩸 Сквозь сопротивление: ещё <strong>${trueDmgNow}</strong> урона (резист цели не режет)</span>`;
@@ -1182,7 +1194,9 @@ function updateHungerPenalty() {
         const target = session && (session.enemies || []).find(e => e.id === pa.targetId);
         if (!target) { out.textContent = 'Цель не найдена — обнови список.'; return; }
         if (!pa.dmg) { out.textContent = 'Урона нет — это эффект заклинания (см. выше).'; return; }
-        const pv = window.StCombat.previewDamage(target, pa.dmg, pa.dmgType, pa.penetrationPct);
+        const pv = pa.intrinsicHit
+            ? window.StCombat.previewIntrinsicWeaponHit(target, pa.dmg, pa.dmgType, pa.penetrationPct, pa.intrinsicHit)
+            : window.StCombat.previewDamage(target, pa.dmg, pa.dmgType, pa.penetrationPct);
         let t = `Ожидаемый урон: ~${pv.finalDmg} (базовый ${pv.base}${pv.notes.length ? ', ' + pv.notes.join(', ') : ''})`;
         if (pa.extraElem && pa.extraElem.dmg) {
             const pe = window.StCombat.previewDamage(target, pa.extraElem.dmg * (pa.extraElem.count || 1), pa.extraElem.type, 0);
@@ -1255,7 +1269,15 @@ function updateHungerPenalty() {
         const attackWeaponSlot = pendingPlayerAttack.weaponSlot || null;
         const attackTargetId = pendingPlayerAttack.targetId;
         const elemNow = pendingPlayerAttack.extraElem || null;
-        let mainHit = window.CloudSync.applyDamageToEnemy(pendingPlayerAttack.targetId, pendingPlayerAttack.dmg, playerName || 'Игрок', pendingPlayerAttack.logText, pendingPlayerAttack.dmgType, pendingPlayerAttack.penetrationPct);
+        const attack = pendingPlayerAttack;
+        if (attack.intrinsicHit && attack.applying) return;
+        if (attack.intrinsicHit) attack.applying = true;
+        let mainHit = window.CloudSync.applyDamageToEnemy(attack.targetId, attack.dmg, playerName || 'Игрок',
+            attack.logText, attack.dmgType, attack.penetrationPct, attack.intrinsicHit);
+        if (attack.intrinsicHit) mainHit = mainHit.catch(error => {
+            attack.applying = false;
+            throw error;
+        });
         if (pendingPlayerAttack.area && pendingPlayerAttack.dmg) { const paA = Object.assign({}, pendingPlayerAttack); mainHit = mainHit.then(r0 => { try { gridApplyAoe(paA, playerName || 'Игрок'); } catch (x) { console.error(x); } return r0; }); }
         if (elemNow) mainHit = mainHit.then(r0 => {
             if (!r0 || r0.killed) return r0; // добитую цель дух уже не бьёт
