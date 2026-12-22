@@ -71,7 +71,7 @@ const S = require('./setup');
         const lich=await cast('Лечение нежити','ally:p2');
         assert.equal(lich.before.mp-lich.after.mp,115);
         await S.until('лич получает 75 ХП',()=>Number(H.store['characters/p2'].doc.vitals[0])===85);
-        await living.reload();await living.waitForFunction(()=>CloudSync.isDataReady()&&document.getElementById('cur-hp').value==='85');
+        await living.reload();await living.waitForFunction(()=>CloudSync.isDataReady()&&CloudSync.getSessionData()?.status==='active'&&document.getElementById('cur-hp').value==='85');
         await nextTurn();
         await cast('Исцеляющие руки','ally:p2');
         await S.until('обычное лечение лича обработано',()=>!H.store['sessions/'+code].doc.participants.p2.pendingStatusEffects?.length);
@@ -85,8 +85,16 @@ const S = require('./setup');
         await gm.evaluate(()=>firebase.firestore().doc('characters/p1').update({supernaturalState:{vampirism:false,lich:{stage:1,perks:{}}}}));
         await mage.waitForFunction(()=>lichStage()>=1);
         await mage.evaluate(()=>{document.getElementById('cur-hp').value=10;saveLocalStorage(true);});
+        await S.until('исходные ХП лича сохранены в листе и отряде',()=>
+            Number(H.store['characters/p1'].doc.vitals[0])===10 &&
+            H.store['sessions/'+code].doc.participants.p1.curHp===10);
+        await mage.waitForFunction(()=>document.querySelector('#st-save-badge.st-save-saved')&&document.getElementById('cur-hp').value==='10');
         const selfLich=await cast('Некромантское лечение','self');
         assert.equal(selfLich.before.mp-selfLich.after.mp,70);
+        await S.until('самолечение лича сохранено в листе и отряде',()=>
+            Number(H.store['characters/p1'].doc.vitals[0])===30 &&
+            H.store['sessions/'+code].doc.participants.p1.curHp===30);
+        await mage.waitForFunction(()=>document.getElementById('cur-hp').value==='30');
         assert.equal(Number(await mage.inputValue('#cur-hp')),30);
         // Старое сообщение очереди без нового флага тоже не лечит живого.
         await gm.evaluate(code=>firebase.firestore().doc('sessions/'+code).update({'participants.p2.pendingStatusEffects':firebase.firestore.FieldValue.arrayUnion({id:'legacy-undead',instant:true,hp:75,effectName:'Лечение нежити'})}),code);
