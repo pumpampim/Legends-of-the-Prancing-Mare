@@ -614,10 +614,18 @@
 
 
     // ===== Штраф к броскам и «положительные/отрицательные» эффекты =====
+    function activeTimedFoodBonus(field) {
+        return (activeTimedEffects || []).reduce((n,e) => n + (e.fromFood && e.turnsRemaining > 0 ? (field === 'arrow' ? Number(e.res?.arrow) || 0 : Number(e[field]) || 0) : 0), 0);
+    }
+    function getFoodSkillRollBonus(skillLabel) {
+        const k = canonSkillKey(skillLabel);
+        if (!k) return 0;
+        return (activeTimedEffects || []).reduce((n,e) => n + (e.fromFood && e.turnsRemaining > 0 ? (e.foodSkillRolls || []).filter(r => canonSkillKey(r.skill) === k).reduce((a,r) => a + r.value, 0) : 0), 0);
+    }
     function getActiveSkillRollBonus(skillLabel) {
         const k = canonSkillKey(skillLabel);
         if (!k) return 0;
-        return diseaseSkillMod(k) + gearSkillRoll(k) + (k === 'скрытность' ? weatherMods().stealth : 0) + (activeTimedEffects || []).reduce((s, e) => s + (((e.turnsRemaining > 0 || e.turnsRemaining === Infinity) && e.skillRollBonus && canonSkillKey(e.skillRollBonus.skill) === k) ? (e.skillRollBonus.value || 0) : 0), 0);
+        return diseaseSkillMod(k) + gearSkillRoll(k) + (k === 'скрытность' ? weatherMods().stealth : 0) + (activeTimedEffects || []).reduce((s, e) => s + (((e.turnsRemaining > 0 || e.turnsRemaining === Infinity) && e.skillRollBonus && canonSkillKey(e.skillRollBonus.skill) === k) ? (e.skillRollBonus.value || 0) : 0), 0) + getFoodSkillRollBonus(skillLabel);
     }
     // Болезни работают механически: −2 к броскам своих навыков (у последователей Периайта — бафф +1/+2/+3 вместо штрафа);
     // Кровавая лихорадка — −10 к макс. здоровью (у Периайта +10/+20/+30).

@@ -355,6 +355,8 @@ let gameYear = 201;
 let gameMonth = 6;      // 0-based; 6 = Высокое солнце
 let gameDayNum = 10;    // 10-е число
 let daysWithoutFood = 0;
+let lastMealDay = "";
+function mealDayKey() { return [gameYear, gameMonth, gameDayNum].join("-"); }
 
     // Задача H: сезоны как у настоящих месяцев (Утренняя звезда = январь … Вечерняя звезда = декабрь, порядок как на вики):
     // зима — Вечерняя звезда, Утренняя звезда, Восход солнца (11, 0, 1); весна 2-4, лето 5-7, осень 8-10.

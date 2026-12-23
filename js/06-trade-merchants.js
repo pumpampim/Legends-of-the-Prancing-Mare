@@ -279,7 +279,7 @@
         // торговец накидывает свою наценку сверху; у животных цена из правил (лошадь 1000, собака 500) — без наценки
         let price = basePrice * (category === 'Животные' ? 1 : 1.15);
         // Задача H: еда зимой дороже (меньше свежих продуктов, больше расходов на хранение).
-        const foodCats = ['Готовые продукты', 'Сырые продукты', 'Напитки'];
+        const foodCats = ['Готовые продукты', 'Сырые продукты', 'Напитки', 'Блюдо (кулинария)'];
         if (category && foodCats.includes(category) && getCurrentSeason().name === 'Зима') price *= 1.2;
         const holidayDiscount = getActiveHolidayDiscount(merchantKey);
         if (holidayDiscount) price *= (1 - holidayDiscount / 100);
@@ -558,9 +558,13 @@
     const name = (item.name || '').toLowerCase();
 
     // 1. Точный тип из items-data.js
+    if (item.slot || potionKindOf(item) && item.name !== 'Зелье крови') return false;
     if (type === 'food' || type === 'drink') return true;
-    // Броня и оружие — не еда, даже если в названии «сыр…» (сыромятная броня).
-    if (item.slot) return false;
+    const knownFood = (window.cookingIngredients || {})[String(item.itemId || item.name).replace(/#stolen$/, '')] || (window.cookingIngredients || {})[item.name];
+    if (knownFood && /^(Еда|Готовый продукт|Напиток)/.test(knownFood.category)) return true;
+    // Материалы и алхимические ингредиенты не становятся едой по частичному совпадению имени.
+    if (knownFood && /^(Алхимия|Бытовое)/.test(knownFood.category)) return false;
+    if (/ингредиент|алхими|шкур|материал|оруж|брон|квест|свиток|книг|зель|яд/.test(cat)) return false;
 
     // 2. Категория (все варианты, что встречаются в файлах данных)
     const catKeywords = [
@@ -641,7 +645,7 @@
                     ${item.effect ? `<br><span style="font-size:13px; color:#8a8171;">${escHtml(StBonuses.shownEffect(item))}</span>` : ''}
                 </span>
                                <span style="display:flex; gap:4px; flex-shrink:0; flex-wrap:wrap; justify-content:flex-end;">
-                    ${(potionKindOf(item) || ['Блюдо', 'Провал готовки'].includes(item.category)) ? `<button class="btn-success" style="width:auto; padding:2px 6px; font-size:13px;" onclick="useInventoryItem('${jsq(item.itemId)}')">${potionKindOf(item) === 'poison' ? 'Выпить' : 'Исп.'}</button>` : ''}
+                    ${(potionKindOf(item) && !isFoodItem(item)) ? `<button class="btn-success" style="width:auto; padding:2px 6px; font-size:13px;" onclick="useInventoryItem('${jsq(item.itemId)}')">${potionKindOf(item) === 'poison' ? 'Выпить' : 'Исп.'}</button>` : ''}
                     ${ARTIFACT_USE[item.name] ? `<button class="btn-success" style="width:auto; padding:2px 6px; font-size:13px; background:#6b4f1d;" onclick="useArtifactItem('${jsq(item.itemId)}')"${item.artifactUsed ? ' disabled title="Уже использована"' : ''}>${ARTIFACT_USE[item.name]}</button>` : ''}
                     ${potionKindOf(item) === 'poison' && item.alchemyEffects ? `<button class="btn-danger" style="width:auto; padding:2px 6px; font-size:13px; background:#5b2c6f;" onclick="applyPoisonToWeapon('${jsq(item.itemId)}')" title="Нанести на экипированное оружие — сработает на одном ударе">☠ На оружие</button>` : ''}
                     ${isFoodItem(item) ? `<button class="btn-success" style="width:auto; padding:2px 6px; font-size:13px; background:#5c4a2c;" onclick="eatAnyFood('${jsq(item.itemId)}')">🍽 Поесть</button>` : ''}
@@ -677,7 +681,10 @@
         sel.innerHTML = '<option value="">— без добавки —</option>' + ings.map(i => `<option value="${escHtml(i.itemId)}">${escHtml(i.name)} (×${i.count}) — ${escHtml(kitchenAlchemyFirstUseful(i.itemId))}</option>`).join('');
         if (ings.some(i => i.itemId === prev)) sel.value = prev;
     }
+    window.clearCookIntent = function () { cookIntentRecipe = ''; renderKitchenPot(); };
     function renderKitchenPot() {
+        const target = document.getElementById('kitchen-intent');
+        if (target) target.innerHTML = cookIntentRecipe ? `Готовим: <strong>${escHtml(cookIntentRecipe)}</strong> <button type="button" style="width:auto;padding:2px 6px;margin:0;" onclick="clearCookIntent()">Снять выбор</button>` : '';
         try { renderKitchenAlchemySelect(); } catch (e) { }
         const el = document.getElementById('kitchen-pot-list');
         if (!el) return;
@@ -731,15 +738,37 @@
         return result;
     }
 
-    function cookFood() {
+    function hasFreeCookHat() {
+        return wearsItemNamed('Колпак повара') && (powersUsedToday.cook_hat_free || 0) < 2;
+    }
+    window.cookHatRecipe = function(name) { cookFood(name); };
+    window.cookWithSubstitution = function(name) { cookFood('', name); };
+    function cookFood(freeRecipeName = '', chosenSubstitution = '') {
+        const resultEl = document.getElementById('kitchen-result');
+        let freeRecipe = null;
+        if (freeRecipeName) {
+            freeRecipe = (window.recipes || []).find(r=>r.name===freeRecipeName);
+            if (!freeRecipe || !(knownCookRecipes[freeRecipeName] || getTaughtRecipe(freeRecipeName)) || !hasFreeCookHat()) {
+                resultEl.textContent = 'Для бесплатной готовки нужен надетый колпак, известный рецепт и оставшийся дневной заряд.';
+                return;
+            }
+        }
         const potMap = {};
         Object.keys(potSelections).forEach(id => {
             if (potSelections[id] > 0) potMap[id] = potSelections[id];
         });
         renderKitchenPot(); // сверяем выбор с остатками в рюкзаке
+        if (!freeRecipe && Object.keys(potMap).some(id=>potMap[id] !== potSelections[id])) {
+            resultEl.textContent = 'Состав котла изменился: не хватает продуктов. Проверь количество. Ничего не потрачено.';
+            return;
+        }
         Object.keys(potMap).forEach(id => { if (!potSelections[id]) delete potMap[id]; else potMap[id] = potSelections[id]; });
+        if (freeRecipe) {
+            for (const id of Object.keys(potMap)) delete potMap[id];
+            // Известная вариация тоже подходит: колпак не открывает новые рецепты.
+            for (const ing of (knownCookRecipes[freeRecipeName]?.ingredients || freeRecipe.ingredients)) potMap[ing.name] = ing.qty;
+        }
         const potNames = Object.keys(potMap);
-        const resultEl = document.getElementById('kitchen-result');
         if (potNames.length === 0) {
             resultEl.innerHTML = '<span style="color:#e74c3c;">Сначала выбери продукты и их количество слева.</span>';
             return;
@@ -759,31 +788,55 @@
         const perks = window.perkBonuses || {};
         const canSubstitute = !!perks.cookingIngredientSubstitution;
 
-        let matchedRecipe = null;
+        let matchedRecipe = freeRecipe;
         let usedSubstitution = false;
 
-        for (const recipe of (window.recipes || [])) {
+        const catalog = window.recipes || [];
+        const candidates = [];
+        for (const recipe of (freeRecipe ? [] : catalog)) {
             const reqNames = recipe.ingredients.map(i => i.name);
             const extra = potNames.filter(n => !reqNames.includes(n));
             const mismatches = recipe.ingredients.filter(req => potMap[req.name] !== req.qty);
-
-            if (extra.length === 0 && mismatches.length === 0) {
-                matchedRecipe = recipe;
-                usedSubstitution = false;
-                break;
+            if (!extra.length && !mismatches.length) { matchedRecipe = recipe; continue; }
+            if (canSubstitute && extra.length === 1 && mismatches.length === 1 &&
+                potMap[mismatches[0].name] === undefined && potMap[extra[0]] === mismatches[0].qty &&
+                countInInventory(mismatches[0].name) < mismatches[0].qty) candidates.push(recipe);
+        }
+        // Игрок уже выбрал изученный рецепт в книге. Состав с заменой
+        // может в точности совпасть с другим рецептом — намерение нельзя терять.
+        if (!freeRecipe && cookIntentRecipe && !chosenSubstitution && matchedRecipe?.name !== cookIntentRecipe) {
+            const intended = candidates.find(r=>r.name===cookIntentRecipe);
+            if (!intended) {
+                resultEl.textContent = 'Продукты не подходят для выбранного рецепта «' + cookIntentRecipe + '». Измени состав или сними выбор, чтобы приготовить другое блюдо. Ничего не потрачено.';
+                return;
             }
-            // «Сочетание вкуса»: не хватает одного ингредиента рецепта — его место занимает другой продукт
-            // в том же количестве (остальное строго по рецепту).
-            if (canSubstitute && extra.length === 1 && mismatches.length === 1 && potMap[mismatches[0].name] === undefined && potMap[extra[0]] === mismatches[0].qty) {
-                matchedRecipe = recipe;
-                usedSubstitution = true;
-                break;
+            matchedRecipe = intended; usedSubstitution = true;
+        }
+        if (chosenSubstitution) {
+            const picked = candidates.find(r=>r.name===chosenSubstitution);
+            if (matchedRecipe || !picked) {
+                resultEl.textContent = 'Состав или количество продуктов изменилось. Нажми «Готовить» снова. Ничего не потрачено.';
+                return;
             }
+            matchedRecipe = picked; usedSubstitution = true;
+        }
+        if (!matchedRecipe && candidates.length === 1) { matchedRecipe = candidates[0]; usedSubstitution = true; }
+        if (!matchedRecipe && candidates.length > 1) {
+            resultEl.innerHTML = '<div>Сочетание вкуса: состав подходит к нескольким рецептам. Выбери блюдо; продукты ещё не потрачены.</div>' +
+                candidates.map(r=>`<button type="button" style="width:auto;padding:3px 8px;margin:3px;" onclick="cookWithSubstitution('${jsq(r.name)}')">${escHtml(r.name)}</button>`).join('');
+            return;
         }
 
         // Ингредиенты списываются в любом случае — их уже "смешали".
         // «Колпак повара»: 2 блюда по рецепту в день — без траты ингредиентов.
-        const hatFree = !!matchedRecipe && wearsItemNamed('Колпак повара') && (powersUsedToday.cook_hat_free || 0) < 2;
+        const hatFree = !!matchedRecipe && hasFreeCookHat();
+        const alchemyInput = document.getElementById('kitchen-alchemy-ing');
+        const alchemyChoice = perks.cookingAddAlchemyIngredient && alchemyInput ? alchemyInput.value : '';
+        if (alchemyChoice && (!kitchenAlchemyFirstUseful(alchemyChoice) ||
+            countInInventory(alchemyChoice) < 1 + (hatFree ? 0 : (potMap[alchemyChoice] || 0)))) {
+            resultEl.textContent = 'Для алхимической добавки нужна ещё одна единица ингредиента. Ничего не потрачено.';
+            return;
+        }
         if (hatFree) powersUsedToday.cook_hat_free = (powersUsedToday.cook_hat_free || 0) + 1;
         else potNames.forEach(name => removeFromInventoryByName(name, potMap[name]));
 
@@ -793,7 +846,7 @@
         let alchemyNote = '', bonusAlchemy = null;
         if (perks.cookingAddAlchemyIngredient) {
             const ingSel = document.getElementById('kitchen-alchemy-ing');
-            const ing = ingSel ? ingSel.value : '';
+            const ing = alchemyChoice;
             if (ing && countInInventory(ing) > 0) {
                 removeFromInventoryByName(ing, 1);
                 // «Утончённый вкус»: свойство ингредиента — настоящий эффект блюда (сила и длительность — базовые, как у слабого зелья).
@@ -836,9 +889,12 @@
         const dishPrice = Math.max(dish.price || 0, Math.round((dish.price || 0) * strengthMult));
         // Блюда разной силы — отдельные стопки (раньше новое блюдо затирало эффект и цену ВСЕЙ стопки такого же названия).
         const effHash = s => { let h = 0; for (let k = 0; k < s.length; k++) h = (h * 31 + s.charCodeAt(k)) | 0; return Math.abs(h).toString(36); };
-        const dishId = (finalEffect === dish.effect && !improvEffects) ? dish.name : dish.name + '#' + effHash(finalEffect + (improvEffects ? JSON.stringify(improvEffects) : ''));
-        const dishExtra = improvEffects ? { price: dishPrice, alchemyEffects: improvEffects, craftCost: craftCostOf(potNames.map(n => ({ name: n, qty: potMap[n] })), 1), craftKind: 'cook' } : { price: dishPrice, craftCost: craftCostOf(potNames.map(n => ({ name: n, qty: potMap[n] })), 1), craftKind: 'cook' };
+        const materials = potNames.map(n => ({name:n,qty:potMap[n]}));
+        if (bonusAlchemy) materials.push({name:alchemyChoice,qty:1});
+        const dishExtra = {price:dishPrice,craftCost:craftCostOf(materials,1),craftKind:'cook'};
+        if (improvEffects) dishExtra.alchemyEffects = improvEffects;
         if (bonusAlchemy) dishExtra.bonusAlchemy = bonusAlchemy;
+        const dishId = dish.name + '#' + effHash(JSON.stringify([finalEffect, improvEffects, bonusAlchemy, dishPrice, dishExtra.craftCost]));
         addToInventory(dishId, dish.name, 1, dish.weight || 1, (matchedRecipe || improvEffects) ? 'Блюдо' : 'Провал готовки', finalEffect, dishExtra);
         // Удачное блюдо — полный успех кулинарии; провал (похлёбка) тоже чему-то учит, но слабее: половина успеха (COOKING_FAIL_PROGRESS).
         if (typeof logSkillSuccessByName === 'function') logSkillSuccessByName('Кулинария', matchedRecipe ? 1 : COOKING_FAIL_PROGRESS);
@@ -867,9 +923,10 @@
         // Теперь выбор остаётся, пока количества в инвентаре хватает на ту же порцию; продукты, которых не хватает, из выбора убираются.
         const keepSel = {};
         potNames.forEach(n => { if (countInInventory(n) >= potMap[n]) keepSel[n] = potMap[n]; });
-        potSelections = keepSel;
+        if (!freeRecipe) potSelections = keepSel;
         renderKitchenPot();
-        saveLocalStorage();
+        renderKnownRecipes();
+        saveLocalStorage(true);
     }
 
     // ========================================================================

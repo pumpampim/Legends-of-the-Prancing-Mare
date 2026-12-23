@@ -36,7 +36,7 @@
             necromage: false, undeadPct: gb('undeadDmg') || 0, auraPct: 0 } }, area) : null;
     }
     // Весь расчёт урона заклинания: бонус огня, баффы силы заклинаний, боги, усиление навыка, Шеогорат.
-    function computeSpellDamage(spellName, school, baseDmg, forceType) {
+    function computeSpellDamage(spellName, school, baseDmg, forceType, secondaryComponent = false) {
         const spellPowerPct = (typeof getActivePercentBonuses === 'function') ? getActivePercentBonuses().spellPower : 0;
         const dmgType = forceType || detectDmgTypeFromName(spellName);
         const fire = fireRankDice(spellName, school, dmgType);
@@ -64,6 +64,7 @@
         const schoolBoostPct = (skillName && (['Разрушение', 'Восстановление', 'Изменение'].includes(skillName) || (skillName === 'Колдовство' && /Проклят|Хрупкость/.test(spellName)))) ? getSkillBoostPercent(skillName) : 0;
         if (schoolBoostPct) dmg += Math.round(coreDmg * schoolBoostPct / 100); // % от базы заклинания, не от всей суммы
         if (typeof sheogorathRoll !== 'undefined' && sheogorathRoll.dmgMult !== 1) dmg = Math.round(dmg * sheogorathRoll.dmgMult);
+        if (dmg > 0 && !secondaryComponent) dmg += activeTimedFoodBonus('foodSpellFlat');
         return { dmg, dmgType, spellPowerPct: spellPowerPct + gsp.spellPowerPct, godSpellPct, schoolBoostPct, skillName, fire: fire || (robeBurn ? { n: gsp.burnDice, sum: robeBurn.sum, rolls: robeBurn.rolls } : null), elemPerkPct, gearElemPct };
     }
     function fireNote(fire) {
@@ -441,6 +442,7 @@ window.nextDay = function () {
         hist.push(now); try { localStorage.setItem('skyrim_nextday_hist', JSON.stringify(hist)); } catch (e) { }
         if (window.CloudSync.postCombatLog) { const nm = (document.getElementById('char-name') || {}).value || 'Игрок'; window.CloudSync.postCombatLog('📅 ' + nm + ': следующий день', nm); }
     }
+    const ateToday = lastMealDay === mealDayKey();
     // Прокатываем дату
     godDay = { light: 0, heavy: 0 }; // новый день — счётчик алкоголя Сангвина обнуляется
     mageSignFreeUsed = false; // новый день — снова доступен бесплатный каст знака «Маг»
@@ -515,7 +517,8 @@ window.nextDay = function () {
     }
 
     // Голод: если сегодня не ели — счётчик растёт. В тюрьме кормят — голод не растёт.
-    if (!inJailNow() && lichStage() < 1) daysWithoutFood += 1; // лич не ест и не голодает
+    if (ateToday) daysWithoutFood = 0;
+    else if (!inJailNow() && lichStage() < 1) daysWithoutFood += 1; // лич не ест и не голодает
     try { if (typeof renderTrainSection === 'function') renderTrainSection(); } catch (e) { }
 
     renderStaffList();
@@ -553,6 +556,13 @@ window.eatAnyFood = function (itemId) {
     }
     if (snWerewolfForm()) { alert('В облике зверя нельзя есть обычную еду — оборотень лечится только пожиранием трупов.'); return; }
     if (lichBlocksUse(item, true)) return;
+    const rawMeat = typeof window.isRawMeat === 'function' && (window.isRawMeat(item.itemId) || window.isRawMeat(item.name));
+    const hasFoodBuff = !rawMeat && !!(window.cookEffectFields(item.effect) || item.alchemyEffects?.length || item.bonusAlchemy?.length);
+    const activeDishes = new Set(activeTimedEffects.filter(e => e.fromFood && e.turnsRemaining > 0).map(e => e.name));
+    if (hasFoodBuff && !activeDishes.has(item.name) && activeDishes.size >= 2) {
+        alert('Уже действуют два блюда. Дождись окончания или сними один из эффектов. Еда не потрачена.');
+        return;
+    }
     if (!combatActionAllowed('item')) return; // в бою поесть — основное действие хода (Немота не мешает)
     markCombatAction('attack');
 
@@ -560,24 +570,29 @@ window.eatAnyFood = function (itemId) {
     // (тикает по ходам, как у зелий) через ту же функцию, что уже это умеет правильно —
     // раньше здесь был свой код, который понимал только "хп" и трактовал его как мгновенный
     // хил, из-за чего "+N хп на M ходов" терял и M (длительность), и любые мана/другие бонусы.
-    if ((item.alchemyEffects && item.alchemyEffects.length) || item.effect) {
-        activateTimedEffectFromItem(item, { fromFood: true });
-    } else if (typeof window.isRawMeat === 'function' && window.isRawMeat(item.itemId)) {
+    if (rawMeat) {
         // Сырое мясо/рыба, съеденное без котла, вредит: −10 хп сразу (в котле то же самое даёт плюс).
         const hpEl = document.getElementById('cur-hp');
         const cur = parseInt(hpEl.value) || 0, loss = window.COOK_IMPROV.eatRawLoss;
         hpEl.value = Math.max(Math.min(1, cur), cur - loss);
         if (typeof window.alchToast === 'function') window.alchToast(`🥩 Сырое: <strong>${escHtml(item.name)}</strong> — −${cur - parseInt(hpEl.value)} хп`);
+    } else if (hasFoodBuff) {
+        // При повторном блюде заменяем добавки, не сбрасывая базовый HP-эффект
+        // (иначе каждое повторное употребление лечило бы на полный бонус).
+        const keep = new Set([item.name, ...(item.alchemyEffects || []).map(x => x.name), ...(item.bonusAlchemy || []).map(x => x.name)]);
+        activeTimedEffects = activeTimedEffects.filter(e => !(e.fromFood && e.name === item.name && !keep.has(e.effectName)));
+        activateTimedEffectFromItem(item, { fromFood: true });
     }
 
     const dk = drinkStrength(item.name);
     if (dk) window.addDrink(dk, 1); // счётчик алкоголя за день (Сангвин) и «Хмель Сангвина», как у ручной кнопки
     removeFromInventoryByName(itemId, 1);
     daysWithoutFood = 0; // еда сбрасывает голод ВСЕГДА, даже алкоголь
+    lastMealDay = mealDayKey();
     renderInventoryList();
     updateDateDisplay();
     updateAll();
-    saveLocalStorage(!!dk);
+    saveLocalStorage(true);
 };
 
 function updateHungerPenalty() {
@@ -857,14 +872,14 @@ function updateHungerPenalty() {
                 const segL = splitSpellDescByEnhancement(liveSpellDesc(spell))[enhancedCast ? 'enhanced' : 'base'] || liveSpellDesc(spell);
                 const h1 = parseInt((segL.match(/(\d+)\s*урона\s+огн/i) || [])[1]) || baseDmg, h2 = parseInt((segL.match(/(\d+)\s*урона\s+холод/i) || [])[1]) || h1;
                 baseDmg = h1;
-                lichHalf2 = computeSpellDamage(spell.name, spell.school, h2, lichDual[1]);
+                lichHalf2 = computeSpellDamage(spell.name, spell.school, h2, lichDual[1], true);
             }
             const swarm = spell.name === 'Вызов роя';
             if (swarm) {
                 // Рой — физический удар и яд одного попадания, а не один удар магией.
                 const parts = swarmDamageParts(liveSpellDesc(spell), enhancedCast);
                 baseDmg = parts.physical;
-                const extra = computeSpellDamage(spell.name, spell.school, parts.poison, 'poison');
+                const extra = computeSpellDamage(spell.name, spell.school, parts.poison, 'poison', true);
                 spellHitParts = [{ type: 'poison', dmg: extra.dmg }];
             }
             const cd = computeSpellDamage(spell.name, spell.school, baseDmg, swarm ? 'physical' : lichDual ? lichDual[0] : undefined);
@@ -900,7 +915,7 @@ function updateHungerPenalty() {
             const statKey = skillName ? SKILL_TO_STAT[skillName] : null;
             const statInput = statKey ? document.getElementById('stat-' + statKey) : null;
             const rawStat = statInput ? (parseInt(statInput.value) || 10) : 10;
-            mod = calcAbilityMod(rawStat) + (['Разрушение', 'Колдовство'].includes(skillName) ? gb('spellHitBonus') : 0); // Джулианос: только Разрушение и Колдовство
+            mod = calcAbilityMod(rawStat) + getFoodSkillRollBonus(skillName) + (['Разрушение', 'Колдовство'].includes(skillName) ? gb('spellHitBonus') : 0); // Джулианос: только Разрушение и Колдовство
             // Бонусы бога, усиление навыка, Шеогорат и огненный бонус ранга — всё внутри computeSpellDamage().
             const godSpellPct = cd.godSpellPct;
             const schoolBoostPct = cd.schoolBoostPct;
@@ -938,6 +953,7 @@ function updateHungerPenalty() {
             if (scrollSpName === 'Проклятие ужаса') curseHorror={enhanced:false};
             if (scrollSpName === 'Хватка теней') shadowGrasp = {armor:80};
             if (scrollSpName === 'Нестабильное напряжение') { chainLightning = { drain: 25 }; scrollNote += ' (+25 урона по МП каждой цели цепи)'; }
+            if (dmg > 0) dmg += activeTimedFoodBonus('foodSpellFlat');
             if (isTelekineticNova(scrollSpName)) {
                 novaPenalty = true;
                 aoeArea = novaItemArea(scrollSpName, findSpellDescByName(scrollSpName) || item.effect || '', dmg);
@@ -949,7 +965,7 @@ function updateHungerPenalty() {
             if (scrollSpName === 'Болид') {
                 const blS = askBolideDistance(findSpellDescByName('Болид') || item.effect || '', false);
                 if (!blS) return; // отмена — свиток не тратится
-                dmg = blS.dmg;
+                dmg = blS.dmg + activeTimedFoodBonus('foodSpellFlat');
                 scrollNote = ` (📏 ${blS.dist} фт до цели → ${blS.dmg})`;
             }
             { const fireSc = fireRankDice(scrollSpName, findSpellSchoolByName(scrollSpName), dmgType); if (fireSc) { dmg += fireSc.sum; scrollNote += fireNote(fireSc); } }
@@ -975,6 +991,7 @@ function updateHungerPenalty() {
             if (stSp === 'Проклятие ужаса') curseHorror={enhanced:false};
             if (stSp === 'Хватка теней') shadowGrasp = {armor:80};
             if (stSp === 'Нестабильное напряжение') { chainLightning = { drain: 25 }; staffNovaNote += ' (+25 урона по МП каждой цели цепи)'; }
+            if (dmg > 0) dmg += activeTimedFoodBonus('foodSpellFlat');
             if (isTelekineticNova(stSp)) {
                 novaPenalty = true;
                 aoeArea = novaItemArea(stSp, findSpellDescByName(stSp) || item.effect || '', dmg);
@@ -1031,7 +1048,7 @@ function updateHungerPenalty() {
             const statKey = SKILL_TO_STAT[SCHOOL_CODE_TO_SKILL[spell.school]] || 'int';
             const statInput = document.getElementById('stat-' + statKey);
             const rawStat = statInput ? (parseInt(statInput.value) || 10) : 10;
-            mod = calcAbilityMod(rawStat) + (['Разрушение', 'Колдовство'].includes(SCHOOL_CODE_TO_SKILL[spell.school]) ? gb('spellHitBonus') : 0);
+            mod = calcAbilityMod(rawStat) + getFoodSkillRollBonus(SCHOOL_CODE_TO_SKILL[spell.school]) + (['Разрушение', 'Колдовство'].includes(SCHOOL_CODE_TO_SKILL[spell.school]) ? gb('spellHitBonus') : 0);
             dmg = 0; // управляющие заклинания не наносят урон — только статус при попадании
             controlStatus = scaleControlForBoost(spell, ctrlUse);
             if (chk.maxLevel !== null) controlStatus.desc = controlStatus.desc.replace(/до \d+ ур\./, 'до ' + chk.maxLevel + ' ур.') + (chk.bonusNote ? ' · ' + chk.bonusNote : '');
@@ -1761,7 +1778,7 @@ function updateHungerPenalty() {
         const priorEffects = activeTimedEffects;
         activeTimedEffects = effectsAfterRest(activeTimedEffects, true);
         renderActiveEffects();
-        if (r.spent > 0) shortRestsUsed = (shortRestsUsed || 0) + 1;
+        if (r.spent > 0 || priorEffects.length !== activeTimedEffects.length || priorEffects.some((e,i) => e.turnsRemaining !== activeTimedEffects[i]?.turnsRemaining)) shortRestsUsed = (shortRestsUsed || 0) + 1;
         let msg;
         if (r.spent === 0) msg = 'Короткий отдых: мана и так полная.';
         else if (r.atronach) msg = `Короткий отдых: знак Атронаха — восстановлена только половина израсходованной маны: +${r.gain} из ${r.spent}. Здоровье не изменилось.`;
@@ -2047,6 +2064,11 @@ function updateHungerPenalty() {
          const perks = window.perkBonuses || {};
 
         // Кухня: показываем поле алхимического ингредиента только если открыт «Утончённый вкус»
+        const cookHatAvailable = typeof hasFreeCookHat === 'function' && hasFreeCookHat();
+        if (window._cookHatAvailable !== cookHatAvailable) {
+            window._cookHatAvailable = cookHatAvailable;
+            renderKnownRecipes();
+        }
         const kitchenAlchemyBlock = document.getElementById('kitchen-alchemy-block');
         if (kitchenAlchemyBlock) {
             kitchenAlchemyBlock.style.display = perks.cookingAddAlchemyIngredient ? 'block' : 'none';

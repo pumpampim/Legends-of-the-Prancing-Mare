@@ -335,7 +335,8 @@
         gearRangedBasePct: getGearSpecialBonuses().rangedBasePct,
         gearDeathbrandPct: getGearSpecialBonuses().deathbrandPct,
         steelFistsArmor,
-        weaponDmgFlat: getActiveDmgFlat(),
+        weaponDmgFlat: getActiveDmgFlat() + (mode === "melee" ? activeTimedFoodBonus("foodMeleeFlat") : 0),
+        foodTrueDmg: activeTimedFoodBonus("foodTrueDmg"),
         uniqueDailyDamage: mode === 'melee' ? dailyDamage(main) : dailyDamage(ranged),
         uniqueSmithPowerDamage: mode === 'melee' && mainProps.smithPowerFlat ? Math.round(getSkillRawValue('Кузнечное дело') * mainProps.smithPowerFlat) : 0,
 
@@ -551,7 +552,7 @@
             alchemyRulesVersion: window.ALCHEMY_RULES_VERSION || 1,
             skillBoosts: getAllSkillBoosts(),
             lightArmorDodge: window.lightArmorDodgePct || 0,
-            gearSpecial: (function () { try { const g = getGearSpecialBonuses(); return { reflectMeleePct: g.reflectMeleePct, magicAbsorbPct: g.magicAbsorbPct, keeperBarrier: keeperBarrierActive() ? keeperBarrierLeft : 0 }; } catch (e) { return {}; } })(), // мастеру: отражение (Бастион), поглощение магии, барьер Хранителя
+            gearSpecial: (function () { try { const g = getGearSpecialBonuses(); return { reflectMeleePct: g.reflectMeleePct, magicAbsorbPct: g.magicAbsorbPct, foodAbsorbPct: Math.min(100, activeTimedFoodBonus("foodAbsorb")), keeperBarrier: keeperBarrierActive() ? keeperBarrierLeft : 0 }; } catch (e) { return {}; } })(), // мастеру: отражение (Бастион), поглощение магии, барьер Хранителя
             effectiveStats: {
                 str: parseInt((document.getElementById('stat-str') || {}).value) || 10, dex: parseInt((document.getElementById('stat-dex') || {}).value) || 10,
                 con: parseInt((document.getElementById('stat-con') || {}).value) || 10, int: parseInt((document.getElementById('stat-int') || {}).value) || 10,
@@ -575,6 +576,7 @@
             gameMonth: gameMonth,
             gameDayNum: gameDayNum,
             daysWithoutFood: daysWithoutFood,
+            lastMealDay: lastMealDay,
             characterLevel: characterLevel,
             levelUpProgress: levelUpProgress,
             perkPointsAvailable: perkPointsAvailable,
@@ -1480,8 +1482,10 @@
                     }
                 } else if (c.type === 'setDate') { // мастер вручную выставил дату: день не «проживается» — ни голода, ни отдыха, ни крафта
                     const d = Math.max(1, Math.min(30, parseInt(c.day) || gameDayNum)), m = Math.max(0, Math.min(11, isNaN(parseInt(c.month)) ? gameMonth : parseInt(c.month))), y = Math.max(1, parseInt(c.year) || gameYear);
+                    const fed = lastMealDay === mealDayKey();
                     gameDayNum = d; gameMonth = m; gameYear = y;
                     if (c.resetFood) daysWithoutFood = 0;
+                    if (fed || c.resetFood) lastMealDay = mealDayKey();
                     msgs.push(`дата выставлена мастером: ${d} ${MONTH_NAMES[m]} 4Э ${y}${c.resetFood ? ', голод сброшен' : ''}`);
                 } else if (c.type === 'penance') { // мастер: покаяние пройдено — можно вернуться к аэдра
                     penanceAllowed = true;

@@ -204,6 +204,7 @@
                     const before = activeTimedEffects.length;
                     activeTimedEffects = activeTimedEffects.filter(x => !x.fromFood);
                     daysWithoutFood += 1;
+                    lastMealDay = "";
                     if (typeof updateDateDisplay === 'function') updateDateDisplay();
                     notes.push(`голод +1 (снято баффов от еды: ${before - activeTimedEffects.length})`); break;
                 }
@@ -245,6 +246,13 @@
         if (item.alchemyEffects && item.alchemyEffects.length) {
             const notes = applyAlchemyEffectsToSelf(item.alchemyEffects, item.name, opts);
             if (notes.length) alchToast(`🧪 <strong>${escHtml(item.name)}</strong>: ${notes.map(escHtml).join('; ')}`);
+        } else if (opts?.fromFood) {
+            const fields = window.cookEffectFields(item.effect);
+            if (fields) pushOrRefreshTimedEffect({
+                id: 'eff-' + Date.now() + Math.random().toString(36).slice(2, 6),
+                name: item.name, effectName: item.name, description: item.effect,
+                fromFood: true, fromItem: true, ...fields
+            });
         } else {
             const duration = parseDurationTurns(item.effect);
             const plain = parsePlainEffectBonus(item.effect);
@@ -301,6 +309,7 @@
     window.useInventoryItem = function (itemId) {
         const item = playerInventory.find(i => i.itemId === itemId);
         if (!item || item.count <= 0) return;
+        if (isFoodItem(item) && !potionKindOf(item)) return window.eatAnyFood(itemId);
         if (snWerewolfForm()) { alert('В облике зверя нельзя пить зелья и есть обычную еду — оборотень лечится только пожиранием трупов.'); return; }
         if (lichBlocksUse(item, isFoodItem(item) && potionKindOf(item) !== 'potion')) return;
         if (potionKindOf(item) === 'poison' && !confirm('Это ЯД. Его наносят на оружие (кнопка «☠ На оружие»). Выпить всё равно — он подействует на тебя?')) return;
@@ -1592,7 +1601,7 @@
         res.physical += gb('physResist');
         // Резист стрелам и болтам (Дибелла/Стендарр/Кинарет) — отдельно, мастер учитывает его только против стрел и болтов.
         // У Дибеллы он действует только под заклинанием «плоти».
-        res.arrow = (((document.getElementById('faith-god') || {}).value === 'dibella' && !fleshSpellActive()) ? 0 : gb('arrowResist')) + (gear.resistArrow || 0);
+        res.arrow = activeTimedFoodBonus('arrow') + (((document.getElementById('faith-god') || {}).value === 'dibella' && !fleshSpellActive()) ? 0 : gb('arrowResist')) + (gear.resistArrow || 0);
         res.fire += gb('fireResist') + gb('elementalResist');
         res.frost += gb('coldResist') + gb('elementalResist');
         res.shock += gb('shockResist') + gb('elementalResist');

@@ -353,6 +353,19 @@
             // JSON превращает Infinity в null: «бессрочные» эффекты (болезни, поддерживаемые заклинания, «хриплый голос
             // до конца дня») после перезагрузки теряли срок и пропадали на первом же ходу. Возвращаем бесконечность.
             activeTimedEffects.forEach(e => { if (e && (e.turnsRemaining === null || e.turnsRemaining === undefined)) e.turnsRemaining = Infinity; });
+            // Старые блюда могли быть съедены через «Исп.» и сохранены как зелье;
+            // восстанавливаем реальные поля без повторной выдачи ХП и без продления срока.
+            activeTimedEffects.forEach(e => {
+                if (!e || !(e.fromFood || e.fromItem || e.fromAlchemy)) return;
+                const known = (window.recipes || []).some(r => r.name === e.name) ||
+                    ['Похлёбка','Импровизированное блюдо','Невнятное варево','Миска мамонтового сыра'].includes(e.name);
+                if (!known && !e.fromFood) return;
+                e.fromFood = true;
+                if (!e.fromAlchemy && (e.effectName || e.name) === e.name) {
+                    const fields = window.cookEffectFields(e.description);
+                    if (fields) { const {turnsRemaining, ...bonuses} = fields; Object.assign(e, bonuses); }
+                }
+            });
             gameTurn = parseInt(data.gameTurn) || 0;
             gameRound = parseInt(data.gameRound) || 0;
             sessionTurnSync = (data.turnSync && typeof data.turnSync === 'object' && typeof data.turnSync.code === 'string') ? { code: data.turnSync.code, tick: parseInt(data.turnSync.tick) || 0 } : { code: '', tick: 0 };
@@ -361,6 +374,7 @@
             if (isNaN(gameMonth)) gameMonth = 6;
             gameDayNum = parseInt(data.gameDayNum) || 10;
             daysWithoutFood = parseInt(data.daysWithoutFood) || 0;
+            lastMealDay = typeof data.lastMealDay === "string" ? data.lastMealDay : "";
             updateDateDisplay();
             renderActiveEffects();
             updateTurnRoundDisplay();
@@ -482,6 +496,7 @@
                 .map(x => ({ id: String(x.id || ('song-' + Math.random().toString(36).slice(2, 8))), title: x.title.slice(0, 60), text: String(x.text || '').slice(0, 2000) }));
             if (typeof renderBardSection === 'function') renderBardSection();
             knownCookRecipes = (data.knownCookRecipes && typeof data.knownCookRecipes === 'object') ? data.knownCookRecipes : {};
+            if (cookIntentRecipe && !(knownCookRecipes[cookIntentRecipe] || getTaughtRecipe(cookIntentRecipe))) cookIntentRecipe = '';
             knownBrewRecipes = (data.knownBrewRecipes && typeof data.knownBrewRecipes === 'object') ? data.knownBrewRecipes : {};
             if (typeof renderKnownRecipes === 'function') renderKnownRecipes();
             const rulesNoteEl = document.getElementById('alch-rules-note');

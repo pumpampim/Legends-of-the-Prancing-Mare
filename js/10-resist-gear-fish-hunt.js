@@ -631,7 +631,7 @@
         if (rollPen) { statMod += rollPen; penaltyNote = ` (${rollPen} ошеломление/ослабление)`; }
         { const hp = hungerRollPenalty(); if (hp) { statMod += hp; penaltyNote += ` (${hp} голод)`; } }
         const skillRollBonus = getActiveSkillRollBonus(skillLabel);
-        if (skillRollBonus) { statMod += skillRollBonus; penaltyNote += ` (+${skillRollBonus} к кубам «${skillLabel}» от заклинания)`; }
+        if (skillRollBonus) { statMod += skillRollBonus; penaltyNote += ` (+${skillRollBonus} к кубам «${skillLabel}» от активных эффектов)`; }
 
         // Задача I.3: неиспользованная помощь союзника учитывается в ЛЮБОЙ следующий бросок
         // (не только в ответ на групповую проверку) и снимается сразу после использования.

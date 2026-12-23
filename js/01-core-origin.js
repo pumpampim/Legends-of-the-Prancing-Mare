@@ -51,13 +51,14 @@
             const names = allCook.filter(n => !kq || alchNorm(n).indexOf(kq) !== -1 || ((knownCookRecipes[n] || getTaughtRecipe(n)).ingredients || []).some(i => alchNorm(i.name).indexOf(kq) !== -1));
             kEl.innerHTML = names.length ? names.map(n => {
                 const r = knownCookRecipes[n] || getTaughtRecipe(n);
-                const ing = r.ingredients.map(i => `${escHtml(i.name)} ×${i.qty}`).join(', ');
+                const ing = r.ingredients.map(i => `${escHtml(i.name)} ×${i.qty}`).join(', ') + ((window.recipes || []).find(recipe=>recipe.name===n)?.needsWater ? ' + вода (у очага)' : '');
                 const effect = r.finalEffect || r.effect || (window.recipes || []).find(recipe => recipe.name === n)?.effect;
                 const description = effect ? escHtml(effect) + (r.finalEffect ? '' : ' (базовый эффект)') : 'Эффект не указан';
                 return `<div class="party-row" style="display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; padding:4px 8px;">
                     <span style="flex:0 1 220px; min-width:0;"><strong>${escHtml(n)}</strong>${getTaughtRecipe(n) ? '<br><small>Получен от мастера</small>' : ''}</span>
                     <span style="flex:1 1 200px; min-width:0; font-size:13px; opacity:.85;">${ing}<br>${description}</span>
                     <button style="width:auto; padding:3px 12px; margin:0;" onclick="loadCookRecipe('${jsq(n)}')">В котёл</button>
+                    ${typeof hasFreeCookHat === 'function' && hasFreeCookHat() ? `<button style="width:auto; padding:3px 12px; margin:0;" onclick="cookHatRecipe('${jsq(n)}')">Колпак: бесплатно</button>` : ''}
                 </div>`;
             }).join('') : (allCook.length ? '<p style="opacity:.6; font-size:13px;">Ничего не найдено.</p>' : '<p style="opacity:.6; font-size:13px;">Пока пусто — удачные блюда запишутся сюда сами.</p>');
         }
@@ -111,6 +112,7 @@
         const r = knownCookRecipes[name] || getTaughtRecipe(name);
         if (!r) return;
         potSelections = {};
+        cookIntentRecipe = name;
         const lacking = [];
         r.ingredients.forEach(i => {
             const have = countInInventory(i.name);
@@ -148,6 +150,7 @@
         if (res) res.innerHTML = lacking.length ? `<span style="color:#e67e22;">Нет в инвентаре: ${lacking.map(escHtml).join(', ')}.</span>` : `<span style="color:#2ecc71;">Рецепт загружен — осталось нажать «Сварить».</span>`;
     };
 
+    let cookIntentRecipe = ""; // Явно выбранный рецепт, не угадываем другое блюдо при замене.
     let potSelections = {}; // Текущий "котёл": { itemId: qty }
     let knownSmithingRecipes = []; // Список названий рецептов, которые открыл мастер (см. gm.html)
     // Единый полный список слотов — используется и для начальной инициализации, и при загрузке
@@ -259,7 +262,7 @@
                   activeTimedEffects = activeTimedEffects.filter(e => e !== rival);
               }
           } }
-        const existing = activeTimedEffects.find(e => (e.effectName || e.name) === key);
+        const existing = activeTimedEffects.find(e => (e.effectName || e.name) === key && !!e.fromFood === !!entry.fromFood && (!entry.fromFood || e.name === entry.name));
         if (existing) {
             const keepId = existing.id;
             const hpGain = (entry.hp || 0) - (existing.hp || 0);
