@@ -1050,6 +1050,7 @@ function updateHungerPenalty() {
         let intrinsicHit = spellHitParts ? { components: spellHitParts } : null;
         const weaponSlows = [];
         const weaponElements = [];
+        let uniqueUndeadDmg = 0;
         let uniqueKillMp = 0; // «убийство +N маны» (Рубиновый Тронный Кинжал)
         if (dmg && isWeaponAtk) {
             if (gb('fireWeaponDmg')) godExtra.push({ type: 'fire', dmg: gb('fireWeaponDmg'), label: '🔥 Мерунес Дагон: огонь' });
@@ -1067,9 +1068,9 @@ function updateHungerPenalty() {
                 if (offhandProps.weaponSlow) weaponSlows.push(offhandProps.weaponSlow);
                 const canUseGauntlets = actionVal === 'melee' && window.perkBonuses?.canUseGauntlets;
                 for (const [item, props] of [[uwI, uw], [offhand, offhandProps]]) {
-                    if (props.elementalHit && (!isKastetItem(item) || canUseGauntlets)) {
-                        weaponElements.push(...props.elementalHit);
-                    }
+                    if (isKastetItem(item) && !canUseGauntlets) continue;
+                    if (props.elementalHit) weaponElements.push(...props.elementalHit);
+                    if (props.undeadHit) uniqueUndeadDmg += props.undeadHit;
                 }
                 if (canUseGauntlets) {
                     if (isKastetItem(uwI)) intrinsicHit = uw.intrinsicHit || null;
@@ -1086,6 +1087,12 @@ function updateHungerPenalty() {
             const stTxt = tgtSt.map(x => String(x.name || '') + ' ' + String(x.desc || '')).join(' | ').toLowerCase();
             const elT = /горени|горит|подожж/.test(stTxt) ? 'fire' : /заморож|обморож|оледен/.test(stTxt) ? 'frost' : /электриз|под током|шок/.test(stTxt) ? 'shock' : null;
             if (elT) godExtra.push({ type: elT, dmg: gb('elementalExtraDmg'), label: '☀ Акатош: стихия по ' + ({ fire: 'горящей', frost: 'замёрзшей', shock: 'электризованной' })[elT] + ' цели' });
+        }
+
+        const undeadWeaponBonus = uniqueUndeadDmg && getEnemyMeta(target, { guessKind: false }).kind === 'undead' ? uniqueUndeadDmg : 0;
+        if (undeadWeaponBonus) {
+            dmg += undeadWeaponBonus;
+            actionLabel += ` (💀 +${undeadWeaponBonus} по нежити)`;
         }
 
         // Урон по нежити/даэдра (Стендарр/Меридия): тип цели — getEnemyMeta (база врагов, затем имя),
@@ -1211,15 +1218,17 @@ function updateHungerPenalty() {
         if (hit && dmg > 0 && !isSummonAct && plHolyActive()) { const holy = Math.max(1, Math.round(dmg * 0.10 * (isDaedraTarget ? 2 : 1))); trueDmgNow += holy; actionLabel += ` (☀ святая магия круга Стендарра +${holy}${isDaedraTarget ? ', по даэдра вдвое' : ''})`; }
         // Бросаем кости стихии один раз. Предпросмотр и транзакция получают готовые числа.
         if (hit && weaponElements.length) {
-            const components = weaponElements.map(part => ({
-                type: part.type,
-                dmg: part.dice ? rollNd(part.dice.n, part.dice.sides).sum : part.dmg
-            }));
+            const totals = new Map();
+            for (const part of weaponElements) {
+                const amount = part.dice ? rollNd(part.dice.n, part.dice.sides).sum : part.dmg;
+                totals.set(part.type, (totals.get(part.type) || 0) + amount);
+            }
+            const components = Array.from(totals, ([type, dmg]) => ({ type, dmg }));
             intrinsicHit = { ...intrinsicHit, components };
         }
         pendingPlayerAttack = hit ? {
             weaponSlot: (actionVal === 'melee' || actionVal === 'ranged') ? actionVal : null,
-            targetId, dmg, dmgType, healPct, penetrationPct, intrinsicHit, weaponSlows, controlStatus, zoneDot, poison: attackPoison, extraElem, onHit, healFlat, devourSummonId, area: aoeArea, novaPenalty, chainLightning, shadowGrasp, curseHorror, trueDmg: trueDmgNow,
+            targetId, dmg, dmgType, healPct, penetrationPct, intrinsicHit, weaponSlows, undeadWeaponBonus, controlStatus, zoneDot, poison: attackPoison, extraElem, onHit, healFlat, devourSummonId, area: aoeArea, novaPenalty, chainLightning, shadowGrasp, curseHorror, trueDmg: trueDmgNow,
             spellPerk: spellPerkInfo, bash: bashInfo, powerShot: powerShotNow, killMp: uniqueKillMp,
             godProcs: (actionVal === 'melee' || actionVal === 'ranged') ? {
                 kill: gb('instantKillChance'), // Мерунес Дагон: любая атака оружием
@@ -1250,6 +1259,7 @@ function updateHungerPenalty() {
             dmgHtml = `Урон: <span style="color:#e74c3c; font-size:17px; font-weight:bold;">${dmg}</span> ед. по «${escHtml(target.name)}»`;
             if (penetrationPct) dmgHtml += `<br><span style="font-size:12px; opacity:.75;">🗡️ Пробитие защиты цели: ${penetrationPct}% (снижает её резист на этот удар)</span>`;
             if (intrinsicHit?.armorBypass) dmgHtml += '<br>Базовые ' + intrinsicHit.armorBypass + ' урона игнорируют броню.';
+            if (undeadWeaponBonus) dmgHtml += '<br>💀 По нежити: +' + undeadWeaponBonus + ' к физическому урону.';
             if (intrinsicHit?.bleed) dmgHtml += '<br>Кровотечение сразу: +' + intrinsicHit.bleed + ' урона до защиты.';
             if (intrinsicHit?.components) intrinsicHit.components.forEach(part => { dmgHtml += '<br>' + escHtml(window.StCombat.TYPE_LABEL[part.type] || part.type) + ': +' + part.dmg + ' урона до защиты.'; });
             godExtra.forEach(g => { dmgHtml += `<br><span style="font-size:13px;">${escHtml(g.label)}: ещё <strong>${g.dmg}</strong> урона</span>`; });
@@ -1366,7 +1376,7 @@ function updateHungerPenalty() {
         const attackTargetId = pendingPlayerAttack.targetId;
         const elemNow = pendingPlayerAttack.extraElem || null;
         const attack = pendingPlayerAttack;
-        const guardedHit = attack.intrinsicHit || attack.weaponSlows.length || attack.novaPenalty || attack.chainLightning || attack.shadowGrasp || attack.curseHorror;
+        const guardedHit = attack.intrinsicHit || attack.undeadWeaponBonus || attack.weaponSlows.length || attack.novaPenalty || attack.chainLightning || attack.shadowGrasp || attack.curseHorror;
         if (guardedHit && attack.applying) return;
         if (guardedHit) attack.applying = true;
         let mainHit = attack.chainLightning

@@ -49,6 +49,27 @@
         if (it.slot === 'ranged') return 'ranged';
         return String(it.category || '').indexOf('Двуруч') !== -1 ? 'twohand_sword' : 'onehand';
     }
+    const uniqueWeaponCatalog = (window.uniqueWeaponsData || []).filter(item => item.slot === 'melee' || item.slot === 'ranged');
+    const uniqueWeaponById = new Map(uniqueWeaponCatalog.filter(item => item.id).map(item => [item.id, item]));
+    const sharedUniqueWeaponNames = new Set(uniqueWeaponCatalog.filter(item =>
+        uniqueWeaponCatalog.some(other => other !== item && other.name === item.name)).map(item => item.name));
+
+    function uniqueWeaponPrototype(item) {
+        if (!item) return null;
+        const id = String(item.itemId || '').split('#')[0];
+        const fromId = uniqueWeaponById.get(id);
+        if (fromId) return fromId;
+        const name = String(item.name || '');
+        const matching = uniqueWeaponCatalog.filter(entry => entry.name === id || entry.name === name ||
+            name.startsWith(entry.name + ' [') || name.startsWith(entry.name + ' ('));
+        if (matching.length < 2) return matching[0] || null;
+        // Старую запись с общим именем определяем по сохранённому типу или базовому урону.
+        const type = WEAPON_TYPE_ALIASES[item.weaponType] || item.weaponType;
+        const matchType = matching.find(entry => (WEAPON_TYPE_ALIASES[entry.weaponType] || entry.weaponType) === type);
+        const base = item.baseWeaponDmg ?? item.weaponDmg ?? item.dmg ?? item.damage;
+        return matchType || matching.find(entry => entry.damage === base) || null;
+    }
+
     const catalogWeaponTypes = new Map();
     for (const list of [window.allItems, window.weaponRecipes, window.weaponsNonCraftable, window.uniqueWeaponsData]) {
         for (const item of list || []) {
@@ -56,7 +77,7 @@
             const type = item.weaponType && item.weaponType !== 'onehand' ? item.weaponType : fromRecipe || item.weaponType;
             const canonical = WEAPON_TYPE_ALIASES[type] || type;
             if (canonical && canonical !== 'onehand') {
-                catalogWeaponTypes.set(item.name, canonical);
+                if (!sharedUniqueWeaponNames.has(item.name)) catalogWeaponTypes.set(item.name, canonical);
                 if (item.id) catalogWeaponTypes.set(item.id, canonical);
             }
         }
@@ -72,6 +93,10 @@
         const baseName = typeof temperBaseName === 'function' ? temperBaseName({ ...it, name }) : name;
         const catalog = catalogWeaponTypes.get(id) || catalogWeaponTypes.get(name) || catalogWeaponTypes.get(baseName);
         if (catalog) return catalog;
+        if (sharedUniqueWeaponNames.has(baseName)) {
+            const type = uniqueWeaponPrototype(it)?.weaponType;
+            if (type) return WEAPON_TYPE_ALIASES[type] || type;
+        }
         const inferred = inferWeaponType(it);
         return saved === 'unarmed' && inferred !== 'onehand:кастет' ? saved : inferred;
     }
@@ -118,7 +143,7 @@
         if (!it || !it.name) return it;
         // Уникальное оружие, выданное мастером раньше без урона (в базе у него поле damage, а не dmg).
         if ((it.slot === 'melee' || it.slot === 'ranged') && typeof it.weaponDmg !== 'number' && typeof it.dmg !== 'number' && typeof it.damage !== 'number' && window.uniqueWeaponsData) {
-            const u = window.uniqueWeaponsData.find(p => p.name === it.name);
+            const u = uniqueWeaponPrototype(it);
             if (u && typeof u.damage === 'number') it.weaponDmg = u.damage;
         }
         try { normalizeWeaponFields(it); } catch (e) { }
