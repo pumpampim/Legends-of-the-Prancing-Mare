@@ -9,7 +9,7 @@
     'use strict';
 
     const MAGIC_TYPES = ['fire', 'frost', 'shock', 'magic'];
-    const TYPE_LABEL = { physical: 'физический', bleed: 'кровотечение', fire: 'огонь', frost: 'холод', shock: 'электричество', poison: 'яд', magic: 'магия' };
+    const TYPE_LABEL = { physical: 'физический', bleed: 'кровотечение', fire: 'огонь', frost: 'холод', shock: 'электричество', poison: 'яд', magic: 'магия', true: 'сквозь сопротивление' };
 
     // enemy: объект врага из сессии ({resist:{physical:25,…}, statusEffects:[{res:{…}}]}).
     // dmgType: 'physical'/'fire'/… (без типа резисты не применяются — как и раньше).
@@ -24,6 +24,7 @@
         }
         const base = Math.max(0, Number(dmgAmount) || 0);
         const notes = [];
+        if (dmgType === 'true') return { base, finalDmg: Math.round(base), resist: 0, notes };
         let resist = dmgType && e.resist ? (e.resist[dmgType] || 0) : 0;
         if (dmgType && resist) notes.push((resist > 0 ? 'резист ' : 'уязвимость ') + (TYPE_LABEL[dmgType] || dmgType) + ' ' + Math.abs(resist) + '%');
         // Общий магический резист врага (Жрец-дракон 50%, автоматоны и Луркеры 25%) действует и на огонь/холод/электричество —
@@ -58,6 +59,11 @@
     // каждую по её защите, затем применяем общий итог одним изменением HP.
     function previewIntrinsicWeaponHit(enemy, dmg, type, penetration, intrinsic) {
         const base = Math.max(0, Number(dmg) || 0);
+        // Защита от стрел — только для физической части выстрела,
+        // не для добавленной стихии, яда или чистого урона.
+        if (intrinsic.arrowAttack && Number(enemy?.resist?.arrow)) {
+            enemy={...enemy,resist:{...enemy.resist,physical:(Number(enemy.resist.physical)||0)+Number(enemy.resist.arrow)}};
+        }
         const bypass = type === 'physical' ? Math.min(base, intrinsic.armorBypass || 0) : 0;
         const regular = previewDamage(enemy, base - bypass, type, penetration);
         const notes = base > bypass ? regular.notes.slice() : [];
@@ -91,7 +97,13 @@
                     (extra.notes.length ? ' (' + extra.notes.join(', ') + ')' : ''));
             });
         }
-        return { base: base + bleed + extraBase, finalDmg, resist: 0, notes };
+        const lifeStolen = Math.min(Math.max(0, (Number(enemy?.curHp) || 0) - finalDmg),
+            previewDamage(enemy, intrinsic.lifeSteal || 0, 'magic', 0).finalDmg);
+        const manaStolen = Number(enemy?.curHp) > 0 ? Math.min(Math.max(0, Number(enemy?.curMp) || 0),
+            previewDamage(enemy, intrinsic.manaSteal || 0, 'magic', 0).finalDmg) : 0;
+        if (intrinsic.lifeSteal) notes.push('поглощение здоровья: +' + lifeStolen);
+        if (intrinsic.manaSteal) notes.push('поглощение магии: +' + manaStolen);
+        return { base: base + bleed + extraBase + (intrinsic.lifeSteal || 0), finalDmg: finalDmg + lifeStolen, resist: 0, notes, lifeStolen, manaStolen };
     }
 
     // Короткая подпись резистов врага для списков: «(резист: физический 25%, огонь −50%)»; пусто, если резистов нет.
@@ -172,6 +184,7 @@
     // прибавляется сопротивление магии. Потолок 85%, но иммунитет (100%, вампир к ядам) остаётся полным;
     // уязвимости (вампир к огню, знак Ученика, зелья слабости) не обрезаются нулём — урон растёт.
     function playerIncomingResist(res, dmgType, extra) {
+        if (dmgType==='true') return 0;
         res = res || {};
         const base = Number(res[dmgType]) || 0;
         if (base >= 100) return 100;

@@ -1509,6 +1509,26 @@
         return 'one';
     }
     window.gmEnemyHands = gmEnemyHands;
+    function gmEnemyDrunkenHammer(e){return (e?.equip?.hands||[]).some(n=>typeof n==='string'&&n==='Боевой молот опъянения')||String(e?.weaponNote||'').includes('Боевой молот опъянения');}
+    function gmEnemySanguine(e){return e.sanguineBlessing===true||(e.sanguineBlessing!==false&&/сангвин|sanguine/i.test(String(e.corpseGod||e.god||'')));}
+    window.gmSetEnemySanguine = function(id,on){
+        if(!currentCode)return;
+        const ref=db.collection('sessions').doc(currentCode);
+        return db.runTransaction(async tx=>{const d=(await tx.get(ref)).data(),enemies=(d?.enemies||[]).slice(),i=enemies.findIndex(e=>e.id===id);
+            if(i<0||!gmEnemyDrunkenHammer(enemies[i]))return;
+            enemies[i]={...enemies[i],sanguineBlessing:!!on};tx.update(ref,{enemies});});
+    };
+    window.gmDrinkEnemyHammer = function(id){
+        if(!currentCode)return;
+        const ref=db.collection('sessions').doc(currentCode);
+        return db.runTransaction(async tx=>{const d=(await tx.get(ref)).data(),enemies=(d?.enemies||[]).slice(),i=enemies.findIndex(e=>e.id===id),e=enemies[i];
+            if(i<0||!e||e.curHp<=0||!gmEnemyDrunkenHammer(e))return;
+            const tick=Number(d.sessionTickCounter)||0;
+            if(e.drunkDrinkTick===tick)return;
+            enemies[i]={...e,drunkDrinkTick:tick,statusEffects:(e.statusEffects||[]).filter(s=>!s.weaponDrunk).concat([{id:'drunk-'+id+'-'+tick,name:'Опьянение',desc:'Молот игнорирует сопротивления на 10 собственных ходов.',turns:null,ownTurnsRemaining:10,lastOwnTick:tick,weaponDrunk:true}])};
+            tx.update(ref,{enemies,combatLog:firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author:'Мастер',text:e.name+': выпил алкоголь, опьянение 10 собственных ходов.'})});});
+    };
+
     window.gmSetEnemyHands = function (id, v) {
         const en = (lastData.enemies || []).find(x => x.id === id);
         if (!en || !GM_HANDS_LABEL[v] || gmEnemyHands(en) === v) return;
@@ -1569,6 +1589,7 @@
                 '<input type="number" value="' + (e.weaponDmg || 0) + '" style="width:56px; display:inline; padding:1px;" onchange="setEnemyField(\'' + e.id + '\',\'weaponDmg\',this.value)">' +
                 (e.weaponNote ? ' (' + escapeHtml(e.weaponNote) + ')' : '') + '</div>' +
                 gmEnemyEquipHtml(e) +
+                (gmEnemyDrunkenHammer(e) ? `<div style="font-size:12px;display:flex;gap:6px;align-items:center"><button style="width:auto;padding:2px 6px" onclick="gmDrinkEnemyHammer('${e.id}')">Выпить алкоголь</button><label><input type="checkbox" ${gmEnemySanguine(e)?'checked':''} onchange="gmSetEnemySanguine('${e.id}',this.checked)"> Благословение Сангвина</label></div>` : '') +
                 (e.perks && e.perks.length && window.gmPerksHtml ? '<div style="font-size:12px; opacity:.88; margin-top:2px;">' + window.gmPerksHtml(e.perks).replace(/<br>$/, '') + '</div>' : '');
             const spellsHtml = (e.spells && e.spells.length)
                 ? e.spells.map((s, si) => '<div style="font-size:12px; opacity:.85; display:flex; align-items:center; gap:4px; margin-top:2px;">' +
@@ -2219,6 +2240,7 @@
     // и «Защита от стихий» (+50% к огню/холоду/электричеству). Без щита или перков галочка ничего не даёт.
     const GM_ELEM_TYPES = ['fire', 'frost', 'shock'];
     function gmPlayerIncomingResist(data, dmgType, opts) {
+        if(dmgType==='true')return {resist:0,zero:false,notes:['чистый урон: сопротивления не учитываются']};
         const res = Object.assign({}, (data && data.resistances) || {});
         if (dmgType === 'physical') res.physical = window.StCombat.wardPhysicalResist(data, currentCode, lastData?.sessionTickCounter);
         const notes = [];
@@ -5898,7 +5920,7 @@
             const next=prev.flatMap(x=>{
                 if(clearInvisibility&&x.name==='Невидимость'){changed=true;return [];}
                 if(!ids?.includes(x.id))return [x];
-                if(Number.isFinite(x.nextOwnActionPenalty)){changed=true;return [];}
+                if(Number.isFinite(x.nextOwnActionPenalty)||Number.isFinite(x.nextOwnAttackPenalty)){changed=true;return [];}
                 if(Number(x.ownTurnsRemaining)>0&&x.lastOwnTick!==tick){
                     changed=true;
                     return x.ownTurnsRemaining>1?[{...x,ownTurnsRemaining:x.ownTurnsRemaining-1,lastOwnTick:tick}]:[];
@@ -5930,6 +5952,7 @@
         if (actionVal === 'weapon' && gmEnemyHands(enemy) === 'free' && enemy.weaponDmg && !confirm(`У «${enemy.name}» руки свободны (оружие убрано). Всё равно атаковать оружием?`)) return;
         const enemyFlags = window.StCombat.statusFlags(enemy);
         const actionPenalties = (enemy.statusEffects || []).filter(x => x?.id && Number.isFinite(x.nextOwnActionPenalty));
+        const attackPenalties = (enemy.statusEffects || []).filter(x => x?.id && Number.isFinite(x.nextOwnAttackPenalty));
         const actionPenaltyIds = actionPenalties.map(x => x.id).concat((enemy.statusEffects || []).filter(x=>x?.id&&Number(x.ownTurnsRemaining)>0).map(x=>x.id));
         const actionSessionCode = currentCode;
         const ownPenalty = actionPenalties.reduce((sum, st) => sum + st.nextOwnActionPenalty, 0);
@@ -5957,7 +5980,7 @@
             const wd = enemyWeaponDamage(shooter);
             dmg = wd.total;
             // Статусы от зелий/ядов на самом враге: «Увеличение физ.урона» (+%) и «Повреждение наносимого физ.урона» (−N).
-            let stPct = 0, stFlat = 0;
+            let stPct = shooter.isRanged?0:(Number(enemy.weaponDamagePct)||0), stFlat = 0;
             (enemy.statusEffects || []).forEach(s => { stPct += s.dmgPct || 0; stFlat += s.dmgFlat || 0; });
             if (stPct) dmg = Math.round(dmg * (1 + stPct / 100));
             if (stFlat) dmg = Math.max(0, dmg + stFlat);
@@ -5974,6 +5997,11 @@
             // тогда 0). Тот же принцип, что у самого игрока: атакующий с модификатором против
             // ГОЛОГО броска защищающегося.
             atkMod = shooter.isRanged ? calcAbilityMod(enemy.dex || 10) : calcAbilityMod(enemy.str || 10);
+            if(gmEnemyDrunkenHammer(enemy)){
+                if(!gmEnemySanguine(enemy)){atkMod-=1;actionLabel+=' (Молот опьянения: −1 без благословения)';}
+                if((enemy.statusEffects||[]).some(s=>s.weaponDrunk&&s.ownTurnsRemaining>0)){dmgType='true';actionLabel+=' (опьянение: чистый урон)';}
+            }
+
             if (shooter.isRanged && enemy.perkAtk) { atkMod += enemy.perkAtk; actionLabel += ` (перк «Твёрдая рука» +${enemy.perkAtk})`; }
             if (shooter.isRanged && gmWeatherRanged()) { atkMod += gmWeatherRanged(); actionLabel += ` (погода ${gmWeatherRanged()})`; } // дождь/гроза/метель/туман мешают и вражеским стрелкам
         } else if (actionVal.indexOf('spell:') === 0) {
@@ -6023,6 +6051,11 @@
         else if (gridChk && gridChk.onGrid) actionLabel += ` (${gridChk.feet} фт)`;
         if (enemyFlags.rollPenalty) { atkMod += enemyFlags.rollPenalty; actionLabel += ` (статусы на враге: ${enemyFlags.rollPenalty} к кубам)`; }
         if (ownPenalty) { atkMod += ownPenalty; actionLabel += ` (Телекинетическая нова: ${ownPenalty} к кубам собственного действия)`; }
+        for (const st of attackPenalties) {
+            atkMod += st.nextOwnAttackPenalty;
+            actionLabel += ` (${escapeHtml(st.name)}: ${st.nextOwnAttackPenalty} к кубам следующей атаки)`;
+            actionPenaltyIds.push(st.id);
+        }
         if (enemyFlags.frenzy) actionLabel += ` (🌀 «${enemyFlags.frenzy.name}»: бьёт любую цель, включая своих)`;
         let enemyRoll, enemyTotal, playerRoll, rerolls = 0;
         do {
@@ -6236,7 +6269,7 @@
             const defNotes = ir.notes.filter(n => /Отбивание|Защита от стихий|сопр\. магии/.test(n));
             { // Бонусы богов игрока: Стендарр — резист урону от даэдра/нежити; Дибелла — шанс поглотить заклинание; Азура — игнор урона заклинаний
                 const gg = data.godGM || {};
-                if (finalDmg && gg.daedraUndeadResist && pendingGmAttack.enemyUndeadDaedra) {
+                if (finalDmg && dmgType!=='true' && gg.daedraUndeadResist && pendingGmAttack.enemyUndeadDaedra) {
                     const cutG = Math.round(finalDmg * gg.daedraUndeadResist / 100);
                     finalDmg = Math.max(0, finalDmg - cutG);
                     defNotes.push('🕊 Бог: резист урону от даэдра/нежити ' + gg.daedraUndeadResist + '% (−' + cutG + ')');
@@ -8588,7 +8621,7 @@
         const box = el('dungeon-preview'); if (!box) return;
         const p = _dgnEditing;
         if (!p) { box.innerHTML = ''; return; }
-        const en = dgnArr(p.enemies).map(e => escapeHtml(e.name) + (e.count > 1 ? ' ×' + e.count : '') + (e.base ? ` <span style="opacity:.6;" title="${escapeHtml(e.note || '')}">(статы: ${escapeHtml(e.base)})</span>` : '')).join(', ');
+        const en = dgnArr(p.enemies).map(e => escapeHtml(e.name) + (e.fixedGear?.length ? ' ★ ' + escapeHtml(e.fixedGear.join(', ')) : '') + (e.count > 1 ? ' ×' + e.count : '') + (e.base ? ` <span style="opacity:.6;" title="${escapeHtml(e.note || '')}">(статы: ${escapeHtml(e.base)})</span>` : '')).join(', ');
         const lt = dgnArr(p.loot).map(c => `<div>• <strong>${escapeHtml(c.label || 'Контейнер')}</strong>: ${c.gold ? c.gold + ' зол.' + (dgnArr(c.items).length ? ', ' : '') : ''}${dgnArr(c.items).map(i => escapeHtml(i.name) + ((i.qty || 1) > 1 ? ' ×' + i.qty : '')).join(', ') || (c.gold ? '' : '<span style="opacity:.6;">пусто</span>')}</div>`).join('');
         box.innerHTML = `<div style="border-left:3px solid var(--accent-color, #c8a566); padding-left:8px;">
             <div><strong>${escapeHtml(p.name || '(без названия)')}</strong>${p.hold ? ' · ' + escapeHtml(p.hold) : ''}${p.level ? ' · мин. ур. ' + p.level : ''}${p.autoGenerated ? ' <span style="color:#e67e22;">— черновик, проверь перед игрой</span>' : ''}</div>
@@ -8636,7 +8669,7 @@
             const prev = oldEnemies[+r.dataset.idx] || {};
             const e = { name, count: Math.max(1, Math.min(30, parseInt(r.querySelector('.dgn-en-count').value) || 1)) };
             // шаблон статов (base) остаётся, только если имя не меняли — иначе берётся враг базы с новым именем
-            if (prev.base && prev.name === name) { e.base = prev.base; if (prev.note) e.note = prev.note; }
+            if (prev.base && prev.name === name) { e.base = prev.base; if (prev.note) e.note = prev.note; if (prev.fixedGear) e.fixedGear = prev.fixedGear.slice(); }
             return e;
         }).filter(Boolean);
         const oldLoot = dgnArr(p.loot);
@@ -8728,11 +8761,47 @@
             const tpl = (window.enemiesData || []).find(x => x.name === (e.base || e.name)) || null;
             const n = Math.max(1, Math.min(30, parseInt(e.count) || 1));
             for (let k = 0; k < n; k++) {
-                const maxHp = tpl ? (parseInt(tpl.hp) || 10) : 50;
+                let maxHp = tpl ? (parseInt(tpl.hp) || 10) : 50;
                 const maxMp = tpl && parseInt(tpl.mana) > 0 ? parseInt(tpl.mana) : (tpl && tpl.spells && tpl.spells.length ? Math.max(...tpl.spells.map(s => s.cost || 0)) * 3 : 0);
                 const extra = tpl ? gmEnemyExtraFromDb(tpl) : {};
                 if (e.note) extra.weaponNote = [extra.weaponNote, e.note].filter(Boolean).join(' · ');
                 if (!tpl) extra.weaponNote = [extra.weaponNote, 'нет в базе — статы задай вручную'].filter(Boolean).join(' · ');
+                // Единственный именной носитель получает предмет один раз.
+                // Базовый шаблон даёт характеристики, фиксированное оружие
+                // заменяет случайное, а его экземпляр выпадает только с тела.
+                if (k === 0 && e.fixedGear?.length) {
+                    const gear = e.fixedGear.map(gmFindItemByName).filter(Boolean);
+                    const weapon = gear.find(i=>enemyGearRole(i)==='weapon');
+                    const armor = gear.filter(i=>enemyGearRole(i)==='armor');
+                    if (gear.length) {
+                        const oldHands = weapon ? (extra.equip?.hands || []) : [];
+                        const oldWorn=armor.length ? (extra.equip?.worn || []) : [];
+                        const prevLoot = extra.corpseLoot || rollEnemyCorpseLoot({ ...tpl, ...extra, name:e.base || e.name });
+                        const items = (prevLoot.items || []).filter(i=>!oldHands.includes(i.name) && !oldWorn.includes(i.name) && !gear.some(g=>g.name===i.name));
+                        items.push(...gear.map(i=>window.EnemyLoot.toLoot(i,1)));
+                        if(weapon){
+                            extra.weaponDmg = gmItemDmg(weapon);
+                            extra.isRanged = weapon.slot==='ranged';
+                            extra.weaponNote = weapon.name + (weapon.effect ? ' · '+weapon.effect : '');
+                            extra.equip = {hands:[weapon.name],worn:extra.equip?.worn || []};
+                            extra.hands = 'two';
+                            delete extra.ammo;
+                        }
+                        if(armor.length){
+                            extra.equip={hands:extra.equip?.hands||[],worn:armor.map(i=>i.name)};
+                            const value=armor.reduce((sum,i)=>sum+(gmItemArmor(i)||0),0);
+                            const marauder=armor.filter(i=>i.name.endsWith('Мародёра'));
+                            extra.resist={...(extra.resist||{}),physical:Math.min(85,Math.round((value+(marauder.some(i=>i.slot==='helmet')?30:0))/10))};
+                            if(marauder.some(i=>i.slot==='chest'))maxHp+=40;
+                            if(marauder.some(i=>i.slot==='helmet'))extra.resist.arrow=(extra.resist.arrow||0)+20;
+                            if(marauder.some(i=>i.slot==='boots'))extra.speed=(Number(extra.speed)||30)+15;
+                            if(marauder.some(i=>i.slot==='gloves'))extra.weaponDamagePct=16;
+                            if(marauder.length===4)for(const t of ['fire','frost','shock'])extra.resist[t]=(extra.resist[t]||0)+20;
+                        }
+                        extra.corpseLoot = {gold:prevLoot.gold || 0, items};
+                        extra.lootKit = JSON.parse(JSON.stringify(extra.corpseLoot));
+                    }
+                }
                 out.push(stripUndefinedDeep(Object.assign({ id: genId('e'), name: n > 1 ? e.name + ' ' + (k + 1) : e.name, maxHp, curHp: maxHp, maxMp, curMp: maxMp }, extra)));
             }
         });

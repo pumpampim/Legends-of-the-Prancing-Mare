@@ -915,10 +915,12 @@
         // dmgType (необязательно): 'physical'/'fire'/'frost'/'shock'/'poison'/'magic' — если у врага
         // есть resist[dmgType], урон уменьшается (или увеличивается, если там отрицательное число —
         // это уязвимость, как у тролля к огню).
-        applyDamageToEnemy: function (enemyId, dmgAmount, authorName, logText, dmgType, penetrationPct, intrinsicHit, { weaponSlows, novaPenalty } = {}) {
+        applyDamageToEnemy: function (enemyId, dmgAmount, authorName, logText, dmgType, penetrationPct, intrinsicHit, { weaponSlows, novaPenalty, weaponWave } = {}) {
             if (!currentSessionCode || !db) return Promise.reject(new Error('Не в сессии.'));
             const ref = db.collection('sessions').doc(currentSessionCode);
             const novaStatusId = novaPenalty ? 'nova-' + Date.now() + Math.random().toString(36).slice(2, 8) : null;
+            const attackPenaltyId = intrinsicHit?.nextAttackPenalty ? 'weapon-penalty-' + Date.now() + Math.random().toString(36).slice(2, 8) : null;
+            const inquisitorId = intrinsicHit?.inquisitorArmorBreak ? 'inquisitor-' + Date.now() + Math.random().toString(36).slice(2,8) : null;
             let __txRes; // транзакция: два игрока бьют одного врага одновременно — ни один удар не теряется
             return db.runTransaction(tx => tx.get(ref).then(doc => {
                 if (!doc.exists) throw new Error('Сессия не найдена.');
@@ -928,12 +930,12 @@
                 if (idx === -1) throw new Error('Противник не найден (возможно, уже убран).');
                 const wasAlive = (enemies[idx].curHp || 0) > 0;
                 // Раньше формула была записана здесь; теперь — единый StCombat.previewDamage (combat-calc.js), тот же расчёт использует «🎯 Предпросмотр».
-                let resist, finalDmg, hitNotes = [];
+                let resist, finalDmg, hitNotes = [], lifeStolen = 0, manaStolen = 0;
                 if (window.StCombat) {
                     const pv = intrinsicHit
                         ? window.StCombat.previewIntrinsicWeaponHit(enemies[idx], dmgAmount, dmgType, penetrationPct, intrinsicHit)
                         : window.StCombat.previewDamage(enemies[idx], dmgAmount, dmgType, penetrationPct);
-                    if (intrinsicHit) hitNotes = pv.notes;
+                    if (intrinsicHit) { hitNotes = pv.notes; lifeStolen = pv.lifeStolen || 0; manaStolen = pv.manaStolen || 0; }
                     resist = pv.resist; finalDmg = pv.finalDmg;
                 } else { // запасной расчёт без combat-calc.js (раньше let/const внутри затеняли внешние resist/finalDmg — урон выходил undefined)
                     resist = dmgType && enemies[idx].resist ? (enemies[idx].resist[dmgType] || 0) : 0;
@@ -955,6 +957,7 @@
                 }
                 const newHp = Math.max(0, (enemies[idx].curHp || 0) - finalDmg);
                 const patch = { curHp: newHp };
+                if (manaStolen) patch.curMp = Math.max(0, (Number(enemies[idx].curMp) || 0) - manaStolen);
                 // Штампуем момент смерти (номер общего счётчика ходов сессии) — труп поднимаемый
                 // заклинанием только первые 5 ходов после этого.
                 if (wasAlive && newHp <= 0) { patch.diedAtTurn = data.sessionTurnCounter || 0; patch.deathSeq = (Number(enemies[idx].deathSeq) || 0) + 1; }
@@ -976,9 +979,41 @@
                         turns: null, nextOwnActionPenalty: -1
                     }]);
                 }
+                if (attackPenaltyId && wasAlive && newHp > 0) {
+                    const source = intrinsicHit.nextAttackPenaltySource || 'Оружие';
+                    const statuses = patch.statusEffects || enemies[idx].statusEffects || [];
+                    patch.statusEffects = statuses.filter(x => x.name !== source || !Number.isFinite(x.nextOwnAttackPenalty)).concat([{
+                        id: attackPenaltyId, name: source, desc: intrinsicHit.nextAttackPenalty + ' к кубам следующей атаки цели',
+                        turns: null, nextOwnAttackPenalty: intrinsicHit.nextAttackPenalty
+                    }]);
+                }
+                if (inquisitorId && wasAlive && newHp > 0) {
+                    const statuses = patch.statusEffects || enemies[idx].statusEffects || [];
+                    patch.statusEffects = statuses.filter(x => x.name !== 'Щит инквизитора').concat([{
+                        id: inquisitorId, name: 'Щит инквизитора', desc: '−50 брони, два собственных хода цели',
+                        turns: null, ownTurnsRemaining: 2, armorBreak: 50
+                    }]);
+                }
                 enemies[idx] = Object.assign({}, enemies[idx], patch);
+                const waveHits=[];
+                if (weaponWave && wasAlive) {
+                    const G=window.GridCore, origin=G.tokenOf(data.grid,'p',currentUser?.uid), center=G.tokenOf(data.grid,'e',enemyId);
+                    if(origin&&center&&G.feet(origin,center)<=weaponWave.rangeFt) {
+                        for(const t of G.tokensInRadius(data.grid,center,weaponWave.radiusFt)){
+                            if(t.kind!=='e'||t.ref===enemyId)continue;
+                            const j=enemies.findIndex(e=>e.id===t.ref), e=enemies[j];
+                            if(!e||!(e.curHp>0)||e.raised||e.friendly||e.hostile===false||Object.keys(data.participants||{}).some(uid=>[e.owner,e.ownerUid,e.summonOwner,e.summonedBy].includes(uid)))continue;
+                            const hp=Math.max(0,Number(e.curHp)-weaponWave.dmg),change={curHp:hp};
+                            if(hp<=0){change.diedAtTurn=data.sessionTurnCounter||0;change.deathSeq=(Number(e.deathSeq)||0)+1;}
+                            markEnemyHitBy(change,true,hp<=0);
+                            if(Array.isArray(e.statusEffects))change.statusEffects=e.statusEffects.filter(st=>!stBreaksOnDamage(st));
+                            enemies[j]={...e,...change};waveHits.push(e.name+' −'+weaponWave.dmg+' ХП');
+                        }
+                    }
+                }
                 const update = { enemies: enemies };
                 let finalLogText = logText;
+                if(weaponWave && finalLogText) finalLogText+=' · Бладскал: '+(waveHits.length?waveHits.join('; '):'дополнительных целей в радиусе нет или сетка не задана')+'.';
                 if (logText && intrinsicHit) {
                     finalLogText = logText.replace(/(ПОПАДАНИЕ, )урон \d+(?:\.\d+)?/, `$1урон ${finalDmg} (${hitNotes.join(', ')})`);
                 } else if (logText && resist) {
@@ -988,12 +1023,37 @@
                     finalLogText += ' · следующий ход цели: ' + Array.from(slows.values(), slow =>
                         '«' + slow.source + '» ' + window.StCombat.weaponSlowAmount(slow)).join(', ') + ' скорости.';
                 }
+                if (inquisitorId && wasAlive && newHp > 0 && finalLogText) finalLogText += ' · Щит инквизитора: −50 брони, два собственных хода цели.';
                 if (novaStatusId && wasAlive && newHp > 0 && finalLogText) finalLogText += ' · −1 к кубам на следующее собственное действие цели.';
                 if (finalLogText) {
                     update.combatLog = firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: authorName || 'Игрок', text: finalLogText });
                 }
-                tx.update(ref, update); __txRes = ({ newHp, enemyName: enemies[idx].name, finalDmg, resist, killed: wasAlive && newHp <= 0, enemy: enemies[idx] });
+                tx.update(ref, update); __txRes = ({ newHp, enemyName: enemies[idx].name, finalDmg, resist, lifeStolen, manaStolen, killed: wasAlive && newHp <= 0, enemy: enemies[idx] });
             })).then(() => __txRes);
+        },
+
+        // Накопление конкретного экземпляра: квитанция привязана к смерти
+        // противника, новая жизнь той же цели имеет новый deathSeq.
+        recordDailyWeaponKill: async function(info,enemyId,deathSeq){
+            if(!db||!currentUser||!currentSessionCode)return null;
+            if(saveInFlight)await sheetWrite;
+            const uid=currentUser.uid,code=currentSessionCode,session=db.collection('sessions').doc(code),character=db.collection('characters').doc(uid);
+            return db.runTransaction(async tx=>{
+                const d=(await tx.get(session)).data(),sheet=(await tx.get(character)).data();
+                const e=(d?.enemies||[]).find(e=>e.id===enemyId);
+                if(!sheet||!e||e.curHp>0||e.killedBy!==uid||Number(e.deathSeq)!==Number(deathSeq))return null;
+                if([sheet.gameYear,sheet.gameMonth,sheet.gameDayNum].map(Number).join('-')!==info.day)return null;
+                const inv=(sheet.inventory||[]).slice(),i=inv.findIndex(it=>it.itemId===info.itemId),it=inv[i];
+                if(i<0||!window.uniqueWeaponsData.some(p=>p.dailyKillDamage===2&&(it.name===p.name||it.name.startsWith(p.name+' [')||it.name.startsWith(p.name+' ('))))return null;
+                const receipt=code+':'+enemyId+':'+deathSeq,same=it.killDamageDay===info.day;
+                const receipts=same?(it.killDamageReceipts||[]):[];
+                if(receipts.includes(receipt))return {killDamageDay:info.day,killDamageBonus:it.killDamageBonus,killDamageReceipts:receipts};
+                const fields={killDamageDay:info.day,killDamageBonus:(same?Number(it.killDamageBonus)||0:0)+2,killDamageReceipts:receipts.concat(receipt)};
+                inv[i]={...it,...fields};
+                const write={inventory:inv,saveBy:'effect:'+TAB_ID,saveSeq:(Number(sheet.saveSeq)||0)+1,saveBase:saveStampOf(sheet)};
+                write.saveHash=sheetHash({...sheet,...write});tx.update(character,write);
+                return fields;
+            });
         },
 
         // Нестабильное напряжение: один атомарный удар по всей цепи.
@@ -1026,6 +1086,84 @@
                     (!window.GridCore.tokenOf(data.grid,'e',targetId) ? ' Без сетки: дополнительные цели определяет мастер.' : '');
                 tx.update(ref, { enemies, combatLog:firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author:authorName||'Игрок',text}) });
                 return Object.assign({}, first, { chainHits:results.length, chainDetail:detail });
+            });
+        },
+
+        // Кольцо Сильда: один тик на участника, независимо от количества
+        // открытых вкладок. Третий подряд ход с надетым кольцом — один импульс.
+        applySildRingTick: async function(tick) {
+            if(!db||!currentUser||!currentSessionCode)return;
+            const uid=currentUser.uid,code=currentSessionCode;
+            if(saveInFlight)await sheetWrite;
+            const session=db.collection('sessions').doc(code), character=db.collection('characters').doc(uid);
+            return db.runTransaction(async tx=>{
+                const data=(await tx.get(session)).data(),sheet=(await tx.get(character)).data();
+                const p=data?.participants?.[uid];
+                if(!p||!sheet||Number(data.sessionTickCounter)!==tick)return;
+                const prev=p.sildRingTick||{};
+                if(prev.tick===tick)return;
+                const ring=(sheet.inventory||[]).find(i=>i.itemId===sheet.equippedSlots?.ring);
+                if(ring?.name!=='Вампирическое кольцо Сильда')return;
+                const n=prev.tick===tick-1?(Number(prev.count)||0)+1:1;
+                const prefix='participants.'+uid+'.';
+                const patch={[prefix+'sildRingTick']:{tick,count:n%3}};
+                if(n%3===0 && Number(sheet.vitals?.[0])>0){
+                    const origin=window.GridCore.tokenOf(data.grid,'p',uid);
+                    const enemies=(data.enemies||[]).slice();
+                    let drained=0;const hits=[];
+                    if(origin)for(let i=0;i<enemies.length;i++){
+                        const e=enemies[i],t=window.GridCore.tokenOf(data.grid,'e',e.id);
+                        if(!(Number(e.curHp)>0)||e.raised||e.friendly||e.hostile===false||!t||window.GridCore.feet(origin,t)>5 ||
+                           Object.keys(data.participants||{}).some(id=>[e.owner,e.ownerUid,e.summonOwner,e.summonedBy].includes(id)))continue;
+                        const dmg=Math.min(Number(e.curHp),window.StCombat.previewDamage(e,5,'magic',0).finalDmg);
+                        const hp=Number(e.curHp)-dmg,killed=hp<=0,change={curHp:hp};
+                        if(killed){change.diedAtTurn=data.sessionTurnCounter||0;change.deathSeq=(Number(e.deathSeq)||0)+1;}
+                        markEnemyHitBy(change,dmg>0,killed);
+                        if(dmg>0&&Array.isArray(e.statusEffects))change.statusEffects=e.statusEffects.filter(st=>!stBreaksOnDamage(st));
+                        enemies[i]={...e,...change};drained+=dmg;hits.push(e.name+' −'+dmg+' ХП');
+                    }
+                    if(hits.length){
+                        patch.enemies=enemies;
+                        const vitals=sheet.vitals.slice(),hp=Number(vitals[0])||0,max=Number(vitals[2])||0;
+                        vitals[0]=String(Math.max(hp,Math.min(max,hp+drained)));
+                        const write={vitals,saveBy:'heal:'+TAB_ID,saveSeq:(Number(sheet.saveSeq)||0)+1,saveBase:saveStampOf(sheet)};
+                        write.saveHash=sheetHash({...sheet,...write});tx.update(character,write);
+                        patch[prefix+'curHp']=Number(vitals[0]);
+                        patch.combatLog=firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author:p.name||'Игрок',text:'🩸 Кольцо Сильда: '+hits.join('; ')+'; восстановлено '+(Number(vitals[0])-hp)+' ХП.'});
+                    }
+                }
+                tx.update(session,patch);
+            });
+        },
+
+        // Костяной дух выбирает ближайшего живого вражеского мертвеца из
+        // свежего снимка сессии. Два духа разрешаются одной транзакцией.
+        applyBoneSpirit: function (dmg, count, authorName) {
+            if (!currentSessionCode || !db || !currentUser) return Promise.reject(Error('Нет сессии.'));
+            const ref=db.collection('sessions').doc(currentSessionCode), uid=currentUser.uid;
+            return db.runTransaction(async tx=>{
+                const doc=await tx.get(ref); if(!doc.exists) throw Error('Сессия не найдена.');
+                const data=doc.data(), enemies=(data.enemies||[]).slice();
+                const plan=window.boneSpiritTargetPlan(data,uid);
+                if (plan.reason) throw Error(plan.reason);
+                const hits=[];
+                for(let n=0;n<count;n++){
+                    const id=plan.ids.find(id=>enemies.some(e=>e.id===id&&Number(e.curHp)>0));
+                    if(!id)break;
+                    const i=enemies.findIndex(e=>e.id===id), e=enemies[i];
+                    const pv=window.StCombat.previewDamage(e,dmg,'magic',0);
+                    const newHp=Math.max(0,Number(e.curHp)-pv.finalDmg), killed=newHp<=0;
+                    const patch={curHp:newHp};
+                    if(killed){patch.diedAtTurn=data.sessionTurnCounter||0;patch.deathSeq=(Number(e.deathSeq)||0)+1;}
+                    markEnemyHitBy(patch,pv.finalDmg>0,killed);
+                    if(pv.finalDmg>0&&Array.isArray(e.statusEffects))patch.statusEffects=e.statusEffects.filter(st=>!stBreaksOnDamage(st));
+                    enemies[i]=Object.assign({},e,patch);
+                    hits.push({name:e.name,damage:pv.finalDmg,newHp});
+                }
+                if(!hits.length)throw Error('Нет враждебной нежити.');
+                const detail=hits.map(h=>`«${h.name}»: ${h.damage} урона`).join('; ');
+                tx.update(ref,{enemies,combatLog:firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author:authorName||'Игрок',text:`☀ Костяной дух: ${detail}. Автоматический поиск нежити.`})});
+                return {hits,detail};
             });
         },
 

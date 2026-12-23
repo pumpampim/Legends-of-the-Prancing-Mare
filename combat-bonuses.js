@@ -46,9 +46,9 @@
         const perks = I.perks || {};
         const gb = k => (I.god && I.god[k]) || 0;
         const steps = [];
-        let totalDmg = 2;
+        let totalDmg = 2, bleedDmg = 0;
         const add = (source, v) => { if (v) steps.push({ source, op: 'add', value: v }); totalDmg += v; };
-        const mul = (source, f) => { steps.push({ source, op: 'mul', value: f }); totalDmg = Math.round(totalDmg * f); };
+        const mul = (source, f) => { steps.push({ source, op: 'mul', value: f }); const withoutBleed = Math.round((totalDmg - bleedDmg) * f); totalDmg = Math.round(totalDmg * f); bleedDmg = totalDmg - withoutBleed; };
 
         let baseDmg = 2, hitModifier = 0, ammoBase = 0;
         let wepType = 'unarmed';
@@ -100,10 +100,10 @@
             // Сильная рука — только одноручным оружием (кулаки и кастеты — безоружный бой), Варвар — двуручным
             perkBonus += baseDmg * (isTwoHanded ? (perks.twoHandedDamage || 0) : (isOneHandedWeapon ? (perks.oneHandedDamage || 0) : 0));
             // Кровопотеря — обычный урон; «через сопротивление» — отдельно (trueDmg), резист цели его не режет.
-            if (isSpear) { perkBonus += (perks.spearBleedDamage || 0); trueDmg += (perks.spearResistDamage || 0); }          // Копейщик
-            if (isPike) { perkBonus += (perks.pikeBleedDamage || 0); trueDmg += (perks.pikeResistDamage || 0); }             // Пикосажатель
-            if (isOneHandedWeapon && mainKind === 'onehand:топор') perkBonus += (perks.axeBleedDamage || 0);
-            if (wepType === 'twohand_axe') perkBonus += (perks.greatAxeBleedDamage || 0);
+            if (isSpear) { perkBonus += (perks.spearBleedDamage || 0); bleedDmg += (perks.spearBleedDamage || 0); trueDmg += (perks.spearResistDamage || 0); }          // Копейщик
+            if (isPike) { perkBonus += (perks.pikeBleedDamage || 0); bleedDmg += (perks.pikeBleedDamage || 0); trueDmg += (perks.pikeResistDamage || 0); }             // Пикосажатель
+            if (isOneHandedWeapon && mainKind === 'onehand:топор') { perkBonus += (perks.axeBleedDamage || 0); bleedDmg += (perks.axeBleedDamage || 0); }
+            if (wepType === 'twohand_axe') { perkBonus += (perks.greatAxeBleedDamage || 0); bleedDmg += (perks.greatAxeBleedDamage || 0); }
             if (wepType === 'unarmed') {
                 const martialHit = perks.martialArtsHitBonus || 0;
                 const martialDamage = perks.martialArtsTrueDmg || 0;
@@ -151,8 +151,8 @@
                 }
                 if (offhandDmg > 0 && !isOffhandGauntlet && TWO_HANDED.indexOf(offType) === -1) {
                     let offPerk = offhandDmg * (perks.oneHandedDamage || 0);                    // Сильная рука
-                    if (offKind === 'onehand:копьё') { offPerk += (perks.spearBleedDamage || 0); trueDmg += (perks.spearResistDamage || 0); } // Копейщик
-                    if (offKind === 'onehand:топор') offPerk += (perks.axeBleedDamage || 0);           // кровотечение топора
+                    if (offKind === 'onehand:копьё') { offPerk += (perks.spearBleedDamage || 0); bleedDmg += (perks.spearBleedDamage || 0); trueDmg += (perks.spearResistDamage || 0); } // Копейщик
+                    if (offKind === 'onehand:топор') { offPerk += (perks.axeBleedDamage || 0); bleedDmg += (perks.axeBleedDamage || 0); }           // кровотечение топора
                     if (offKind === 'onehand:булава' && perks.maceArmorPenetration && perks.maceArmorPenetration > armorIgnore) {
                         armorIgnore = perks.maceArmorPenetration;
                         infoNotes.push(`🔨 Костолом (второе оружие): игнорирует ${Math.round(perks.maceArmorPenetration * 100)}% брони цели`);
@@ -233,7 +233,10 @@
         hitModifier -= starve * 2;
 
         // Снаряжение «+N% базового урона оружия» (Щит налетчика): от базы самого оружия, без кулаков.
-        if (I.gearBaseWeaponPct && wepType !== 'unarmed' && baseDmg) add('снаряжение: % базового урона оружия', Math.round(baseDmg * I.gearBaseWeaponPct / 100));
+        const gearPct = (I.gearBaseWeaponPct || 0) + (mode === 'ranged' ? I.gearRangedBasePct || 0 : wepType !== 'unarmed' && !TWO_HANDED.includes(wepType) ? I.gearOnehandBasePct || 0 : 0);
+        if (gearPct && wepType !== 'unarmed' && baseDmg) add('снаряжение: % базового урона оружия', Math.round(baseDmg * gearPct / 100));
+        if (I.gearBaseWeaponFlat && wepType !== 'unarmed') add('снаряжение: базовый урон оружия', I.gearBaseWeaponFlat);
+        if (I.gearDeathbrandPct && mode === 'melee' && isDualWield && offhandDmg > 0 && wepType !== 'unarmed') mul('Печать Смерти: оружие в обеих руках', 1+I.gearDeathbrandPct/100);
         // Баффы «урон оружия +N%» (заклинания/зелья)
         const weaponDmgPct = I.weaponDmgPct || 0;
         if (weaponDmgPct) mul('бафф урона оружия', 1 + weaponDmgPct / 100);
@@ -288,6 +291,9 @@
             godDmgNotes.push(`💀 Шанс мгновенного убийства (Мерунес Дагон): ${gb('instantKillChance')}% — бросается автоматически при «Применить»`);
         }
 
+        if (I.uniqueDailyDamage) add('именное оружие: убийства сегодня', I.uniqueDailyDamage);
+        if (mode === 'melee' && isPowerAttack && I.uniqueSmithPowerDamage) add('Глиняная дробилка: кузнечное дело', I.uniqueSmithPowerDamage);
+
         // Множитель скрытности считается, но НЕ применяется здесь: его включает галочка/заклинание при броске.
         let sneakMult = 2;
         if (wepType === 'dagger') sneakMult = perks.assassinBladeUnlocked ? 6 : 3;
@@ -297,7 +303,7 @@
         sneakMult += gb('sneakMult'); // Боэтия/Ноктюрнал
 
         return {
-            totalDmg, hitModifier, sneakMult, mode, wepType, baseDmg, trueDmg, armorIgnore, decapChance,
+            totalDmg, bleedDmg: Math.max(0, Math.min(totalDmg, bleedDmg)), hitModifier, sneakMult, mode, wepType, baseDmg, trueDmg, armorIgnore, decapChance,
             enchantDmgMain, offhandDmg, offhandEnchantDmg, statModForFormula, statLabelForFormula,
             weaponDmgPct, weaponBoostPct, boostSkillKey, weaponDmgFlat,
             infoNotes, godDmgNotes, steps
