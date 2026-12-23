@@ -98,8 +98,25 @@ async function scenario(browser) {
     assert.deepEqual(otherAfter.taughtCookRecipes, otherBefore.taughtCookRecipes);
     assert.deepEqual(otherAfter.knownCookRecipes, otherBefore.knownCookRecipes);
     assert.doesNotMatch(await second.page.locator('#kitchen-known-recipes').textContent(), /Получен от мастера/);
+    // Actual cooking and eating, not just knowledge. Master reads the committed
+    // effect, and a fresh player tab sees exactly the same remaining duration.
+    await first.page.evaluate(name => {
+        const rec = window.recipes.find(r=>r.name===name);
+        potSelections = Object.fromEntries(rec.ingredients.map(i=>[i.name,i.qty]));
+        cookFood();
+        const dish = playerInventory.find(i=>i.name===name);
+        if (!dish) throw new Error('Recipe did not cook');
+        eatAnyFood(dish.itemId);
+        saveLocalStorage(true);
+    }, recipe.name);
+    await first.page.waitForSelector('#st-save-badge.st-save-saved');
+    const meal = await sheet(first.uid);
+    assert.ok(meal.activeTimedEffects.some(e=>e.fromFood && e.name===recipe.name && e.hp===24 && e.turnsRemaining===75));
+    assert.ok(!meal.inventory.some(i=>i.name===recipe.name));
+    await first.page.reload();
+    await first.page.waitForFunction(name=>CloudSync.isDataReady() && activeTimedEffects.some(e=>e.fromFood && e.name===name && e.hp===24 && e.turnsRemaining===75), recipe.name);
     assert.deepEqual(errors, []);
-    console.log('OK cooking recipe recipient, reload, pot, repeat and preserved variation');
+    console.log('OK cooking recipe recipient, reload, pot, repeat, preserved variation and consumed dish effect');
 }
 
 run(scenario).catch(error => { console.error(error); process.exitCode = 1; });
