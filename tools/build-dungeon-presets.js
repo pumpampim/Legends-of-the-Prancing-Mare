@@ -505,6 +505,13 @@ function buildPreset(hold, cat, loc0) {
             carrier.gear.forEach(n=>{if(!loose.uniques.includes(n))loose.uniques.push(n);});
         }
     }
+    const cheeseQty = {'водоем холодный ветер':4,'лагерь сонное дерево':1,'скала гулдун':9,'поцелуй секунды':2,'логарь сломанная нога':2,'арочный перевал':4,'дом буранов':3,'красный перевал':4,'утес каменный холм':7}[ln];
+    if (cheeseQty) {
+        loose.items = loose.items.filter(i=>i.name !== 'Миска мамонтового сыра');
+        containers.forEach(c=>{c.items=c.items.filter(i=>i.name !== 'Миска мамонтового сыра');});
+        loose.items.push({name:'Миска мамонтового сыра',qty:cheeseQty});
+        loose.notes = loose.notes.filter(n=>!(/мамонтов[а-яё]* сыр/i.test(n)));
+    }
     if (loose.items.length || loose.gold) containers.unshift({ id: 'c0', label: 'Добыча на виду', gold: loose.gold, items: loose.items });
     // склеиваем одинаковые предметы в контейнере
     containers.forEach(c => {
