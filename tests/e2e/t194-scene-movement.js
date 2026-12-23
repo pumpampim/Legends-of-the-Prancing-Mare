@@ -15,7 +15,8 @@ const path=require('node:path');
             const pos=()=>f.locator('.cell.current').getAttribute('data-cell');
             assert.equal(await pos(),'3_10'); assert.equal(await remain(),'30 / 30 фт');
             assert.equal(await f.locator('[data-action]').count(),7);
-            assert.equal(await f.locator('[data-action]:disabled').count(),6);
+            assert.equal(await f.locator('[data-action]:disabled').count(),width>760?0:6);
+            if(width>760){await f.locator('[data-action=spells]').click();await f.locator('#scene-look-panel').waitFor();assert.equal(await f.locator('#scene-look-title').textContent(),'Книга заклинаний');await f.locator('#scene-look-close').click();assert.equal(await pos(),'3_10');}
             const dims=await f.locator('body').evaluate(()=>[innerWidth,document.documentElement.scrollWidth,document.body.scrollWidth]);
             assert.equal(Math.max(...dims),dims[0],'page horizontal overflow '+width+': '+dims);
             if(touch) {

@@ -9,7 +9,10 @@
         rock: { name: 'Камень', icon: '🪨', color: '#6e6a62', pass: false, sight: false },
         tree: { name: 'Дерево', icon: '🌲', color: '#2f5a32', pass: false, sight: false },
         water: { name: 'Вода', icon: '💧', color: '#2c5f86', pass: false, sight: true },
-        bush: { name: 'Кусты', icon: '🌿', color: '#4d7a3a', pass: true, sight: true }
+        bush: { name: 'Кусты', icon: '🌿', color: '#4d7a3a', pass: true, sight: true },
+        door: {name:'Закрытая дверь',icon:'▣',color:'#785338',pass:false,sight:false},
+        openDoor:{name:'Открытая дверь',icon:'□',color:'#ad8a57',pass:true,sight:true},
+        container:{name:'Контейнер',icon:'▣',color:'#84674d',pass:false,sight:true}
     };
     const RANGED_BASE_CELLS = 12; // 60 футов без штрафа для луков и заклинаний
     const key = (x, y) => x + '_' + y;
@@ -71,6 +74,31 @@
             }
         }
         return null;
+    }
+    // Path with explicit steps; unlike pathFeet, strictly honours the supplied budget.
+    function pathRoute(grid,from,to,blocked,limitFt=grid.w*grid.h*FT){
+        const n=sz(from),max=Math.floor(Math.max(0,limitFt)/FT),W=grid.w,H=grid.h;
+        const ok=(x,y)=>{for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(!passable(grid,x+i,y+j)||blocked?.(x+i,y+j))return false;return true;};
+        if(!ok(to.x,to.y))return null;
+        const start=key(from.x,from.y),target=key(to.x,to.y),prev=new Map([[start,null]]),q=[[from.x,from.y,0]];
+        for(let i=0;i<q.length;i++){
+            const [x,y,d]=q[i],k=key(x,y);
+            if(k===target){const path=[];for(let t=k;t!==null;t=prev.get(t)){const [x,y]=t.split('_').map(Number);path.push({x,y});}return path.reverse();}
+            if(d>=max)continue;
+            for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
+                if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy,nk=key(nx,ny);
+                if(nx<0||ny<0||nx+n>W||ny+n>H||prev.has(nk)||!ok(nx,ny)||dx&&dy&&!ok(nx,y)&&!ok(x,ny))continue;
+                prev.set(nk,k);q.push([nx,ny,d+1]);
+            }
+        }
+        return null;
+    }
+    function visibleCells(grid,from,radiusFt){
+        const out=new Set();if(!from||!Number.isFinite(radiusFt))return out;
+        const r=Math.max(0,Math.floor(radiusFt/FT));
+        for(let y=Math.max(0,from.y-r);y<Math.min(grid.h,from.y+sz(from)+r);y++)for(let x=Math.max(0,from.x-r);x<Math.min(grid.w,from.x+sz(from)+r);x++)
+            if(feet(from,{x,y})<=radiusFt&&losFigures(grid,from,{x,y}))out.add(key(x,y));
+        return out;
     }
     // Все клетки, куда фигура дойдёт за limitFt (для подсветки у мастера).
     function reachable(grid, from, blocked, limitFt) {
@@ -218,5 +246,5 @@
         const self = !/эпицентр/i.test(d) && (/нова/i.test(String(name || '')) || /вокруг\s+(?:заклинателя|мага|себя)|от\s+заклинателя|там\s+где\s+стоит/i.test(d));
         return { radiusFt: parseInt(m[1]) || 5, center: self ? 'self' : 'target' };
     }
-    window.GridCore = { FT, TERRAIN, RANGED_BASE_CELLS, key, cellType, passable, seeThrough, cells, feet, lineOfSight, losFigures, footprint, size: sz, pathFeet, reachable, defaultSize, tokenKey, tokenOf, attackCheck, tokensInRadius, chainEnemyIds, pullEnemyTowardCaster, coneTokens, spellArea, safe };
+    window.GridCore = { FT, TERRAIN, RANGED_BASE_CELLS, key, cellType, passable, seeThrough, cells, feet, lineOfSight, losFigures, footprint, size: sz, pathFeet, pathRoute, visibleCells, reachable, defaultSize, tokenKey, tokenOf, attackCheck, tokensInRadius, chainEnemyIds, pullEnemyTowardCaster, coneTokens, spellArea, safe };
 })();

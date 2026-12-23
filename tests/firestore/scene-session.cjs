@@ -66,10 +66,14 @@ async function scenario(browser){
   return q;
  },[action,extra]);
  for(const p of [a,b])await p.evaluate(c=>CloudSync.actCityScene(c),await cityCmd(p,'enter'));
- await a.waitForFunction(()=>CloudSync.sceneSnapshot()?.pos?.x===3);
+ await a.waitForFunction(()=>CloudSync.sceneSnapshot()?.pos?.x===4);
  await b.waitForFunction(()=>CloudSync.sceneSnapshot()?.pos);
- await a.evaluate(c=>CloudSync.actCityScene(c),await cityCmd(a,'move',{x:6,y:21}));
- await a.waitForFunction(()=>CloudSync.sceneSnapshot()?.pos?.x===6&&CloudSync.sceneSnapshot()?.pos?.y===21);
+ for(let i=0;i<20;i++){
+  const step=await a.evaluate(()=>{const v=CloudSync.sceneSnapshot(),target={x:10,y:27};if(v.pos.x===target.x&&v.pos.y===target.y)return null;const route=GridCore.pathRoute(v.grid,v.pos,target,(x,y)=>v.tokens.some(t=>!t.own&&!t.dead&&t.x===x&&t.y===y));return route[Math.min(route.length-1,Math.floor(v.speed/5))];});
+  if(!step)break;
+  await a.evaluate(c=>CloudSync.actCityScene(c),await cityCmd(a,'move',step));
+  await a.waitForFunction(t=>CloudSync.sceneSnapshot()?.pos?.x===t.x&&CloudSync.sceneSnapshot()?.pos?.y===t.y,step);
+ }
  const door=await cityCmd(a,'portal',{portalId:'door-winking-skeever'});
  await a.evaluate(c=>CloudSync.actCityScene(c),door);
  await a.waitForFunction(()=>CloudSync.sceneSnapshot()?.sceneId==='solitude-winking-skeever');
@@ -79,7 +83,30 @@ async function scenario(browser){
  assert.equal(JSON.stringify({partyPos:d.partyPos,currentHold:d.currentHold,tick:d.sessionTickCounter,grid:d.grid,day:d.gameDayByUid}),before);
  await a.reload();await a.waitForFunction(()=>CloudSync.isDataReady()&&CloudSync.sceneSnapshot()?.sceneId==='solitude-winking-skeever');
  await gm.evaluate(()=>GmGrid.disableScene());await until('город закрыт',async()=>(await read()).sceneControl?.enabled===false);
+ // Open the existing battle field with individual persisted visibility.
+ await gm.evaluate(()=>{document.getElementById('gg-scene-template').value='';document.getElementById('gg-fog').checked=true;document.getElementById('gg-vision').value=15;return GmGrid.enableScene();});
+ await until('туман открыт',async()=>(await read()).sceneControl?.enabled&&(await read()).sceneControl?.fog);
+ await gm.evaluate(uid=>GmGrid.setSceneActor(uid),uidA);
+ await a.waitForFunction(()=>CloudSync.sceneSnapshot()?.canMove&&CloudSync.sceneSnapshot()?.fog?.radius===15);
+ const fogBefore=await read();assert.ok(fogBefore.grid.explored.byUid[uidA]);assert.ok(fogBefore.grid.explored.byUid[uidB]);
+ const state=await a.evaluate(()=>CloudSync.sceneSnapshot());assert.ok(state.fog.explored.length<state.grid.w*state.grid.h);
+ await a.evaluate(()=>{addToInventory('Факел','Факел',1,1,'Походное снаряжение','',{type:'misc'});updateAll();saveLocalStorage(true);});
+ await until('факел в сводке',async()=>(await read()).participants[uidA].sceneLightProfile?.torchPresent);
+ await a.waitForFunction(()=>CloudSync.sceneSnapshot()?.lightActions?.torchAvailable);
+ await a.evaluate(()=>{const v=CloudSync.sceneSnapshot();return CloudSync.actSceneLight({sessionKey:v.sessionKey,id:v.id,rev:v.rev,action:'torch',lit:true});});
+ await a.waitForFunction(()=>CloudSync.sceneSnapshot()?.lightActions?.torchLit&&CloudSync.sceneSnapshot()?.fog?.radius>=30);
+ await a.evaluate(()=>{const v=CloudSync.sceneSnapshot();return CloudSync.actSceneLight({sessionKey:v.sessionKey,id:v.id,rev:v.rev,action:'torch',lit:false});});
+ await a.waitForFunction(()=>!CloudSync.sceneSnapshot()?.lightActions?.torchLit);
+
+ assert.equal(state.speed,fogBefore.participants[uidA].speed);
+ // One actual visible movement, with exploration committed in the same transaction.
+ const next=await a.evaluate(()=>{const v=CloudSync.sceneSnapshot(),visible=new Set(v.fog.visible),busy=(x,y)=>!visible.has(GridCore.key(x,y))||v.tokens.some(t=>!t.own&&!t.dead&&t.x===x&&t.y===y);return [...GridCore.reachable(v.grid,v.pos,busy,v.left)].map(k=>{const [x,y]=k.split('_').map(Number);return{x,y};}).find(t=>t.x!==v.pos.x||t.y!==v.pos.y);});
+ assert.ok(next);await a.evaluate(c=>CloudSync.moveSceneHero(c),await command(a,next.x,next.y));
+ await until('исследование сохранено',async()=>{const d=await read();return d.grid.tokens[keyA].x===next.x&&d.grid.tokens[keyA].y===next.y&&!!d.grid.explored.byUid[uidA]});
+ const persisted=(await read()).grid.explored.byUid[uidA];await a.reload();await a.waitForFunction(()=>CloudSync.sceneSnapshot()?.fog?.explored.length>0);
+ assert.equal((await read()).grid.explored.byUid[uidA],persisted);
+ await gm.evaluate(()=>GmGrid.disableScene());await until('туман закрыт',async()=>(await read()).sceneControl?.enabled===false);
  assert.deepEqual(errors,[]);
- console.log('OK: реальный Firebase Emulator, общая боевая сетка и независимые городские переходы, повтор, reload, часы и закрытие');
+ console.log('OK: реальный Firebase Emulator, единая скорость, общая боевая сетка, города, туман войны, сохранение, повтор, reload, часы и закрытие');
 }
 run(scenario).catch(e=>{console.error(e);process.exitCode=1;});

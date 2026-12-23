@@ -5,16 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Под другим углом · Гарцующая кобыла</title>
-  <link rel="stylesheet" href="game-scene.css?v=ecab6677">
+  <link rel="stylesheet" href="game-scene.css?v=059e1a9f">
 </head>
 <body>
   <main class="scene-app" aria-label="Экспериментальная игровая сцена">
     <header class="scene-top">
       <div class="scene-heading">
-        <p class="eyebrow">Легенды Гарцующей Кобылы <span class="badge">Версия 1.5.1</span></p>
+        <p class="eyebrow">Легенды Гарцующей Кобылы <span class="badge">Версия 2.5</span></p>
         <h1 id="scene-title"></h1>
         <p id="scene-subtitle" class="muted"></p>
         <label class="location-select">Сцена <select id="scene-select" aria-label="Выбрать тестовую сцену"></select></label>
+      </div>
+      <div class="desktop-profile" aria-label="Состояние персонажа">
+        <div class="profile-emblem"><img src="img/ui/helm.webp" alt=""></div>
+        <div class="profile-values"><strong id="hud-name">Путник</strong><small id="hud-level">Уровень 1</small>
+          <div class="vital-bar hp"><span>Здоровье</span><meter id="hud-hp" min="0" max="1" value="0"></meter><b id="hud-hp-text">—</b></div>
+          <div class="vital-bar mp"><span>Магия</span><meter id="hud-mp" min="0" max="1" value="0"></meter><b id="hud-mp-text">—</b></div>
+        </div>
       </div>
       <div class="scene-hud" aria-label="Информация о ходе">
         <div class="turn"><img src="img/ui/boot.webp" alt=""><span><span id="scene-turn-label">Движение · ход</span> <b id="scene-turn">1</b></span><strong id="scene-remaining">30 / 30 фт</strong><progress id="scene-progress" value="30" max="30" aria-label="Оставшееся движение"></progress></div>
@@ -41,14 +48,17 @@
           </div>
         </div>
         <div id="scene-city-actions" class="city-actions" hidden></div>
+        <div id="scene-light-actions" class="city-actions" hidden></div>
+        <div id="scene-loot-actions" class="city-actions" hidden></div>
         <div class="world-status">
           <span><i class="reach-swatch"></i> Доступные клетки · 1 клетка = 5 футов</span>
           <span id="scene-message" role="status" aria-live="polite">Выбери подсвеченную клетку.</span>
         </div>
       </div>
       <aside class="scene-side">
+        <section class="side-card world-clock"><h2><img src="img/ui/moon.webp" alt=""> Мир</h2><div class="clock-line"><span id="scene-clock">День</span><strong id="scene-weather">Ясно</strong></div><small>Общее время и погода сессии</small></section>
         <section class="side-card effects"><h2><img src="img/ui/hourglass.webp" alt=""> Активные эффекты</h2><div id="scene-effects-list"><p>Нет эффектов в тестовой сцене.</p></div><small id="scene-effects-note">Длительность появится при подключении к сессии.</small></section>
-        <section class="side-card overview"><h2><img src="img/ui/compass.webp" alt=""> Обзор сцены</h2><svg id="scene-minimap" role="img" aria-label="Обзор тестовой карты"></svg><small>Мини-карта владения и туман войны — будущие этапы.</small></section>
+        <section class="side-card overview"><h2><img src="img/ui/compass.webp" alt=""> Обзор сцены</h2><svg id="scene-minimap" role="img" aria-label="Обзор тестовой карты"></svg><small>Обзор сцены; в данже показывает только исследованные клетки.</small></section>
         <section id="scene-character" class="side-card character-panel" hidden aria-labelledby="scene-hero-title">
           <div class="panel-heading"><h2 id="scene-hero-title">Персонаж</h2><button id="scene-panel-close" type="button" aria-label="Закрыть панель персонажа">×</button></div>
           <div class="character-summary"><div id="scene-portrait" class="portrait" aria-hidden="true"></div><div><h3 id="scene-hero-name"></h3><p id="scene-hero-meta"></p><p class="muted" id="scene-hero-note">Демонстрационное снаряжение</p></div></div>
@@ -56,6 +66,11 @@
           <p id="scene-hero-vitals">Эффекты: нет.</p>
         </section>
       </aside>
+    </section>
+    <section id="scene-look-panel" class="scene-look-panel" hidden aria-labelledby="scene-look-title">
+      <header class="look-header"><div><p class="eyebrow">Интерфейс · визуальный прототип</p><h2 id="scene-look-title"></h2></div><button id="scene-look-close" type="button" aria-label="Закрыть панель">×</button></header>
+      <div id="scene-look-content" class="look-content"></div>
+      <footer>Пример оформления. Игровые действия остаются в текущем листе.</footer>
     </section>
     <nav class="actionbar" aria-label="Игровые действия">
       <div class="action-group" aria-label="Герой">
@@ -76,9 +91,18 @@
     </nav>
     <footer id="scene-footer">Движение и экипировка здесь демонстрационные. Лист персонажа, общие часы и игровая сессия не изменяются.</footer>
   </main>
-  <script src="grid-core.js?v=e83826d5"></script>
-  <script src="game-scene-data.js?v=e3d4ca17"></script>
-  <script src="city-maps-data.js?v=37dc0ea5"></script>
-  <script src="game-scene.js?v=0f4a9562"></script>
+  <script src="grid-core.js?v=a918558f"></script>
+  <script src="game-scene-data.js?v=d9749c50"></script>
+  <script src="city-maps-data.js?v=ed72ee44"></script>
+<script src="world-map-catalog.js?v=d116fced"></script>
+<script src="dungeon-canonical-profiles.js?v=b5128524"></script>
+<script src="dungeon-maps-data.js?v=d2dbc35f"></script>
+<script src="map-materials.js?v=6161f569"></script>
+<script src="map-props.js?v=d59471be"></script>
+<script src="map-atmosphere.js?v=d6a54dff"></script>
+<script src="map-lighting.js?v=8c2541a4"></script>
+<script src="map-containers.js?v=cd00364f"></script>
+  <script src="scene-look.js?v=fb2a213f"></script>
+  <script src="game-scene.js?v=226e168f"></script>
 </body>
 </html>

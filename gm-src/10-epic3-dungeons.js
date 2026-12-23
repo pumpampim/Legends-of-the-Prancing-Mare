@@ -754,10 +754,10 @@
         if (!currentCode || !lastData || !lastData.currentDungeon) { alert('В сессии нет открытого данжа.'); return; }
         const d = lastData.currentDungeon;
         if (!confirm('Закрыть данж «' + (d.name || '?') + '»? У игроков пропадёт панель «Вы в: …» и необысканные контейнеры.')) return;
-        db.collection('sessions').doc(currentCode).update({
-            currentDungeon: null,
-            combatLog: firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: 'Мастер', text: `🏰 Мастер завершает данж: «${d.name || '?'}».` })
-        }).catch(e => alert('Ошибка: ' + e.message));
+        const ref=db.collection('sessions').doc(currentCode);
+        return db.runTransaction(async tx=>{const doc=await tx.get(ref),fresh=doc.data()||{};if(!fresh.currentDungeon||window.MareMapContainers.identity(fresh.currentDungeon)!==window.MareMapContainers.identity(d))throw Error('Данж изменился.');
+            const patch={currentDungeon:null,combatLog:firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author:'Мастер',text:`🏰 Мастер завершает данж: «${d.name||'?'}».`})};if(fresh.grid)patch.grid=window.MareMapContainers.clear(fresh.grid);tx.update(ref,patch);
+        }).catch(e=>alert('Ошибка: '+e.message));
     };
 
     // Мастер отдаёт контейнер конкретному игроку. Пишем НЕ в лист игрока (его автосохранение затёрло бы вещи), а

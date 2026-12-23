@@ -205,6 +205,8 @@
                 <button type="button" data-tool="tree" onclick="GmGrid.setTool('tree')" title="Дерево: не пройти, не видно сквозь">🌲 Дерево</button>
                 <button type="button" data-tool="water" onclick="GmGrid.setTool('water')" title="Вода: не пройти, но стрелять/колдовать через неё можно">💧 Вода</button>
                 <button type="button" data-tool="bush" onclick="GmGrid.setTool('bush')" title="Кусты: только для вида">🌿 Кусты</button>
+                <button type="button" data-tool="door" onclick="GmGrid.setTool('door')">▣ Закрытая дверь</button>
+                <button type="button" data-tool="openDoor" onclick="GmGrid.setTool('openDoor')">□ Открытая дверь</button>
                 <button type="button" data-tool="erase" onclick="GmGrid.setTool('erase')">🧽 Ластик</button>
                 <button type="button" data-tool="ruler" onclick="GmGrid.setTool('ruler')" title="Клик — начало, наведи — расстояние">📏 Линейка</button>
                 <button type="button" data-tool="rune" onclick="GmGrid.setTool('rune')" title="Поставить свою руну (тип и урон справа)">✴ Руна</button>
@@ -222,7 +224,8 @@
             </div>
             <div class="gg-tools" id="gg-scene-controls" style="margin:6px 0; border-top:1px solid var(--border-color); padding-top:6px;">
                 <strong>Под другим углом</strong>
-                <select id="gg-scene-template" aria-label="Сцена для игроков" style="width:auto;margin:0;">
+                <input id="gg-scene-search" type="search" placeholder="Название города / данжа" aria-label="Поиск карты" style="width:190px;margin:0">
+                <select id="gg-scene-template" aria-label="Сцена для игроков" style="width:auto;max-width:100%;margin:0;">
                     <option value="">Текущее боевое поле</option>
                     <option value="demo-courtyard">Каменная площадь (тест)</option>
                     <option value="demo-tavern">Таверна путника (тест)</option>
@@ -230,9 +233,23 @@
                 </select>
                 <button type="button" id="gg-scene-enable" onclick="GmGrid.enableScene()">Открыть экран игрокам</button>
                 <button type="button" id="gg-scene-disable" onclick="GmGrid.disableScene()" disabled>Закрыть экран</button>
+                <button type="button" id="gg-return-city" onclick="GmGrid.returnToCity()" disabled>Вернуться к городу</button>
                 <label for="gg-scene-actor">Чей ход для движения</label>
                 <select id="gg-scene-actor" style="width:auto;margin:0;" onchange="GmGrid.setSceneActor(this.value)" disabled><option value="">Движение закрыто</option></select>
+                <label><input id="gg-fog" type="checkbox"> Туман войны</label>
+                <details style="flex:1 1 100%;min-width:0"><summary style="cursor:pointer">Настройки видимости и света</summary><div class="gg-tools">
+                <label for="gg-vision">Видимость, фт</label><input id="gg-vision" type="number" min="0" max="200" step="5" value="15" style="width:65px;margin:0">
+                <label for="gg-vision-player">Герой</label><select id="gg-vision-player" style="width:auto;margin:0"><option value="">Все (по умолчанию)</option></select>
+                <button id="gg-vision-apply" type="button" onclick="GmGrid.applyVision()">Применить видимость</button>
+                <button id="gg-fog-reset" type="button" onclick="GmGrid.resetFog()">Сброс исследования</button>
+                <label for="gg-light-range">Свет, фт</label><input id="gg-light-range" type="number" min="5" max="200" step="5" value="30" style="width:60px;margin:0">
+                <label for="gg-light-turns">Ходов (0 без срока)</label><input id="gg-light-turns" type="number" min="0" max="200" value="0" style="width:60px;margin:0">
+                <button type="button" data-tool="light" onclick="GmGrid.setTool('light')">🕯 Свет на клетке</button>
+                <button type="button" onclick="GmGrid.followLight()">Свет за фигурой</button>
+                <button type="button" onclick="GmGrid.clearLights()">Убрать свет</button>
+                </div></details>
                 <span id="gg-scene-state" class="gg-note"></span>
+                <div id="gg-container-controls" class="gg-tools" hidden></div>
             </div>
             <div id="gg-status" class="gg-note" style="margin:4px 0;"></div>
             <div class="gg-layout">
@@ -260,6 +277,8 @@
                         <select id="gg-city-point" aria-label="Точка прибытия" style="width:auto;max-width:100%;margin:0;"></select>
                         <button type="button" onclick="GmGrid.placeCityHero()">Переместить героя</button>
                         <button type="button" onclick="GmGrid.gatherCityParty()">Собрать группу</button>
+                        <button type="button" id="gg-city-dungeon" onclick="GmGrid.openCityDungeon()" disabled>Открыть данж у точки</button>
+                        <button type="button" onclick="GmGrid.startCityBattle()">Начать бой на этой карте</button>
                     </div>
                     <p class="gg-note">Клик по проходимой клетке выбирает произвольную точку для выбранного героя или сбора группы.</p>
                     <canvas id="gg-city-map" aria-label="Обзор выбранной городской сцены и позиции игроков" style="display:block;max-width:100%;width:auto;height:auto;border:1px solid var(--border-color);margin:6px 0;background:#1a2221;"></canvas>
@@ -750,6 +769,7 @@
                 </div>
                 <div id="dungeon-current-status" style="font-size:13px; margin-bottom:8px;"></div>
                 <div id="dungeon-preview" style="font-size:13px;"></div>
+                <button type="button" onclick="GmGrid.selectDungeon(document.getElementById('dungeon-preset-select').value)">Карта выбранного данжа</button>
 
                 <details id="dungeon-editor" style="display:none; border:1px solid var(--border-color); border-radius:4px; padding:8px; margin-top:8px;">
                     <summary style="cursor:pointer; font-weight:bold;">✏️ Редактор пресета</summary>
@@ -1621,20 +1641,28 @@
 <script src="combat-calc.js?v=284d6c67"></script>
 <script src="enemy-loot.js?v=e5f318b3"></script>
 <script src="enemy-perks.js?v=373a7daf"></script>
-<script src="grid-core.js?v=e83826d5"></script>
-<script src="game-scene-data.js?v=e3d4ca17"></script>
-<script src="city-maps-data.js?v=37dc0ea5"></script>
-<script src="city-session-core.js?v=ad22a258"></script>
-<script src="scene-session-core.js?v=90c862ee"></script>
+<script src="grid-core.js?v=a918558f"></script>
+<script src="game-scene-data.js?v=d9749c50"></script>
+<script src="city-maps-data.js?v=ed72ee44"></script>
+<script src="world-map-catalog.js?v=d116fced"></script>
+<script src="dungeon-canonical-profiles.js?v=b5128524"></script>
+<script src="dungeon-maps-data.js?v=d2dbc35f"></script>
+<script src="map-materials.js?v=6161f569"></script>
+<script src="map-props.js?v=d59471be"></script>
+<script src="map-atmosphere.js?v=d6a54dff"></script>
+<script src="map-lighting.js?v=8c2541a4"></script>
+<script src="map-containers.js?v=cd00364f"></script>
+<script src="city-session-core.js?v=7dcfe952"></script>
+<script src="scene-session-core.js?v=33aa044e"></script>
 <script defer src="dungeon-presets-data.js?v=5b50efb7"></script>
 <script src="rest-effects.js?v=0ef6aeca"></script>
 <script src="session-turn.js?v=8601257e"></script>
 <script src="game-clock.js?v=1f7558aa"></script>
 <script src="gm-bestiary.js?v=2728c2d6"></script>
-<script src="gm.js?v=dfad2f2b"></script>
+<script src="gm.js?v=883471f1"></script>
 <script src="js/17-icons.js?v=154e0c04"></script>
 <script src="js/gm-mobile.js?v=96805317"></script>
-<script src="gm-grid.js?v=1005b39d"></script>
+<script src="gm-grid.js?v=8e820af8"></script>
 <script src="wayfinder.js?v=c4343b03"></script>
 </body>
 </html>
