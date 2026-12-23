@@ -2072,13 +2072,14 @@
         // листенер сессии (applyIncomingStatusEffects в index.html), без перезагрузки страницы.
         // Проверяем только пригодность выбранной цели, не публикуем тип
         // или состояние союзника в отряде. Нужен свежий серверный лист.
-        canReceiveUndeadHealing: async function (targetUid) {
+        canReceiveHealingSpell: async function (targetUid, mode) {
             const code = currentSessionCode, uid = currentUser?.uid;
             if (!code || !uid || targetUid === uid || lastSessionData?.status !== 'active' || !lastSessionData.participants?.[targetUid]) return false;
             const doc = await db.collection('characters').doc(targetUid).get({source:'server'});
             if (currentSessionCode !== code || currentUser?.uid !== uid || lastSessionData?.status !== 'active' || !lastSessionData.participants?.[targetUid] || !doc.exists) return false;
             const state = doc.data()?.supernaturalState;
-            return !!state?.vampirism || Number(state?.lich?.stage) >= 1;
+            const lich = Number(state?.lich?.stage) >= 1;
+            return mode === 'undead' ? lich || !!state?.vampirism : mode === 'restoration' && !lich;
         },
         pushEffectToPlayer: function (targetUid, effectPayload) {
             if (!currentSessionCode || !db) return Promise.reject(new Error('Не в сессии.'));

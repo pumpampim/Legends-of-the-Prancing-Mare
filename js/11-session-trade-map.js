@@ -772,7 +772,10 @@
         { const hb = castBlockReason(); if (hb) { alert(hb.replace('колдовать', 'пользоваться посохом')); return; } }
         if (!combatActionAllowed('item')) return; // посох работает сам — Немота не мешает
         const spN = item.spellName || String(item.name || '').replace(/^Посох-заклинатель:\s*/, '');
-        const result = resolveSpellEffect(spN, item.effect || '', findSpellSchoolByName(spN) || null, 'self', true);
+        const school = findSpellSchoolByName(spN) || null;
+        const healingReason = healingOwnTargetReason(spN, 'self', splitSpellDescByEnhancement(item.effect).base, school);
+        if (healingReason) { alert(healingReason + ' Заряд и действие не потрачены.'); return; }
+        const result = resolveSpellEffect(spN, item.effect || '', school, 'self', true);
         item.usesLeft -= 1;
         markCombatAction('attack'); // применение посоха — действие хода
         renderMagicStaffList(); renderInventoryList(); updateAll();
