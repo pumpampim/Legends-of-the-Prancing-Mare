@@ -1610,12 +1610,10 @@
     function uniqueWeaponHitProps(item) {
         const o = { hpSteal: 0, mpSteal: 0, elem: [], sneakX: 0, killMp: 0 };
         if (!item) return o;
-        const id = String(item.itemId || '').split('#')[0];
-        const name = String(item.name || '');
-        const innate = (window.uniqueWeaponsData || []).find(entry => (entry.intrinsicHit || entry.weaponSlow || entry.elementalHit) &&
-            (entry.name === id || entry.name === name || name.startsWith(entry.name + ' [') || name.startsWith(entry.name + ' (')));
+        const innate = uniqueWeaponPrototype(item);
         if (innate?.intrinsicHit) o.intrinsicHit = innate.intrinsicHit;
         if (innate?.elementalHit) o.elementalHit = innate.elementalHit;
+        if (innate?.undeadHit) o.undeadHit = innate.undeadHit;
         if (innate?.weaponSlow) o.weaponSlow = { ...innate.weaponSlow, source: innate.name };
         if (item.enchantment) return o;
         const t = String(item.effect || '').toLowerCase();

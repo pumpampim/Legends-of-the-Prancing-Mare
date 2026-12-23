@@ -38,7 +38,7 @@ vm.runInContext(grab(/const GM_SMITHING_SLOT_MAP = \{[\s\S]*?\};/) + '\n' + grab
     grab(/function dedupeGmItems\(list\) \{[\s\S]*?\n    \}\n/) + '\nwindow.__smith = getSmithingGiveableItems; window.__dedupe = dedupeGmItems;', ctx);
 let POOL = W.allItems.map(i => Object.assign({}, i, { id: i.name }))
     .concat(W.__smith(), W.skillBooksData || [], W.uniqueWeaponsData || [], W.spellTomesData || []);
-POOL = W.__dedupe(POOL);
+POOL = W.__dedupe(POOL).filter(item => !item.questReward);
 // Свитков заклинаний «на поддержании» в игре нет (window.isSustainSpell из spell-data.js) — и в добыче данжей тоже.
 {
     const descOf = n => { const S = W.spellsData || {}; for (const sc in S) for (const t in S[sc]) { const sp = (S[sc][t] || []).find(x => x.name === n); if (sp) return sp.desc; } return ''; };

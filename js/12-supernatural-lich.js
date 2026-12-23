@@ -850,7 +850,7 @@
         return { maxLevel: lm ? parseInt(lm[1], 10) : null, turns: tm ? parseInt(tm[1], 10) : null };
     }
     // Уровень и тип цели: поля врага → строка «(ур.N» в имени бандитов → база врагов → догадка по имени.
-    function getEnemyMeta(target) {
+    function getEnemyMeta(target, { guessKind = true } = {}) {
         const nm = String((target && target.name) || '');
         let level = (target && typeof target.level === 'number' && target.level > 0) ? target.level : null;
         let kind = (target && target.kind) || null;
@@ -858,7 +858,7 @@
         const baseName = nm.replace(/\s*\(ур\..*$/, '');
         const db = (window.enemiesData || []).find(e => e.name === nm || e.name === baseName);
         if (db) { if (level === null && db.level) level = db.level; if (!kind && db.kind) kind = db.kind; }
-        if (!kind) {
+        if (!kind && guessKind) {
             const l = nm.toLowerCase();
             if (/скелет|драугр|нежить|привед|зомби|гончая смерти|вампир/.test(l)) kind = 'undead';
             else if (/дремора|атронах|даэдр/.test(l)) kind = 'daedra';
