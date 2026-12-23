@@ -6,7 +6,8 @@ const { setupSession } = require('./setup');
     const report = await pc.evaluate(() => {
       const added = [...uniqueWeaponsData.filter(i => i.sourceCell), ...uniqueGearData];
       const items = [...allItems, ...uniqueWeaponsData];
-      if (added.length !== 102) throw Error('Ожидалось 102 записи каталога');
+      if (added.length !== 109) throw Error('Ожидалось 109 записей каталога');
+      if (!added.some(item => item.sourceCell === 'F29' && item.damage === 21 && item.weaponType === 'twohand_greatsword')) throw Error('Нет табличного Бладскала');
       for (const item of added) {
         if (!item.location || !item.price || !item.slot) throw Error('Неполная запись: ' + item.name);
         const variants = items.filter(other => other.name === item.name);
@@ -58,7 +59,7 @@ const { setupSession } = require('./setup');
           if (!equippedSlots[slot]) continue;
           const old = equippedSlots[slot];
           equippedSlots[slot] = null;
-          if (gearSetActive(id)) throw Error(id + slot);
+          if (gearSetActive(id) !== (id === 'дезертира Стражи Рассвета')) throw Error(id + slot);
           equippedSlots[slot] = old;
         }
       }

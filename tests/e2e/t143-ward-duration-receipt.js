@@ -34,16 +34,30 @@ const S=require('./setup');
     const t=await gm.evaluate(()=>gmAdvanceTurn('turn'));await mage.waitForFunction(n=>gameTurn===n,t.turn);
     if(waitAlly)await ally.waitForFunction(n=>gameTurn===n,t.turn);
   }
+  let wardTemplate;
   for(const [enh,cap] of [[false,40],[true,88]]){
    await cast('self',enh);
    await S.until('self ward',()=>ward('p1')?.ward.left===cap);
    assert.equal(ward('p1').turnsRemaining,1);
    assert.equal(ward('p1').ward.endsAtTick,tick()+1);
+   if(enh)wardTemplate=JSON.parse(JSON.stringify(ward('p1')));
    await advance();await S.until('self ward expires',()=>!ward('p1'));
   }
-  // Real cast while target misses snapshots, then deliver it.
-  H.sleep(ally);await cast('ally:p2',true);
-  await S.until('actual ally ward queued',()=>queue().some(e=>e.ward));
+  // All wards are caster-only. A stale/forged target option is also refused.
+  const refused=await mage.evaluate(id=>{
+    const sel=document.querySelector('#card-'+id+' .spell-target-select');populateSpellTargetSelect(sel);
+    const listed=[...sel.options].some(o=>o.value==='ally:p2');
+    sel.add(new Option('Устаревшая цель','ally:p2'));sel.value='ally:p2';
+    document.getElementById('cur-mp').value=200;
+    const state=()=>({mp:+document.getElementById('cur-mp').value,action:combatMarks.attack,xp:JSON.stringify(skillProgress)});
+    const before=state();castCustomSpell(id,true);return {listed,before,after:state()};
+  },id);
+  assert.equal(refused.listed,false);assert.deepEqual(refused.before,refused.after);assert.equal(queue().length,0);
+  // Old saves may still contain an incoming ward payload. Preserve receipt
+  // idempotency/expiry coverage without enabling any new allied cast.
+  const legacy=(id)=>({...wardTemplate,id,ward:{...wardTemplate.ward,endsAtTick:tick()+1}});
+  H.sleep(ally);await send(legacy('legacy-ward-1'));
+  await S.until('legacy ward queued',()=>queue().some(e=>e.ward));
   const effect=queue().find(e=>e.ward);
   assert.equal(effect.ward.left,88);assert.equal(effect.ward.endsAtTick,tick()+1);
   assert.equal(effect.turnsRemaining,1);
@@ -74,15 +88,15 @@ const S=require('./setup');
   const releaseReads=H.holdReads(ally,'sessions/'+code);
   H.sleep(ally);
   try {
-   await cast('ally:p2',true);await S.until('late ward queued',()=>queue().some(e=>e.ward));
+   await send(legacy('legacy-ward-2'));await S.until('late ward queued',()=>queue().some(e=>e.ward));
    const late=queue().find(e=>e.ward);assert.equal(late.ward.endsAtTick,tick()+1);
    await advance({waitAlly:false});await S.until('deadline committed',()=>tick()>=late.ward.endsAtTick);
    assert.equal(ward('p2'),undefined,'offline ally did not apply the queued ward');
   } finally {releaseReads();H.wake(ally);}
   await S.until('expired queue acknowledged',()=>!queue().length);
   assert.equal(ward('p2'),undefined);
-  await cast('ally:p2',true);
-  await S.until('new cast works after expiry',()=>ward('p2')?.ward.left===88);
-  console.log('PASS ordinary/enhanced self, ally cast, duplicate no refill, reconnect, offline expiry at GM, late delivery and fresh ID');
+  await send(legacy('legacy-ward-3'));
+  await S.until('new legacy receipt after expiry',()=>ward('p2')?.ward.left===88);
+  console.log('PASS ordinary/enhanced self, ally cast refused, legacy ward receipt, duplicate no refill, reconnect, offline expiry at GM, late delivery and fresh ID');
  }finally{await H.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

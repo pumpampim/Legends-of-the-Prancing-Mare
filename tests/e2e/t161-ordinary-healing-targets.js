@@ -7,7 +7,7 @@ const S = require('./setup');
     try {
         const ids = await pc.evaluate(() => {
             finishCreation();
-            for (const name of ['Лечение', 'Некромантское лечение', 'Лечение нежити']) learnSpellIntoBook('restor', name);
+            for (const name of ['Лечение', 'Исцеляющие руки', 'Некромантское лечение', 'Лечение нежити']) learnSpellIntoBook('restor', name);
             const skill = 'Восстановление';
             const perk = fullPerksManifest[skill].findIndex(p => p.name === 'Двойное восстановление');
             document.querySelector('#perk-' + skillNames.indexOf(skill) + '-' + perk + '-1').checked = true;
@@ -47,10 +47,10 @@ const S = require('./setup');
         const cast = (name, target, enhanced = false) => pc.evaluate(([id, target, enhanced]) => {
             const select = document.querySelector('#card-' + id + ' .spell-target-select');
             populateSpellTargetSelect(select);
-            const option = [...select.options].find(o => o.value === 'summon:' + target);
-            if (!option) throw Error('Нет цели: ' + target);
-            const listed = !option.disabled;
-            select.value = option.value; // проверяем также устаревший или программно выбранный вариант
+            const value='summon:'+target,option=[...select.options].find(o=>o.value===value);
+            const listed = !!option && !option.disabled;
+            if(!option)select.add(new Option('Устаревшая цель',value));
+            select.value = value; // проверяем также устаревший или программно выбранный вариант
             document.getElementById('cur-mp').value = 250;
             const state = () => ({
                 hp: activeSummons.find(s => s.id === target).curHp,
@@ -63,7 +63,7 @@ const S = require('./setup');
             return { before, after: state(), listed };
         }, [ids[name], target, enhanced]);
         for (const [target, enhanced] of [['tank', false], ['healer', true], ['raised', false], ['old', true]]) {
-            const result = await cast('Лечение', target, enhanced);
+            const result = await cast('Исцеляющие руки', target, enhanced);
             assert.deepEqual(result.after, result.before, 'Запрещённое лечение оставляет ХП, МП, действие и опыт: ' + target);
             assert.equal(result.listed, false);
         }
@@ -76,10 +76,12 @@ const S = require('./setup');
         assert.equal(result.after.hp, 100);
         await turn();
         result = await cast('Лечение', 'living');
+        assert.equal(result.listed,false);assert.deepEqual(result.after,result.before);
+        result = await cast('Исцеляющие руки', 'living');
         assert.equal(result.after.hp, 30);
         await turn();
-        result = await cast('Лечение', 'living', true);
-        assert.equal(result.after.hp, 75);
+        result = await cast('Исцеляющие руки', 'living', true);
+        assert.equal(result.after.hp, 63);
 
         const useItem = (type, id) => pc.evaluate(([type, id]) => {
             const state = () => ({

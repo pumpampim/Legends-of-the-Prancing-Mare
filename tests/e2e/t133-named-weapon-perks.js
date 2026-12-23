@@ -150,21 +150,21 @@ const S = require('./setup');
                 if (!pendingPlayerAttack) return null;
                 attackStepNext();
                 return { raw: pendingPlayerAttack.dmg, pen: pendingPlayerAttack.penetrationPct,
-                    pierce: pendingPlayerAttack.trueDmg, preview: document.getElementById('attack-preview-line').textContent };
+                    pierce: pendingPlayerAttack.trueDmg, parts: pendingPlayerAttack.intrinsicHit?.components || [], preview: document.getElementById('attack-preview-line').textContent };
             }, i);
             assert.ok(attack, 'Ожидалось попадание: ' + name);
             assert.equal(attack.pen, i === 0 ? 15 : 0);
             assert.equal(attack.pierce, i === 1 ? 10 : 0);
             const resist = 50 - attack.pen;
             const baseLoss = Math.round(attack.raw * (1 - resist / 100));
-            const totalLoss = baseLoss + attack.pierce;
-            assert.match(attack.preview, new RegExp('останется ~' + (100 - totalLoss) + '/100 HP'));
+            const totalLoss = baseLoss + attack.pierce + attack.parts.reduce((n,p)=>n+(p.type==='physical'?Math.round(p.dmg*(1-resist/100)):p.dmg),0);
+            assert.match(attack.preview, totalLoss >= 100 ? /падает/ : new RegExp('останется ~' + (100 - totalLoss) + '/100 HP'));
             await pc.evaluate(() => applyPlayerAttackDamage());
-            await S.until('урон сохранён: ' + name, () => session().enemies[i].curHp === 100 - totalLoss);
+            await S.until('урон сохранён: ' + name, () => session().enemies[i].curHp === Math.max(0, 100 - totalLoss));
             await pc.waitForFunction(() => pendingPlayerAttack === null);
             const logs = session().combatLog.filter(e => e.text.includes('Мишень ' + i) && e.text.includes('ПОПАДАНИЕ'));
             assert.equal(logs.length, 1);
-            assert.ok(logs[0].text.includes('урон ' + baseLoss + ' (резист ' + resist + '%'));
+            assert.ok(logs[0].text.includes('урон ' + (totalLoss - attack.pierce)));
             if (attack.pierce) assert.ok(session().combatLog.some(e => e.text.includes('Сквозь сопротивление') && e.text.includes('урон 10')));
         }
         assert.deepEqual(H.issues, []);
