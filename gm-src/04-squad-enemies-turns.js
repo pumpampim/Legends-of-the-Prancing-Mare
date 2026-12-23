@@ -234,6 +234,26 @@
         return 'one';
     }
     window.gmEnemyHands = gmEnemyHands;
+    function gmEnemyDrunkenHammer(e){return (e?.equip?.hands||[]).some(n=>typeof n==='string'&&n==='Боевой молот опъянения')||String(e?.weaponNote||'').includes('Боевой молот опъянения');}
+    function gmEnemySanguine(e){return e.sanguineBlessing===true||(e.sanguineBlessing!==false&&/сангвин|sanguine/i.test(String(e.corpseGod||e.god||'')));}
+    window.gmSetEnemySanguine = function(id,on){
+        if(!currentCode)return;
+        const ref=db.collection('sessions').doc(currentCode);
+        return db.runTransaction(async tx=>{const d=(await tx.get(ref)).data(),enemies=(d?.enemies||[]).slice(),i=enemies.findIndex(e=>e.id===id);
+            if(i<0||!gmEnemyDrunkenHammer(enemies[i]))return;
+            enemies[i]={...enemies[i],sanguineBlessing:!!on};tx.update(ref,{enemies});});
+    };
+    window.gmDrinkEnemyHammer = function(id){
+        if(!currentCode)return;
+        const ref=db.collection('sessions').doc(currentCode);
+        return db.runTransaction(async tx=>{const d=(await tx.get(ref)).data(),enemies=(d?.enemies||[]).slice(),i=enemies.findIndex(e=>e.id===id),e=enemies[i];
+            if(i<0||!e||e.curHp<=0||!gmEnemyDrunkenHammer(e))return;
+            const tick=Number(d.sessionTickCounter)||0;
+            if(e.drunkDrinkTick===tick)return;
+            enemies[i]={...e,drunkDrinkTick:tick,statusEffects:(e.statusEffects||[]).filter(s=>!s.weaponDrunk).concat([{id:'drunk-'+id+'-'+tick,name:'Опьянение',desc:'Молот игнорирует сопротивления на 10 собственных ходов.',turns:null,ownTurnsRemaining:10,lastOwnTick:tick,weaponDrunk:true}])};
+            tx.update(ref,{enemies,combatLog:firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author:'Мастер',text:e.name+': выпил алкоголь, опьянение 10 собственных ходов.'})});});
+    };
+
     window.gmSetEnemyHands = function (id, v) {
         const en = (lastData.enemies || []).find(x => x.id === id);
         if (!en || !GM_HANDS_LABEL[v] || gmEnemyHands(en) === v) return;
@@ -294,6 +314,7 @@
                 '<input type="number" value="' + (e.weaponDmg || 0) + '" style="width:56px; display:inline; padding:1px;" onchange="setEnemyField(\'' + e.id + '\',\'weaponDmg\',this.value)">' +
                 (e.weaponNote ? ' (' + escapeHtml(e.weaponNote) + ')' : '') + '</div>' +
                 gmEnemyEquipHtml(e) +
+                (gmEnemyDrunkenHammer(e) ? `<div style="font-size:12px;display:flex;gap:6px;align-items:center"><button style="width:auto;padding:2px 6px" onclick="gmDrinkEnemyHammer('${e.id}')">Выпить алкоголь</button><label><input type="checkbox" ${gmEnemySanguine(e)?'checked':''} onchange="gmSetEnemySanguine('${e.id}',this.checked)"> Благословение Сангвина</label></div>` : '') +
                 (e.perks && e.perks.length && window.gmPerksHtml ? '<div style="font-size:12px; opacity:.88; margin-top:2px;">' + window.gmPerksHtml(e.perks).replace(/<br>$/, '') + '</div>' : '');
             const spellsHtml = (e.spells && e.spells.length)
                 ? e.spells.map((s, si) => '<div style="font-size:12px; opacity:.85; display:flex; align-items:center; gap:4px; margin-top:2px;">' +
@@ -944,6 +965,7 @@
     // и «Защита от стихий» (+50% к огню/холоду/электричеству). Без щита или перков галочка ничего не даёт.
     const GM_ELEM_TYPES = ['fire', 'frost', 'shock'];
     function gmPlayerIncomingResist(data, dmgType, opts) {
+        if(dmgType==='true')return {resist:0,zero:false,notes:['чистый урон: сопротивления не учитываются']};
         const res = Object.assign({}, (data && data.resistances) || {});
         if (dmgType === 'physical') res.physical = window.StCombat.wardPhysicalResist(data, currentCode, lastData?.sessionTickCounter);
         const notes = [];

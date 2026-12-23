@@ -145,7 +145,7 @@
             const next=prev.flatMap(x=>{
                 if(clearInvisibility&&x.name==='Невидимость'){changed=true;return [];}
                 if(!ids?.includes(x.id))return [x];
-                if(Number.isFinite(x.nextOwnActionPenalty)){changed=true;return [];}
+                if(Number.isFinite(x.nextOwnActionPenalty)||Number.isFinite(x.nextOwnAttackPenalty)){changed=true;return [];}
                 if(Number(x.ownTurnsRemaining)>0&&x.lastOwnTick!==tick){
                     changed=true;
                     return x.ownTurnsRemaining>1?[{...x,ownTurnsRemaining:x.ownTurnsRemaining-1,lastOwnTick:tick}]:[];
@@ -177,6 +177,7 @@
         if (actionVal === 'weapon' && gmEnemyHands(enemy) === 'free' && enemy.weaponDmg && !confirm(`У «${enemy.name}» руки свободны (оружие убрано). Всё равно атаковать оружием?`)) return;
         const enemyFlags = window.StCombat.statusFlags(enemy);
         const actionPenalties = (enemy.statusEffects || []).filter(x => x?.id && Number.isFinite(x.nextOwnActionPenalty));
+        const attackPenalties = (enemy.statusEffects || []).filter(x => x?.id && Number.isFinite(x.nextOwnAttackPenalty));
         const actionPenaltyIds = actionPenalties.map(x => x.id).concat((enemy.statusEffects || []).filter(x=>x?.id&&Number(x.ownTurnsRemaining)>0).map(x=>x.id));
         const actionSessionCode = currentCode;
         const ownPenalty = actionPenalties.reduce((sum, st) => sum + st.nextOwnActionPenalty, 0);
@@ -204,7 +205,7 @@
             const wd = enemyWeaponDamage(shooter);
             dmg = wd.total;
             // Статусы от зелий/ядов на самом враге: «Увеличение физ.урона» (+%) и «Повреждение наносимого физ.урона» (−N).
-            let stPct = 0, stFlat = 0;
+            let stPct = shooter.isRanged?0:(Number(enemy.weaponDamagePct)||0), stFlat = 0;
             (enemy.statusEffects || []).forEach(s => { stPct += s.dmgPct || 0; stFlat += s.dmgFlat || 0; });
             if (stPct) dmg = Math.round(dmg * (1 + stPct / 100));
             if (stFlat) dmg = Math.max(0, dmg + stFlat);
@@ -221,6 +222,11 @@
             // тогда 0). Тот же принцип, что у самого игрока: атакующий с модификатором против
             // ГОЛОГО броска защищающегося.
             atkMod = shooter.isRanged ? calcAbilityMod(enemy.dex || 10) : calcAbilityMod(enemy.str || 10);
+            if(gmEnemyDrunkenHammer(enemy)){
+                if(!gmEnemySanguine(enemy)){atkMod-=1;actionLabel+=' (Молот опьянения: −1 без благословения)';}
+                if((enemy.statusEffects||[]).some(s=>s.weaponDrunk&&s.ownTurnsRemaining>0)){dmgType='true';actionLabel+=' (опьянение: чистый урон)';}
+            }
+
             if (shooter.isRanged && enemy.perkAtk) { atkMod += enemy.perkAtk; actionLabel += ` (перк «Твёрдая рука» +${enemy.perkAtk})`; }
             if (shooter.isRanged && gmWeatherRanged()) { atkMod += gmWeatherRanged(); actionLabel += ` (погода ${gmWeatherRanged()})`; } // дождь/гроза/метель/туман мешают и вражеским стрелкам
         } else if (actionVal.indexOf('spell:') === 0) {
@@ -270,6 +276,11 @@
         else if (gridChk && gridChk.onGrid) actionLabel += ` (${gridChk.feet} фт)`;
         if (enemyFlags.rollPenalty) { atkMod += enemyFlags.rollPenalty; actionLabel += ` (статусы на враге: ${enemyFlags.rollPenalty} к кубам)`; }
         if (ownPenalty) { atkMod += ownPenalty; actionLabel += ` (Телекинетическая нова: ${ownPenalty} к кубам собственного действия)`; }
+        for (const st of attackPenalties) {
+            atkMod += st.nextOwnAttackPenalty;
+            actionLabel += ` (${escapeHtml(st.name)}: ${st.nextOwnAttackPenalty} к кубам следующей атаки)`;
+            actionPenaltyIds.push(st.id);
+        }
         if (enemyFlags.frenzy) actionLabel += ` (🌀 «${enemyFlags.frenzy.name}»: бьёт любую цель, включая своих)`;
         let enemyRoll, enemyTotal, playerRoll, rerolls = 0;
         do {
@@ -483,7 +494,7 @@
             const defNotes = ir.notes.filter(n => /Отбивание|Защита от стихий|сопр\. магии/.test(n));
             { // Бонусы богов игрока: Стендарр — резист урону от даэдра/нежити; Дибелла — шанс поглотить заклинание; Азура — игнор урона заклинаний
                 const gg = data.godGM || {};
-                if (finalDmg && gg.daedraUndeadResist && pendingGmAttack.enemyUndeadDaedra) {
+                if (finalDmg && dmgType!=='true' && gg.daedraUndeadResist && pendingGmAttack.enemyUndeadDaedra) {
                     const cutG = Math.round(finalDmg * gg.daedraUndeadResist / 100);
                     finalDmg = Math.max(0, finalDmg - cutG);
                     defNotes.push('🕊 Бог: резист урону от даэдра/нежити ' + gg.daedraUndeadResist + '% (−' + cutG + ')');
