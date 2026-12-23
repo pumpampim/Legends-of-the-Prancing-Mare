@@ -54,7 +54,7 @@
         return { base, finalDmg, resist, notes };
     }
 
-    // Именной кастет наносит эти части одним попаданием. Сначала считаем
+    // Все части урона относятся к одному попаданию. Сначала считаем
     // каждую по её защите, затем применяем общий итог одним изменением HP.
     function previewIntrinsicWeaponHit(enemy, dmg, type, penetration, intrinsic) {
         const base = Math.max(0, Number(dmg) || 0);
@@ -82,7 +82,7 @@
         // и яд «Вызова роя») рассчитываются до единственной записи HP.
         let extraBase = 0;
         if (Array.isArray(intrinsic.components) && intrinsic.components.length) {
-            notes.unshift((TYPE_LABEL[type] || type) + ': ' + base + ' → ' + regular.finalDmg);
+            if (base > bypass) notes.unshift((TYPE_LABEL[type] || type) + ': ' + (base - bypass) + ' → ' + regular.finalDmg);
             intrinsic.components.forEach(part => {
                 const extra = previewDamage(enemy, part.dmg, part.type, part.penetrationPct || 0);
                 extraBase += extra.base;
