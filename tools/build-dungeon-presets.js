@@ -38,7 +38,9 @@ vm.runInContext(grab(/const GM_SMITHING_SLOT_MAP = \{[\s\S]*?\};/) + '\n' + grab
     grab(/function dedupeGmItems\(list\) \{[\s\S]*?\n    \}\n/) + '\nwindow.__smith = getSmithingGiveableItems; window.__dedupe = dedupeGmItems;', ctx);
 let POOL = W.allItems.map(i => Object.assign({}, i, { id: i.name }))
     .concat(W.__smith(), W.skillBooksData || [], W.uniqueWeaponsData || [], W.spellTomesData || []);
-POOL = W.__dedupe(POOL).filter(item => !item.questReward);
+// Предметы с явно указанным квестовым способом получения не выдаём
+// из общего черновика без решения мастера.
+POOL = W.__dedupe(POOL).filter(item => !item.questReward && !/по квесту|награда за квест|в продаже у/i.test(item.location || ''));
 // Свитков заклинаний «на поддержании» в игре нет (window.isSustainSpell из spell-data.js) — и в добыче данжей тоже.
 {
     const descOf = n => { const S = W.spellsData || {}; for (const sc in S) for (const t in S[sc]) { const sp = (S[sc][t] || []).find(x => x.name === n); if (sp) return sp.desc; } return ''; };
@@ -483,6 +485,26 @@ function buildPreset(hold, cat, loc0) {
             const boss = containers.find(c => /босс/i.test(c.label)) || null;
             (boss ? boss.items : loose.items).push(ref(u)); loose.uniques.push(u.name);
         });
+    // В авторской таблице и описаниях локаций указаны эти владельцы.
+    // Остальные именные вещи остаются на месте находки: не выдаём их
+    // случайным бандитам и не заставляем нейтральных квестовых NPC сражаться.
+    const fixedOwners = {
+        'сосновая застава': { name: 'Ригель Сильная Рука', base: 'Главарь бандитов', gear: ['Таран'] },
+        'грот сломанное весло': { name: 'Капитан Харгар', base: 'Главарь бандитов', gear: ['Эльфийская секира Харгара'] },
+        'место крушения бегущего по льду': { name:'Диджа', base:'Разбойник', gear:['Шлем Мародёра','Броня Мародёра','Перчатки Мародёра','Сапоги Мародёра'] }
+    };
+    const carrier = fixedOwners[ln];
+    if (carrier) {
+        const boss = enemies.findIndex(e=>e.name===carrier.base);
+        if (boss >= 0 && carrier.gear.every(n=>POOL_BY_NAME.has(n))) {
+            const prior = enemies[boss];
+            const named = { name: carrier.name, base: carrier.base, count: 1, fixedGear: carrier.gear, note: 'Именное снаряжение по таблице автора; особые эффекты мастер учитывает по карточке.' };
+            if (prior.count>1) { prior.count--; enemies.push(named); } else enemies.splice(boss,1,named);
+            loose.items = loose.items.filter(i=>!carrier.gear.includes(i.name));
+            containers.forEach(c=>{c.items=c.items.filter(i=>!carrier.gear.includes(i.name));});
+            carrier.gear.forEach(n=>{if(!loose.uniques.includes(n))loose.uniques.push(n);});
+        }
+    }
     if (loose.items.length || loose.gold) containers.unshift({ id: 'c0', label: 'Добыча на виду', gold: loose.gold, items: loose.items });
     // склеиваем одинаковые предметы в контейнере
     containers.forEach(c => {
