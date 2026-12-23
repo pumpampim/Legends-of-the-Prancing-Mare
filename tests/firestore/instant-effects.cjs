@@ -158,6 +158,16 @@ async function scenario(browser) {
     await a.waitForFunction(()=>lichStage()>=1);
     await a.evaluate(()=>{document.getElementById('cur-hp').value=10;document.getElementById('cur-mp').value=20;saveLocalStorage(true);});
     await assertState(10,20);
+    const ordinaryLich = await mage.evaluate(async uid => {
+        const spell = customSpells.find(s => s.name === 'Исцеляющие руки');
+        const sel = document.querySelector('#card-' + spell.id + ' .spell-target-select');
+        populateSpellTargetSelect(sel);
+        sel.value = 'ally:' + uid;
+        await castCustomSpell(spell.id, false);
+        return Number(document.getElementById('cur-mp').value);
+    }, uid);
+    assert.equal(ordinaryLich, 100, 'Обычное восстановление лича отклонено до списания');
+    await assertState(10,20);
     assert.equal(await castNecro(),30,'Лич — допустимая цель');
     await assertState(30,20);
     await b.reload();await ready(b);

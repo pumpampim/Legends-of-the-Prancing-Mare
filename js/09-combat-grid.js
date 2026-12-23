@@ -1066,7 +1066,7 @@
     // Именно так написано большинство заклинаний лечения/восстановления маны в базе.
     function parseInstantHealBonus(text) {
         if (!text) return null;
-        let m = text.match(/восстанавливает\s+(\d+)\s*(?:ед\.?|единиц[а-яё]*)?\s*здоровь[а-яё]*/i);
+        let m = text.match(/вос{1,2}танавливает\s+(\d+)\s*(?:ед\.?|единиц[а-яё]*)?\s*здоровь[а-яё]*/i);
         if (m) return { key: 'hp', value: parseInt(m[1]) };
         m = text.match(/восстанавливает\s+(\d+)\s*(?:ед\.?|единиц[а-яё]*)?\s*(?:маг[а-яё]*|мп)/i);
         if (m) return { key: 'mp', value: parseInt(m[1]) };
