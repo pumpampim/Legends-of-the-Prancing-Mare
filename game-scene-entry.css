@@ -1,0 +1,13 @@
+/* Изолированный вход в экспериментальную сцену: не меняем стили листа. */
+.scene-entry-row { display:flex; justify-content:center; margin:0 0 12px; }
+#scene-entry { width:auto; min-height:44px; margin:0; padding:8px 18px; border:1px solid #a68a54; color:#f1dbab; letter-spacing:.02em; background:linear-gradient(180deg,#38352a,#1d2020); }
+#scene-entry:hover, #scene-entry:focus-visible { border-color:#f1dbab; background:#494233; }
+#scene-entry .scene-entry-gem { color:#b79d66; margin-right:6px; }
+#scene-shell { position:fixed; inset:0; margin:0; padding:0; width:100%; max-width:none; height:100%; height:100dvh; max-height:none; border:0; background:#161b1c; color:#e7dfce; overflow:hidden; }
+#scene-shell[open] { display:flex; flex-direction:column; }
+#scene-shell::backdrop { background:#15191b; }
+#scene-shell .scene-shell-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 12px; border-bottom:1px solid #776744; font-size:13px; background:#181c1e; color:#c8b487; flex:none; }
+#scene-close { width:auto; min-height:44px; margin:0; padding:6px 12px; font-size:14px; color:#f4e3bf; background:#2b2924; border:1px solid #8e7850; }
+#scene-frame { flex:1 1 0; min-height:0; width:100%; border:0; background:#171c1e; }
+#scene-entry[hidden] { display:none !important; }
+body:has(#scene-shell[open]) { overflow:hidden; }

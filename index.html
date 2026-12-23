@@ -546,6 +546,7 @@
     <link rel="stylesheet" href="vendor/fonts.css?v=8cf25e67">
 
     <link rel="stylesheet" href="style.css?v=02740cd5">
+    <link rel="stylesheet" href="game-scene-entry.css?v=ffb6b7d2">
 
     <!-- Firebase SDK (см. README-FIREBASE.md для настройки своего проекта) -->
     <script src="vendor/firebase/firebase-app-compat.js?v=6430f95a"></script>
@@ -691,6 +692,7 @@
         </span>
     </div>
     <h1>Легенды Гарцующей Кобылы</h1>
+    <div class="scene-entry-row"><button type="button" id="scene-entry" hidden aria-haspopup="dialog"><span class="scene-entry-gem" aria-hidden="true">◆</span>Под другим углом</button></div>
     
     <!-- Навигационные вкладки -->
     <div id="st-topbar" class="st-topbar">
@@ -2566,5 +2568,10 @@
 <script src="js/18-hints.js?v=a119b399"></script>
 
 <script src="wayfinder.js?v=c4343b03"></script>
+<dialog id="scene-shell" aria-label="Под другим углом">
+    <div class="scene-shell-bar"><span>Под другим углом · эксперимент</span><button type="button" id="scene-close">← Вернуться к листу</button></div>
+    <iframe id="scene-frame" title="Игровая сцена — тестовый режим" sandbox="allow-scripts" data-src="game-scene.html?v=14aea193"></iframe>
+</dialog>
+<script src="game-scene-entry.js?v=598644f0"></script>
 </body>
 </html>
