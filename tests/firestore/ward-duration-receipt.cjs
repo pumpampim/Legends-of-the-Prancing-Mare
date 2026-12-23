@@ -29,9 +29,17 @@ async function scenario(browser){
  await gm.evaluate(session=>firebase.firestore().doc(session).update({enemies:[{id:'m',name:'Враг',curHp:200,maxHp:200,curMp:1000,maxMp:1000,spells:[{name:'Молния',dmg:40,cost:10}]}]}),session);
  await mage.waitForFunction(()=>inCombatNow());
  await target.evaluate(()=>firebase.firestore().disableNetwork());
- await mage.evaluate(([id,uid])=>{const sel=document.querySelector('#card-'+id+' .spell-target-select');populateSpellTargetSelect(sel);sel.value='ally:'+uid;document.getElementById('cur-mp').value=200;castCustomSpell(id,true);},[spell,uid]);
- await until('actual ally ward queued',async()=>(await queue()).some(e=>e.ward));
- const effect=(await queue()).find(e=>e.ward);
+ const verified=await mage.evaluate(([id,uid])=>{
+  const sel=document.querySelector('#card-'+id+' .spell-target-select');populateSpellTargetSelect(sel);
+  const listed=[...sel.options].some(o=>o.value==='ally:'+uid);sel.add(new Option('Старая цель','ally:'+uid));sel.value='ally:'+uid;
+  document.getElementById('cur-mp').value=200;castCustomSpell(id,true);
+  const rejected=+document.getElementById('cur-mp').value===200;sel.value='self';castCustomSpell(id,true);
+  const effect=activeTimedEffects.find(e=>e.ward);return {listed,rejected,effect};
+ },[spell,uid]);
+ assert.equal(verified.listed,false);assert.equal(verified.rejected,true);assert.equal((await queue()).length,0);
+ const effect={...verified.effect,id:'legacy-ward-'+randomUUID()};
+ await gm.evaluate(([session,uid,e])=>firebase.firestore().doc(session).update({['participants.'+uid+'.pendingStatusEffects']:firebase.firestore.FieldValue.arrayUnion(e)}),[session,uid,effect]);
+ await until('legacy ward queued',async()=>(await queue()).some(e=>e.ward));
  assert.equal(effect.ward.left,88);assert.equal(effect.turnsRemaining,1);
  // Two online clients for the same receiving hero, one with the original tab offline.
  const second=await open('index.html',id,true);await ready(second);await join(second);
@@ -55,6 +63,6 @@ async function scenario(browser){
  await gm.evaluate(()=>gmAdvanceTurn('turn'));
  await until('ward expires',async()=>!(await ward()));
  assert.deepEqual(errors,[]);
- console.log('OK: настоящий союзный каст, две вкладки, поглощение 40, повтор ID не пополняет запас, перезагрузка, следующий ход');
+ console.log('OK: союзный каст запрещён, получение старого оберега, две вкладки, поглощение 40, повтор ID не пополняет запас, перезагрузка, следующий ход');
 }
 run(scenario).catch(e=>{console.error(e);process.exitCode=1;});
