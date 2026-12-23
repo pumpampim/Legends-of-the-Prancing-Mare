@@ -5,7 +5,7 @@
 //   node tools/bump-versions.js --check  — только проверить (для CI), выйти с кодом 1, если что-то устарело
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const root = path.join(__dirname, '..');
-const pages = ['index.html', 'gm.html', 'holds.html', 'test.html', 'sheet-print.html'];
+const pages = ['game-scene.html', 'index.html', 'gm.html', 'holds.html', 'test.html', 'sheet-print.html'];
 const check = process.argv.includes('--check');
 const cache = {};
 function hashOf(rel) {
