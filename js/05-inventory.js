@@ -123,7 +123,11 @@
         return null;
     }
     const robeCatalog = new Map((window.allItems || []).filter(i => i.slot === 'robe').map(i => [i.name,i]));
-    const frokiBow = (window.uniqueWeaponsData || []).find(item => item.name === 'Лук Фроки');
+    const sourceWeaponLegacy = [
+        { name: 'Лук Фроки', weight: 7, price: 100, damage: 8, oldEffect: 'Наносит 10 доп. урона выносливости цели' },
+        { name: 'Зефир', weight: 8, price: 1350, damage: 16, oldEffect: 'Стреляет значительно быстрее обычного лука' },
+        { name: 'Клинок Скала (Bloodskal Blade)', slot: 'melee', weight: 8, price: 400, damage: 14, beforeRebalance: 10, oldType: 'onehand:меч', oldEffect: 'Силовая атака выпускает дальнюю волну энергии' }
+    ].map(old => ({ old, current: (window.uniqueWeaponsData || []).find(item => item.name === old.name) }));
     function enrichItemFromDb(it) {
         if (it) {
             const book = window.skillBookForItem(it);
@@ -141,22 +145,24 @@
             }
         }
         if (!it || !it.name) return it;
+        if (uniqueWeaponPrototype(it)?.name === 'Поглотитель сущности' && Number(it.weight) === 755) it.weight = 7.5;
         // Уникальное оружие, выданное мастером раньше без урона (в базе у него поле damage, а не dmg).
         if ((it.slot === 'melee' || it.slot === 'ranged') && typeof it.weaponDmg !== 'number' && typeof it.dmg !== 'number' && typeof it.damage !== 'number' && window.uniqueWeaponsData) {
             const u = uniqueWeaponPrototype(it);
             if (u && typeof u.damage === 'number') it.weaponDmg = u.damage;
         }
         try { normalizeWeaponFields(it); } catch (e) { }
-        if (frokiBow && it.slot === 'ranged' &&
-            (String(it.itemId || '').split('#')[0] === frokiBow.name || temperBaseName(it) === frokiBow.name)) {
-            // Обновляем известные старые значения, сохраняя ранг улучшения и ручные параметры экземпляра.
+        for (const { old, current } of sourceWeaponLegacy) {
+            if (!current || it.slot !== (old.slot || 'ranged') ||
+                (String(it.itemId || '').split('#')[0] !== current.name && temperBaseName(it) !== current.name)) continue;
             const tier = it.temperTier || 0;
-            if (it.weight === 7) it.weight = frokiBow.weight;
-            if (it.price === temperValue(100, tier)) it.price = temperValue(frokiBow.price, tier);
-            if (it.basePrice === 100) it.basePrice = frokiBow.price;
-            if (it.weaponDmg === temperValue(8, tier)) it.weaponDmg = temperValue(frokiBow.damage, tier);
-            if (it.baseWeaponDmg === 8) it.baseWeaponDmg = frokiBow.damage;
-            if (!it.effect || it.effect.startsWith('Наносит 10 доп. урона выносливости цели')) it.effect = frokiBow.effect;
+            if (it.weight === old.weight) it.weight = current.weight;
+            if (it.price === temperValue(old.price, tier)) it.price = temperValue(current.price, tier);
+            if (it.basePrice === old.price) it.basePrice = current.price;
+            if (it.weaponDmg === temperValue(old.damage, tier) || (old.beforeRebalance != null && it.weaponDmg === temperValue(old.beforeRebalance, tier))) it.weaponDmg = temperValue(current.damage, tier);
+            if (it.baseWeaponDmg === old.damage || (old.beforeRebalance != null && it.baseWeaponDmg === old.beforeRebalance)) it.baseWeaponDmg = current.damage;
+            if (old.oldType && it.weaponType === old.oldType) it.weaponType = WEAPON_TYPE_ALIASES[current.weaponType] || current.weaponType;
+            if (!it.effect || it.effect.startsWith(old.oldEffect)) it.effect = current.effect;
         }
         try { if (window.GearLegacy) window.GearLegacy.fixItem(it); } catch (e) { } // вещи со старым уроном/бронёй до пересчёта баланса
         if (!it.sheathKind && window.allItems) { const ps = window.allItems.find(p => p.name === it.name && p.sheathKind); if (ps) { it.sheathKind = ps.sheathKind; it.slot = 'sheath'; if (ps.sheathArmor) it.sheathArmor = ps.sheathArmor; } }
@@ -533,11 +539,12 @@
     }
     function isSellProfileMatch(item, profile) {
         if (profile === 'pawnbroker' || profile === 'fence') return true;
+        const merchantRing=gearPartName(playerInventory.find(i=>i.itemId===equippedSlots.ring)) === 'Фамильное кольцо Серебряной Крови';
+        if (((window.perkBonuses || {}).sellAnything || merchantRing) && !item.stolen && !item.isStolen && !String(item.itemId||'').endsWith('#stolen')) return true;
         if (profile === 'jeweler') return classifyItemBroad(item) === 'jewelry';
         if (classifyItemForMerchant(item) === profile) return true;
         // Кузнец и торговец луками берут и зачарованное оружие/броню (в их же ассортименте такие вещи есть) — только не посохи и не одеяния.
         if (profile === 'blacksmith' && ['helmet', 'chest', 'gloves', 'boots', 'shield', 'melee', 'ranged'].includes(item.slot) && !item.isStaff && !/посох/i.test(item.category || '')) return true;
-        if ((window.perkBonuses || {}).sellAnything && !item.stolen && !item.isStolen) return true; // перк «Купец»
         return false;
     }
     // Список «Кому продаём»: только живые торговцы сессии (общий пул с покупкой). Единственное исключение —
@@ -598,11 +605,12 @@
         } else if (merchantType === 'fence') {
             mult *= 0.85; // скупщик рискует, поэтому платит чуть меньше барахольщика
         } else if (merchantType === 'jeweler') {
-            if (classifyItemBroad(item) !== 'jewelry') mult *= 0.8;
+            if (!isSellProfileMatch(item, merchantType)) mult *= 0.8;
         } else {
             if (!isSellProfileMatch(item, merchantType)) mult *= 0.8; // не его профиль — минус 20%
         }
         if (charmActive) mult *= 1.1; // перк «Очарование»
+        mult *= 1 + (getGearSpecialBonuses().pricesPct || 0) / 100;
         mult *= 2 - getGuildDiscountMult(); // капюшон Гильдии воров: скидка 10/15/20% при покупке — столько же сверху при продаже
         // «Сила слова» даёт +1 к броску на скидку (вид «Торг» в проверке Красноречия), а не процент к цене.
         // Задача C: репутация в текущем владении сессии ±5% (тут привязки к конкретному

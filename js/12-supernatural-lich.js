@@ -491,6 +491,7 @@
                 // Фракции.xlsx: все существа вокруг до 12 уровня (с «Тотемом ужаса» — до 18) разбегаются; выше — спасбросок Сл. 5.
                 if (!needSession()) return false;
                 const lim = hearts >= 15 ? 18 : 12;
+                const fearTurns = gearPartName(playerInventory.find(i=>i.itemId===equippedSlots.ring)) === 'Кольцо Луны' ? Math.round(2*1.25) : 2;
                 const foes = snAliveEnemies();
                 if (!foes.length) { alert('Рядом нет живых врагов.'); return false; }
                 const parts = [];
@@ -503,8 +504,8 @@
                         affected = r < 5;
                         note = `ур. ${el} > ${lim}, спасбросок д20 = ${r} против Сл. 5 — ${affected ? 'провал' : 'устоял(а)'}`;
                     }
-                    if (affected) CS.applyStatusToEnemy(e.id, 'Жуткий вой', 'Не может атаковать (страх, 2 хода)', 2, myName, { noAttack: true, unique: true }).catch(err => console.error(err));
-                    parts.push(`«${e.name}» ${affected ? 'в страхе 2 хода' : 'не поддался'} (${note})`);
+                    if (affected) CS.applyStatusToEnemy(e.id, 'Жуткий вой', `Не может атаковать (страх, ${fearTurns} собственных хода)`, null, myName, { noAttack: true, unique: true, ownTurnsRemaining: fearTurns }).catch(err => console.error(err));
+                    parts.push(`«${e.name}» ${affected ? 'в страхе '+fearTurns+' хода' : 'не поддался'} (${note})`);
                 });
                 snLog(`🐺 ${myName} издаёт Жуткий вой: ${parts.join('; ')}.`);
                 alertSafe('🐺 Жуткий вой:\n' + parts.join('\n'));

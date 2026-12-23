@@ -284,6 +284,7 @@
         const holidayDiscount = getActiveHolidayDiscount(merchantKey);
         if (holidayDiscount) price *= (1 - holidayDiscount / 100);
         price *= getGuildDiscountMult();
+        price *= (1 - Math.min(75, getGearSpecialBonuses().pricesPct || 0) / 100);
         price *= cuBuyMult(); // культист: Метка +10% к покупкам, скидки «Сделка»/«Хороший торг»
         if (merchantKey && /^blacksmith/.test(String(merchantKey)) && companionsMember()) price *= 0.9; // Соратники: −10% у кузнецов, не зависит от Красноречия
         if (gb('prices')) price *= (1 - gb('prices') / 100);

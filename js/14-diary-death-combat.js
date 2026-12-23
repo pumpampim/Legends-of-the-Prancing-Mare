@@ -282,6 +282,9 @@
     const mode = val('active-combat-weapon');
     const getWeapon = key => playerInventory.find(i => i.itemId === equippedSlots[key] && i.count > 0);
     const main = getWeapon('meleeWeapon'), offhand = getWeapon('meleeWeaponOffhand'), ranged = getWeapon('rangedWeapon');
+    const mainProps = uniqueWeaponHitProps(main);
+    const dailyDamage = item => item && item.killDamageDay === gameDayKey() ? Math.max(0,Number(item.killDamageBonus)||0) : 0;
+
     const meleeMode = val('wep-melee-type');
     const mainType = resolveWeaponType(main || (meleeMode !== 'unarmed' ? {
         slot: 'melee', name: val('wep-melee-name'), weaponType: meleeMode
@@ -327,8 +330,15 @@
         unarmedBonus: getActiveUnarmedBonus(),
         unarmedEnchant: gearUnarmedEnchant(),
         gearBaseWeaponPct: getGearSpecialBonuses().weaponBasePct,
+        gearBaseWeaponFlat: getGearSpecialBonuses().weaponBaseFlat,
+        gearOnehandBasePct: getGearSpecialBonuses().onehandBasePct,
+        gearRangedBasePct: getGearSpecialBonuses().rangedBasePct,
+        gearDeathbrandPct: getGearSpecialBonuses().deathbrandPct,
         steelFistsArmor,
         weaponDmgFlat: getActiveDmgFlat(),
+        uniqueDailyDamage: mode === 'melee' ? dailyDamage(main) : dailyDamage(ranged),
+        uniqueSmithPowerDamage: mode === 'melee' && mainProps.smithPowerFlat ? Math.round(getSkillRawValue('Кузнечное дело') * mainProps.smithPowerFlat) : 0,
+
         god: window.activeGodBonuses || {},
         elementalEnchant: { melee: isElemental(equippedSlots.meleeWeapon), ranged: isElemental(equippedSlots.rangedWeapon) },
         sheogorathMult: (typeof sheogorathRoll !== 'undefined') ? sheogorathRoll.dmgMult : 1
@@ -383,7 +393,7 @@
     document.getElementById('main-panel-dmg').value = totalDmg;
 
     // Экспонируем последний расчёт наружу — читает инструмент «Разрешить атаку».
-    window.lastWeaponCombatCalc = { totalDmg, hitModifier, dieSize: 20, mode, wepType, sneakMult, offhandDmg, trueDmg: calcR.trueDmg || 0, armorIgnore: calcR.armorIgnore || 0 };
+    window.lastWeaponCombatCalc = { totalDmg, bleedDmg: calcR.bleedDmg || 0, hitModifier, dieSize: 20, mode, wepType, sneakMult, offhandDmg, trueDmg: calcR.trueDmg || 0, armorIgnore: calcR.armorIgnore || 0 };
 }
     
     // Сохранение всех параметров листа в LocalStorage
@@ -844,6 +854,7 @@
         return null;
     }
     function combatActionReason(kind) {
+        if (boneSpiritCastPending) return 'Дождись завершения Костяного духа.';
         if (!inCombatNow()) return '';
         { const b = blockingStatusFor(kind); if (b) { return `Сейчас на тебе «${b.effectName || b.name}» — ${kind === 'cast' ? 'колдовать' : kind === 'swap' ? 'менять оружие' : kind === 'item' ? 'действовать' : 'атаковать'} в этом ходу нельзя.`; } }
         const k = turnKeyNow();
@@ -1234,6 +1245,7 @@
     };
     // Бонусное действие (ножны, подсумок): одно за ход в бою. Не мешает атаке/касту.
     function bonusActionAllowed(what) {
+        if (boneSpiritCastPending) {alert('Дождись завершения Костяного духа.');return false;}
         if (!inCombatNow()) return true;
         if (combatMarks.bonus === turnKeyNow()) { alert(`Бонусное действие в этом ходу уже потрачено — ${what} можно в следующем ходу.`); return false; }
         return true;

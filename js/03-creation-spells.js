@@ -352,6 +352,7 @@
             document.getElementById(`card-${id}`).querySelector('.spell-name-select').value = '__custom__';
         }
         if (name) lockSpellCard(document.getElementById(`card-${id}`));
+        if (typeof window.populateSpellTargetSelect === 'function') window.populateSpellTargetSelect(document.getElementById(`card-${id}`).querySelector('.spell-target-select'));
         if (!loadedData) saveSpellsAndRefresh();
     }
     // Выученное заклинание — навсегда, как взятый перк: название, базовая цена и описание (из него считаются урон и
@@ -724,7 +725,7 @@
         const au = getSummonAuras(effects);
         if (summon?.curseArmor?.ownTurnsRemaining > 0) au.armor += Number(summon.curseArmor.bonus)||0;
         const cap = v => Math.max(0, Math.min(85, Math.round(v || 0)));
-        const elem = au.resElem + au.resPct + au.resMagic;
+        const elem = au.resElem + au.resPct + au.resMagic + (Number(summon?.gearElemResist)||0);
         return { armor: au.armor, res: { physical: cap(au.armor / 10 + au.resPct), fire: cap(elem), frost: cap(elem), shock: cap(elem), magic: cap(au.resMagic), poison: 0 } };
     }
     window.getSummonDefense = summonDefense;

@@ -764,6 +764,14 @@
     window.useMagicStaff = function (itemId) {
         const item = playerInventory.find(i => i.itemId === itemId);
         if (!item || item.usesLeft <= 0) return;
+        const spN = item.spellName || String(item.name || '').replace(/^Посох-заклинатель:\s*/, '');
+        if (spN === 'Костяной дух') {
+            const hb=castBlockReason();if(hb){alert(hb);return;}
+            if(!combatActionAllowed('item'))return;
+            return performBoneSpirit(false,actionTurn=>{
+                item.usesLeft--;if(inCombatNow())combatMarks.attack=actionTurn;renderMagicStaffList();renderInventoryList();
+            });
+        }
         // Боевой посох бьёт через «Разрешить атаку» (там выбор цели), остальные — эффект заклинания без маны.
         if (parseSpellDamageFromDesc(item.effect || '')) {
             alert(`«${item.name}» наносит урон — используй его через «Разрешить атаку» на вкладке «Сессия» (там выбираешь цель).`);
@@ -771,15 +779,20 @@
         }
         { const hb = castBlockReason(); if (hb) { alert(hb.replace('колдовать', 'пользоваться посохом')); return; } }
         if (!combatActionAllowed('item')) return; // посох работает сам — Немота не мешает
-        const spN = item.spellName || String(item.name || '').replace(/^Посох-заклинатель:\s*/, '');
         const school = findSpellSchoolByName(spN) || null;
-        const healingReason = healingOwnTargetReason(spN, 'self', splitSpellDescByEnhancement(item.effect).base, school);
+        let staffTarget='self';
+        if(spN==='Очистка камней'){staffTarget=pickFilledSoulGem();if(!selectedSoulGemKey(staffTarget))return;}
+        if(spN==='Захват душ'){const cz=pickSoulCorpseByPrompt(),ch=precheckSoulTrap(cz); if(!ch.ok){alert(ch.msg+' Заряд не потрачен.');return;} staffTarget='corpse:'+cz.id;}
+        const targetReason=spellTargetModeReason(spN,staffTarget);
+        if(targetReason){alert(targetReason+' Заряд не потрачен.');return;}
+
+        const healingReason = healingOwnTargetReason(spN, staffTarget, splitSpellDescByEnhancement(item.effect).base, school);
         if (healingReason) { alert(healingReason + ' Заряд и действие не потрачены.'); return; }
-        const result = resolveSpellEffect(spN, item.effect || '', school, 'self', true);
+        const result = resolveSpellEffect(spN, item.effect || '', school, staffTarget, true);
         item.usesLeft -= 1;
         markCombatAction('attack'); // применение посоха — действие хода
         renderMagicStaffList(); renderInventoryList(); updateAll();
-        saveLocalStorage();
+        saveLocalStorage(spN === 'Очистка камней');
         alert(`Использован «${item.name}»: ${result && result.message ? result.message : item.effect}\nОсталось зарядов: ${item.usesLeft}/${item.maxUses}`);
     };
 

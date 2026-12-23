@@ -353,6 +353,7 @@
         playerSupernaturalState.werewolf.isTransformed = true;
         playerSupernaturalState.werewolf.hoursLeft = wolfFormHours(); // 4 игровых часа, с «Вечным голодом» (15 сердец) — 8
         const w = playerSupernaturalState.werewolf;
+        w.instinctLeft = gearPartName(playerInventory.find(i=>i.itemId===equippedSlots.ring)) === 'Кольцо инстинка' ? 3 : 0;
         const now = GameClock.now(window.CloudSync?.getSessionData());
         w.endsAtMinute = now === null ? null : now + w.hoursLeft * 60;
         w.clockSession = now === null ? null : window.stGetSessionCode();
@@ -373,7 +374,7 @@
     }
     window.playerRevertWerewolf = () => revertWolfForm(true);
     function clearWolfForm(w) {
-        Object.assign(w, { isTransformed: false, hoursLeft: 0, endsAtMinute: null, clockSession: null });
+        Object.assign(w, { isTransformed: false, hoursLeft: 0, endsAtMinute: null, clockSession: null, instinctLeft: 0 });
         snClearBoundSummons('werewolf');
     }
     function revertWolfForm(save) {
@@ -1258,6 +1259,11 @@
             // Длительность усиленного призыва (durEnh) уже учитывает каст с двух рук — ×2 только если своей нет.
             if (enhanced && pbS.dualConj && !t.permanent && entry.turnsRemaining && !(t.durEnh && t.durEnh > t.durBase)) { entry.turnsRemaining *= 2; perkTxt += ` ✨ «Двойное колдовство»: длится ${entry.turnsRemaining} ход.`; }
         }
+        if (isSpellTargetSummon(entry) && entry.maxHp && gearPartName(playerInventory.find(i=>i.itemId===equippedSlots.ring)) === 'Могильный холод') {
+            entry.gearHpBonus = Math.round(entry.maxHp*0.1);
+            entry.maxHp += entry.gearHpBonus; entry.curHp += entry.gearHpBonus;
+            entry.gearElemResist = 20;
+        }
         if (t.category === 'weapon') {
             const isBow = t.spellName === 'Призванный лук';
             entry.equipSlot = isBow ? 'ranged' : 'melee';
@@ -1446,7 +1452,31 @@
     };
 
     // Тикает вместе с обычными активными эффектами по нажатию «Следующий ход»/«Следующий круг».
+    function updateSummonGearBonuses() {
+        const cold = gearPartName(playerInventory.find(i=>i.itemId===equippedSlots.ring)) === 'Могильный холод';
+        let changed=false;
+        for(const s of activeSummons || []){
+            if(!isSpellTargetSummon(s)||!(s.maxHp>0))continue;
+            const prev=Number(s.gearHpBonus)||0, base=Math.max(1,s.maxHp-prev);
+            const bonus=cold?Math.round(base*0.1):0, res=cold?20:0;
+            if(prev!==bonus || (Number(s.gearElemResist)||0)!==res){
+                s.gearHpBonus=bonus;s.gearElemResist=res;s.maxHp=base+bonus;
+                s.curHp=Math.min(s.curHp,s.maxHp);changed=true;
+            }
+        }
+        if(changed)renderActiveSummonsList();
+    }
+
     function tickActiveSummons() {
+        const amulet = gearPartName(playerInventory.find(i=>i.itemId===equippedSlots.neck));
+        const grid = sessGrid(), G = window.GridCore, owner = myUidG();
+        const me = grid && G.tokenOf(grid,'p',owner);
+        for (const sm of activeSummons) {
+            if (!isSpellTargetSummon(sm) || !(sm.curHp > 0) || !(sm.maxHp > 0)) continue;
+            const token = grid && G.tokenOf(grid,'s',sm.id,owner);
+            const heal = amulet === 'Амулет Кин' || (amulet === 'Амулет Некроманта' && isUndeadSummon(sm) && me && token && G.feet(me,token)<=20) ? 5 : 0;
+            if (heal) sm.curHp = Math.min(sm.maxHp,sm.curHp+heal);
+        }
         // «Пожирающая сила»: помеченные существа умирают, когда заканчивается их ход.
         activeSummons.filter(s => s.devour).map(s => s.id).forEach(id => { const sm = activeSummons.find(x => x.id === id); if (sm) { alertSafe('💀 «' + sm.name + '» погибает от «Пожирающей силы».'); window.dismissSummon(id); } });
         activeSummons.forEach(s => { if (!s.permanent) s.turnsRemaining -= 1; });
@@ -1578,13 +1608,13 @@
     function isScrollInvItem(i) { return !!i && (/^свит/i.test(String(i.category || '')) || /^Свиток:/.test(String(i.name || ''))); }
     // Свиток из подсумка — бонусным действием. Обычный читается сразу; боевой (с уроном) кладётся в руку —
     // в список «Действие» атаки, а сам удар уже основным действием.
-    window.useScrollFromPouch = function (idx) {
+    window.useScrollFromPouch = async function (idx) {
         const entry = pouchContents[idx];
         if (!entry || !entry.scroll) return;
         if (!bonusActionAllowed('достать свиток из подсумка')) return;
         const back = () => addToInventory(entry.itemId, entry.name, 1, entry.weight || 0.1, entry.category || 'Свиток', entry.effect || '',
             { price: entry.price, scrollSchool: entry.scrollSchool, scrollSpellName: entry.scrollSpellName, scrollTier: entry.scrollTier, stolen: entry.stolen ? true : undefined });
-        if (entry.battle) {
+        if (entry.battle && (entry.scrollSpellName || entry.name.replace(/^Свиток:\s*/,'')) !== 'Костяной дух') {
             pouchContents.splice(idx, 1); back(); markBonusAction();
             renderPouchPanel(); renderInventoryList(); if (typeof renderAttackActionSelect === 'function') renderAttackActionSelect(); saveLocalStorage();
             alert('📜 «' + entry.name + '» в руке — выбери его в «Действие» на вкладке «Сессия» и атакуй.');
@@ -1592,7 +1622,7 @@
         }
         const before = playerInventory.reduce((n, i) => n + (i.itemId === entry.itemId ? i.count : 0), 0);
         pouchContents.splice(idx, 1); back();
-        window.useScrollItem(entry.itemId, true);
+        await window.useScrollItem(entry.itemId, true);
         const after = playerInventory.reduce((n, i) => n + (i.itemId === entry.itemId ? i.count : 0), 0);
         if (after <= before) markBonusAction(); // свиток прочитан — бонусное действие потрачено
         else { // не прочитался (нет руки, нет костей…) — возвращаем в подсумок

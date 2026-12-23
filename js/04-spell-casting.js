@@ -23,6 +23,33 @@
 
     function soulEmptyGemName(k) { const w = SOUL_GEM_WORD[k]; return w.charAt(0).toUpperCase() + w.slice(1) + ' камень душ'; }
     function soulFilledGemName(k) { return 'Заполненный ' + SOUL_GEM_WORD[k] + ' камень душ'; }
+    function selectedSoulGemKey(target) {
+        const k = String(target || '').startsWith('gem:') ? target.slice(4) : '';
+        return SOUL_ORDER.includes(k) && countInInventory(soulFilledGemName(k)) > 0 ? k : null;
+    }
+    function pickFilledSoulGem() {
+        const available = SOUL_ORDER.filter(k => countInInventory(soulFilledGemName(k)) > 0);
+        if (!available.length) { alert('Нет заполненных камней душ.'); return ''; }
+        const ans = prompt('Какой заполненный камень очистить? Только один.\n' + available.map((k,i)=>`${i+1} — ${soulFilledGemName(k)} (есть ${countInInventory(soulFilledGemName(k))})`).join('\n'), '1');
+        const k = available[Number(ans)-1];
+        return ans !== null && k ? 'gem:' + k : '';
+    }
+    // Существ, принадлежащих игрокам, в боевом списке не выбираем даже
+    // при старом представлении призыва как врага. Никаких ручных целей.
+    function boneSpiritTargetPlan(data, uid) {
+        const allies = new Set(Object.values(data?.participants || {}).flatMap(p=>(p.summons || []).map(s=>s.id)));
+        for (const s of activeSummons || []) allies.add(s.id);
+        const candidates = (data?.enemies || []).filter(e=>Number(e.curHp)>0 && !e.raised && !e.friendly && e.hostile !== false &&
+            !allies.has(e.id) && !Object.keys(data?.participants || {}).some(id=>[e.owner,e.ownerUid,e.summonOwner,e.summonedBy].includes(id)) &&
+            !window.GridCore.tokenOf(data?.grid,'s',e.id,e.ownerUid || e.owner || uid) && isUndeadTargetForSpell(e));
+        if (!candidates.length) return {ids:[],reason:'Нет живой враждебной нежити.'};
+        if (candidates.length === 1) return {ids:[candidates[0].id],reason:''};
+        const origin=window.GridCore.tokenOf(data.grid,'p',uid);
+        if (!origin || candidates.some(e=>!window.GridCore.tokenOf(data.grid,'e',e.id))) return {ids:[],reason:'Несколько вражеских целей: для определения ближайшей мастер должен разместить их и заклинателя на сетке.'};
+        return {ids:candidates.map(e=>({id:e.id,dist:window.GridCore.feet(origin,window.GridCore.tokenOf(data.grid,'e',e.id))})).sort((a,b)=>a.dist-b.dist||a.id.localeCompare(b.id)).map(e=>e.id),reason:''};
+    }
+    window.boneSpiritTargetPlan = boneSpiritTargetPlan;
+
     // Камень для зачарования/посоха/подзарядки по выбранному размеру («Обычный» → заполненный или пустой, см. флаг).
     function enchantGemKey(sizeLabel) {
         return SOUL_GEMS_MUST_BE_FILLED ? 'Заполненный ' + String(sizeLabel).toLowerCase() + ' камень душ' : sizeLabel + ' камень душ';
@@ -223,24 +250,98 @@
     }
     const checkingHealingTargets = new Set();
 
+    // Тип цели берётся из правил конкретного заклинания, а не из общего
+    // перечня союзников. В него входят только явно личные/групповые эффекты.
+    // Не переопределяем свободные лечебные и вспомогательные заклинания.
+    const CASTER_ONLY_SPELLS = new Set([
+        'Быстрое лечение', 'Излечение от ран',
+        'Священное оружие', 'Аура Стендарра', 'Объятия валькирии', 'Дар силы', 'Круг защиты',
+        'Высшее лечение', 'Гнозис', 'Круг огня', 'Ободрение', 'Невидимость', 'Приглушение шагов',
+        'Шаг сквозь тень', 'Ночной клинок', 'Плащ гашения', 'Эмпатическая агония',
+        'Свет свечи', 'Равновесие', 'Дубовая плоть', 'Каменная плоть', 'Железная плоть', 'Эбонитовая плоть',
+        'Тревога', 'Парение', 'Управление погодой', 'Создание предмета', 'Магическая броня',
+        'Трансмутация мускулов', 'Трансформация Арктуса', 'Барьер', 'Обнаружение жизни', 'Обнаружение смерти',
+        'Трансмутация', 'Вихревой плащ', 'Трансмутация мускулы на себя', 'Знание - сила',
+        'Огненный плащ', 'Морозный плащ', 'Плащ молний', 'Некроаура урона', 'Некроаура защиты',
+        'Аура защиты призыва', 'Жизнеотвод'
+    ]);
+    const ALLY_ONLY_SPELLS = new Set(['Магическая броня на цель', 'Трансмутация мускулы на цель']);
+    function spellCardTargetMode(name) {
+        if (CASTER_ONLY_SPELLS.has(name) || /^Нечестивый барьер \d$/.test(name)) return 'self';
+        if (/^(Малый|Устойчивый|Большой) оберег$/.test(name) || name === 'Лечение') return 'self';
+        if (name === 'Очистка камней') return 'gem';
+        if (name === 'Костяной дух') return 'autoUndead';
+        if (ALLY_ONLY_SPELLS.has(name)) return 'ally';
+        if (WEAPON_SPIRITS[name]) return 'weapon';
+        if (name === 'Захват душ' || name === 'Трансмутация смерти') return 'corpse';
+        if (findSummonTemplateBySpellName(name) || GRID_RUNE_SPELLS[name] || GRID_ZONE_SPELLS[name] || WALL_SPELLS[name]) return 'placement';
+        if (name === 'Пожирающая сила') return 'summons';
+        if (name === 'Аура боец' || name === 'Аура защита') return 'self';
+        // Боевые заклинания книги читаются через существующую панель атаки.
+        // Костяной дух будет отдельным автоматическим способом, а не произвольной целью.
+        if (PLAYER_CONTROL_SPELLS[name] || parseSpellDamageFromDesc(findSpellDescByName(name) || '')) return 'battle';
+        // Только явно адресованные полезные заклинания допускают другую цель.
+        if (['Исцеляющие руки','Лечение ближних','Некромантское лечение','Лечение нежити','Легкое перышко','Мужество'].includes(name)
+            || /^Аура\s*-/.test(name)) return 'any';
+        return findSpellDescByName(name) ? 'self' : 'any'; // созданные игроком нестандартные заклинания остаются свободными
+
+    }
+    function spellTargetModeReason(name, target) {
+        const mode = spellCardTargetMode(name);
+        if (mode === 'battle') return '«' + name + '»: выбери противника в разделе «Разрешить атаку» на вкладке «Сессия».';
+        if (mode === 'gem' && !selectedSoulGemKey(target)) return '«' + name + '»: выбери существующий заполненный камень душ.';
+        if (mode === 'autoUndead') {
+            if (target !== 'self') return '«Костяной дух» сам выбирает ближайшую враждебную нежить.';
+            return boneSpiritTargetPlan(window.CloudSync?.getSessionData(), myCurrentUid()).reason;
+        }
+
+        if (!target) return '«' + name + '»: выбери допустимую цель.';
+        if (mode === 'placement' && target !== 'self') return '«' + name + '»: призыв или место выбираются отдельно, не на союзника.';
+        if (mode === 'any' && target !== 'self' && !target.startsWith('ally:') && !target.startsWith('summon:')) return '«' + name + '»: недопустимая цель.';
+        if (mode === 'any' && target.startsWith('ally:') && (!window.CloudSync?.getSessionData()?.participants?.[target.slice(5)] || target.slice(5) === myCurrentUid())) return 'Союзник больше недоступен.';
+        if (mode === 'summons' && target !== 'self' && !target.startsWith('summon:')) return '«' + name + '»: только собственные призванные существа.';
+        if (mode === 'self' && target !== 'self') return '«' + name + '» применяется только самим заклинателем.';
+        if (mode === 'ally' && !target.startsWith('ally:')) return '«' + name + '» применяется только к другому игроку.';
+        if (mode === 'ally') {
+            const data = window.CloudSync?.getSessionData();
+            const uid = target.slice(5);
+            if (!data?.participants?.[uid] || uid === myCurrentUid()) return '«' + name + '»: союзник недоступен.';
+        }
+        if (mode === 'weapon' && target !== 'weapon:melee') return '«' + name + '» применяется только на собственное оружие ближнего боя.';
+        if (mode === 'corpse' && !target.startsWith('corpse:')) return '«' + name + '»: нужна подходящая цель в списке.';
+        return '';
+    }
+
     window.populateSpellTargetSelect = function (selectEl) {
         const prevVal = selectEl.value;
         const cardEl = selectEl.closest ? selectEl.closest('[id^="card-"]') : null;
         const spNameEl = cardEl ? (cardEl.querySelector('.spell-name-custom') || {}).value || (cardEl.querySelector('.spell-name-select') || {}).value : '';
-        let opts = '<option value="self">Цель: на себя</option>';
-        if (WEAPON_SPIRITS[spNameEl]) {
+        const mode = spellCardTargetMode(spNameEl);
+        if (mode === 'self' || mode === 'placement' || mode === 'battle' || mode === 'autoUndead') {
+            const label = mode === 'battle' ? 'Цель: противник в панели атаки' : mode === 'placement' ? 'Цель: призыв или точка размещения' : mode === 'autoUndead' ? 'Цель: автоматически ближайшая враждебная нежить' : 'Цель: только на себя';
+            selectEl.innerHTML = '<option value="self">' + label + '</option>';
+            return;
+        }
+        let opts = mode === 'any' ? '<option value="self">Цель: на себя</option>' : mode === 'summons' ? '<option value="self">Все свои призванные существа</option>' : '<option value="" disabled>Выбери цель</option>';
+        if (mode === 'gem') {
+            for (const k of SOUL_ORDER) {
+                const n = countInInventory(soulFilledGemName(k));
+                if (n > 0) opts += `<option value="gem:${k}">${escHtml(soulFilledGemName(k))} (есть ${n}; очистить 1)</option>`;
+            }
+        }
+        if (mode === 'weapon') {
             const mwn = (document.getElementById('wep-melee-name') || {}).value;
             opts += `<option value="weapon:melee">Цель: моё оружие — ближнее${mwn ? ' (' + escHtml(mwn) + ')' : ''}</option>`;
         }
         const session = window.CloudSync ? window.CloudSync.getSessionData() : null;
-        if (session && session.participants) {
-            const myName = document.getElementById('char-name').value;
+        if ((mode === 'any' || mode === 'ally') && session && session.participants) {
+            const myUid = myCurrentUid();
             Object.entries(session.participants).forEach(([uid, p]) => {
-                if (p.name && p.name !== myName) opts += `<option value="ally:${escHtml(uid)}">Цель: ${escHtml(p.name)} (союзник)</option>`;
+                if (p.name && uid !== myUid) opts += `<option value="ally:${escHtml(uid)}">Цель: ${escHtml(p.name)} (союзник)</option>`;
             });
         }
         const desc = cardEl?.querySelector('.spell-desc')?.value || '';
-        (activeSummons || []).filter(isSpellTargetSummon).forEach(s => {
+        if (mode === 'any' || mode === 'summons') (activeSummons || []).filter(isSpellTargetSummon).forEach(s => {
             const value = 'summon:' + s.id;
             const reason = healingOwnTargetReason(spNameEl, value, desc);
             opts += `<option value="${escHtml(value)}"${reason ? ' disabled' : ''}>Цель: ${escHtml(s.name)} (моё существо)${reason ? ' · недоступно для этого лечения' : ''}</option>`;
@@ -265,6 +366,7 @@
         }
         selectEl.innerHTML = opts;
         if (prevVal && Array.prototype.some.call(selectEl.options, o => o.value === prevVal)) selectEl.value = prevVal;
+        else if (mode !== 'any' && mode !== 'summons') selectEl.value = '';
     };
 
     // Общая логика "что происходит при успешном чтении заклинания" — используется и при
@@ -301,10 +403,15 @@
         const sb = getSchoolBoost(school);
         const spCls = classifySpellForBoost(spellName, school);
         const isStrengthCls = (SPELL_BOOST_STRENGTH[school] || []).indexOf(spCls) !== -1;
+        const kinAura = /^(?:Некро)?Аура/i.test(spellName) && gearPartName(playerInventory.find(i=>i.itemId===equippedSlots.neck)) === 'Амулет Кин' ? 1.5 : 1;
         let boostNote = '';
         let perkDurNote = '';
         // Один раз считает число/длительность с учётом усиления школы (self и ally используют одно и то же).
         const applyBoostToTimed = (desc0, st) => {
+            const protectPct = getGearSpecialBonuses().protectionSpellPct;
+            if (protectPct && (spCls === 'ward' || /^Магическая броня(?: на цель)?$/.test(spellName))) {
+                if (st.plain?.key === 'armor') st.plain.value = Math.round(st.plain.value * (1 + protectPct / 100));
+            }
             // st: { duration, plain, percentEffects } → меняет на месте
             if (spCls === 'ward' && /следующ[а-яё]*\s+ход/i.test(desc0) && !/(\d+)\s*ход/i.test(desc0)) st.duration = 1;
             // Перки «Двойное колдовство/иллюзия/изменение» (каст с двух рук = усиленный каст) и «Постоянство»: длительность ×2.
@@ -319,6 +426,10 @@
                 }
                 if (school === 'alter' && pbT.alterDurationDouble) { mT *= 2; whyT.push('«Постоянство» ×2'); }
                 if (mT > 1) { st.duration = Math.round(st.duration * mT); perkDurNote = ` ✨ Перки (${whyT.join(', ')}): длится ${st.duration} ход.`; }
+            }
+            if (kinAura !== 1) {
+                const sc = scaleSpellEffectNumbers(st.plain, st.percentEffects, kinAura);
+                st.plain = sc.plain; st.percentEffects = sc.percentEffects;
             }
             if (!sb.pct) return;
             if (isStrengthCls) {
@@ -360,7 +471,7 @@
         };
         if (GRID_ZONE_SPELLS[spellName] && gridZoneAvailable()) {
             // Боевая сетка: длительная зона (плащ/аура/круг/стена/камень) бьёт сама каждый ход тех, кто в ней.
-            extraMsg = ' ' + castGridZone(spellName, desc, !!enhanced, isFree, (sb.pct && isStrengthCls) ? sb.mult : 1);
+            extraMsg = ' ' + castGridZone(spellName, desc, !!enhanced, isFree, ((sb.pct && isStrengthCls) ? sb.mult : 1) * kinAura);
         } else if (spellName === 'Захват душ') {
             const corpseS = targetVal.indexOf('corpse:') === 0 && session ? (session.enemies || []).find(e => e.id === targetVal.slice(7)) : null;
             targetLabel = corpseS ? ((corpseS.curHp || 0) > 0 ? 'на «' + corpseS.name + '»' : 'на душу «' + corpseS.name + '»') : 'на душу';
@@ -423,17 +534,14 @@
                 extraMsg = ' ⚖ Гнозис: ХП ' + hpG + ' → ' + newHpG + ' (' + Math.round(mpPct * 100) + '%), МП ' + mpG + ' → ' + newMpG + ' (' + Math.round(hpPct * 100) + '%).';
             }
         } else if (spellName === 'Очистка камней') {
-            let nG = 0; const partsG = [];
-            SOUL_ORDER.forEach(k => {
-                const c = countInInventory(soulFilledGemName(k));
-                if (c > 0) {
-                    const en = soulEmptyGemName(k), protoG = (window.allItems || []).find(i => i.name === en) || {};
-                    removeFromInventoryByName(soulFilledGemName(k), c);
-                    addToInventory(en, en, c, protoG.weight || 0, 'Камни душ', protoG.effect || '', { price: protoG.price });
-                    nG += c; partsG.push(c + '× ' + en.toLowerCase());
-                }
-            });
-            extraMsg = nG ? ' 🔓 Души освобождены из камней (' + nG + '): ' + partsG.join(', ') + ' — камни снова пустые.' : ' ⚠ Заполненных камней душ нет.';
+            const k = selectedSoulGemKey(targetVal);
+            if (k) {
+                const en = soulEmptyGemName(k), protoG = (window.allItems || []).find(i => i.name === en) || {};
+                removeFromInventoryByName(soulFilledGemName(k), 1);
+                addToInventory(en, en, 1, protoG.weight || 0, 'Камни душ', protoG.effect || '', { price: protoG.price });
+                targetLabel = 'на «' + soulFilledGemName(k) + '»';
+                extraMsg = ' 🔓 Освобождена одна душа. Получен ' + en.toLowerCase() + '.';
+            } else extraMsg = ' ⚠ Выбранного заполненного камня нет.';
         } else if (spellName === 'Трансмутация') {
             const hasFe = countInInventory('Железная руда') > 0, hasAg = countInInventory('Серебряная руда') > 0;
             let from = null;
@@ -681,8 +789,8 @@
         } else if (spellName === 'Барьер' && school === 'alter') {
             // Баф: 20% входящего ФИЗИЧЕСКОГО урона уходит в ману, 1 урона = 5 маны (усиление «Изменения» удешевляет курс на N%).
             const rate = Math.max(0.5, Math.round(5 * (1 - (sb.pct || 0) / 100) * 100) / 100);
-            const barrier = { pct: 20, rate: rate };
-            const bDesc = `20% входящего физического урона уходит в ману: 1 урона = ${rate} маны. Мана кончилась — ошеломление (−2 к кубам, 2 хода) и сброс положительных эффектов.`;
+            const barrier = { pct: Math.round(20 * (1 + getGearSpecialBonuses().protectionSpellPct / 100)), rate: rate };
+            const bDesc = `${barrier.pct}% входящего физического урона уходит в ману: 1 урона = ${rate} маны. Мана кончилась — ошеломление (−2 к кубам, 2 хода) и сброс положительных эффектов.`;
             if (targetVal === 'self') {
                 pushOrRefreshTimedEffect({ id: 'eff-' + Date.now() + Math.random().toString(36).slice(2, 6), name: spellName, effectName: 'Барьер', description: bDesc, turnsRemaining: Infinity, barrier: barrier });
                 renderActiveEffects();
@@ -696,7 +804,7 @@
             // Нежить рядом получает святой урон каждый ход (тикает у мастера по «следующему ходу»). Усиление Восстановления: +N% к урону.
             const dot0 = parseInt(((desc || '').match(/(\d+)\s*урона/) || [])[1]) || 0;
             const turnsS = parseInt(((desc || '').match(/(\d+)\s*ход/) || [])[1]) || 7;
-            const dotS = Math.round(dot0 * (school === 'restor' && sb.pct ? sb.mult : 1));
+            const dotS = Math.round(dot0 * (school === 'restor' && sb.pct ? sb.mult : 1)*kinAura);
             if (school === 'restor' && sb.pct) boostNote = ` ✨ «${sb.skill}» +${sb.pct}%: ${dotS} урона/ход.`;
             if (window.CloudSync && typeof window.CloudSync.applyStatusToEnemies === 'function' && dotS) {
                 const myNameS = document.getElementById('char-name').value || 'Игрок';
@@ -715,7 +823,7 @@
             // «Не действует на живых существ»: усиливает призванных/поднятых существ, а самого игрока — только если он нежить (вампир).
             const isFighterA = /боец/i.test(spellName);
             const mA = (desc || '').match(/(\d+)\s*%/);
-            const pctA = Math.round((mA ? parseInt(mA[1]) : 10) * (sb.pct ? sb.mult : 1));
+            const pctA = Math.round((mA ? parseInt(mA[1]) : 10) * (sb.pct ? sb.mult : 1) * kinAura);
             const undeadSelfA = !!(playerSupernaturalState && playerSupernaturalState.vampirism);
             const upkeepA = getSpellUpkeep(spellName, desc, isFree, enhanced, true);
             const selfEffectsA = undeadSelfA ? (isFighterA ? [{ type: 'weaponDamagePercent', value: pctA }] : [{ type: 'resistPhysical', value: pctA }, { type: 'resistElemental', value: pctA }]) : [];
@@ -728,7 +836,7 @@
         } else if (school === 'conj' && /Некроаура|Аура защиты призыва/.test(spellName)) {
             // Усиливают призванных существ: урон — в атаке существа, броня/сопротивления — показываются на карточке существ.
             const num = (re) => { const m = (desc || '').match(re); return m ? parseInt(m[1]) : 0; };
-            const k = sb.pct ? sb.mult : 1;
+            const k = (sb.pct ? sb.mult : 1)*kinAura;
             const aura = {
                 dmg: Math.round(num(/урон\s+на\s+(\d+)/i) * k),
                 armor: Math.round(num(/брон[а-яё]*\s+на\s+(\d+)/i) * k),
@@ -830,6 +938,7 @@
                     const mW = /(?:поглоща|нейтрализу)[а-яё]*\s+(?:до\s+)?(\d+)\s*(?:ед|единиц)/i.exec(txtW) || /(?:поглоща|нейтрализу)[а-яё]*\s+(?:до\s+)?(\d+)/i.exec(desc || '');
                     if (mW) wardAbsorb = parseInt(mW[1]) || 0;
                     if (wardAbsorb && sb.pct) wardAbsorb = Math.round(wardAbsorb * sb.mult);
+                    if (wardAbsorb) wardAbsorb = Math.round(wardAbsorb * (1 + getGearSpecialBonuses().protectionSpellPct / 100));
                     { const wk = getGearSpecialBonuses().wardWeakerPct; if (wardAbsorb && wk) wardAbsorb = Math.max(0, Math.round(wardAbsorb * (1 - wk / 100))); } // Азидаловы перчатки: обереги слабее
                 }
                 if (plain || percentEffects.length || manaPerTurn || wardAbsorb) {
@@ -907,6 +1016,7 @@
                         const mW = /(?:поглоща|нейтрализу)[а-яё]*\s+(?:до\s+)?(\d+)\s*(?:ед|единиц)/i.exec(txtW) || /(?:поглоща|нейтрализу)[а-яё]*\s+(?:до\s+)?(\d+)/i.exec(desc || '');
                         let wA = mW ? (parseInt(mW[1]) || 0) : 0;
                         if (wA && sb.pct) wA = Math.round(wA * sb.mult);
+                        if (wA) wA = Math.round(wA * (1 + getGearSpecialBonuses().protectionSpellPct / 100));
                         { const wk = getGearSpecialBonuses().wardWeakerPct; if (wA && wk) wA = Math.max(0, Math.round(wA * (1 - wk / 100))); }
                         if (wA) payload.ward = { absorb: wA, left: wA, manaGainPct: spellName === 'Малый оберег' && enhanced ? 25 : 0, ...lesserWardWindow(spellName) };
                     }
@@ -988,7 +1098,7 @@
         const card = document.getElementById('card-' + id); if (!card) return null;
         const school = ((card.closest('[id^="spells-"]') || {}).id || '').replace('spells-', '').replace('-list', '');
         const name = (card.querySelector('.spell-name-custom').value) || card.querySelector('.spell-name-select').value;
-        const target = (card.querySelector('.spell-target-select') || {}).value || 'self';
+        const target = card.querySelector('.spell-target-select')?.value ?? 'self';
         const desc = card.querySelector('.spell-desc').value;
         return { school, name, target, desc };
     }
@@ -997,6 +1107,8 @@
         return enhanced ? parts.enhanced : parts.base;
     }
     function spellCardTargetReason(info, enhanced) {
+        const modeReason = spellTargetModeReason(info.name, info.target);
+        if (modeReason) return modeReason + ' Мана и действие не потрачены.';
         const equipmentReason = spellEquipmentTargetBlockReason(info.name, info.target);
         if (equipmentReason) return equipmentReason;
         const reason = healingOwnTargetReason(info.name, info.target, spellCardEffectDesc(info, enhanced), info.school);
@@ -1079,6 +1191,7 @@
             }
         }
         if (info && !plConjureGuard(info.school)) return; // клятва дозорного запрещает Колдовство
+        if (info?.name === 'Костяной дух') return castCustomSpellCore(id,enhanced,checkedHealingTarget);
         const conc = !!(info && CONC_SCHOOLS.indexOf(info.school) !== -1 && info.target === 'self');
         const prev = conc ? activeConcentrationEffects() : [];
         if (prev.length && !confirm('Ты уже держишь концентрацию на «' + (prev[0].concSpell || prev[0].effectName || prev[0].name) + '». Снять предыдущий концентрационный эффект и колдовать новое?')) return;
@@ -1113,6 +1226,32 @@
         if (typeof updateCombatDock === 'function') updateCombatDock();
     };
 
+    // Стоимость бросается один раз только на реально разрешённый каст, а не
+    // при расчёте карточки. Полную обычную цену надо иметь, чтобы не перебрасывать
+    // скидку повторными попытками без достаточной маны.
+    function lightningCastCost(name, cost) {
+        if (!(cost > 0) || findSummonTemplateBySpellName(name)) return cost;
+        const isLightning = detectDmgTypeFromName(name) === 'shock' || GRID_ZONE_SPELLS[name]?.dmgType === 'shock';
+        if (!isLightning || gearPartName(playerInventory.find(i=>i.itemId===equippedSlots.neck)) !== 'Высвобожденное Электричество') return cost;
+        return Math.random() < 0.25 ? Math.round(cost * 0.25) : cost;
+    }
+    let boneSpiritCastPending = false;
+    function performBoneSpirit(enhanced, onSuccess) {
+        if (boneSpiritCastPending) return Promise.resolve(false);
+        const reason=boneSpiritTargetPlan(window.CloudSync?.getSessionData(),myCurrentUid()).reason;
+        if(reason){alert(reason+' Ресурсы не потрачены.');return Promise.resolve(false);}
+        let dmg = computeSpellDamage('Костяной дух','restor',enhanced?30:25,'magic').dmg;
+        if(window.perkBonuses?.necromage)dmg*=2;
+        if(gb('undeadDmg'))dmg+=Math.round(dmg*gb('undeadDmg')/100);
+        const actionTurn=turnKeyNow();
+        boneSpiritCastPending=true;
+        return window.CloudSync.applyBoneSpirit(dmg,enhanced?2:1,document.getElementById('char-name').value).then(r=>{
+            onSuccess(actionTurn);
+            alert('☀ Костяной дух: '+r.detail);
+            updateAll();saveLocalStorage(true);
+            return true;
+        }).catch(e=>{alert('Костяной дух: '+e.message+' Ресурсы не потрачены.');return false;}).finally(()=>{boneSpiritCastPending=false;});
+    }
     function castCustomSpellCore(id, enhanced, checkedHealingTarget) {
         const card = document.getElementById(`card-${id}`);
         if (!card) return;
@@ -1185,7 +1324,7 @@
                     }
                 }
             }
-            if (['Гнозис', 'Очистка камней', 'Трансмутация', 'Вихревой плащ', 'Жизнеотвод', 'Ободрение'].indexOf(nmN) !== -1 && tvN !== 'self') {
+            if (['Гнозис', 'Трансмутация', 'Вихревой плащ', 'Жизнеотвод', 'Ободрение'].indexOf(nmN) !== -1 && tvN !== 'self') {
                 alert('«' + nmN + '» не требует цели — выбери «Цель: на себя». Мана не потрачена.'); return;
             }
             if (['Мужество', 'Трансмутация мускулы на себя', 'Трансмутация мускулы на цель'].indexOf(nmN) !== -1 && tvN.indexOf('summon:') === 0) {
@@ -1205,7 +1344,7 @@
                     return; // мана тратится после выбора
                 }
             }
-            if (nmN === 'Очистка камней' && !SOUL_ORDER.some(k => countInInventory(soulFilledGemName(k)) > 0)) {
+            if (nmN === 'Очистка камней' && !selectedSoulGemKey(tvN)) {
                 alert('В инвентаре нет заполненных камней душ — освобождать нечего. Мана не потрачена.'); return;
             }
             if (nmN === 'Трансмутация' && countInInventory('Железная руда') <= 0 && countInInventory('Серебряная руда') <= 0) {
@@ -1240,9 +1379,19 @@
                 if (!anyCorpse) { alert(`Рядом нет трупа, который можно поднять (труп должен быть не старше 5 ходов). «${nmZ}» не сработает — мана не потрачена.`); return; }
             }
         }
-        lastSpellCastCost = finalCost;
+        lastSpellCastCost = finalCost; // поддержание не получает разовую скидку
         let curMp = parseInt(document.getElementById('cur-mp').value) || 0;
+        if (info.name === 'Костяной дух' && curMp >= finalCost) {
+            return performBoneSpirit(enhanced,actionTurn=>{
+                cuConsumeNextSpell();if(!enhanced)consumeMageSignFreeCast(costElC);
+                const mp=document.getElementById('cur-mp');mp.value=Math.max(0,(Number(mp.value)||0)-finalCost);
+                if(inCombatNow())combatMarks.attack=actionTurn;
+                logSkillSuccessByName('Восстановление');
+            });
+        }
         if (curMp >= finalCost) {
+            finalCost = lightningCastCost(info.name, finalCost);
+            if (finalCost !== lastSpellCastCost) alchToast('⚡ Высвобожденное Электричество: стоимость каста −75%.');
             cuConsumeNextSpell(); if (!enhanced) consumeMageSignFreeCast(card.querySelector('.spell-final-cost')); // усиленный каст бесплатный лимит не тратит
             document.getElementById('cur-mp').value = curMp - finalCost;
             markCombatAction('attack'); // каст в бою — действие хода (после него оружие в этом ходу не сменить)
@@ -1275,7 +1424,7 @@
                 logSkillSuccessByName(SCHOOL_CODE_TO_SKILL[school]);
             }
             updateAll();
-            saveLocalStorage();
+            saveLocalStorage(spellName === 'Очистка камней');
         } else {
             const reason = 'Недостаточно маны (MP) для этого каста! Нужно ' + finalCost + ', есть ' + curMp + '. Восстановите ману.';
             card.querySelector('.spell-explain').textContent = reason;
@@ -1348,6 +1497,12 @@
         // В бою свиток из рюкзака — основное действие (как заклинание); из подсумка — бонусное (useScrollFromPouch).
         if (!viaPouch && !combatActionAllowed('cast')) return;
         const spellName = item.scrollSpellName || item.name.replace(/^Свиток:\s*/, '');
+        if (spellName==='Костяной дух') return performBoneSpirit(false,actionTurn=>{
+            removeFromInventoryByName(itemId,1);
+            if(!viaPouch && inCombatNow())combatMarks.attack=actionTurn;
+            logSkillSuccessByName('Восстановление');renderInventoryList();
+        });
+
         // Боевые свитки (наносят урон) нужно использовать через "Разрешить атаку" на вкладке
         // «Сессия» — там есть выбор цели. Через "Читать" (self-target) они раньше просто ничего
         // не делали, из-за чего казалось, что свитки в принципе не работают.
@@ -1356,6 +1511,7 @@
             return;
         }
         let scrollTarget = 'self';
+        if (spellName==='Очистка камней') {scrollTarget=pickFilledSoulGem();if(!selectedSoulGemKey(scrollTarget))return;}
         const school = item.scrollSchool || findSpellSchoolByName(spellName);
         const desc = splitSpellDescByEnhancement(item.effect).base;
         const healingReason = healingOwnTargetReason(spellName, scrollTarget, desc, school);
@@ -1370,6 +1526,8 @@
             const tS = findSummonTemplateBySpellName(spellName);
             if (tS && tS.requiresItem && countInInventory(tS.requiresItem) <= 0) { alert('Для «' + spellName + '» нужна «' + tS.requiresItem + '» в инвентаре. Свиток не потрачен.'); return; }
         }
+        const targetReason=spellTargetModeReason(spellName,scrollTarget);
+        if(targetReason){alert(targetReason+' Свиток не потрачен.');return;}
         const result = resolveSpellEffect(spellName, item.effect || '', item.scrollSchool || null, scrollTarget, true);
         removeFromInventoryByName(itemId, 1);
         if (!viaPouch) markCombatAction('attack');
@@ -1379,7 +1537,7 @@
         }
         renderInventoryList();
         updateAll();
-        saveLocalStorage();
+        saveLocalStorage(spellName === 'Очистка камней');
     };
 
     // Лаборатория свитков

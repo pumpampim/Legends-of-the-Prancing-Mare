@@ -424,7 +424,11 @@
             return { from: G.tokenOf(grid, 'p', me), mode: 'ranged', reach: 0, opts: { thrown: spear ? { freeFt: 20, maxFt: 40 } : { freeFt: 30, maxFt: 50 } } };
         }
         const mode = (actionVal === 'ranged') ? 'ranged' : (actionVal && /^(spell|scroll|control|mstaff):/.test(actionVal)) ? 'spell' : 'melee';
-        const reach = mode !== 'melee' ? 0 : (['bite', 'claw', 'bash', 'bash_basic'].indexOf(actionVal) !== -1 ? 5 : playerMeleeReachFt());
+        let reach = mode !== 'melee' ? 0 : (['bite', 'claw', 'bash', 'bash_basic'].indexOf(actionVal) !== -1 ? 5 : playerMeleeReachFt());
+        if (actionVal==='melee' && document.getElementById('chk-power-attack')?.checked) {
+            const item=playerInventory.find(i=>i.itemId===equippedSlots.meleeWeapon), wave=uniqueWeaponHitProps(item).powerWave;
+            if(wave)reach=Math.max(reach,wave.rangeFt);
+        }
         let opts = null;
         if (mode === 'ranged') { // лук — стрелы, арбалет — болты; призванный лук и посох в слоте — общее правило
             const rt = (document.getElementById('wep-ranged-type') || {}).value || '';
@@ -873,6 +877,8 @@
             dHp += (e.regenHp || 0) - (e.dotHp ? (e.isPoisonEffect ? Math.round(e.dotHp * (1 - selfPoisonResist() / 100)) : e.dotHp) : 0); // яд по ходам — с сопротивлением ядам
             dMp += (e.regenMp || 0) - (e.dotMp || 0);
         });
+        if (snWerewolfForm() && Number(document.getElementById('cur-hp').value)>0 &&
+            gearPartName(playerInventory.find(i=>i.itemId===equippedSlots.ring)) === 'Кольцо охоты') dHp += 10;
         if (lichStage() >= 1 && lichAlive() && !inCombatNow()) dHp += 5; // лич: регенерация 5 ХП вне боя (в бою её нет)
         if (dHp || dMp) {
             const hpEl = document.getElementById('cur-hp'), mpEl2 = document.getElementById('cur-mp');
@@ -1000,6 +1006,7 @@
         if (!data || !code) return;
         const tick = parseInt(data.sessionTickCounter) || 0;
         const turn = parseInt(data.sessionTurnCounter) || 0, round = parseInt(data.sessionRoundCounter) || 0;
+        const hadWeaponDrunk=activeTimedEffects.some(e=>e.weaponDrunk);
         let changed = false;
         if (sessionTurnSync.code !== code || tick < sessionTurnSync.tick) {
             // новая сессия (или мастер начал заново) — подхватываем счётчик без прокрутки эффектов задним числом
@@ -1009,6 +1016,8 @@
             sessionTurnSync.tick = tick;
             const rd = Math.max(0, round - gameRound); // сколько из этих тиков — смена круга (счётчик кругов ещё не обновлён)
             for (let i = 0; i < n; i++) localTurnTick(i >= n - rd);
+            if (gearPartName(playerInventory.find(i=>i.itemId===equippedSlots.ring)) === 'Вампирическое кольцо Сильда')
+                window.CloudSync.applySildRingTick(tick).catch(e=>console.warn('Кольцо Сильда:',e.message));
             changed = true;
         }
         if (gameTurn !== turn || gameRound !== round) { gameTurn = turn; gameRound = round; changed = true; }
@@ -1016,7 +1025,7 @@
             updateTurnRoundDisplay();
             if (typeof updateCombatDock === 'function') updateCombatDock();
             window.renderWeaponSwapBox?.();
-            saveLocalStorage();
+            saveLocalStorage(hadWeaponDrunk);
         }
     };
 
@@ -1165,10 +1174,12 @@
                 const code = /^разруш/.test(w) ? 'destr' : /^изменен/.test(w) ? 'alter' : /^иллюз/.test(w) ? 'illus' : /^колдов/.test(w) ? 'conj' : /^вос+тано?в/.test(w) ? 'restor' : null;
                 if (code) cut[code] += v;
             });
-            String(effText).split(/\.\s*/).forEach(sent => {
+            String(effText).split(/[•●;]|\.\s*/).forEach(sent => {
                 sent = sent.trim();
                 if (!sent || /^усилен/i.test(sent)) return;
-                let m = sent.match(/заклинани[а-яё]*\s+всех\s+школ\s+на\s+(\d+)\s*%\s+дешевле/i);
+                let m = sent.match(/снижает\s+стоимость\s+заклинаний\s+на\s+(\d+)\s*%/i);
+                if (m) { cut.all += +m[1]; return; }
+                m = sent.match(/заклинани[а-яё]*\s+всех\s+школ\s+на\s+(\d+)\s*%\s+дешевле/i);
                 if (m) { cut.all += parseInt(m[1]); return; }
                 m = sent.match(/стоимость\s+заклинаний\s*\+\s*(\d+)\s*%/i); // Азидалов шлем: «стоимость заклинаний +25%» — дороже
                 if (m) { cut.all -= parseInt(m[1]); return; }
@@ -1201,10 +1212,11 @@
         return proto && proto.effect ? String(proto.effect) : '';
     }
     const GEAR_SETS = {
+        "Мародёра": {"helmet":["Шлем Мародёра"],"chest":["Броня Мародёра"],"gloves":["Перчатки Мародёра"],"boots":["Сапоги Мародёра"]},
         "azidal": {"helmet": ["Азидалов шлем проницательности"], "chest": ["Азидалова броня возмездия"], "ring": ["Азидалово кольцо волшебства", "Азидалово кольцо некромантии"], "gloves": ["Азидаловы перчатки оберега"], "boots": ["Азидаловы сапоги хождения по воде"]},
         "Мораг Тонг": {"helmet": ["Капюшон Мораг Тонг"], "gloves": ["Наручи Мораг Тонг"], "chest": ["Броня Мораг Тонг"], "boots": ["Сапоги Мораг Тонг"]},
         "Брурида": {"helmet": ["Шлем Брурида"], "chest": ["Броня Брурида"], "gloves": ["Перчатки Брурида"], "boots": ["Сапоги Брурида"]},
-        "дезертира Стражи Рассвета": {"helmet": ["Шлем дезертира Стражи Рассвета"], "gloves": ["Перчатки дезертира Стражи Рассвета"], "boots": ["Сапоги дезертира Стражи Рассвета"], "chest": ["Броня дезертира Стражи Рассвета"]},
+        "дезертира Стражи Рассвета": {"helmet": ["Шлем дезертира Стражи Рассвета"], "gloves": ["Перчатки дезертира Стражи Рассвета"], "boots": ["Сапоги дезертира Стражи Рассвета"], "chest": ["Броня дезертира Стражи Рассвета"], "shield": ["Щит дезертира Стражи Рассвета"]},
         "Дозорного-дезертира": {"helmet": ["Шлем Дозорного-дезертира"], "chest": ["Броня Дозорного-дезертира"], "gloves": ["Перчатки Дозорного-дезертира"], "boots": ["Сапоги Дозорного-дезертира"]},
         "Хранителя": {"helmet": ["Шлем Хранителя"], "chest": ["Броня Хранителя"], "gloves": ["Перчатки Хранителя"], "boots": ["Сапоги Хранителя"]},
         "Туманной заставы": {"helmet": ["Шлем Туманной заставы"], "chest": ["Броня Туманной заставы"], "gloves": ["Перчатки Туманной заставы"], "boots": ["Сапоги Туманной заставы"]},
@@ -1239,7 +1251,7 @@
         return count;
     }
     function gearSetActive(id, slots) {
-        return gearSetCount(id, slots) >= (id === 'azidal' ? 4 : Object.keys(GEAR_SETS[id]).length);
+        return gearSetCount(id, slots) >= (id === 'azidal' || id === 'дезертира Стражи Рассвета' ? 4 : Object.keys(GEAR_SETS[id]).length);
     }
     function gearFullSetOn(item) {
         const id = gearSetByPart.get(gearPartName(item));
@@ -1247,6 +1259,7 @@
     }
     // Ситуационные свойства остаются у ведущего. Показываем только реально надетые комплекты.
     const gearSetLabels = {
+        'Мародёра': 'Мародёр · +20% к сопротивлению всем стихиям',
         azidal: 'Азидал · +10 к зачарованию',
         'Кин': 'Кин · +25% к сопротивлению ядам и болезням. Видимость живых противников определяет мастер.',
         'Хранителя': 'Хранитель · +50% к бонусам третьей ступени веры аэдра',
@@ -1278,6 +1291,9 @@
         const t = String(text || '');
         // Условные свойства считаются один раз ниже, отдельно от текста карточки.
         const part = gearPartName(item);
+        if (part === 'Кольцо Беглеца') return ''; // только условный бонус по розыску, ниже
+        if (part === 'Амулет Гремучих Змей') return t.replace(/Змей 10 урона ядом 5 футов скорости передвижения/i, '+10 урона ядом при попадании оружием • +5 скорости');
+        if (part === 'Кольцо Кадака Мезальфа') return t.replace(/\+60 бронит стоимость заклинаний на 10%/i, '+60 брони • Снижает стоимость заклинаний на 10%');
         if (part === 'Кольцо охотника') return t.split(/при совместной/i)[0];
         if (gearSetByPart.get(part) === 'Печать Смерти') return part === 'Шлем Печати Смерти' ? t.split(';')[0] : '';
         if (part.startsWith('Шлем Разорителя')) return t.split(/при сете/i)[0];
@@ -1300,22 +1316,35 @@
         if (base && !(item.enchantment && base === item.effect)) out.push(base);
         return out;
     }
-    const GEAR_RES_WORDS = [[/огн/, 'fire'], [/холод|мороз/, 'frost'], [/электр/, 'shock'], [/яд/, 'poison'], [/болезн/, 'disease'], [/магии|магич/, 'magic'], [/стрел/, 'arrow'], [/крик/, 'shout']];
+    const GEAR_RES_WORDS = [[/огн/, 'fire'], [/холод|мороз/, 'frost'], [/электр|молни/, 'shock'], [/яд/, 'poison'], [/болезн/, 'disease'], [/магии|магич/, 'magic'], [/стрел/, 'arrow'], [/крик/, 'shout']];
     function parseGearEffects(text) {
         const o = { speed: 0, hp: 0, mp: 0, weight: 0, armor: 0, fire: 0, frost: 0, shock: 0, poison: 0, disease: 0, magic: 0, shout: 0, arrow: 0, dmg: 0, melee: 0, ranged: 0, atk: 0, skill: {},
             onehand: 0, bow: 0, elemDmg: { fire: 0, frost: 0, shock: 0 }, pen: 0, penRanged: 0, skillPts: {}, stat: {}, costUp: 0, any: false };
         if (!text) return o;
-        String(text).split(/\s*[,;]\s*|\.\s+(?=[А-ЯЁ«])/).forEach(raw => {
+        String(text).replace(/ХП,\s*МП/gi,'ХП/МП').replace(/Повышает ХП\/МП на (\d+) единиц/gi,'+$1 ХП/МП').replace(/(?<=[%])\s+(?=Повышает)/g,' • ').replace(/болтам\s+(?=\d+\s*МП)/gi,'болтам • ').split(/\s*[;•●]\s*|\s*,\s*(?!\d)|\.\s+(?=[А-ЯЁ«])/).forEach(raw => {
             const c = raw.trim().toLowerCase().replace(/ё/g, 'е');
             if (!c || /(^|[^а-я])при([^а-я]|$)|в бою с|если|без полного|раз в|за кажд|шанс|на \d+ ход|уровн/.test(c)) return;
             let m;
             const num = x => parseFloat(x);
+            // Составные и табличные формулировки.
+            if ((m = c.match(/^\+?\s*(\d+)\s*хп\s*\/+\s*мп/)) || (m = c.match(/повышает\s+хп\s*,\s*мп\s+на\s+(\d+)/))) { o.hp += +m[1]; o.mp += +m[1]; o.any = true; return; }
+            if ((m = c.match(/повышает\s+(здоровье|ману)\s+на\s+(\d+)/))) { o[m[1] === 'ману' ? 'mp' : 'hp'] += +m[2]; o.any = true; return; }
+            if ((m = c.match(/^[-−]\s*(\d+)\s*хп/))) { o.hp -= +m[1]; o.any = true; return; }
+            if ((m = c.match(/повышает\s+(силу|ловкость|телосложение|интеллект|мудрость|харизму)\s+на\s+(\d+)/))) {
+                const k={'силу':'str','ловкость':'dex','телосложение':'con','интеллект':'int','мудрость':'wis','харизму':'cha'}[m[1]];
+                o.stat[k]=(o.stat[k]||0)+ +m[2];o.any=true;return;
+            }
+            if ((m = c.match(/повышает\s+скорость(?:\s+передвижения)?\s+на\s+(\d+)/)) || (m = c.match(/^(\d+)\s+футов скорости/))) {o.speed+=+m[1];o.any=true;return;}
+            if ((m = c.match(/повышает\s+(?:показатель\s+)?брони?\s+на\s+(\d+)/))) {o.armor+=+m[1];o.any=true;return;}
+            if ((m = c.match(/повышает\s+пробивание\s+брони(?:\s+оружия)?\s+на\s+(\d+)\s*%/))) {o.pen+=+m[1];o.any=true;return;}
+            if ((m = c.match(/^\+\s*(\d+)\s*(?:ед\.\s*)?навыка\s+([а-я ]+)$/))) {o.skillPts[m[2]]=(o.skillPts[m[2]]||0)+ +m[1];o.any=true;return;}
+            if ((m = c.match(/(?:вероятность успеха карманной кражи|взлом)\s+[^.]*?\+\s*(\d+)\s*к кубам/))) {o.skill[c.startsWith('взлом')?'взлом':'карманные кражи']=+m[1];o.any=true;return;}
             // Повышения максимумов
             if ((m = c.match(/^\+?\s*(\d+(?:\.\d+)?)\s*(?:хп|здоровья)(?![а-яa-z])/)) || (m = c.match(/^повышение здоровья:\s*(\d+(?:\.\d+)?)/))) { o.hp += Math.round(num(m[1])); o.any = true; return; }
             if ((m = c.match(/^\+?\s*(\d+(?:\.\d+)?)\s*(?:мп|mp|маны|магии)(?![а-яa-z])/)) || (m = c.match(/^повышение магии:\s*(\d+(?:\.\d+)?)/))) { o.mp += Math.round(num(m[1])); o.any = true; return; }
             if ((m = c.match(/^\+\s*(\d+)\s*(?:к\s+)?скорости/))) { o.speed += parseInt(m[1]); o.any = true; return; }
             if ((m = c.match(/^\+\s*(\d+)\s*(?:к\s+)?переносимого веса/))) { o.weight += parseInt(m[1]); o.any = true; return; }
-            if ((m = c.match(/^\+\s*(\d+)\s*(?:к\s+)?брони$/))) { o.armor += parseInt(m[1]); o.any = true; return; }
+            if ((m = c.match(/^\+\s*(\d+)\s*(?:к\s+)?брони(?:$|\s+каждое\s+\d+)/))) { o.armor += parseInt(m[1]); o.any = true; return; }
             if ((m = c.match(/^\+\s*(\d+)\s*%\s*(?:сопр\.?|сопротивлени[а-я]*|защиты от)\s+стихи[а-я]*$/))) { const v = parseInt(m[1]); o.fire += v; o.frost += v; o.shock += v; o.any = true; return; }
             if ((m = c.match(/^повышение переносимого веса:\s*(\d+(?:\.\d+)?)/)) || (m = c.match(/^переносимый вес увеличивается на\s*(\d+)/))) { o.weight += Math.round(num(m[1])); o.any = true; return; }
             // «Повышает сопротивление холоду на 50%», «Увеличивает сопротивление ядам на 100%»
@@ -1334,7 +1363,7 @@
             if ((m = c.match(/^\+?\s*(\d+)\s*%\s*пробива[а-я]*$/))) { o.pen += parseInt(m[1]); o.any = true; return; }
             if ((m = c.match(/^\+?\s*(\d+)\s*пробити[а-я]*(\s+стрелками)?$/))) { const v = Math.round(parseInt(m[1]) / 10); if (m[2]) o.penRanged += v; else o.pen += v; o.any = true; return; }
             // «+5 навыка Разрушения», «+3 Интеллекта»
-            if ((m = c.match(/^\+\s*(\d+)\s*навыка\s+([а-я ]+)$/))) { const skN = m[2].trim(); o.skillPts[skN] = (o.skillPts[skN] || 0) + parseInt(m[1]); o.any = true; return; }
+            if ((m = c.match(/^\+\s*(\d+)\s*(?:ед\.\s*)?навыка\s+([а-я ]+)$/))) { const skN = m[2].trim(); o.skillPts[skN] = (o.skillPts[skN] || 0) + parseInt(m[1]); o.any = true; return; }
             if ((m = c.match(/^\+\s*(\d+)\s*(силы|ловкости|телосложения|интеллекта|мудрости|харизмы)$/))) {
                 const stK = { 'силы': 'str', 'ловкости': 'dex', 'телосложения': 'con', 'интеллекта': 'int', 'мудрости': 'wis', 'харизмы': 'cha' }[m[2]];
                 o.stat[stK] = (o.stat[stK] || 0) + parseInt(m[1]); o.any = true; return;
@@ -1351,7 +1380,7 @@
             // Урон: «+15% урона оружием», «+15% урона одноручным и двуручным», «+10% урона стрелками», «+10% физ. урона»
             if ((m = c.match(/^\+\s*(\d+(?:\.\d+)?)\s*%\s*(?:физ\.?\s*)?урона(?:\s+(.+))?$/))) {
                 const v = num(m[1]), w = m[2] || '';
-                if (/огн|холод|электр|яд/.test(w)) return;
+                if (/огн|холод|электр|яд|базов/.test(w)) return;
                 if (/стрелк|лучник|дальн/.test(w)) o.ranged += v; else if (/одноруч|двуруч|ближн/.test(w)) o.melee += v; else o.dmg += v;
                 o.any = true; return;
             }
@@ -1397,7 +1426,7 @@
     // Особые свойства вещей, которые не укладываются в parseGearEffects (по тексту свойства надетых вещей).
     function getGearSpecialBonuses() {
         const o = { weaponBasePct: 0, reflectMeleePct: 0, spellPowerPct: 0, blockEffPct: 0, wardWeakerPct: 0, magicAbsorbPct: 0,
-            atronachExtra: 0, atronachTurns: 0, castRangeFt: 0, burnDice: 0, mpDmgPct: 0, slowExtraFt: 0, wolfHours: 0 };
+            atronachExtra: 0, atronachTurns: 0, castRangeFt: 0, burnDice: 0, mpDmgPct: 0, slowExtraFt: 0, wolfHours: 0, pricesPct: 0, onehandBasePct: 0, rangedBasePct: 0, weaponBaseFlat: 0, weaponBleed: 0, weaponPoison: 0, protectionSpellPct: 0, deathbrandPct: 0, onehandPenPct: 0, rangedPenPct: 0 };
         const invById = new Map(playerInventory.map(i => [i.itemId, i]));
         const num = (t, re) => { const m = t.match(re); return m ? parseInt(m[1]) : 0; };
         ['helmet', 'chest', 'robe', 'gloves', 'boots', 'shield', 'ring', 'neck', 'circlet'].forEach(slotKey => {
@@ -1406,6 +1435,16 @@
             gearTexts(item).forEach(raw => {
                 const t = String(raw || '');
                 o.weaponBasePct += num(t, /\+\s*(\d+)\s*%\s*базового урона оружия/i);
+                o.weaponBasePct += num(t, /повышает базовый урон оружия на\s*(\d+)\s*%/i);
+                o.weaponBaseFlat += num(t, /повышает базовый урон оружия на\s*(\d+)(?!\d|\s*%)/i);
+                o.spellPowerPct += num(t, /повышает базовую силу заклинаний на\s*(\d+)\s*%/i);
+                o.reflectMeleePct += num(t, /отражает атакующему\s*(\d+)\s*%\s*физического урона в ближнем бою/i);
+                o.pricesPct += num(t, /цены выгоднее на\s*(\d+)\s*%/i);
+                o.onehandBasePct += num(t, /\+\s*(\d+)\s*%\s*урона базового одноручным/i);
+                o.rangedBasePct += num(t, /\+\s*(\d+)\s*%\s*урона базового одноручным и стрелковым/i);
+                o.onehandPenPct += num(t, /\+\s*(\d+)\s*%\s*пробивания одноручным/i);
+                o.rangedPenPct += num(t, /\+\s*(\d+)\s*%\s*пробивания одноручным и стрелковым/i);
+                o.weaponBleed += num(t, /\+\s*(\d+)\s*ед\.\s*урона кровотечением от удара любым оружием/i);
                 o.reflectMeleePct += num(t, /(\d+)\s*%\s*отражения урона в ближнем бою/i);
                 o.spellPowerPct += num(t, /все заклинания на\s*(\d+)\s*%\s*сильнее/i);
                 o.blockEffPct += num(t, /\+\s*(\d+)\s*%\s*эффективности блока/i);
@@ -1421,6 +1460,9 @@
             });
         });
         o.magicAbsorbPct = Math.min(100, o.magicAbsorbPct);
+        if (gearPartName(invById.get(equippedSlots.neck)) === 'Амулет Гремучих Змей') o.weaponPoison += 10;
+        if (gearPartName(invById.get(equippedSlots.ring)) === 'Перст Забытых Рун') o.protectionSpellPct += 20;
+        if (gearPartName(invById.get(equippedSlots.gloves)) === 'Перчатки Печати смерти') o.deathbrandPct = gearSetCount('Печать Смерти') * 10;
         if (gearSetActive('Мораг Тонг')) o.weaponBasePct += 20;
         if (gearSetActive('Туманной заставы')) o.weaponBasePct += 5;
         return o;
@@ -1469,6 +1511,14 @@
                 if (!g.any) { const plain = parsePlainEffectBonus(txt); if (plain && bonuses[plain.key] !== undefined) bonuses[plain.key] += plain.value; }
             });
         });
+        if (gearPartName(invById.get(equippedSlots.ring)) === 'Кольцо Беглеца') {
+            const holds=[];
+            for(const b of window.StCrime.list(playerCrimeState).filter(b=>b.amount>=2000 && b.hold!=='Неизвестно')){
+                if(!holds.some(h=>window.StCrime.sameHold(h,b.hold)))holds.push(b.hold);
+            }
+            bonuses.speed += Math.min(45,5*holds.length);
+        }
+        if (gearSetActive('Мародёра')) { bonuses.resistFire += 20; bonuses.resistFrost += 20; bonuses.resistShock += 20; }
         if (gearSetActive('Кин')) {
             bonuses.resistPoison += 25;
             bonuses.resistDisease += 25;
@@ -1614,13 +1664,16 @@
         if (innate?.intrinsicHit) o.intrinsicHit = innate.intrinsicHit;
         if (innate?.elementalHit) o.elementalHit = innate.elementalHit;
         if (innate?.undeadHit) o.undeadHit = innate.undeadHit;
+        for (const key of ['kindHit', 'raceHit', 'manaRestoreHit', 'lifeStealHit', 'manaStealHit', 'attackRollBonus', 'resistPenetration', 'nextAttackPenalty','dailyKillDamage','smithPowerFlat','drunkenHammer','powerWave']) {
+            if (innate?.[key]) o[key] = innate[key];
+        }
         if (innate?.weaponSlow) o.weaponSlow = { ...innate.weaponSlow, source: innate.name };
         if (item.enchantment) return o;
         const t = String(item.effect || '').toLowerCase();
         if (!t || /площад/.test(t)) return o;
         const n = re => { const m = t.match(re); return m ? parseInt(m[1]) : 0; };
         o.hpSteal = n(/(?:поглощает|похищает|крад[её]т)\s+(?:до\s+)?(\d+)\s*(?:ед[а-я.]*\s*|единиц\s*)?(?:здоровья|хп)/);
-        o.mpSteal = n(/(?:похищает|крад[её]т)\s+(?:до\s+)?(?:\d+\s*хп\s+и\s+)?(\d+)\s*(?:ед[а-я.]*\s*)?(?:магии|мп)/);
+        o.mpSteal = innate?.manaStealHit ? 0 : n(/(?:похищает|крад[её]т)\s+(?:до\s+)?(?:\d+\s*хп\s+и\s+)?(\d+)\s*(?:ед[а-я.]*\s*)?(?:магии|мп)/);
         if (!o.elementalHit) {
             const fr = n(/(\d+)\s*ед[а-я.]*\s*урона\s+холодом/), sh = n(/(\d+)\s*ед[а-я.]*\s*(?:урона\s+)?электричеством/), fi = n(/(\d+)\s*ед[а-я.]*\s*урона\s+огн[её]м/);
             if (fi) o.elem.push({ type: 'fire', dmg: fi, label: '🔥 огонь' });

@@ -431,7 +431,12 @@
         const newKey = [itemName, isPoison ? 'Яд' : 'Зелье', desc, totalPrice, JSON.stringify(stored)].join('¦');
         const sameStack = playerInventory.find(i => potKey(i) === newKey);
         const brewId = sameStack ? sameStack.itemId : itemName + '#' + Date.now();
-        addToInventory(brewId, itemName, 1, 0.25, isPoison ? 'Яд' : 'Зелье', desc, {
+        // Амулет Куралмила: считаем только удачные зелья при надетом амулете.
+        // Счётчик хранится в уже сохраняемых рецептах, общий для разных сочетаний.
+        const kuralmil = !isPoison && gearPartName(playerInventory.find(i => i.itemId === equippedSlots.neck)) === 'Амулет Куралмила';
+        const kuralmilTotal = kuralmil ? Object.values(knownBrewRecipes).reduce((n,r)=>n+(Number(r.kuralmilBrews)||0),0)+1 : 0;
+        const doubleBrew = kuralmil && kuralmilTotal % 5 === 0;
+        addToInventory(brewId, itemName, doubleBrew ? 2 : 1, 0.25, isPoison ? 'Яд' : 'Зелье', desc, {
             alchemyEffects: stored, price: totalPrice,
             craftCost: craftCostOf(picked.map(n => ({ name: n, qty: 1 })), 1), craftKind: 'alch'
         });
@@ -449,6 +454,7 @@
         if (typeof logSkillSuccessByName === 'function') logSkillSuccessByName('Алхимия');
         // Запоминаем удачное сочетание (ключ — ингредиенты по алфавиту, чтобы порядок выбора не плодил дубли).
         const recipe = { ...knownBrewRecipes[key], ingredients: picked, effects: effectNames, itemName };
+        if (kuralmil) recipe.kuralmilBrews = (Number(recipe.kuralmilBrews) || 0) + 1;
         knownBrewRecipes[key] = recipe;
         if (trackHabit('brewRecipe', key) === 5 && !recipe.favorite) {
             if (confirm('Часто варишь это зелье. Добавить в избранное?')) {
@@ -460,6 +466,7 @@
 
         let html = `<div style="color:#2ecc71; font-weight:bold;">✅ Получилось: «${escHtml(itemName)}» (${formatNumber(totalPrice)} септ.)</div>`;
         html += `<div style="opacity:.85; margin-top:4px;">${escHtml(desc)}</div>`;
+        if (doubleBrew) html += '<div>🔮 Амулет Куралмила: пятое удачное зелье, изготовлено 2 вместо 1.</div>';
         if (mixed) html += `<div style="opacity:.75; margin-top:4px; font-size:14px;">Все свойства остались в вареве — ты выбрал(а) «${isPoison ? 'яд' : 'зелье'}»: ${isPoison ? 'мажется на оружие, перк Отравителя усилил плохие свойства' : 'пьётся, перки Провизора/Целителя усилили хорошие свойства'}.</div>`;
 
         renderAlchIngredientSelects();
