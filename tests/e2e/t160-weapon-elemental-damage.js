@@ -5,7 +5,7 @@ const S = require('./setup');
     const { gm, players: [pc], H, code } = await S.setupSession();
     const session = () => H.store['sessions/' + code].doc;
     const cases = [
-        { id: 'star', name: 'Кулак Северной Звезды(кожа)', base: 10, type: 'frost', raw: 20, physical: 50, element: 25, loss: 20 },
+        { id: 'star', name: 'Кулак Северной Звезды(кожа)', base: 10, type: 'frost', raw: 20, physical: 50, element: 25 },
         { id: 'bracers-miss', name: 'Боевые Наручи Разорителя', miss: true },
         { id: 'bracers', name: 'Боевые Наручи Разорителя', base: 13, type: 'fire', raw: 8, physical: 100, element: 50, loss: 4, retry: true },
         { id: 'aegis', name: 'Проклятие Эгиды', base: 19, type: 'frost', raw: 20, physical: 50, element: 100 },
@@ -86,7 +86,8 @@ const S = require('./setup');
                 assert.equal(await pc.evaluate(name => playerInventory.find(i => i.name === name).weaponDmg, c.name), c.base);
             }
             const label = c.type === 'frost' ? 'холод' : 'огонь';
-            const loss = c.loss ?? Math.round(result.damage * (100 - c.physical) / 100);
+            const loss = c.loss ?? (Math.round(result.damage * (100 - c.physical) / 100) +
+                Math.round(c.raw * (100 - c.element) / 100));
             c.hp = 100 - loss;
             assert.match(result.preview, new RegExp('останется ~' + c.hp + '/'));
             await pc.evaluate(([c, code]) => {

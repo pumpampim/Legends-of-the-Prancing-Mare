@@ -2944,7 +2944,13 @@
                             const existing=effects.find(s=>(s.effectName||s.name)===(entry.effectName||entry.name));
                             const hadTempSame=!!e.tempHp&&effects.some(s=>s.effectName===e.effectName&&s.tempHp&&(s.turnsRemaining>0||s.turnsRemaining==null));
                             giveHp=Math.max(0,entry.hp-(Number(existing?.hp)||0));
-                            if(existing)Object.assign(existing,entry,{id:existing.id});else effects.push(entry);
+                            // Свежая команда создаёт новую версию эффекта даже при том же сроке.
+                            // Иначе отложенный лист может принять её за прежнюю и перезаписать срок.
+                            if (existing) {
+                                Object.assign(existing, entry, { id: e.id ? entry.id : existing.id });
+                            } else {
+                                effects.push(entry);
+                            }
                             if(e.tempHp&&!hadTempSame)tempGrant=Number(e.tempHp)||0;
                             timedNames.push(e.effectName);
                         }

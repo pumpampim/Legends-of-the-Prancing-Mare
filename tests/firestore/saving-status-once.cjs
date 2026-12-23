@@ -10,7 +10,13 @@ async function scenario(browser){
   const code=await gm.evaluate(()=>localStorage.getItem('ttrpg_gm_session_code')), id=randomUUID(),open=opener(browser,errors);
   const pc=await open('index.html',id);
   await pc.waitForFunction(()=>CloudSync.isDataReady());
-  await pc.evaluate(()=>{document.getElementById('char-name').value='Цель спасброска';finishCreation();updateAll();saveLocalStorage(true);});
+  await pc.evaluate(()=>{
+    document.getElementById('char-name').value='Цель спасброска';
+    finishCreation();
+    document.getElementById('stat-wis').setAttribute('data-raw-stat','12');
+    updateAll();
+    saveLocalStorage(true);
+  });
   await pc.waitForFunction(()=>document.querySelector('#st-save-badge.st-save-saved'));
   const join=async p=>{await p.evaluate(code=>{document.getElementById('session-code-input').value=code;joinSession();},code);await p.waitForFunction(()=>CloudSync.isDataReady()&&CloudSync.getSessionData()?.status==='active');};
   await join(pc);
@@ -41,9 +47,14 @@ async function scenario(browser){
   await send(status);
   await until('replay cleared',async()=>!(await read(session)).participants[uid].pendingStatusEffects?.length);
   assert.equal((await read(session)).combatLog.filter(l=>l.id===status.id).length,1);
+  // При СЛ 1 даже минимальный d20 гарантирует успех только с неотрицательным модификатором.
+  assert.ok(Number((await read(char)).effectiveStats.wis)>=10,'У контрольной цели неотрицательный модификатор Мудрости');
   const success={...status,id:'save-success',effectName:'Страх',save:{stat:'wis',dc:1}};
   await send(success);
   await until('successful save logged',async()=>(await read(session)).combatLog.some(l=>l.id===success.id));
+  const successfulLogs=(await read(session)).combatLog.filter(l=>l.id===success.id);
+  assert.equal(successfulLogs.length,1);
+  assert.match(successfulLogs[0].text,/ — устоял\(а\)\.$/);
   assert.ok(!(await read(char)).activeTimedEffects.some(e=>e.effectName==='Страх'));
   await Promise.all([a,b].map(p=>p.reload()));
   for(const p of [a,b])await p.waitForFunction(()=>CloudSync.isDataReady()&&activeTimedEffects.some(e=>e.effectName==='Паралич')&&!activeTimedEffects.some(e=>e.effectName==='Страх'));

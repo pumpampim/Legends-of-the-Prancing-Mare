@@ -1067,13 +1067,14 @@ function updateHungerPenalty() {
                 if (offhandProps.weaponSlow) weaponSlows.push(offhandProps.weaponSlow);
                 const canUseGauntlets = actionVal === 'melee' && window.perkBonuses?.canUseGauntlets;
                 for (const [item, props] of [[uwI, uw], [offhand, offhandProps]]) {
-                    if (props.elementalHit && (!isKastetItem(item) || canUseGauntlets)) {
-                        weaponElements.push(...props.elementalHit);
+                    const gauntlet = isKastetItem(item);
+                    if (props.elementalHit && (!gauntlet || canUseGauntlets)) weaponElements.push(...props.elementalHit);
+                    if (gauntlet && canUseGauntlets && props.intrinsicHit) {
+                        intrinsicHit ||= {};
+                        for (const key of ['armorBypass', 'bleed']) {
+                            if (props.intrinsicHit[key]) intrinsicHit[key] = (intrinsicHit[key] || 0) + props.intrinsicHit[key];
+                        }
                     }
-                }
-                if (canUseGauntlets) {
-                    if (isKastetItem(uwI)) intrinsicHit = uw.intrinsicHit || null;
-                    if (!intrinsicHit && isKastetItem(offhand)) intrinsicHit = offhandProps.intrinsicHit || null;
                 }
                 uw.elem.forEach(e => godExtra.push({ type: e.type, dmg: e.dmg, label: `${e.label.split(' ')[0]} «${uwN}»: ${e.label.split(' ')[1]}` }));
                 if (uw.hpSteal) godExtra.push({ type: 'magic', dmg: uw.hpSteal, heal: true, label: `🩸 «${uwN}»: поглощение здоровья` });

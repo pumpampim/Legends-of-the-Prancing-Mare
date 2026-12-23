@@ -81,6 +81,14 @@
             if (wepType === 'twohand_hammer') hitModifier -= 4;
 
             const isTwoHanded = TWO_HANDED.indexOf(wepType) !== -1;
+            const isMainGauntlet = wepType === 'unarmed' && (melee.isKastet || mainKind === 'onehand:кастет');
+            const offType = melee.offhandType || 'onehand';
+            const offKind = melee.offhandWeaponType || offType;
+            const isOffhandGauntlet = offType === 'unarmed' || offKind === 'onehand:кастет';
+            const offBase = melee.offhandDmg || 0;
+            const twoWeapons = isDualWield && !isTwoHanded && (wepType !== 'unarmed' || isMainGauntlet);
+            const armedMain = wepType !== 'unarmed' || (isMainGauntlet && perks.canUseGauntlets);
+            const armedOffhand = twoWeapons && offBase > 0 && (!isOffhandGauntlet || perks.canUseGauntlets);
             const isOneHandedWeapon = !isTwoHanded && wepType !== 'unarmed'; // перки ветки «Одноручное» — только одноручным оружием
             const isSpear = isOneHandedWeapon && mainKind === 'onehand:копьё';
             const isPike = isTwoHanded && (mainKind === 'twohand:пика' || mainKind === 'twohand_pike');
@@ -88,7 +96,7 @@
             // Бонусы от перков к базовому урону (дробные — округление только на множителях ниже, как и раньше)
             let perkBonus = 0;
             // Кастет без перка «Безоружный бой» — просто кулак (урон 2)
-            if (wepType === 'unarmed' && melee.isKastet && !perks.canUseGauntlets) { baseDmg = 2; infoNotes.push('👊 Без перка «Безоружный бой» кастетом бить нельзя — удар кулаком (2)'); }
+            if (isMainGauntlet && !perks.canUseGauntlets) { baseDmg = 2; infoNotes.push('👊 Без перка «Безоружный бой» кастетом бить нельзя — удар кулаком (2)'); }
             // Сильная рука — только одноручным оружием (кулаки и кастеты — безоружный бой), Варвар — двуручным
             perkBonus += baseDmg * (isTwoHanded ? (perks.twoHandedDamage || 0) : (isOneHandedWeapon ? (perks.oneHandedDamage || 0) : 0));
             // Кровопотеря — обычный урон; «через сопротивление» — отдельно (trueDmg), резист цели его не режет.
@@ -119,26 +127,29 @@
             }
 
             enchantDmgMain = I.enchantDmgMelee || 0;
-            // К урону прибавляется характеристика удара: Сила; у призванного оружия — Мудрость (как и попадание);
-            // кулаки и кастеты — без Силы (по описанию типа «Кулаки (Урон 2, без Силы)»).
-            const dmgStat = wepType === 'unarmed' ? 0 : (isSummonedWeapon ? I.wis : str);
-            statModForFormula = dmgStat; statLabelForFormula = wepType === 'unarmed' ? 'без характеристики' : (isSummonedWeapon ? 'Мудрость' : 'Сила');
+            // Оружие, включая освоенный кастет, получает одну характеристику на общий удар.
+            // У обычного оружия это Сила, у призванного — Мудрость. Удар кулаком сам по себе без Силы.
+            const hasWeaponStat = armedMain || armedOffhand;
+            const dmgStat = hasWeaponStat ? (isSummonedWeapon ? I.wis : str) : 0;
+            statModForFormula = dmgStat; statLabelForFormula = hasWeaponStat ? (isSummonedWeapon ? 'Мудрость' : 'Сила') : 'без характеристики';
             totalDmg = baseDmg + perkBonus + dmgStat;
             steps.push({ source: 'оружие', op: 'set', value: baseDmg }, { source: 'перки', op: 'add', value: perkBonus }, { source: statLabelForFormula, op: 'add', value: dmgStat });
             add('зачарование оружия', enchantDmgMain);
 
-            // Двойное оружие (одноручное/кинжал, не для двуручного)
-            if (isDualWield && !isTwoHanded && wepType !== 'unarmed') {
-                if (perks.dualWieldHitBonus) hitModifier += perks.dualWieldHitBonus;
-                const offType = melee.offhandType || 'onehand';
-                const offKind = melee.offhandWeaponType || offType;
-                const offBase = melee.offhandDmg || 0;
-                offhandDmg = offBase > 0 && offType === 'unarmed' && !perks.canUseGauntlets ? 2 : weaponBase(offBase);
+            // У двух одноручных предметов общий бросок и раздельные бонусы оружия, включая кастеты.
+            if (twoWeapons) {
+                if (armedMain && perks.dualWieldHitBonus) hitModifier += perks.dualWieldHitBonus;
+                offhandDmg = offBase > 0 && isOffhandGauntlet && !perks.canUseGauntlets ? 2 : weaponBase(offBase);
                 offhandEnchantDmg = I.offhandEnchantDmg || 0;
                 if (offhandDmg > 0 || offhandEnchantDmg > 0) add('второе оружие', offhandDmg + offhandEnchantDmg);
-                // Второе оружие получает свои перки по своему типу и названию — как правое, но без Силы (решение Никиты 2026-11-01).
+                // Перки второй руки определяются её типом. Сила уже учтена в общем ударе.
                 // Попадание — один бросок, поэтому бонусы к попаданию по-прежнему только от правого оружия.
-                if (offhandDmg > 0 && offType !== 'unarmed' && TWO_HANDED.indexOf(offType) === -1) {
+                if (armedOffhand && isOffhandGauntlet && wepType !== 'unarmed') {
+                    const martialDamage = perks.martialArtsTrueDmg || 0;
+                    trueDmg += martialDamage;
+                    if (martialDamage) infoNotes.push(`👊 Боевые искусства (вторая рука): +${martialDamage} сквозного урона`);
+                }
+                if (offhandDmg > 0 && !isOffhandGauntlet && TWO_HANDED.indexOf(offType) === -1) {
                     let offPerk = offhandDmg * (perks.oneHandedDamage || 0);                    // Сильная рука
                     if (offKind === 'onehand:копьё') { offPerk += (perks.spearBleedDamage || 0); trueDmg += (perks.spearResistDamage || 0); } // Копейщик
                     if (offKind === 'onehand:топор') offPerk += (perks.axeBleedDamage || 0);           // кровотечение топора
