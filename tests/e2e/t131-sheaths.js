@@ -40,7 +40,12 @@ const S = require('./setup');
         };
         await panel();
         const actions = pc.locator('#hands-sheath-actions');
-        const click = label => actions.getByRole('button', { name: label }).click({ timeout: 5000 });
+        const click = async label => {
+            const button = actions.getByRole('button', { name: label });
+            // Фиксированный боевой док перекрывает нижний край окна.
+            await button.evaluate(elem => elem.scrollIntoView({ block: 'center', behavior: 'instant' }));
+            await button.click({ timeout: 5000 });
+        };
         const turn = async () => {
             const step = await pc.evaluate(async () => CloudSync.advanceSessionTurn('turn', 'Игрок'));
             assert.equal(step.skipped, false);

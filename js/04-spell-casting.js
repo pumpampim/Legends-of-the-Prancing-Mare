@@ -198,15 +198,30 @@
     function isUndeadHealingSpell(name) {
         return /^(Некромантское лечение|Лечение нежити)$/i.test(String(name || '').trim());
     }
-    function undeadHealingOwnTargetReason(name, target) {
-        if (!isUndeadHealingSpell(name) || target.startsWith('ally:')) return '';
-        const summon = target.startsWith('summon:') ? activeSummons.find(s => s.id === target.slice(7)) : null;
-        const eligible = target === 'self'
-            ? !!playerSupernaturalState?.vampirism || lichStage() >= 1
-            : isSpellTargetSummon(summon) && (['corpse','skeleton'].includes(summon.category) || getEnemyMeta(summon).kind === 'undead');
-        return eligible ? '' : '«' + name + '» действует только на нежить. Мана и действие не потрачены.';
+    function isUndeadSummon(summon) {
+        return isSpellTargetSummon(summon) &&
+            (summon.category === 'corpse' || summon.category === 'skeleton' || getEnemyMeta(summon).kind === 'undead');
     }
-    const checkingUndeadTargets = new Set();
+    function healingOwnTargetReason(name, target, desc, school) {
+        const undeadOnly = isUndeadHealingSpell(name);
+        if (target.startsWith('summon:')) {
+            const summon = activeSummons.find(s => s.id === target.slice(7));
+            const undead = isUndeadSummon(summon);
+            if (undeadOnly && !undead) return '«' + name + '» действует только на нежить.';
+            if (!undeadOnly && undead && parseInstantHealBonus(desc)?.key === 'hp') {
+                return '«' + name + '» не восстанавливает ХП нежити. Выбери «Некромантское лечение» или «Лечение нежити».';
+            }
+        } else if (target === 'self') {
+            if (undeadOnly && !playerSupernaturalState?.vampirism && lichStage() < 1) {
+                return '«' + name + '» действует только на нежить.';
+            }
+            if (!undeadOnly && school === 'restor' && lichStage() >= 1 && parseInstantHealBonus(desc)?.key === 'hp') {
+                return 'Лич не лечится обычным Восстановлением. Выбери «Некромантское лечение» или «Лечение нежити».';
+            }
+        }
+        return '';
+    }
+    const checkingHealingTargets = new Set();
 
     window.populateSpellTargetSelect = function (selectEl) {
         const prevVal = selectEl.value;
@@ -224,8 +239,11 @@
                 if (p.name && p.name !== myName) opts += `<option value="ally:${escHtml(uid)}">Цель: ${escHtml(p.name)} (союзник)</option>`;
             });
         }
+        const desc = cardEl?.querySelector('.spell-desc')?.value || '';
         (activeSummons || []).filter(isSpellTargetSummon).forEach(s => {
-            opts += `<option value="summon:${escHtml(s.id)}">Цель: ${escHtml(s.name)} (моё существо)</option>`;
+            const value = 'summon:' + s.id;
+            const reason = healingOwnTargetReason(spNameEl, value, desc);
+            opts += `<option value="${escHtml(value)}"${reason ? ' disabled' : ''}>Цель: ${escHtml(s.name)} (моё существо)${reason ? ' · недоступно для этого лечения' : ''}</option>`;
         });
         if (spNameEl === 'Захват душ') {
             const session2 = window.CloudSync ? window.CloudSync.getSessionData() : null;
@@ -779,6 +797,10 @@
             // длящийся баф/усиление (активный эффект, как у зелий) — хп/мп ИЛИ процентный
             // (сила/стоимость заклинаний, сопротивления, скорость).
             const heal = parseInstantHealBonus(desc);
+            if (heal?.key === 'hp' && enhanced && spellName === 'Лечение' && playerSupernaturalState?.vampirism) {
+                const vampireHp = desc.match(/если герой стал вампиром,?\s+то\s+(\d+)\s*хп/i);
+                if (vampireHp) heal.value = Number(vampireHp[1]);
+            }
             if (heal && heal.key === 'hp' && school === 'restor' && plBonus().healPct) heal.value = Math.round(heal.value * (1 + plBonus().healPct / 100)); // паладин: сила лечения
             if (heal && heal.key === 'hp' && school === 'restor' && (window.perkBonuses || {}).regenPerk) heal.value = Math.round(heal.value * 1.5); // перк «Регенерация»: лечение +50%
             if (heal && sb.pct && school === 'restor' && heal.key === 'hp') {
@@ -967,7 +989,23 @@
         const school = ((card.closest('[id^="spells-"]') || {}).id || '').replace('spells-', '').replace('-list', '');
         const name = (card.querySelector('.spell-name-custom').value) || card.querySelector('.spell-name-select').value;
         const target = (card.querySelector('.spell-target-select') || {}).value || 'self';
-        return { school, name, target };
+        const desc = card.querySelector('.spell-desc').value;
+        return { school, name, target, desc };
+    }
+    function spellCardEffectDesc(info, enhanced) {
+        const parts = splitSpellDescByEnhancement(info.desc);
+        return enhanced ? parts.enhanced : parts.base;
+    }
+    function spellCardTargetReason(info, enhanced) {
+        const equipmentReason = spellEquipmentTargetBlockReason(info.name, info.target);
+        if (equipmentReason) return equipmentReason;
+        const reason = healingOwnTargetReason(info.name, info.target, spellCardEffectDesc(info, enhanced), info.school);
+        return reason ? reason + ' Мана и действие не потрачены.' : '';
+    }
+    function allyHealingMode(info, enhanced) {
+        if (!info?.target.startsWith('ally:')) return '';
+        if (isUndeadHealingSpell(info.name)) return 'undead';
+        return info.school === 'restor' && parseInstantHealBonus(spellCardEffectDesc(info, enhanced))?.key === 'hp' ? 'restoration' : '';
     }
     // ===== Усиленный каст: только с перком «Двойное <школа>» и только у заклинаний, у которых усиленная версия есть =====
     const DUAL_PERK_BY_SCHOOL = { destr: 'dualDestr', restor: 'dualRestor', conj: 'dualConj', illus: 'dualIllus', alter: 'dualAlter' };
@@ -1018,25 +1056,26 @@
         }
     }
     window.refreshEnhancedButtons = refreshEnhancedButtons;
-    function castCustomSpell(id, enhanced, checkedUndeadTarget) {
+    function castCustomSpell(id, enhanced, checkedHealingTarget) {
         { const hb = castBlockReason(); if (hb) { alert(hb); return; } }
         if (!combatActionAllowed('cast')) return;
         if (enhanced) { const why = cardEnhancedReason(id); if (why) { alert(why); return; } }
         const info = spellCardInfo(id);
         if (info) {
-            const why = spellEquipmentTargetBlockReason(info.name, info.target) || undeadHealingOwnTargetReason(info.name, info.target);
+            const why = spellCardTargetReason(info, enhanced);
             if (why) { alert(why); return; }
-            if (isUndeadHealingSpell(info.name) && info.target.startsWith('ally:') && checkedUndeadTarget !== info.target) {
-                if (checkingUndeadTargets.has(id)) return;
-                if (!window.CloudSync?.canReceiveUndeadHealing) { alert('Не удалось проверить цель. Мана не потрачена.'); return; }
-                checkingUndeadTargets.add(id);
-                const selected = info.target;
-                return window.CloudSync.canReceiveUndeadHealing(selected.slice(5)).then(ok => {
-                    if (spellCardInfo(id)?.target !== selected || spellCardInfo(id)?.name !== info.name) return;
+            const healing = allyHealingMode(info, enhanced);
+            if (healing && checkedHealingTarget !== healing + ':' + info.target) {
+                if (checkingHealingTargets.has(id)) return;
+                if (!window.CloudSync?.canReceiveHealingSpell) { alert('Не удалось проверить цель. Мана не потрачена.'); return; }
+                checkingHealingTargets.add(id);
+                return window.CloudSync.canReceiveHealingSpell(info.target.slice(5), healing).then(ok => {
+                    const current = spellCardInfo(id);
+                    if (current?.target !== info.target || current.name !== info.name || allyHealingMode(current, enhanced) !== healing) return;
                     if (!ok) { alert('«' + info.name + '» не подходит выбранной цели. Мана и действие не потрачены.'); return; }
-                    return castCustomSpell(id, enhanced, selected);
+                    return castCustomSpell(id, enhanced, healing + ':' + info.target);
                 }).catch(() => alert('Не удалось проверить цель. Мана и действие не потрачены.'))
-                    .finally(() => checkingUndeadTargets.delete(id));
+                    .finally(() => checkingHealingTargets.delete(id));
             }
         }
         if (info && !plConjureGuard(info.school)) return; // клятва дозорного запрещает Колдовство
@@ -1044,7 +1083,7 @@
         const prev = conc ? activeConcentrationEffects() : [];
         if (prev.length && !confirm('Ты уже держишь концентрацию на «' + (prev[0].concSpell || prev[0].effectName || prev[0].name) + '». Снять предыдущий концентрационный эффект и колдовать новое?')) return;
         const before = new Map((activeTimedEffects || []).map(e => [e.id, e.turnsRemaining]));
-        castCustomSpellCore(id, enhanced, checkedUndeadTarget);
+        castCustomSpellCore(id, enhanced, checkedHealingTarget);
         if (info && info.name) { const cs = (customSpells || []).find(x => x.id === id); if (trackHabit('castSpell', info.name) === 5 && cs && !cs.favorite) { if (confirm('Часто колдуешь «' + info.name + '». Добавить в избранные?')) toggleSpellFavorite(id); else habitDecline('castSpell', info.name); } }
         if (!conc) return;
         const tier = getSpellTier(info.school, info.name) || 1;
@@ -1074,24 +1113,23 @@
         if (typeof updateCombatDock === 'function') updateCombatDock();
     };
 
-    function castCustomSpellCore(id, enhanced, checkedUndeadTarget) {
+    function castCustomSpellCore(id, enhanced, checkedHealingTarget) {
         const card = document.getElementById(`card-${id}`);
         if (!card) return;
+        // Прямые вызовы после выбора в диалоге проходят ту же проверку до расхода.
+        const info = spellCardInfo(id);
+        const why = spellCardTargetReason(info, enhanced);
+        if (why) { alert(why); return; }
+        const healing = allyHealingMode(info, enhanced);
+        if (healing && checkedHealingTarget !== healing + ':' + info.target) {
+            alert('Сначала проверь цель. Мана не потрачена.'); return;
+        }
         const costElC = card.querySelector('.spell-final-cost');
         // Бесплатный каст («Маг», «Призыв духа») — только обычный: усиленный считается от полной цены (0 × 2 = 0 было лазейкой).
         const baseFinalCost = (enhanced && costElC.dataset.freeReason) ? (parseInt(costElC.dataset.paidCost) || 0) : (parseInt(costElC.value) || 0);
-        const enhFactor = enhanced ? getEnhancedCostFactor(((card.closest('[id^="spells-"]') || {}).id || '').replace('spells-', '').replace('-list', ''), (card.querySelector('.spell-name-custom').value) || card.querySelector('.spell-name-select').value) : 1;
+        const enhFactor = enhanced ? getEnhancedCostFactor(info.school, info.name) : 1;
         lastSpellEnhFactor = enhFactor;
         let finalCost = enhanced ? Math.round(baseFinalCost * enhFactor) : baseFinalCost;
-        { // Повторная проверка нужна для прямого вызова core (например, после выбора в диалоге).
-            const nmW = (card.querySelector('.spell-name-custom').value) || card.querySelector('.spell-name-select').value;
-            const tvW = (card.querySelector('.spell-target-select') || {}).value || 'self';
-            const whyW = spellEquipmentTargetBlockReason(nmW, tvW) || undeadHealingOwnTargetReason(nmW, tvW);
-            if (whyW) { alert(whyW); return; }
-            if (isUndeadHealingSpell(nmW) && tvW.startsWith('ally:') && checkedUndeadTarget !== tvW) {
-                alert('Сначала проверь цель. Мана не потрачена.'); return;
-            }
-        }
         { // «Дух огня/мороза/молнии»: цель — своё оружие; цена усиленного каста берётся из описания («30/50 маны ход»), а не ×2
             const nmS = (card.querySelector('.spell-name-custom').value) || card.querySelector('.spell-name-select').value;
             if (WEAPON_SPIRITS[nmS]) {
@@ -1318,8 +1356,10 @@
             return;
         }
         let scrollTarget = 'self';
-        const undeadReason = undeadHealingOwnTargetReason(spellName, scrollTarget);
-        if (undeadReason) { alert(undeadReason.replace('Мана и действие не потрачены.', 'Свиток и действие не потрачены.')); return; }
+        const school = item.scrollSchool || findSpellSchoolByName(spellName);
+        const desc = splitSpellDescByEnhancement(item.effect).base;
+        const healingReason = healingOwnTargetReason(spellName, scrollTarget, desc, school);
+        if (healingReason) { alert(healingReason + ' Свиток и действие не потрачены.'); return; }
         if (spellName === 'Захват душ') {
             const cz = pickSoulCorpseByPrompt();
             const chZ = precheckSoulTrap(cz);

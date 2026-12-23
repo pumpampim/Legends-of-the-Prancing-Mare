@@ -81,7 +81,8 @@ const S = require('./setup');
             ]
         }), code);
         await pc.waitForFunction(() => CloudSync.getSessionData()?.enemies?.length === 6);
-        assert.equal((await strike('armor', 100, 15, /сквозь броню/)).damage, 15);
+        const str = await pc.evaluate(() => collectPlayerAttackInput().str);
+        assert.equal((await strike('armor', 100, 15 + Math.round(str * 0.2), /сквозь броню/)).damage, 15 + str);
         await turn();
         await strike('ward', 100, 9, /остальная защита 40%/);
         assert.equal(await pc.evaluate(name => playerInventory.find(i => i.name === name).chargeDaysLeft, names[0]), 0);
@@ -114,15 +115,15 @@ const S = require('./setup');
             assert.equal(await roll(id, false), null);
             assert.equal(target(id).curHp, 100);
             await turn();
-            const attack = await strike(id, 100, base + 12, /кровотечение сразу: \+12/);
-            assert.equal(attack.damage, base);
+            const attack = await strike(id, 100, base + str + 12, /кровотечение сразу: \+12/);
+            assert.equal(attack.damage, base + str);
             await turn();
-            assert.equal(target(id).curHp, 100 - base - 12);
+            assert.equal(target(id).curHp, 100 - base - str - 12);
             assert.deepEqual(target(id).statusEffects || [], []);
             await pc.reload();
             await pc.waitForFunction(([id, hp]) => CloudSync.isDataReady() &&
-                CloudSync.getSessionData()?.enemies?.find(e => e.id === id)?.curHp === hp, [id, 100 - base - 12]);
-            assert.equal(target(id).curHp, 100 - base - 12);
+                CloudSync.getSessionData()?.enemies?.find(e => e.id === id)?.curHp === hp, [id, 100 - base - str - 12]);
+            assert.equal(target(id).curHp, 100 - base - str - 12);
         }
         assert.deepEqual(H.issues, []);
         console.log('OK armor bypass, status defense, trained and untrained, immediate bleed hit/miss/turn/reload');
