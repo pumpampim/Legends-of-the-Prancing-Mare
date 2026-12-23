@@ -1,0 +1,85 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {opener,run}=require('./site.cjs');
+const sleep=n=>new Promise(r=>setTimeout(r,n));
+async function scenario(browser){
+ const errors=[],gm=await opener(await browser.newContext(),errors)('gm.html');
+ await gm.waitForSelector('#no-session-block');await gm.evaluate(()=>createSession());
+ await gm.waitForFunction(()=>localStorage.getItem('ttrpg_gm_session_code'));
+ const code=await gm.evaluate(()=>localStorage.getItem('ttrpg_gm_session_code')),path='sessions/'+code;
+ const read=()=>gm.evaluate(async path=>(await firebase.firestore().doc(path).get({source:'server'})).data(),path);
+ async function until(label,fn){const end=Date.now()+35000;while(!await fn()){if(Date.now()>end)throw Error(label);await sleep(250);}}
+ const players=[];
+ for(const name of ['Игрок сцены А','Игрок сцены Б']){
+  const p=await opener(browser,errors)('index.html');await p.waitForFunction(()=>CloudSync.isDataReady());
+  await p.evaluate(n=>{document.getElementById('char-name').value=n;finishCreation();updateAll();saveLocalStorage(true);},name);
+  await p.waitForFunction(()=>document.querySelector('#st-save-badge.st-save-saved'));
+  await p.evaluate(code=>{document.getElementById('session-code-input').value=code;joinSession();},code);
+  await p.waitForFunction(()=>CloudSync.getSessionData()?.status==='active');
+  players.push(p);
+ }
+ const [a,b]=players,[uidA,uidB]=await Promise.all(players.map(p=>p.evaluate(()=>firebase.auth().currentUser.uid)));
+ const keyA=await a.evaluate(uid=>GridCore.tokenKey('p',uid),uidA),keyB=await b.evaluate(uid=>GridCore.tokenKey('p',uid),uidB);
+ await until('оба игрока синхронизированы',async()=>{const d=await read();return d.participants[uidA]?.curHp>0&&d.participants[uidB]?.curHp>0;});
+ await gm.evaluate(()=>{document.getElementById('gg-scene-template').value='demo-courtyard';return GmGrid.enableScene();});
+ await until('сцена включена',async()=>(await read()).sceneControl?.enabled);
+ await gm.waitForFunction(()=>GmGrid._state().grid.w===16);
+ await gm.evaluate(k=>GmGrid._place(k,3,10),keyA);
+ await until('A поставлен',async()=>(await read()).grid.tokens[keyA]?.x===3);
+ await gm.waitForFunction(k=>GmGrid._state().grid.tokens[k]?.x===3,keyA);
+ await gm.evaluate(k=>GmGrid._place(k,4,10),keyB);
+ await until('B поставлен',async()=>(await read()).grid.tokens[keyB]?.x===4);
+ await gm.evaluate(uid=>GmGrid.setSceneActor(uid),uidA);
+ await a.waitForFunction(()=>CloudSync.sceneSnapshot()?.canMove);
+ await b.waitForFunction(()=>CloudSync.sceneSnapshot()?.pos?.x===4);
+ const command=(p,x,y)=>p.evaluate(([x,y])=>{const s=CloudSync.sceneSnapshot();return {sessionKey:s.sessionKey,id:s.id,rev:s.rev,tick:s.tick,fromX:s.pos.x,fromY:s.pos.y,used:s.used,x,y,expectedCost:GridCore.pathFeet(s.grid,s.pos,{x,y},(x,y)=>s.tokens.some(t=>!t.own&&!t.dead&&GridCore.footprint(t).some(p=>p.x===x&&p.y===y)),s.left)};},[x,y]);
+ const denied=await command(b,4,9);
+ assert.equal(await b.evaluate(c=>CloudSync.moveSceneHero(c).then(()=>false,()=>true),denied),true);
+ await a.locator('#scene-entry').click();
+ const f=a.frameLocator('#scene-frame');await f.locator('[data-cell="3_10"].current').waitFor();
+ await f.locator('[data-cell="3_9"]').click();
+ await until('клик применён',async()=>(await read()).grid.tokens[keyA].y===9);
+ assert.equal((await read()).grid.tokens[keyA].mv.ft,5);
+ await a.waitForFunction(()=>CloudSync.sceneSnapshot()?.pos?.y===9);
+ const c=await command(a,3,8);
+ const dup=await a.evaluate(c=>Promise.all([CloudSync.moveSceneHero(c).then(()=>true,()=>false),CloudSync.moveSceneHero(c).then(()=>true,()=>false)]),c);
+ assert.equal(dup.filter(Boolean).length,1);
+ await until('одно движение принято',async()=>(await read()).grid.tokens[keyA].y===8);
+ let d=await read();assert.equal(d.grid.tokens[keyA].mv.ft,10);assert.equal(d.grid.tokens[keyB].y,10);
+ await a.reload();await a.waitForFunction(()=>CloudSync.isDataReady()&&CloudSync.sceneSnapshot()?.pos?.y===8);
+ await gm.evaluate(uid=>GmGrid.setSceneActor(uid),uidB);
+ await b.waitForFunction(()=>CloudSync.sceneSnapshot()?.canMove);
+ await b.evaluate(async c=>CloudSync.moveSceneHero(c),await command(b,4,9));
+ d=await read();assert.equal(d.grid.tokens[keyB].y,9);assert.equal(d.grid.tokens[keyA].y,8);
+ await gm.evaluate(()=>GmGrid.disableScene());await until('сцена закрыта',async()=>!(await read()).sceneControl.enabled);
+ assert.equal((await read()).grid.tokens[keyB].y,9);
+ // Реальный городской режим не переписывает боевую сетку.
+ await gm.evaluate(()=>{gmMapPickSettle('Солитьюд (Хаафингар)|Солитьюд');gmMapSetParty();});
+ await until('прибытие в город',async()=>(await read()).partyPos?.name==='Солитьюд');
+ const preCity=await read(),before=JSON.stringify({partyPos:preCity.partyPos,currentHold:preCity.currentHold,tick:preCity.sessionTickCounter,grid:preCity.grid,day:preCity.gameDayByUid});
+ await gm.evaluate(()=>{document.getElementById('gg-city-select').value='solitude';return GmGrid.openCity();});
+ await until('город открыт',async()=>(await read()).sceneControl?.mode==='city');
+ for(const p of [a,b])await p.waitForFunction(()=>CloudSync.sceneSnapshot()?.canEnter);
+ const cityCmd=(p,action,extra={})=>p.evaluate(([action,extra])=>{
+  const v=CloudSync.sceneSnapshot(),q={action,id:v.id,rev:v.rev,cityId:v.cityId,sceneId:v.sceneId,sessionKey:v.sessionKey,positionRev:v.positionRev,fromX:v.pos?.x,fromY:v.pos?.y,...extra};
+  if(action==='move')q.expectedCost=GridCore.pathFeet(v.grid,v.pos,{x:q.x,y:q.y},(x,y)=>v.tokens.some(t=>!t.own&&!t.dead&&t.x===x&&t.y===y),v.grid.w*v.grid.h*5);
+  return q;
+ },[action,extra]);
+ for(const p of [a,b])await p.evaluate(c=>CloudSync.actCityScene(c),await cityCmd(p,'enter'));
+ await a.waitForFunction(()=>CloudSync.sceneSnapshot()?.pos?.x===3);
+ await b.waitForFunction(()=>CloudSync.sceneSnapshot()?.pos);
+ await a.evaluate(c=>CloudSync.actCityScene(c),await cityCmd(a,'move',{x:6,y:21}));
+ await a.waitForFunction(()=>CloudSync.sceneSnapshot()?.pos?.x===6&&CloudSync.sceneSnapshot()?.pos?.y===21);
+ const door=await cityCmd(a,'portal',{portalId:'door-winking-skeever'});
+ await a.evaluate(c=>CloudSync.actCityScene(c),door);
+ await a.waitForFunction(()=>CloudSync.sceneSnapshot()?.sceneId==='solitude-winking-skeever');
+ assert.equal(await a.evaluate(c=>CloudSync.actCityScene(c).then(()=>false,()=>true),door),true);
+ d=await read();assert.equal(d.cityScenes.solitude.positions[uidB].sceneId,'solitude-city');
+ assert.equal(d.cityScenes.solitude.positions[uidA].sceneId,'solitude-winking-skeever');
+ assert.equal(JSON.stringify({partyPos:d.partyPos,currentHold:d.currentHold,tick:d.sessionTickCounter,grid:d.grid,day:d.gameDayByUid}),before);
+ await a.reload();await a.waitForFunction(()=>CloudSync.isDataReady()&&CloudSync.sceneSnapshot()?.sceneId==='solitude-winking-skeever');
+ await gm.evaluate(()=>GmGrid.disableScene());await until('город закрыт',async()=>(await read()).sceneControl?.enabled===false);
+ assert.deepEqual(errors,[]);
+ console.log('OK: реальный Firebase Emulator, общая боевая сетка и независимые городские переходы, повтор, reload, часы и закрытие');
+}
+run(scenario).catch(e=>{console.error(e);process.exitCode=1;});
