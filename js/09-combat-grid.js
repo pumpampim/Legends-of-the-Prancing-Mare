@@ -1612,9 +1612,10 @@
         if (!item) return o;
         const id = String(item.itemId || '').split('#')[0];
         const name = String(item.name || '');
-        const innate = (window.uniqueWeaponsData || []).find(entry => (entry.intrinsicHit || entry.weaponSlow) &&
+        const innate = (window.uniqueWeaponsData || []).find(entry => (entry.intrinsicHit || entry.weaponSlow || entry.elementalHit) &&
             (entry.name === id || entry.name === name || name.startsWith(entry.name + ' [') || name.startsWith(entry.name + ' (')));
         if (innate?.intrinsicHit) o.intrinsicHit = innate.intrinsicHit;
+        if (innate?.elementalHit) o.elementalHit = innate.elementalHit;
         if (innate?.weaponSlow) o.weaponSlow = { ...innate.weaponSlow, source: innate.name };
         if (item.enchantment) return o;
         const t = String(item.effect || '').toLowerCase();
@@ -1622,10 +1623,12 @@
         const n = re => { const m = t.match(re); return m ? parseInt(m[1]) : 0; };
         o.hpSteal = n(/(?:поглощает|похищает|крад[её]т)\s+(?:до\s+)?(\d+)\s*(?:ед[а-я.]*\s*|единиц\s*)?(?:здоровья|хп)/);
         o.mpSteal = n(/(?:похищает|крад[её]т)\s+(?:до\s+)?(?:\d+\s*хп\s+и\s+)?(\d+)\s*(?:ед[а-я.]*\s*)?(?:магии|мп)/);
-        const fr = n(/(\d+)\s*ед[а-я.]*\s*урона\s+холодом/), sh = n(/(\d+)\s*ед[а-я.]*\s*(?:урона\s+)?электричеством/), fi = n(/(\d+)\s*ед[а-я.]*\s*урона\s+огн[её]м/);
-        if (fi) o.elem.push({ type: 'fire', dmg: fi, label: '🔥 огонь' });
-        if (fr) o.elem.push({ type: 'frost', dmg: fr, label: '❄ холод' });
-        if (sh) o.elem.push({ type: 'shock', dmg: sh, label: '⚡ электричество' });
+        if (!o.elementalHit) {
+            const fr = n(/(\d+)\s*ед[а-я.]*\s*урона\s+холодом/), sh = n(/(\d+)\s*ед[а-я.]*\s*(?:урона\s+)?электричеством/), fi = n(/(\d+)\s*ед[а-я.]*\s*урона\s+огн[её]м/);
+            if (fi) o.elem.push({ type: 'fire', dmg: fi, label: '🔥 огонь' });
+            if (fr) o.elem.push({ type: 'frost', dmg: fr, label: '❄ холод' });
+            if (sh) o.elem.push({ type: 'shock', dmg: sh, label: '⚡ электричество' });
+        }
         const x = t.match(/урон\s*×\s*(\d+(?:[.,]\d+)?)/); if (x && /неожида|союзник/.test(t)) o.sneakX = parseFloat(x[1].replace(',', '.'));
         o.killMp = n(/убийство\s*\+\s*(\d+)\s*маны/);
         return o;

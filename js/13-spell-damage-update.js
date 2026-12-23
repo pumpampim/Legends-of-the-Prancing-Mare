@@ -1049,6 +1049,7 @@ function updateHungerPenalty() {
         if (dmg && (actionVal === 'melee' || actionVal === 'ranged')) actionLabel += lichBladeExtras(godExtra); // «Клинок морозного огня»
         let intrinsicHit = spellHitParts ? { components: spellHitParts } : null;
         const weaponSlows = [];
+        const weaponElements = [];
         let uniqueKillMp = 0; // «убийство +N маны» (Рубиновый Тронный Кинжал)
         if (dmg && isWeaponAtk) {
             if (gb('fireWeaponDmg')) godExtra.push({ type: 'fire', dmg: gb('fireWeaponDmg'), label: '🔥 Мерунес Дагон: огонь' });
@@ -1064,9 +1065,16 @@ function updateHungerPenalty() {
                     ? playerInventory.find(i => i.itemId === equippedSlots.meleeWeaponOffhand) : null;
                 const offhandProps = uniqueWeaponHitProps(offhand);
                 if (offhandProps.weaponSlow) weaponSlows.push(offhandProps.weaponSlow);
-                if (actionVal === 'melee' && window.perkBonuses?.canUseGauntlets) {
-                    if (isKastetItem(uwI)) intrinsicHit = uw.intrinsicHit || null;
-                    if (!intrinsicHit && isKastetItem(offhand)) intrinsicHit = offhandProps.intrinsicHit || null;
+                const canUseGauntlets = actionVal === 'melee' && window.perkBonuses?.canUseGauntlets;
+                for (const [item, props] of [[uwI, uw], [offhand, offhandProps]]) {
+                    const gauntlet = isKastetItem(item);
+                    if (props.elementalHit && (!gauntlet || canUseGauntlets)) weaponElements.push(...props.elementalHit);
+                    if (gauntlet && canUseGauntlets && props.intrinsicHit) {
+                        intrinsicHit ||= {};
+                        for (const key of ['armorBypass', 'bleed']) {
+                            if (props.intrinsicHit[key]) intrinsicHit[key] = (intrinsicHit[key] || 0) + props.intrinsicHit[key];
+                        }
+                    }
                 }
                 uw.elem.forEach(e => godExtra.push({ type: e.type, dmg: e.dmg, label: `${e.label.split(' ')[0]} «${uwN}»: ${e.label.split(' ')[1]}` }));
                 if (uw.hpSteal) godExtra.push({ type: 'magic', dmg: uw.hpSteal, heal: true, label: `🩸 «${uwN}»: поглощение здоровья` });
@@ -1202,6 +1210,14 @@ function updateHungerPenalty() {
         if (hit && dmg > 0 && !aoeArea && !isSummonAct && !controlStatus && plActive('p2')) onHit = Object.assign({ name: 'Священная мощь' }, onHit || {}, { slow: Math.max((onHit && onHit.slow) || 0, 10) }); // паладин: замедление −10 фт
         if (hit && isPowerAtkNow) plAfterPowerAttack();
         if (hit && dmg > 0 && !isSummonAct && plHolyActive()) { const holy = Math.max(1, Math.round(dmg * 0.10 * (isDaedraTarget ? 2 : 1))); trueDmgNow += holy; actionLabel += ` (☀ святая магия круга Стендарра +${holy}${isDaedraTarget ? ', по даэдра вдвое' : ''})`; }
+        // Бросаем кости стихии один раз. Предпросмотр и транзакция получают готовые числа.
+        if (hit && weaponElements.length) {
+            const components = weaponElements.map(part => ({
+                type: part.type,
+                dmg: part.dice ? rollNd(part.dice.n, part.dice.sides).sum : part.dmg
+            }));
+            intrinsicHit = { ...intrinsicHit, components };
+        }
         pendingPlayerAttack = hit ? {
             weaponSlot: (actionVal === 'melee' || actionVal === 'ranged') ? actionVal : null,
             targetId, dmg, dmgType, healPct, penetrationPct, intrinsicHit, weaponSlows, controlStatus, zoneDot, poison: attackPoison, extraElem, onHit, healFlat, devourSummonId, area: aoeArea, novaPenalty, chainLightning, shadowGrasp, curseHorror, trueDmg: trueDmgNow,
