@@ -821,7 +821,9 @@
         return db.runTransaction(tx => tx.get(ref).then(doc => {
             const d = doc.exists ? (doc.data() || {}) : {};
             const merged = gmMergeEnemyEdits(d.enemies || [], prev, enemies, parseInt(d.sessionTurnCounter) || 0, opts);
-            tx.update(ref, Object.assign({ enemies: stripUndefinedDeep(merged) }, extraPatch || {}));
+            const patch=Object.assign({ enemies: stripUndefinedDeep(merged) }, extraPatch || {});
+            if(Object.hasOwn(patch,'currentDungeon')&&d.grid&&window.MareMapContainers)patch.grid=window.MareMapContainers.reconcile({...d,currentDungeon:patch.currentDungeon},d.grid,d.sceneControl);
+            tx.update(ref,patch);
         }));
     }
     window.gmMergeEnemyEdits = gmMergeEnemyEdits;

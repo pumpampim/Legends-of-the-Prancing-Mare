@@ -33,28 +33,104 @@
         }
         return (x,y)=>used.has(G().key(x,y));
     }
+    // A player's sheet is authoritative in both city and combat. GM-only
+    // overrides remain on NPC/summon tokens, never stale copies of player speed.
+    function playerSpeed(p){return Math.max(0,Math.min(200,Math.floor(num(p?.speed,30))));}
     function movement(d,uid) {
         const key=G().tokenKey('p',uid),t=d.grid?.tokens?.[key],p=d.participants?.[uid];
         if(!t||t.kind!=='p'||t.ref!==uid||!p||!Number.isInteger(t.x)||!Number.isInteger(t.y))return null;
         // Тот же глобальный тик и mv, что у мастера. Ноль — действительный лимит.
-        const speed=Math.max(0,Number.isFinite(t.speed)?t.speed:num(p.speed,30));
+        const speed=playerSpeed(p);
         const stamp=tick(d),used=t.mv?.tick===stamp?Math.max(0,num(t.mv.ft)):0;
         return {key,t,speed,used,left:Math.max(0,speed-used),tick:stamp};
+    }
+    const VISION={normal:15,light:30,night:60};
+    function lightProfile(sheet){
+        const active=(sheet?.activeTimedEffects||[]).filter(e=>e&&e.turnsRemaining!==0&&(e.turnsRemaining==null||Number(e.turnsRemaining)>0));
+        const match=n=>active.find(e=>String(e.effectName||e.name||'').trim()===n);
+        const magic=match('Магический свет');
+        return {night:sheet?.race==='khajiit'||!!match('Ночное зрение'),torchPresent:(sheet?.inventory||[]).some(i=>i&&i.count>0&&/^Факел$/i.test(i.name||String(i.itemId||'').replace(/#stolen$/,''))),
+            candle:!!match('Свет свечи'),magelightId:magic?String(magic.mapLightId||magic.id||''):''};
+    }
+    function lights(d){
+        const g=d.grid;if(!validGrid(g))return [];
+        const out=[];
+        for(const [uid,p] of Object.entries(d.participants||{})){
+            if(!isMember(d,uid)||p.fallen||Number(p.curHp)<=0)continue;
+            const t=g.tokens?.[G().tokenKey('p',uid)],l=p.sceneLightProfile;
+            if(t&&l&&(l.candle||l.torchPresent&&p.sceneTorch))out.push({x:t.x,y:t.y,radius:VISION.light,follow:G().tokenKey('p',uid)});
+        }
+        for(const lamp of Object.values(g.lights||{})){
+            if(!lamp||lamp.untilTick!=null&&tick(d)>=lamp.untilTick)continue;
+            if(lamp.spellEffectId&&(!isMember(d,lamp.ownerUid)||d.participants?.[lamp.ownerUid]?.sceneLightProfile?.magelightId!==lamp.spellEffectId))continue;
+            const t=lamp.follow?g.tokens?.[lamp.follow]:lamp;
+            if(!t||!Number.isInteger(t.x)||!Number.isInteger(t.y)||t.x<0||t.y<0||t.x>=g.w||t.y>=g.h)continue;
+            out.push({x:t.x,y:t.y,radius:Math.max(0,Math.min(200,num(lamp.radius))),follow:lamp.follow||''});
+        }
+        return out;
+    }
+    function visibility(d,uid,pos){
+        const ctl=d.sceneControl||{},g=d.grid;
+        if(!ctl.fog||!validGrid(g))return null;
+        const p=d.participants?.[uid],profile=p?.sceneLightProfile||{};
+        const personal=ctl.visionByUid?.[uid];
+        const radius=Math.max(0,Math.min(200,personal!=null?num(personal):Math.max(num(ctl.visionFt,VISION.normal),profile.night?VISION.night:0,profile.candle||p?.sceneTorch&&profile.torchPresent?VISION.light:0)));
+        const visible=G().visibleCells(g,pos,radius);
+        if(pos)for(const lamp of lights(d)){
+            if(personal!=null&&lamp.follow===G().tokenKey('p',uid))continue;
+            const lit=G().visibleCells(g,lamp,lamp.radius);
+            for(const k of lit){const [x,y]=k.split('_').map(Number);if(G().losFigures(g,pos,{x,y}))visible.add(k);}
+        }
+        return {radius,visible};
+    }
+    function fogDecode(g,uid){
+        const record=g.explored;
+        const v=record?.w===g.w&&record?.h===g.h&&typeof record.byUid?.[uid]==='string'?record.byUid[uid]:'';
+        const out=new Set();
+        for(let i=0;i<g.w*g.h;i++)if((parseInt(v[i>>2]||'0',16)||0)&(1<<(i&3)))out.add(G().key(i%g.w,Math.floor(i/g.w)));
+        return out;
+    }
+    function fogEncode(g,cells){
+        const buf=new Uint8Array(Math.ceil(g.w*g.h/4));
+        for(const k of cells){const [x,y]=k.split('_').map(Number);if(x>=0&&y>=0&&x<g.w&&y<g.h){const i=y*g.w+x;buf[i>>2]|=1<<(i&3);}}
+        return Array.from(buf,n=>n.toString(16)).join('');
+    }
+    function recordFog(d,g){
+        if(!d.sceneControl?.fog||!validGrid(g))return g.explored;
+        const fresh={w:g.w,h:g.h,byUid:{...(g.explored?.w===g.w&&g.explored?.h===g.h?g.explored.byUid:{})}};
+        for(const [uid,p] of Object.entries(d.participants||{})){
+            if(!isMember(d,uid))continue;
+            const t=g.tokens?.[G().tokenKey('p',uid)];
+            if(!t||p.fallen||Number(p.curHp)<=0)continue;
+            const vis=visibility({...d,grid:g},uid,t);
+            if(!vis)continue;
+            const all=fogDecode(g,uid);vis.visible.forEach(k=>all.add(k));fresh.byUid[uid]=fogEncode(g,all);
+        }
+        // Excluded players do not accumulate data indefinitely.
+        for(const uid of Object.keys(fresh.byUid))if(!isMember(d,uid))delete fresh.byUid[uid];
+        return fresh;
     }
     function status(d,uid) {
         if(!isMember(d,uid)||!d.sceneControl?.enabled||d.sceneControl.mode==='city'||!validGrid(d.grid))return null;
         const m=movement(d,uid),p=d.participants[uid],control=d.sceneControl;
+        const fog=visibility(d,uid,m?.t),seen=fog?fogDecode(d.grid,uid):null;if(fog)fog.visible.forEach(k=>seen.add(k));
         const tokens=Object.entries(d.grid.tokens||{}).flatMap(([key,t])=>{
             const en=tokenInfo(d,t);
-            if(!en||!Number.isInteger(t.x)||!Number.isInteger(t.y))return [];
+            if(!en||!Number.isInteger(t.x)||!Number.isInteger(t.y)||fog&&key!==m?.key&&!G().footprint(t).some(p=>fog.visible.has(G().key(p.x,p.y))))return [];
             return [{key,kind:t.kind,x:t.x,y:t.y,size:G().size(t),name:String(en.name).slice(0,100),dead:en.dead,own:key===m?.key}];
         });
         const canMove=!!(m&&control.activeUid===uid&&!p.fallen&&Number(p.curHp)>0);
+        const cells={...d.grid.cells};
+        // Unknown cells are impassable in the player projection; never expose
+        // hostile token coordinates before vision. GM retains the full grid.
+        if(fog)for(let y=0;y<d.grid.h;y++)for(let x=0;x<d.grid.w;x++){const k=G().key(x,y);if(!seen.has(k))cells[k]='wall';}
         return {
             id:String(control.id||''),rev:num(control.rev),templateId:String(control.templateId||''),turn:Number(d.sessionTurnCounter)||0,tick:tick(d),
             activeName:control.activeUid?String(d.participants?.[control.activeUid]?.name||'Игрок'):null,
             canMove,reason:!m?'Мастер ещё не поставил героя на поле.':p.fallen||Number(p.curHp)<=0?'Герой не может двигаться.':control.activeUid!==uid?'Сейчас не твой ход.':'',
-            grid:{w:d.grid.w,h:d.grid.h,cells:{...d.grid.cells}},tokens,
+            grid:{w:d.grid.w,h:d.grid.h,cells},tokens,containers:window.MareMapContainers?.visible(d,uid,seen)||[],fog:fog?{radius:fog.radius,visible:[...fog.visible],explored:[...seen],
+              lights:lights(d).filter(l=>fog.visible.has(G().key(l.x,l.y)))}:null,
+            lightActions:fog?{torchAvailable:!!p.sceneLightProfile?.torchPresent,torchLit:!!p.sceneTorch&&!!p.sceneLightProfile?.torchPresent,magelightReady:!!p.sceneLightProfile?.magelightId&&d.grid.lights?.['magic-'+uid]?.spellEffectId!==p.sceneLightProfile.magelightId}:null,
             pos:m?{x:m.t.x,y:m.t.y,size:G().size(m.t)}:null,speed:m?.speed||0,left:m?.left||0,used:m?.used||0,
             hero:{name:String(p.name||'Игрок').slice(0,100),level:Math.max(1,num(p.level,1)),hp:num(p.curHp),maxHp:num(p.maxHp),mp:num(p.curMp),maxMp:num(p.maxMp)}
         };
@@ -67,10 +143,31 @@
         const {id,rev,tick:expected,x,y,fromX,fromY,used,expectedCost}=command||{};
         if(id!==d.sceneControl.id||rev!==num(d.sceneControl.rev)||expected!==m.tick||fromX!==m.t.x||fromY!==m.t.y||used!==m.used)throw new Error('Поле изменилось. Повтори действие на свежей сцене.');
         if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=d.grid.w||y>=d.grid.h)throw new Error('Клетка вне карты.');
-        const cost=G().pathFeet(d.grid,m.t,{x,y},occupied(d,m.key),m.left);
+        const fog=visibility(d,uid,m.t),busy=occupied(d,m.key);
+        const cost=G().pathFeet(d.grid,m.t,{x,y},(x,y)=>busy(x,y)||!!fog&&!fog.visible.has(G().key(x,y)),m.left);
         if(cost===null||cost>m.left||cost<=0)throw new Error('Нет прохода или не хватает движения.');
         if(expectedCost!==cost)throw new Error('Стоимость пути изменилась. Выбери клетку снова.');
-        return {key:m.key,token:{...m.t,x,y,mv:{tick:m.tick,ft:m.used+cost}},cost};
+        const token={...m.t,x,y,mv:{tick:m.tick,ft:m.used+cost}},g={...d.grid,tokens:{...d.grid.tokens,[m.key]:token}};return {key:m.key,token,cost,explored:recordFog(d,g)};
+    }
+    function planLight(d,uid,sheet,c){
+        if(!isMember(d,uid)||!d.sceneControl?.enabled||d.sceneControl.mode==='city'||!d.sceneControl.fog||!validGrid(d.grid))throw Error('Нет активного поля с туманом войны.');
+        if(c.id!==d.sceneControl.id||c.rev!==num(d.sceneControl.rev))throw Error('Сцена изменилась.');
+        const g={...d.grid,lights:{...(d.grid.lights||{})}},p={...d.participants[uid]},profile=lightProfile(sheet);
+        if(p.fallen||Number(p.curHp)<=0)throw Error('Герой не может пользоваться светом.');
+        p.sceneLightProfile=profile;
+        const updated={...d,participants:{...d.participants,[uid]:p},grid:g},patch={['participants.'+uid+'.sceneLightProfile']:profile};
+        if(c.action==='torch'){
+            if(c.lit===true&&!profile.torchPresent)throw Error('В инвентаре нет факела.');
+            p.sceneTorch=c.lit===true;patch['participants.'+uid+'.sceneTorch']=p.sceneTorch;
+        }else if(c.action==='magelight'){
+            const t=g.tokens?.[G().tokenKey('p',uid)],to={x:c.x,y:c.y};
+            if(!profile.magelightId||g.lights['magic-'+uid]?.spellEffectId===profile.magelightId)throw Error('Нет нового действующего «Магического света».');
+            if(!t||!Number.isInteger(c.x)||!Number.isInteger(c.y)||!G().passable(g,c.x,c.y)||G().feet(t,to)>60||!G().losFigures(g,t,to))throw Error('Выбери проходимую клетку в прямой видимости до 60 футов.');
+            g.lights['magic-'+uid]={...to,radius:VISION.light,ownerUid:uid,spellEffectId:profile.magelightId};
+            patch['grid.lights']=g.lights;
+        }else throw Error('Неизвестный источник света.');
+        patch['grid.explored']=recordFog(updated,g);
+        return patch;
     }
     // Сравнение сетки независимо от порядка ключей. Предотвращает перезапись
     // свежего движения устаревшей операцией мастера на общей сцене.
@@ -79,5 +176,5 @@
         if(Array.isArray(value))return '['+value.map(fingerprint).join(',')+']';
         return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+fingerprint(value[k])).join(',')+'}';
     }
-    window.MareSceneSession={isMember,validGrid,tokenInfo,occupied,movement,status,planMove,fingerprint};
+    window.MareSceneSession={VISION,lightProfile,lights,planLight,visibility,fogDecode,fogEncode,recordFog,playerSpeed,isMember,validGrid,tokenInfo,occupied,movement,status,planMove,fingerprint};
 })();

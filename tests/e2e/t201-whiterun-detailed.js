@@ -1,4 +1,5 @@
 const assert=require('node:assert/strict');
+const {walkCity}=require('./map-walk');
 const H=require('./lib');
 const path=require('node:path');
 (async()=>{
@@ -26,7 +27,7 @@ const path=require('node:path');
    assert.ok(get('arcadia').y>get('market').y&&get('belethor').y>get('market').y);
    async function artReady(file){
     await f.locator('image[data-scene-art][data-art-loaded=true]').waitFor();
-    assert.equal(await f.locator('image[data-scene-art]').getAttribute('href'),file);
+    assert.equal(await f.locator('image[data-scene-art]').getAttribute('href'),file+'?v=cc0-25');
 
    }
    await artReady(map.art);
@@ -34,10 +35,10 @@ const path=require('node:path');
    // Move at full working zoom to arbitrary unlabeled streets and to doors.
    await tap(f.locator('#scene-zoom-in'));await tap(f.locator('#scene-zoom-in'));
    const cell=(x,y)=>f.locator('[data-cell="'+x+'_'+y+'"]');
-   await tap(cell(11,47));await cell(11,47).and(f.locator('.current')).waitFor();
+   await walkCity(f,11,47,tap);await cell(11,47).and(f.locator('.current')).waitFor();
    await tap(cell(7,49));assert.equal(await f.locator('.cell.current').getAttribute('data-cell'),'11_47');
    for(const id of ['bannered-mare','kynareth','jorrvaskr','dragonsreach']){
-     const pt=get(id);await tap(cell(pt.x,pt.y));
+     const pt=get(id);await walkCity(f,pt.x,pt.y,tap);
      await tap(f.locator('[data-portal="door-'+id+'"]'));
      assert.equal(await f.locator('#scene-title').textContent(),pt.name);
      await artReady('img/scenes/whiterun-'+id+'-v151.webp');
@@ -49,7 +50,7 @@ const path=require('node:path');
      assert.equal(await f.locator('#scene-title').textContent(),'Вайтран');
      await artReady(map.art);
    }
-   const gate=get('entry');await tap(cell(gate.x,gate.y));await tap(f.locator('[data-portal="outer-gate"]'));
+   const gate=get('entry');await walkCity(f,gate.x,gate.y,tap);await tap(f.locator('[data-portal="outer-gate"]'));
    await artReady('img/scenes/whiterun-approach-v151.webp');
    await tap(f.locator('[data-portal="inner-gate"]'));await artReady(map.art);
    await tap(p.locator('#scene-close'));assert.equal(await p.locator('#scene-shell').evaluate(e=>e.open),false);

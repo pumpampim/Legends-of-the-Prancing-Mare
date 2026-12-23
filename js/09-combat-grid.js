@@ -409,7 +409,7 @@
     // в свой собственный список активных эффектов, тикает по тем же ходам, что и баффы.
     // ======== Боевая сетка (игрок): дальность, досягаемость, площадные удары. Сетку ведёт мастер (session.grid) ========
     function myUidG() { return window.CloudSync && window.CloudSync.getCurrentUid ? window.CloudSync.getCurrentUid() : null; }
-    function sessGrid() { const s = window.CloudSync && window.CloudSync.getSessionData ? window.CloudSync.getSessionData() : null; return s && s.grid && window.GridCore ? s.grid : null; }
+    function sessGrid() { const s = window.CloudSync && window.CloudSync.getSessionData ? window.CloudSync.getSessionData() : null; return s && s.grid && !(s.sceneControl?.enabled&&s.sceneControl.mode==='city') && window.GridCore ? s.grid : null; }
     // Досягаемость ближнего боя: 5 фт; копья, пики, боевые посохи и двуручные молоты — 10 фт.
     function playerMeleeReachFt() {
         const type = (document.getElementById('wep-melee-type') || {}).value;
@@ -454,9 +454,16 @@
         const grid = sessGrid(); if (!grid) return null;
         const geo = attackGeometry(actionVal); if (!geo) return null;
         const to = window.GridCore.tokenOf(grid, 'e', enemyId);
+        if(geo.from&&to&&!sceneCanSee(geo.from,to))return {onGrid:true,ok:false,penalty:0,feet:window.GridCore.feet(geo.from,to),reason:'цель вне видимости',label:'цель вне видимости'};
         return window.GridCore.attackCheck(grid, geo.from, to, geo.mode, geo.reach, geo.opts);
     }
-    window.gridCheckFor = gridCheckFor;
+    function sceneCanSee(from,to){
+        const d=window.CloudSync?.getSessionData?.();
+        if(!d?.sceneControl?.enabled||!d.sceneControl.fog||d.sceneControl.mode==='city'||!from||!to)return true;
+        const fog=window.MareSceneSession?.visibility(d,myUidG(),from);
+        return !fog||window.GridCore.footprint(to).some(p=>fog.visible.has(window.GridCore.key(p.x,p.y)));
+    }
+    window.gridCheckFor = gridCheckFor;window.sceneCanSee=sceneCanSee;
     // У новы исходный урон один, но множители нежити/скелета считаются для каждой цели.
     function novaDamageForTarget(profile, target) {
         let dmg = profile.base;

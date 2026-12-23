@@ -1,4 +1,5 @@
 const assert=require('node:assert/strict');
+const {walkCity}=require('./map-walk');
 const S=require('./setup');
 const person=(uid,name)=>({uid,name,race:'nord',sign:'warrior',stats:{str:16,dex:12,con:14,int:10,wis:10,cha:10}});
 (async()=>{
@@ -30,7 +31,7 @@ const person=(uid,name)=>({uid,name,race:'nord',sign:'warrior',stats:{str:16,dex
   await f2.locator('#scene-city-enter').click();await until('p2 в городе',()=>pose('p2')?.sceneId==='solitude-city');
   assert.notDeepEqual([pose('p1').x,pose('p1').y],[pose('p2').x,pose('p2').y]);
   // Arbitrary local cell, then a linked tavern, while p2 stays outside.
-  await f1.locator('[data-cell="6_21"].reachable').click();await until('p1 у таверны',()=>pose('p1').x===6&&pose('p1').y===21);
+  await walkCity(f1,10,27);await until('p1 у таверны',()=>pose('p1').x===10&&pose('p1').y===27);
   const old=await command(p1,'portal',{portalId:'door-winking-skeever'});
   await f1.locator('[data-portal="door-winking-skeever"]').click();await until('p1 внутри',()=>pose('p1').sceneId==='solitude-winking-skeever');
   assert.equal(pose('p2').sceneId,'solitude-city');
@@ -39,7 +40,7 @@ const person=(uid,name)=>({uid,name,race:'nord',sign:'warrior',stats:{str:16,dex
   await p1.locator('#scene-close').click();await p1.reload();await p1.waitForFunction(()=>CloudSync.sceneSnapshot()?.sceneId==='solitude-winking-skeever');await p1.locator('#scene-entry').click();
   await f1.getByText('Таверна Смеющаяся крыса',{exact:true}).first().waitFor();
   // p2 takes the road to the harbor, independently of p1.
-  await f2.locator('[data-cell="3_25"].reachable').click();await until('p2 у ворот',()=>pose('p2').x===3&&pose('p2').y===25);
+  await walkCity(f2,4,35);await until('p2 у ворот',()=>pose('p2').x===4&&pose('p2').y===35);
   await f2.locator('[data-portal="city-road"]').click();await until('p2 в доках',()=>pose('p2').sceneId==='solitude-harbor');
   assert.equal(pose('p1').sceneId,'solitude-winking-skeever');
   await p2.setViewportSize({width:390,height:844});
@@ -49,33 +50,33 @@ const person=(uid,name)=>({uid,name,race:'nord',sign:'warrior',stats:{str:16,dex
   assert.equal(JSON.stringify({partyPos:read().partyPos,currentHold:read().currentHold,gameDayByUid:read().gameDayByUid,tick:read().sessionTickCounter,grid:read().grid}),before);
   // Master relocates one hero, then gathers both atomically.
   await gm.evaluate(()=>{document.getElementById('gg-city-player').value='p1';document.getElementById('gg-city-area').value='solitude-city';GmGrid.cityPoints();document.getElementById('gg-city-point').value='market';return GmGrid.placeCityHero();});
-  await until('p1 на рынке',()=>pose('p1').sceneId==='solitude-city'&&pose('p1').x===14);
+  await until('p1 на рынке',()=>pose('p1').sceneId==='solitude-city'&&pose('p1').x===15);
   assert.equal(pose('p2').sceneId,'solitude-harbor');
   // Арбитражная точка с карты мастера, а не только метка здания.
   await gm.evaluate(()=>openGmTab('scene'));
   const canvas=gm.locator('#gg-city-map');
   if(!await canvas.isVisible())await gm.locator('#gg-city-panel > h2').click();
   await canvas.waitFor({state:'visible'});await canvas.scrollIntoViewIfNeeded();const bounds=await canvas.boundingBox();
-  await canvas.click({position:{x:bounds.width*(14.5/56),y:bounds.height*(24.5/34)}});
-  assert.equal(await gm.locator('#gg-city-point').inputValue(),'cell:14:24');
+  await canvas.click({position:{x:bounds.width*(15.5/64),y:bounds.height*(30.5/44)}});
+  assert.equal(await gm.locator('#gg-city-point').inputValue(),'cell:15:30');
   await gm.setViewportSize({width:390,height:844});
   const masterWidth=await gm.evaluate(()=>[innerWidth,document.documentElement.scrollWidth,document.body.scrollWidth]);
   assert.equal(Math.max(...masterWidth),masterWidth[0],'city master mobile width '+masterWidth);
   await gm.setViewportSize({width:1400,height:900});
   await gm.evaluate(()=>GmGrid.placeCityHero());
-  await until('p1 в произвольной клетке',()=>pose('p1').x===14&&pose('p1').y===24);
+  await until('p1 в произвольной клетке',()=>pose('p1').x===15&&pose('p1').y===30);
   await gm.evaluate(()=>GmGrid.gatherCityParty());await until('сбор',()=>pose('p2').sceneId==='solitude-city');
   assert.notDeepEqual([pose('p1').x,pose('p1').y],[pose('p2').x,pose('p2').y]);
   const saved=structuredClone(pose('p1'));
   // Moving the party on the world map closes this local movement automatically.
   await p1.waitForFunction(()=>CloudSync.sceneSnapshot()?.sceneId==='solitude-city');
-  const stale=await command(p1,'move',{x:14,y:20});
+  const stale=await command(p1,'move',{x:15,y:27});
   await marker('Фолкрит');
   assert.equal(await p1.evaluate(c=>CloudSync.actCityScene(c).then(()=>false,()=>true),stale),true);
   await p1.waitForFunction(()=>!CloudSync.sceneSnapshot());await closeCity();await openCity('falkreath');
   await p1.waitForFunction(()=>CloudSync.sceneSnapshot()?.cityId==='falkreath');await f1.locator('#scene-city-enter').click();await until('p1 в Фолкрите',()=>pose('p1','falkreath')?.sceneId==='falkreath-city');
   assert.deepEqual(pose('p1'),saved,'other city saved separately');
-  await f1.locator('[data-cell="11_11"].reachable').click();await until('p1 у меда',()=>pose('p1','falkreath').x===11&&pose('p1','falkreath').y===11);
+  await walkCity(f1,20,22);await until('p1 у меда',()=>pose('p1','falkreath').x===20&&pose('p1','falkreath').y===22);
   await f1.locator('[data-portal="door-dead-mans-drink"]').click();await until('p1 в таверне',()=>pose('p1','falkreath').sceneId==='falkreath-dead-mans-drink');
   await closeCity();assert.deepEqual(pose('p1'),saved);
   assert.deepEqual(H.issues,[]);

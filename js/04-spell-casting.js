@@ -271,6 +271,7 @@
         if (/^(Малый|Устойчивый|Большой) оберег$/.test(name) || name === 'Лечение') return 'self';
         if (name === 'Очистка камней') return 'gem';
         if (name === 'Костяной дух') return 'autoUndead';
+        if(name==='Магический свет')return 'placement';
         if (ALLY_ONLY_SPELLS.has(name)) return 'ally';
         if (WEAPON_SPIRITS[name]) return 'weapon';
         if (name === 'Захват душ' || name === 'Трансмутация смерти') return 'corpse';
@@ -659,8 +660,8 @@
             const stX = { duration: parseInt((txtX.match(/(\d+)\s*ход/i) || [])[1]) || 10, plain: null, percentEffects: [] };
             applyBoostToTimed(txtX, stX);
             const dX = String(txtX).split('\n')[0].trim();
-            const whoX = giveBuff({}, dX, stX.duration);
-            extraMsg = whoX === 'self' ? ' ' + UTILITY_TIMED[spellName] + ' ' + dX + ' (таймер ' + stX.duration + ' х.)' : whoX === 'ally' ? ' ' + UTILITY_TIMED[spellName] + ' «' + allyName + '»: ' + dX : ' ⚠ Выбери цель: на себя или на союзника.';
+            const whoX = giveBuff(spellName==='Магический свет'?{mapLightId:'light-'+Date.now()+Math.random().toString(36).slice(2,8)}:{}, dX, stX.duration);
+            extraMsg = whoX === 'self' ? ' ' + UTILITY_TIMED[spellName] + ' ' + dX + ' (таймер ' + stX.duration + ' х.)'+(spellName==='Магический свет'?' Выбери клетку через кнопку «Разместить магический свет» на игровой сцене.':'') : whoX === 'ally' ? ' ' + UTILITY_TIMED[spellName] + ' «' + allyName + '»: ' + dX : ' ⚠ Выбери цель: на себя или на союзника.';
         } else if (spellName === 'Шаг сквозь тень' || spellName === 'Ночной клинок') {
             if (targetVal !== 'self') {
                 extraMsg = ' ⚠ «' + spellName + '» накладывается только на себя.';
@@ -1319,7 +1320,7 @@
                     const toT = tvN.indexOf('ally:') === 0 ? Gc.tokenOf(gA, 'p', tvN.slice(5)) : Gc.tokenOf(gA, 's', tvN.slice(7), myUidG());
                     if (meT && toT) {
                         const fA = Gc.feet(meT, toT);
-                        if (!Gc.losFigures(gA, meT, toT)) { alert('«' + nmN + '»: цель за препятствием — нет прямой видимости. Мана не потрачена.'); return; }
+                        if (!Gc.losFigures(gA, meT, toT)||typeof window.sceneCanSee==='function'&&!window.sceneCanSee(meT,toT)) { alert('«' + nmN + '»: цель за препятствием — нет прямой видимости. Мана не потрачена.'); return; }
                         if (fA > 60) { alert('«' + nmN + '»: цель слишком далеко — ' + fA + ' фт (заклинание достаёт до 60 фт). Мана не потрачена.'); return; }
                     }
                 }

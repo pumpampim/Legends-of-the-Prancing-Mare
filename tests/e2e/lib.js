@@ -122,7 +122,7 @@ function serve(port) {
 }
 
 let browser;
-async function launch() { await serve(+(process.env.PORT || 8765)); browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox'] }).catch(() => chromium.launch({ args: ['--no-sandbox'] })); return browser; }
+async function launch() { await serve(+(process.env.PORT || 8765)); browser = await chromium.launch({ executablePath: process.env.MARE_CHROMIUM_PATH || '/opt/pw-browsers/chromium', args: ['--no-sandbox'] }).catch(() => chromium.launch({ args: ['--no-sandbox'] })); return browser; }
 
 function answerDialog(page, dialog, onDialog) {
   if (onDialog) return onDialog(dialog);

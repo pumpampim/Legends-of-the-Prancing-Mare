@@ -1,4 +1,5 @@
 const assert=require('node:assert/strict');
+const {walkCity}=require('./map-walk');
 const H=require('./lib');
 const path=require('node:path');
 (async()=>{
@@ -15,27 +16,31 @@ const path=require('node:path');
    // All linked interiors are available through doors, never from a "teleport" dropdown.
    assert.equal(await f.locator('#scene-select option[value="solitude-winking-skeever"]').count(),0);
    await f.locator('#scene-select').selectOption('solitude-city');
-   assert.equal(await f.locator('.cell').count(),56*34);
-   await f.locator('[data-cell="3_24"].current').waitFor();
-   await tap(f.locator('[data-cell="6_21"]')); // Winking Skeever entrance, free movement
-   await f.locator('[data-cell="6_21"].current').waitFor();
+   assert.equal(await f.locator('.cell').count(),64*44);
+   await f.locator('[data-cell="4_34"].current').waitFor();
+   await f.locator('image[data-art-loaded=true][href="img/scenes/solitude-city-v16.webp?v=cc0-25"]').waitFor();
+   await walkCity(f,10,27,tap); // Winking Skeever entrance, free movement
+   await f.locator('[data-cell="10_27"].current').waitFor();
    await tap(f.locator('[data-portal="door-winking-skeever"]'));
    assert.equal(await f.locator('#scene-title').textContent(),'Таверна Смеющаяся крыса');
-   assert.equal(await f.locator('.cell').count(),16*11);
+   assert.equal(await f.locator('.cell').count(),22*16);
+   await f.locator('image[data-art-loaded=true][href="img/scenes/solitude-winking-skeever-v16.webp?v=cc0-25"]').waitFor();
    await tap(f.locator('[data-portal="exit"]'));
    assert.equal(await f.locator('#scene-title').textContent(),'Солитьюд');
-   await f.locator('[data-cell="6_21"].current').waitFor();
+   await f.locator('[data-cell="10_27"].current').waitFor();
    await tap(f.locator('#scene-fit'));
    const dim=await f.locator('.viewport').evaluate(v=>({w:v.clientWidth,h:v.clientHeight,sw:v.scrollWidth,sh:v.scrollHeight}));
    assert.ok(dim.sw<=dim.w+1&&dim.sh<=dim.h+1,JSON.stringify(dim));
    await p.screenshot({path:path.join(__dirname,'out','solitude-'+width+'.png')});
    await tap(f.locator('#scene-zoom-in'));await tap(f.locator('#scene-center'));
-   await tap(f.locator('[data-cell="3_25"]'));await tap(f.locator('[data-portal="city-road"]'));
+   await walkCity(f,4,35,tap);await tap(f.locator('[data-portal="city-road"]'));
    assert.equal(await f.locator('#scene-title').textContent(),'Доки и окрестности Солитьюда');
+   await f.locator('image[data-art-loaded=true][href="img/scenes/solitude-harbor-v16.webp?v=cc0-25"]').waitFor();
    await tap(f.locator('#scene-fit'));await p.screenshot({path:path.join(__dirname,'out','solitude-harbor-'+width+'.png')});
    await f.locator('#scene-select').selectOption('falkreath-city');
-   assert.equal(await f.locator('.cell').count(),38*28);await f.locator('[data-cell="2_14"].current').waitFor();
-   await tap(f.locator('[data-cell="11_11"]'));await tap(f.locator('[data-portal="door-dead-mans-drink"]'));
+   assert.equal(await f.locator('.cell').count(),53*37);
+   await f.locator('image[data-art-loaded=true][href="img/scenes/falkreath-city-v17.webp?v=cc0-25"]').waitFor();await f.locator('[data-cell="2_24"].current').waitFor();
+   await walkCity(f,20,22,tap);await tap(f.locator('[data-portal="door-dead-mans-drink"]'));
    assert.equal(await f.locator('#scene-title').textContent(),'Мертвецкий мёд');
    await tap(f.locator('[data-portal="exit"]'));assert.equal(await f.locator('#scene-title').textContent(),'Фолкрит');
    await tap(f.locator('#scene-fit'));await p.screenshot({path:path.join(__dirname,'out','falkreath-'+width+'.png')});

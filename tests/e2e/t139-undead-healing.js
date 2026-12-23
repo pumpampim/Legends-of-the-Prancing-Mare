@@ -73,7 +73,12 @@ const S = require('./setup');
         await S.until('лич получает 75 ХП',()=>Number(H.store['characters/p2'].doc.vitals[0])===85);
         await living.reload();await living.waitForFunction(()=>CloudSync.isDataReady()&&CloudSync.getSessionData()?.status==='active'&&document.getElementById('cur-hp').value==='85');
         await nextTurn();
-        const refusedLich = await cast('Исцеляющие руки','ally:p2');
+        // The rejected cast must compare against actual persisted mana, not
+        // a test-only uncommitted grant of 200 MP that a delayed snapshot can
+        // overwrite. The previous successful spell spent 115 of the 200.
+        await S.until('мана после лечения лича сохранена',()=>Number(H.store['characters/p1'].doc.vitals[1])===85);
+        await mage.waitForFunction(()=>Number(document.getElementById('cur-mp').value)===85);
+        const refusedLich = await cast('Исцеляющие руки','ally:p2',85);
         assert.deepEqual(refusedLich.after, refusedLich.before, 'Лич отклонён до списания маны, действия и опыта');
         await S.until('обычное лечение лича обработано',()=>!H.store['sessions/'+code].doc.participants.p2.pendingStatusEffects?.length);
         await S.wait(300);

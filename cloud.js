@@ -868,8 +868,22 @@
                         const sheet = (await tx.get(character)).data();
                         if (!sheet || currentSessionCode !== code || currentUser?.uid !== uid) return;
                         const latest = sheet.vitals || vitals;
+                        const lightProfile=window.MareSceneSession?.lightProfile(sheet);
+                        const lightPatch=lightProfile?{[prefix+'sceneLightProfile']:lightProfile}:{};
+                        // Extra session read only when a light-relevant character value changes
+                        // in an active fog scene. Record newly revealed cells before effects expire.
+                        const oldLight=lastSessionData?.participants?.[uid]?.sceneLightProfile;
+                        if(lightProfile&&lastSessionData?.sceneControl?.fog&&window.MareSceneSession.fingerprint(oldLight)!==window.MareSceneSession.fingerprint(lightProfile)){
+                            const fresh=(await tx.get(session)).data();
+                            if(fresh?.sceneControl?.enabled&&fresh.sceneControl.fog&&window.MareSceneSession.isMember(fresh,uid)){
+                                const participant={...fresh.participants[uid],sceneLightProfile:lightProfile};
+                                if(!lightProfile.torchPresent){participant.sceneTorch=false;lightPatch[prefix+'sceneTorch']=false;}
+                                const explored=window.MareSceneSession.recordFog({...fresh,participants:{...fresh.participants,[uid]:participant}},fresh.grid);
+                                if(explored)lightPatch['grid.explored']=explored;
+                            }
+                        }
                         tx.update(session, {
-                            ...patch,
+                            ...patch,...lightPatch,
                             [prefix + 'curHp']: Number(latest[0]) || 0,
                             [prefix + 'curMp']: Number(latest[1]) || 0,
                             [prefix + 'maxHp']: Number(latest[2]) || 0,
@@ -914,7 +928,7 @@
             if (!currentSessionCode || lastSceneDataCode !== currentSessionCode || !currentUser || !cloudDataReady || !window.MareSceneSession) return null;
             const view = lastSessionData?.sceneControl?.mode==='city' ? window.MareCitySession?.view(lastSessionData,currentUser.uid) : window.MareSceneSession.status(lastSessionData, currentUser.uid);
             if (!view) return null;
-            return { ...view, sessionKey: currentSessionCode, ...(waitingForClock || navigator.onLine===false ? {canMove:false,canEnter:false,portals:[],reason:'Нет подтверждённого соединения с сессией.'}: {}) };
+            return { ...view, sessionKey: currentSessionCode, lightPeriod: Number.isInteger(lastSessionData?.clockMinute)?window.GameClock.period(lastSessionData.clockMinute):lastSessionData?.timePeriod||'День', clockLabel:window.GameClock.label(lastSessionData||{}), weather:lastSessionData?.currentWeather||'clear', ...(waitingForClock || navigator.onLine===false ? {canMove:false,canEnter:false,portals:[],lightActions:null,reason:'Нет подтверждённого соединения с сессией.'}: {}) };
         },
         actCityScene: async function(command) {
             const code=currentSessionCode,uid=currentUser?.uid;
@@ -928,6 +942,16 @@
                 return {cost:m.cost};
             });
         },
+        actSceneLight: async function(command){
+            const code=currentSessionCode,uid=currentUser?.uid;
+            if(!code||!uid||!db||!cloudDataReady||waitingForClock||navigator.onLine===false||lastSceneDataCode!==code||command?.sessionKey!==code)throw Error('Нет активной сцены.');
+            const ref=db.collection('sessions').doc(code),character=db.collection('characters').doc(uid);
+            return db.runTransaction(async tx=>{
+                const doc=await tx.get(ref),sheet=await tx.get(character);
+                if(!doc.exists||!sheet.exists||currentSessionCode!==code||currentUser?.uid!==uid||waitingForClock||navigator.onLine===false)throw Error('Сессия изменилась.');
+                tx.update(ref,window.MareSceneSession.planLight(doc.data(),uid,sheet.data(),command));return {ok:true};
+            });
+        },
         moveSceneHero: async function (command) {
             const code = currentSessionCode, uid = currentUser?.uid;
             if (!code || !uid || !db || !cloudDataReady || waitingForClock || navigator.onLine===false || lastSceneDataCode !== code || command?.sessionKey !== code) throw new Error('Нет активной сцены.');
@@ -936,7 +960,7 @@
                 const doc = await tx.get(ref);
                 if (!doc.exists || currentSessionCode !== code || currentUser?.uid !== uid || !cloudDataReady || waitingForClock || navigator.onLine===false) throw new Error('Сессия изменилась.');
                 const d = doc.data(), move = window.MareSceneSession.planMove(d, uid, command);
-                tx.update(ref, { ['grid.tokens.' + move.key]: move.token });
+                tx.update(ref, { ['grid.tokens.' + move.key]: move.token, ...(move.explored?{'grid.explored':move.explored}:{}) });
                 return { cost: move.cost };
             });
         },
@@ -1641,16 +1665,17 @@
         // Обыск контейнера и выдачу его вещей/золота фиксируем вместе.
         takeFromDungeon: async function (containerId) {
             let got;
-            await sessionPayment(0,(party,draft,sheet)=>{
+            await sessionPayment(0,(party,draft,sheet,uid)=>{
+                window.MareMapContainers?.assertSearch(party,uid,containerId);
                 const dungeon=party.currentDungeon;
                 if(!dungeon)throw new Error('Нет активного данжа.');
                 const taken=Array.isArray(dungeon.lootTaken)?dungeon.lootTaken:[];
-                if(taken.includes(containerId))throw new Error('Этот контейнер уже обыскан.');
-                const container=(dungeon.items||[]).find(c=>c.id===containerId);
+                if(taken.map(String).includes(String(containerId)))throw new Error('Этот контейнер уже обыскан.');
+                const container=(dungeon.items||[]).find(c=>String(c.id)===String(containerId));
                 if(!container)throw new Error('Контейнер не найден.');
                 got={container,gold:parseInt(container.gold)||0,items:container.items||[],dungeon:dungeon.name||''};
                 awardLoot(draft,sheet,got);
-                return {'currentDungeon.lootTaken':taken.concat(containerId)};
+                return {'currentDungeon.lootTaken':taken.concat(container.id)};
             },true);
             return got;
         },
@@ -2780,7 +2805,7 @@
         renderJournal(data.journal || {}, { hold: (data.partyPos && data.partyPos.hold) || data.currentHold || '' });
         if (typeof window.processTrades === 'function') window.processTrades(data.trades || {});
         if (typeof window.processCraftOrderClaims === 'function') { try { window.processCraftOrderClaims(data.craftOrderClaims || {}); } catch (e) { console.error(e); } }
-        renderPlayerDungeon(data.currentDungeon || null);
+        renderPlayerDungeon(data.currentDungeon || null,data);
         renderEnemies(data.enemies || []);
         renderInitiative(data.initiative || []);
         renderLog(data.combatLog || []);
@@ -2809,7 +2834,7 @@
     }
     // ТЗ-2, эпик 2.4: «Вы в: [Данж]» и кнопки обыска оставшихся контейнеров.
     let _lastDungeonOpenedAt = null;
-    function renderPlayerDungeon(dungeon) {
+    function renderPlayerDungeon(dungeon,data) {
         const status = el('player-dungeon-status');
         if (!status) return;
         if (!dungeon) { status.style.display = 'none'; _lastDungeonOpenedAt = null; return; }
@@ -2825,8 +2850,10 @@
         const taken = dungeon.lootTaken || [];
         const remaining = (dungeon.items || []).filter(c => taken.indexOf(c.id) === -1);
         if (!remaining.length) { lootBox.innerHTML = '<div style="font-size:13px; opacity:.75;">Всё здесь обыскано.</div>'; return; }
-        lootBox.innerHTML = remaining.map(c =>
-            '<button type="button" class="st-dungeon-search" onclick="playerSearchContainer(\'' + jsqC(c.id) + '\')">🔍 ' + escHtmlC(c.label || 'Контейнер') + '</button>').join('');
+        lootBox.innerHTML = remaining.map(c =>{
+            const access=window.MareMapContainers?.canSearch(data,currentUser?.uid,c.id)||{ok:true};
+            return '<button type="button" class="st-dungeon-search" '+(access.ok?'':'disabled title="'+escHtmlC(access.reason)+'" ')+'onclick="playerSearchContainer(\'' + jsqC(c.id) + '\')">🔍 ' + escHtmlC(c.label || 'Контейнер') + '</button>';
+        }).join('');
     }
     function escHtmlC(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
     function jsqC(s) { return escHtmlC(String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")); }

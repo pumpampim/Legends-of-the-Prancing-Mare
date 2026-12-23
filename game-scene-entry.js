@@ -45,16 +45,24 @@
         if(!shell.open||e.source!==frame.contentWindow||e.origin!=='null')return;
         if(e.data==='mare-scene-close'){exit();return;}
         if(e.data?.type==='mare-scene-ready'){sync(true);return;}
-        if(!['mare-scene-move','mare-city-action'].includes(e.data?.type))return;
+        if(!['mare-scene-move','mare-city-action','mare-scene-light','mare-scene-loot'].includes(e.data?.type))return;
         const request=e.data.request||{}, requestId=String(e.data.requestId||'').slice(0,80);
         if(moving){send({type:'mare-scene-result',requestId,ok:false,error:'Предыдущее перемещение ещё сохраняется.'});return;}
         moving=true;
         try{
             const live=window.CloudSync?.sceneSnapshot?.();
             if(!live||request.sessionKey!==live.sessionKey)throw new Error('Сцена закрыта или изменилась.');
+            if(e.data.type==='mare-scene-loot'){
+                if(request.id!==live.id||request.rev!==live.rev)throw Error('Сцена изменилась.');
+                const id=String(request.containerId||'');if(!live.containers?.some(c=>c.id===id&&!c.searched&&c.inRange))throw Error('Подойди к контейнеру на расстояние до 5 фт.');
+                const result=await window.CloudSync.takeFromDungeon(id),parts=[];if(result.gold)parts.push(result.gold+' зол.');for(const it of result.items||[])parts.push(String(it.name)+((Number(it.qty)||1)>1?' ×'+it.qty:''));
+                const name=document.getElementById('char-name')?.value||'Игрок';
+                window.CloudSync.postCombatLog?.('🔍 '+name+' обыскал(а) «'+(result.container?.label||'контейнер')+'»: '+(parts.join(', ')||'пусто'),name);
+                send({type:'mare-scene-result',requestId,ok:true,loot:'Найдено: '+(parts.join(', ')||'ничего')});sync(true);return;
+            }
             // Не передаём ни UID, ни чужую фигуру. Firestore-транзакция
             // заново сверяет владельца, тик, положение, стоимость и коллизии.
-            const v=e.data.type==='mare-city-action' ? await window.CloudSync.actCityScene({sessionKey:request.sessionKey,id:request.id,rev:request.rev,cityId:request.cityId,sceneId:request.sceneId,positionRev:request.positionRev,fromX:request.fromX,fromY:request.fromY,action:request.action,x:request.x,y:request.y,portalId:request.portalId,expectedCost:request.expectedCost}) : await window.CloudSync.moveSceneHero({
+            const v=e.data.type==='mare-scene-light'?await window.CloudSync.actSceneLight({sessionKey:request.sessionKey,id:request.id,rev:request.rev,action:request.action,lit:request.lit,x:request.x,y:request.y}):e.data.type==='mare-city-action' ? await window.CloudSync.actCityScene({sessionKey:request.sessionKey,id:request.id,rev:request.rev,cityId:request.cityId,sceneId:request.sceneId,positionRev:request.positionRev,fromX:request.fromX,fromY:request.fromY,action:request.action,x:request.x,y:request.y,portalId:request.portalId,expectedCost:request.expectedCost}) : await window.CloudSync.moveSceneHero({
                 sessionKey:request.sessionKey,id:request.id,rev:request.rev,tick:request.tick,x:request.x,y:request.y,
                 fromX:request.fromX,fromY:request.fromY,used:request.used,expectedCost:request.expectedCost
             });

@@ -1,4 +1,5 @@
 const assert=require('node:assert/strict');
+const {walkCity}=require('./map-walk');
 const H=require('./lib');
 const path=require('node:path');
 (async()=>{
@@ -11,7 +12,7 @@ const path=require('node:path');
     const maps=MareCityMaps;
     return {audit:maps.audit(),scenes:maps.scenes.length,cities:maps.cities.map(c=>{const s=maps.get(c.root),p=s.portals.find(p=>maps.get(p.toScene)?.interior);return {id:c.id,name:c.name,root:c.root,entry:s.points.find(p=>p.id===s.entry),portal:p,dest:maps.get(p.toScene).name,validWorld:!!window.HoldsMap?.SETTLE?.[c.hold]?.[c.name]};})};
    });
-   assert.equal(data.cities.length,9);assert.equal(data.scenes,160);assert.deepEqual(data.audit,[]);
+   assert.equal(data.cities.length,22);assert.equal(data.scenes,235);assert.deepEqual(data.audit,[]);
    assert.ok(data.cities.every(c=>c.validWorld));
    const arrival=await p.evaluate(()=>{
     const d={status:'active',partyPos:{name:'Порт Виндхельма',hold:'Истмарк (Виндхельм)'},sceneControl:{id:'test',rev:0,enabled:true,mode:'city',cityId:'windhelm',cityVersion:MareCityMaps.version},participants:{test:{name:'Тест',curHp:100,maxHp:100,speed:30}}};
@@ -26,7 +27,7 @@ const path=require('node:path');
     await f.locator('#scene-select').selectOption(c.root);
     await f.locator('[data-cell="'+c.entry.x+'_'+c.entry.y+'"].current').waitFor();
     assert.equal(await f.locator('#scene-title').textContent(),c.name);
-    await tap(f.locator('[data-cell="'+c.portal.x+'_'+c.portal.y+'"]'));
+    await walkCity(f,c.portal.x,c.portal.y,tap);
     await tap(f.locator('[data-portal="'+c.portal.id+'"]'));
     assert.equal(await f.locator('#scene-title').textContent(),c.dest);
     await tap(f.locator('[data-portal="exit"]'));
