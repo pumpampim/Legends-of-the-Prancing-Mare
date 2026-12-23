@@ -220,12 +220,52 @@
                 <button type="button" onclick="GmGrid.clearTerrain()">Убрать окружение</button>
                 <button type="button" class="btn-danger" onclick="GmGrid.clearAll()">Очистить поле</button>
             </div>
+            <div class="gg-tools" id="gg-scene-controls" style="margin:6px 0; border-top:1px solid var(--border-color); padding-top:6px;">
+                <strong>Под другим углом</strong>
+                <select id="gg-scene-template" aria-label="Сцена для игроков" style="width:auto;margin:0;">
+                    <option value="">Текущее боевое поле</option>
+                    <option value="demo-courtyard">Каменная площадь (тест)</option>
+                    <option value="demo-tavern">Таверна путника (тест)</option>
+                    <option value="demo-whiterun">Вайтран (тест)</option>
+                </select>
+                <button type="button" id="gg-scene-enable" onclick="GmGrid.enableScene()">Открыть экран игрокам</button>
+                <button type="button" id="gg-scene-disable" onclick="GmGrid.disableScene()" disabled>Закрыть экран</button>
+                <label for="gg-scene-actor">Чей ход для движения</label>
+                <select id="gg-scene-actor" style="width:auto;margin:0;" onchange="GmGrid.setSceneActor(this.value)" disabled><option value="">Движение закрыто</option></select>
+                <span id="gg-scene-state" class="gg-note"></span>
+            </div>
             <div id="gg-status" class="gg-note" style="margin:4px 0;"></div>
             <div class="gg-layout">
                 <div id="gg-wrap" class="gg-wrap"><canvas id="gg-canvas"></canvas><div id="gg-tip" class="gg-tip"></div></div>
                 <div id="gg-side" class="gg-side"></div>
             </div>
             <p class="gg-note">Клетка = 5 фт. Игроки видят у себя расстояние до врагов: ближний бой — только в досягаемости оружия (5 фт, копья/посохи/молоты — 10 фт), луки и заклинания — 60 фт без штрафа, дальше −1 к попаданию за каждые 2 клетки. Стены, камни и деревья блокируют проход и видимость. Руна срабатывает, когда враг подходит к ней вплотную, и бьёт всех в 5 фт.</p>
+        </div>
+
+        <div class="panel" data-gm-tab="scene" id="gg-city-panel">
+            <h2>Городские сцены</h2>
+            <div class="gg-tools" id="gg-city-controls" style="margin:6px 0;border-top:1px solid var(--border-color);padding-top:6px;">
+                <strong>Под другим углом · город</strong>
+                <select id="gg-city-select" aria-label="Город" style="width:auto;margin:0;">
+                    <option value="solitude">Солитьюд</option>
+                    <option value="falkreath">Фолкрит</option>
+                </select>
+                <button type="button" id="gg-city-open" onclick="GmGrid.openCity()">Открыть город игрокам</button>
+                <button type="button" id="gg-city-close" onclick="GmGrid.disableScene()" disabled>Закрыть город</button>
+                <span id="gg-city-status" class="gg-note"></span>
+                <div id="gg-city-party" hidden style="flex:1 1 100%;min-width:0;">
+                    <div class="gg-tools">
+                        <select id="gg-city-player" aria-label="Кого переместить" style="width:auto;max-width:100%;margin:0;"></select>
+                        <select id="gg-city-area" aria-label="Куда переместить" style="width:auto;max-width:100%;margin:0;" onchange="GmGrid.cityPoints()"></select>
+                        <select id="gg-city-point" aria-label="Точка прибытия" style="width:auto;max-width:100%;margin:0;"></select>
+                        <button type="button" onclick="GmGrid.placeCityHero()">Переместить героя</button>
+                        <button type="button" onclick="GmGrid.gatherCityParty()">Собрать группу</button>
+                    </div>
+                    <p class="gg-note">Клик по проходимой клетке выбирает произвольную точку для выбранного героя или сбора группы.</p>
+                    <canvas id="gg-city-map" aria-label="Обзор выбранной городской сцены и позиции игроков" style="display:block;max-width:100%;width:auto;height:auto;border:1px solid var(--border-color);margin:6px 0;background:#1a2221;"></canvas>
+                    <div id="gg-city-positions" class="gg-note" aria-live="polite"></div>
+                </div>
+            </div>
         </div>
 
         <div class="grid-2">
@@ -1582,6 +1622,10 @@
 <script src="enemy-loot.js?v=e5f318b3"></script>
 <script src="enemy-perks.js?v=373a7daf"></script>
 <script src="grid-core.js?v=e83826d5"></script>
+<script src="game-scene-data.js?v=e3d4ca17"></script>
+<script src="city-maps-data.js?v=37dc0ea5"></script>
+<script src="city-session-core.js?v=ad22a258"></script>
+<script src="scene-session-core.js?v=90c862ee"></script>
 <script defer src="dungeon-presets-data.js?v=5b50efb7"></script>
 <script src="rest-effects.js?v=0ef6aeca"></script>
 <script src="session-turn.js?v=8601257e"></script>
@@ -1590,7 +1634,7 @@
 <script src="gm.js?v=dfad2f2b"></script>
 <script src="js/17-icons.js?v=154e0c04"></script>
 <script src="js/gm-mobile.js?v=96805317"></script>
-<script src="gm-grid.js?v=ecddc940"></script>
+<script src="gm-grid.js?v=1005b39d"></script>
 <script src="wayfinder.js?v=c4343b03"></script>
 </body>
 </html>

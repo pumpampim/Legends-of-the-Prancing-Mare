@@ -120,16 +120,16 @@
             { slot: 'Левая рука', name: 'Деревянный щит', icon: 'shield' }
         ]
     };
-    const types = { '#': 'wall', R: 'rock', T: 'tree', W: 'water', g: 'grass', '.': 'floor', H: 'building', s: 'steps', o: 'outside', m: 'stall', Y: 'goldTree', F: 'forge' };
+    const types = { '#': 'wall', R: 'rock', T: 'tree', W: 'water', g: 'grass', '.': 'floor', H: 'building', s: 'steps', o: 'outside', m: 'stall', Y: 'goldTree', F: 'forge', c:'cliff', d:'dirt', k:'deck', f:'farm', v:'grave', Q:'furniture', p:'pine', n:'snow', q:'ruin' };
     function makeGrid(scene) {
         const w = scene.rows[0].length, h = scene.rows.length, cells = {};
         if (scene.rows.some(row => row.length !== w || [...row].some(c => !types[c]))) throw new Error('Некорректная схема сцены: ' + scene.id);
         for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
             const type = types[scene.rows[y][x]];
             if (['wall', 'rock', 'tree', 'water'].includes(type)) cells[GridCore.key(x, y)] = type;
-            else if (type === 'goldTree') cells[GridCore.key(x,y)] = 'tree';
+            else if (type === 'goldTree' || type === 'pine') cells[GridCore.key(x,y)] = 'tree';
             else if (type === 'building') cells[GridCore.key(x,y)] = 'wall';
-            else if (type === 'outside' || type === 'stall' || type === 'forge') cells[GridCore.key(x,y)] = 'rock';
+            else if (type === 'outside' || type === 'stall' || type === 'forge' || type === 'cliff' || type === 'grave' || type === 'furniture' || type === 'ruin') cells[GridCore.key(x,y)] = 'rock';
         }
         const grid = { w, h, cells, tokens: {} };
         const ids = new Set(scene.points.map(p => p.id));

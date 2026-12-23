@@ -10,6 +10,8 @@
     let view = { cs: 26, labels: true }; try { Object.assign(view, JSON.parse(localStorage.getItem(LS) || '{}')); } catch (e) { }
     let grid = null;           // локальная копия session.grid
     let data = null;           // последний снимок сессии
+    let gridBase = null;       // версия сетки, от которой началось редактирование
+    let sceneActorSig = '';
     let tool = 'select';       // select | wall | rock | tree | water | bush | erase | ruler | rune
     let selKey = null;         // выбранная фигура
     let placing = null;        // { type:'token', key } | { type:'pending', id } | { type:'custom' } | { type:'zone', id, start? }
@@ -46,7 +48,7 @@
         Object.keys(parts).forEach(uid => {
             const p = parts[uid] || {};
             const k = G().tokenKey('p', uid);
-            out[k] = { key: k, kind: 'p', ref: uid, name: p.name || 'Игрок', hp: p.curHp || 0, maxHp: p.maxHp || 0, mp: p.curMp || 0, maxMp: p.maxMp || 0, dmg: p.dmg || 0, dead: !!p.fallen, speed: parseInt(p.speed) || 30 };
+            out[k] = { key: k, kind: 'p', ref: uid, name: p.name || 'Игрок', hp: p.curHp || 0, maxHp: p.maxHp || 0, mp: p.curMp || 0, maxMp: p.maxMp || 0, dmg: p.dmg || 0, dead: !!p.fallen, speed: Number.isFinite(Number(p.speed)) ? Number(p.speed) : 30 };
             (p.summons || []).forEach(s => {
                 const ks = G().tokenKey('s', s.id, uid);
                 out[ks] = { key: ks, kind: 's', ref: s.id, owner: uid, name: s.name, ownerName: p.name, hp: s.curHp || 0, maxHp: s.maxHp || 0, mp: s.curMp || 0, maxMp: s.maxMp || 0, dmg: s.dmg || 0, dead: (s.curHp || 0) <= 0, speed: parseInt(s.speed) || 30, rangeFt: parseInt(s.rangeFt) || 15 };
@@ -74,11 +76,20 @@
         return Object.keys(grid.tokens).find(k => { const t = grid.tokens[k], n = G().size(t); return x >= t.x && x < t.x + n && y >= t.y && y < t.y + n; }) || null;
     }
     function save(extra) {
-        const b = B(); if (!b || !b.code()) return Promise.resolve();
+        const b = B(); if (!b || !b.code()) return Promise.resolve(false);
         const ents = entities();
         Object.keys(grid.tokens).forEach(k => { if (!ents[k]) delete grid.tokens[k]; });
         const patch = Object.assign({ grid: b.strip(grid) }, extra || {});
-        return b.db().collection('sessions').doc(b.code()).update(patch).catch(e => alert('Сетка не сохранилась: ' + e.message));
+        const ref=b.db().collection('sessions').doc(b.code()), base=gridBase;
+        // Снимок сетки фиксируется до транзакции: повтор SDK не должен
+        // незаметно стереть движение героя из другой вкладки.
+        return b.db().runTransaction(async tx=>{
+            const doc=await tx.get(ref), d=doc.data()||{};
+            if(d.sceneControl?.enabled && window.MareSceneSession.fingerprint(d.grid||null)!==base)
+                throw new Error('Игровая сцена изменилась. Повтори действие на свежем поле.');
+            tx.update(ref,patch);return true;
+        }).then(ok=>{if(gridBase===base)gridBase=window.MareSceneSession.fingerprint(patch.grid);return ok;})
+          .catch(e=>{alert('Сетка не сохранилась: '+e.message);grid=norm(data?.grid);gridBase=window.MareSceneSession.fingerprint(data?.grid||null);refresh();return false;});
     }
     const curTick = () => parseInt((data || {}).sessionTickCounter) || 0;
     function movementStamp(en) {
@@ -91,7 +102,7 @@
     }
     function tokenSpeed(token, en) {
         if (en.kind === 'e') return window.StCombat.enemySpeed(en.src, token.speed);
-        const base = parseInt(token.speed) || en.speed;
+        const base = Number.isFinite(token.speed) ? token.speed : en.speed;
         return { base, feet: base };
     }
     function moveLeft(key) {
@@ -454,9 +465,11 @@
         const targets = runes.map(x => ({ r: x.r, toks: G().tokensInRadius(grid, x.r, 5) }));
         Object.keys(grid.tokens).forEach(k => { if (!ents[k]) delete grid.tokens[k]; }); // как в save()
         const ref = b.db().collection('sessions').doc(b.code());
+        const base=gridBase, nextGrid=b.strip(grid);
         let logs = [];
         b.db().runTransaction(tx => tx.get(ref).then(doc => {
             const dd = doc.data() || {};
+            if(dd.sceneControl?.enabled && window.MareSceneSession.fingerprint(dd.grid||null)!==base) throw new Error('Поле изменилось. Повтори действие.');
             const enemies = (Array.isArray(dd.enemies) ? dd.enemies : []).map(e => Object.assign({}, e));
             logs = []; const playerHits = [];
             targets.forEach(({ r, toks }) => {
@@ -481,10 +494,11 @@
                 });
                 logs.push(`💥 ${r.spell} (${r.ownerName || 'мастер'}) срабатывает: ${hit.length ? hit.join(', ') : 'никого не задело'}.`);
             });
-            const patch = Object.assign({ grid: b.strip(grid), enemies: b.strip(enemies) }, hitsPatch(playerHits));
+            const patch = Object.assign({ grid: nextGrid, enemies: b.strip(enemies) }, hitsPatch(playerHits));
             if (logs.length) patch.combatLog = firebase.firestore.FieldValue.arrayUnion(...logs.map((t, i) => ({ ts: Date.now() + i, author: 'Мастер', text: t })));
             tx.update(ref, patch);
         })).then(() => {
+            if(gridBase===base)gridBase=window.MareSceneSession.fingerprint(nextGrid);
             if (logs.length) setTimeout(() => alert(logs.join('\n')), 30);
         }).catch(e => alert('Руны не сработали: ' + e.message));
     }
@@ -504,7 +518,7 @@
         placing = null;
         const fired = Object.keys(grid.tokens).some(k => { const en = entities()[k]; return en && en.kind === 'e' && !en.dead && G().cells(grid.tokens[k], p) <= 1; }) ? [id] : [];
         const extra = { pendingRunes: pend.filter(x => x.id !== id) };
-        if (fired.length) { save(extra).then(() => { data.pendingRunes = extra.pendingRunes; explodeRunes(fired); }); }
+        if (fired.length) { save(extra).then(ok => { if(ok){ data.pendingRunes = extra.pendingRunes; explodeRunes(fired); } }); }
         else save(extra);
         refresh();
     }
@@ -559,6 +573,158 @@
         if (changed) save({ pendingZones: rest });
     }
 
+    // Управление экспериментальной сценой — отдельное метаполе; единственная
+    // боевая сетка по-прежнему session.grid. Подключение шаблона разрешено
+    // только к пустому полю, чтобы не удалять расставленные фигуры и зоны.
+    function renderSceneControls() {
+        const a=$('gg-scene-actor'),e=$('gg-scene-enable'),dis=$('gg-scene-disable'),info=$('gg-scene-state'),tpl=$('gg-scene-template');
+        if(!a||!e||!dis||!info||!tpl)return;
+        const control=data?.sceneControl||{},on=!!control.enabled;
+        const opts=[new Option('Движение закрыто','')];
+        Object.entries(data?.participants||{}).forEach(([uid,p])=>{
+            if(!Object.hasOwn(data?.kicked||{},uid)&&!p.fallen&&Number(p.curHp)>0)opts.push(new Option(p.name||'Игрок',uid));
+        });
+        const sig=JSON.stringify([opts.map(o=>[o.value,o.text]),control.activeUid||'']);
+        if(sig!==sceneActorSig){a.replaceChildren(...opts);a.value=control.activeUid||'';sceneActorSig=sig;}
+        a.disabled=!on||control.mode==='city';
+        e.disabled=on;dis.disabled=!on;tpl.disabled=on;
+        info.textContent=on?(control.mode==='city'?'Открыт город. Боевая сетка сохранена отдельно.':'Экран открыт: игроки видят всё поле. Расставь героев и выбери ход.'):'Экран закрыт. После открытия всё поле видно игрокам; тумана войны пока нет.';
+    }
+    async function sceneControlChange(kind,value) {
+        const b=B(),code=b?.code();if(!code)return;
+        const ref=b.db().collection('sessions').doc(code);
+        try {
+            await b.db().runTransaction(async tx=>{
+                const doc=await tx.get(ref),d=doc.data()||{};
+                if(d.status!=='active'||b.code()!==code||d.gmUid!==firebase.auth().currentUser?.uid)throw new Error('Только мастер активной сессии управляет сценой.');
+                const control=d.sceneControl||{},patch={};
+                if(kind==='enable'){
+                    if(control.enabled)return;
+                    const src=window.MareSceneData.scenes.find(s=>s.id===value),g=norm(d.grid);
+                    if(value&&!src)throw new Error('Неизвестный шаблон сцены.');
+                    let templateId=src?.id||control.templateId||'';
+                    if(src){
+                        const hasData=['tokens','cells','runes','zones'].some(k=>Object.keys(g[k]||{}).length);
+                        const next=window.MareSceneData.makeGrid(src).grid;
+                        if(hasData){
+                            // Повторное открытие того же шаблона не переставляет
+                            // игроков и не сбрасывает редактированное поле.
+                            if(control.templateId!==src.id||g.w!==next.w||g.h!==next.h)throw new Error('Новый шаблон можно открыть только на пустой сетке; используй текущее поле или очисти его вручную.');
+                        }else patch.grid={...next,runes:{},zones:{}};
+                    }else if(!window.MareSceneSession.validGrid(d.grid)){patch.grid=g;templateId='';}
+                    patch.sceneControl={enabled:true,mode:'battle',id:'scene-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),templateId,activeUid:'',rev:0};
+                }else if(kind==='disable'){
+                    if(!control.enabled)return;patch.sceneControl={...control,enabled:false,activeUid:'',rev:(Number(control.rev)||0)+1};
+                }else if(kind==='actor'){
+                    if(!control.enabled||control.mode==='city')return;
+                    if(value&&(!window.MareSceneSession.isMember(d,value)||d.participants[value].fallen||Number(d.participants[value].curHp)<=0))throw new Error('Этот герой больше не может двигаться.');
+                    if(control.activeUid===(value||''))return;
+                    patch.sceneControl={...control,activeUid:value||'',rev:(Number(control.rev)||0)+1};
+                }
+                if(Object.keys(patch).length)tx.update(ref,patch);
+            });
+        }catch(e){alert('Не удалось изменить сцену: '+e.message);sceneActorSig='';renderSceneControls();}
+    }
+
+    let cityUiSig='',cityPositionSig='',cityMapSig='',cityListSig='';
+    const cityArtCache=new Map();
+    function renderCityOverview(force=false){
+        const canvas=$('gg-city-map'),a=$('gg-city-area'),p=$('gg-city-point');if(!canvas||!a||!p)return;
+        const s=window.MareCityMaps.get(a.value);if(!s)return;
+        const positions=Object.entries(data?.cityScenes?.[s.cityId]?.positions||{}).filter(([uid,pos])=>window.MareSceneSession.isMember(data,uid)&&pos.sceneId===s.id&&window.MareCitySession.validPos(s.cityId,pos));
+        const sig=JSON.stringify([s.id,p.value,positions.map(([uid,pos])=>[uid,pos.x,pos.y,data.participants[uid]?.name])]);
+        if(!force&&sig===cityMapSig)return;cityMapSig=sig;
+        const n=16,g=window.MareCityMaps.grid(s.id),ctx=canvas.getContext('2d');canvas.width=g.w*n;canvas.height=g.h*n;
+        const colors={'.':s.surface==='wood'?'#705339':s.surface==='dirt'?'#75684d':'#77786b',g:'#4c6043',c:'#424b50',o:'#303a34',W:'#35576b',H:'#9a6e4a','#':'#474b49',d:'#8b7959',k:'#72543a',f:'#6e743f',v:'#77766a',p:'#263d30',T:'#425641',F:'#a85425',R:'#777d76',Q:'#4d3728',s:'#909184',m:'#a78958',Y:'#b19b54',n:'#afbfc0',q:'#7c8889'};
+        for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++){ctx.fillStyle=colors[s.rows[y][x]]||'#77786b';ctx.fillRect(x*n,y*n,n,n);ctx.strokeStyle='#1a201d33';ctx.strokeRect(x*n,y*n,n,n);}
+        if(s.art){
+            let art=cityArtCache.get(s.art);
+            if(!art){
+                art=new Image();cityArtCache.set(s.art,art);
+                art.onload=()=>{if($('gg-city-area')?.value===s.id)renderCityOverview(true);};
+                art.src=s.art;
+            }
+            if(art.complete&&art.naturalWidth)ctx.drawImage(art,0,0,canvas.width,canvas.height);
+        }
+        for(const portal of s.portals){ctx.fillStyle='#f0d08a';ctx.fillRect(portal.x*n+5,portal.y*n+5,6,6);}
+        ctx.font='9px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+        for(const pt of s.points){
+            const x=((pt.labelX??pt.x)+.5)*n,y=((pt.labelY??pt.y)+.5)*n;
+            ctx.strokeStyle='#20251f';ctx.lineWidth=2;ctx.strokeText(pt.name,x,y);ctx.fillStyle='#e7dcc1';ctx.fillText(pt.name,x,y);
+        }
+        const custom=/^cell:(\d+):(\d+)$/.exec(p.value),sel=custom?{x:+custom[1],y:+custom[2]}:s.points.find(pt=>pt.id===p.value);
+        if(sel){ctx.strokeStyle='#ffe0a1';ctx.lineWidth=2;ctx.strokeRect(sel.x*n+1,sel.y*n+1,n-2,n-2);}
+        for(const [uid,pos] of positions){
+            const x=(pos.x+.5)*n,y=(pos.y+.5)*n,pl=data.participants[uid];
+            ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fillStyle=pl?.fallen?'#8a6154':'#63a9ba';ctx.fill();ctx.strokeStyle='#e7dfc7';ctx.lineWidth=1.5;ctx.stroke();
+            ctx.strokeStyle='#0c191d';ctx.lineWidth=2;ctx.strokeText(String(pl?.name||'Игрок'),x,y-9);ctx.fillStyle='#fff0cd';ctx.fillText(String(pl?.name||'Игрок'),x,y-9);
+        }
+    }
+    function renderCityPoints(){
+        const area=$('gg-city-area'),points=$('gg-city-point');if(!area||!points)return;
+        const s=window.MareCityMaps.get(area.value),old=points.value;
+        const options=(s?.points||[]).filter(p=>G().passable(window.MareCityMaps.grid(s.id),p.x,p.y)).map(p=>new Option(p.name,p.id));
+        points.replaceChildren(...options);if(options.some(o=>o.value===old))points.value=old;renderCityOverview(true);
+    }
+    function renderCityControls(){
+        const ctl=data?.sceneControl||{},city=window.MareCitySession.validCity(ctl.cityId),on=!!(ctl.enabled&&ctl.mode==='city'&&city);
+        const sel=$('gg-city-select'),open=$('gg-city-open'),box=$('gg-city-party'),status=$('gg-city-status'),party=$('gg-city-positions');
+        if(!sel||!open||!box||!status||!party)return;
+        const list=window.MareCityMaps.cities,ls=JSON.stringify(list.map(c=>[c.id,c.name]));
+        if(ls!==cityListSig){const old=sel.value;sel.replaceChildren(...list.map(c=>new Option(c.name,c.id)));if(list.some(c=>c.id===old))sel.value=old;cityListSig=ls;}
+        open.disabled=!!ctl.enabled;sel.disabled=!!ctl.enabled;box.hidden=!on;const closeCity=$('gg-city-close');if(closeCity)closeCity.disabled=!on;
+        const arrived=on&&window.MareCitySession.arrived(data,city.id);
+        status.textContent=on?(arrived?'Город открыт. Вне боя герои гуляют независимо, общие часы не меняются.':'Партия покинула город: движение закрыто.'):'Сначала поставь метку партии в городе или связанной области на глобальной карте.';
+        if(!on){cityUiSig='';cityPositionSig='';cityMapSig='';return;}
+        const users=Object.entries(data.participants||{}).filter(([uid])=>window.MareSceneSession.isMember(data,uid));
+        const scenes=window.MareCityMaps.scenes.filter(s=>s.cityId===city.id);
+        const sig=JSON.stringify([city.id,users.map(([u,p])=>[u,p.name]),scenes.map(s=>s.id)]);
+        if(sig!==cityUiSig){
+            const u=$('gg-city-player'),a=$('gg-city-area'),oldU=u.value,oldA=a.value;
+            u.replaceChildren(...users.map(([uid,p])=>new Option(p.name||'Игрок',uid)));
+            if(users.some(([uid])=>uid===oldU))u.value=oldU;
+            a.replaceChildren(...scenes.sort((a,b)=>Number(a.interior)-Number(b.interior)||a.name.localeCompare(b.name)).map(s=>new Option(s.name,s.id)));
+            a.value=scenes.some(s=>s.id===oldA)?oldA:city.root;
+            cityUiSig=sig;renderCityPoints();
+        }
+        const positions=users.map(([uid,p])=>{
+            const pos=window.MareCitySession.position(data,city.id,uid),s=pos&&window.MareCityMaps.get(pos.sceneId);
+            return (p.name||'Игрок')+': '+(s&&window.MareCitySession.validPos(city.id,pos)?s.name+' · '+(pos.x+1)+':'+(pos.y+1):'ещё не вошёл');
+        });
+        const ps=positions.join(' | ');if(ps!==cityPositionSig){party.textContent=ps;cityPositionSig=ps;}renderCityOverview();
+    }
+    async function cityMasterAction(kind){
+        const b=B(),code=b?.code();if(!code)return;
+        const chosen=$('gg-city-select')?.value,uid=$('gg-city-player')?.value,area=$('gg-city-area')?.value,point=$('gg-city-point')?.value;
+        if(kind==='gather'&&!confirm('Переместить всех участников к выбранной городской точке?'))return;
+        const ref=b.db().collection('sessions').doc(code);
+        try{
+            await b.db().runTransaction(async tx=>{
+                const doc=await tx.get(ref),d=doc.data()||{},ctl=d.sceneControl||{},C=window.MareCitySession;
+                if(d.status!=='active'||b.code()!==code||d.gmUid!==firebase.auth().currentUser?.uid)throw Error('Только мастер активной сессии управляет городом.');
+                if(kind==='open'){
+                    if(ctl.enabled)throw Error('Сначала закрой текущую сцену.');
+                    const city=C.validCity(chosen);
+                    if(!city||!C.arrived(d,chosen))throw Error('Поставь метку партии в этом городе или связанной области на глобальной карте. Городской экран не переносит отряд.');
+                    const patch={sceneControl:{enabled:true,mode:'city',cityId:chosen,cityVersion:window.MareCityMaps.version,id:'city-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),rev:0,activeUid:''}};
+                    if(!d.cityScenes?.[chosen])patch['cityScenes.'+chosen]={positions:{}};
+                    tx.update(ref,patch);return;
+                }
+                if(!ctl.enabled||ctl.mode!=='city'||ctl.cityVersion!==window.MareCityMaps.version||!C.arrived(d,ctl.cityId))throw Error('Городская сцена закрыта или отряд ушёл.');
+                const patch={},ids=kind==='gather'?Object.keys(d.participants||{}).filter(u=>window.MareSceneSession.isMember(d,u)):[uid];
+                if(!ids.length)throw Error('Нет участников.');
+                // Все размещения в одном атомарном действии; учитываем уже
+                // занятые позиции следующего героя, не делаем частичной записи.
+                d.cityScenes=d.cityScenes||{};d.cityScenes[ctl.cityId]=d.cityScenes[ctl.cityId]||{positions:{}};d.cityScenes[ctl.cityId].positions=d.cityScenes[ctl.cityId].positions||{};
+                for(const u of ids){
+                    const pos=C.masterPlace(d,ctl.cityId,u,area,point);
+                    d.cityScenes[ctl.cityId].positions[u]=pos;patch['cityScenes.'+ctl.cityId+'.positions.'+u]=pos;
+                }
+                tx.update(ref,patch);
+            });
+        }catch(e){alert('Город: '+e.message);renderCityControls();}
+    }
+
     // ---------- публичное ----------
     // Стоит ли игрок в святом круге паладина (для ловушек: внутри круга они считаются обезвреженными).
     function inHolyCircle(g, uid) {
@@ -567,9 +733,17 @@
     }
     window.GmGrid = {
         inHolyCircle,
+        openCity(){return cityMasterAction('open');},
+        placeCityHero(){return cityMasterAction('place');},
+        gatherCityParty(){return cityMasterAction('gather');},
+        cityPoints:renderCityPoints,
+        enableScene(){return sceneControlChange('enable',$('gg-scene-template')?.value||'');},
+        disableScene(){return sceneControlChange('disable');},
+        setSceneActor(uid){return sceneControlChange('actor',uid);},
         onSnapshot(d) {
             data = d || {};
-            if (!painting && !dragFrom) grid = norm(data.grid);
+            if (!painting && !dragFrom) { grid = norm(data.grid); gridBase=window.MareSceneSession.fingerprint(data.grid||null); }
+            renderSceneControls();renderCityControls();
             const ws = $('gg-w'), hs = $('gg-h');
             if (ws && document.activeElement !== ws) ws.value = grid.w;
             if (hs && document.activeElement !== hs) hs.value = grid.h;
@@ -644,6 +818,15 @@
 
     function init() {
         const cv = $('gg-canvas'); if (!cv) return;
+        $('gg-city-point')?.addEventListener('change',()=>renderCityOverview(true));
+        $('gg-city-map')?.addEventListener('click',ev=>{
+            const canvas=$('gg-city-map'),s=window.MareCityMaps.get($('gg-city-area')?.value),p=$('gg-city-point');
+            if(!s||!p)return;const r=canvas.getBoundingClientRect(),g=window.MareCityMaps.grid(s.id);
+            const x=Math.floor((ev.clientX-r.left)*g.w/r.width),y=Math.floor((ev.clientY-r.top)*g.h/r.height);
+            if(!G().passable(g,x,y))return;
+            p.querySelectorAll('option[value^="cell:"]').forEach(o=>o.remove());
+            const v='cell:'+x+':'+y;p.append(new Option('Клетка '+(x+1)+':'+(y+1),v));p.value=v;renderCityOverview(true);
+        });
         cv.addEventListener('pointerdown', onDown);
         cv.addEventListener('pointermove', onMove);
         window.addEventListener('pointerup', onUp);

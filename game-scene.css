@@ -171,3 +171,41 @@ footer { text-align:center; font-size:11px; color:#aaa99e; padding:2px 0; }
   .action-group button { min-height:40px; }
   .action-group button img { width:17px; height:17px; }
 }
+/* Общая сцена: фигуры других участников не являются элементами управления. */
+.other-token-layer { position:absolute; inset:0; pointer-events:none; z-index:2; }
+.other-token { position:absolute; left:calc(var(--x)*var(--cell)); top:calc(var(--y)*var(--cell)); width:calc(var(--size)*var(--cell)); height:calc(var(--size)*var(--cell)); display:flex; flex-direction:column; align-items:center; justify-content:center; color:#f0e2c2; }
+.other-token i { width:68%; height:68%; border-radius:50%; background:#4d7581; border:2px solid #d3ddc7; box-shadow:0 2px 6px #000b; display:grid; place-items:center; font-style:normal; font-size:clamp(7px,calc(var(--cell)*.43),26px); }
+.other-token.enemy i { background:#7b4940; border-color:#c5a38c; }
+.other-token.summon i { background:#5e6742; }
+.other-token.dead { opacity:.45; }
+.other-token span { max-width:110%; font-size:clamp(6px,calc(var(--cell)*.24),12px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; background:#141a19dc; padding:0 2px; }
+#scene-effects-list { display:flex; flex-direction:column; gap:4px; max-height:126px; overflow:auto; }
+.scene-effect { display:flex; align-items:center; gap:5px; font-size:12px; }
+.scene-effect img { width:18px;height:18px;object-fit:contain; }
+.scene-effect b { margin-left:auto; color:#e7cc8e; white-space:nowrap; }
+@media(max-width:760px){#scene-effects-list{max-height:42px}.scene-effect{font-size:10px}.scene-effect img{width:12px;height:12px}}
+
+@media(max-width:760px){.live-scene .scene-heading #scene-subtitle{display:block;grid-column:1/-1;font-size:11px;color:#d4be87;}}
+.city-actions { display:flex; flex-wrap:wrap; gap:5px; align-items:center; padding:4px; color:#d5c8a9; font-size:12px; flex:none; }
+.city-actions button { min-height:40px;padding:4px 10px;color:#f1d69b;border-color:#967a4a; }
+.city-scene .cell.reachable { background:#7ab77b0b;border-color:#cfddbd20; }
+.city-scene .cell.reachable:hover,.city-scene .cell.reachable:focus-visible { background:#97c98d5c; }
+@media(max-width:760px){.city-actions{padding:2px;gap:3px;font-size:10px}.city-actions button{min-height:36px;font-size:11px}}
+/* Панель действий остаётся на экране и на ПК при появлении дверей. */
+@media(min-width:761px){
+  html,body { height:100%;overflow:hidden; }
+  .scene-app { height:100dvh;min-height:0;overflow:hidden; }
+  .scene-top,.actionbar,footer { flex:none; }
+  .scene-play { flex:1 1 0;min-height:0;align-items:stretch; }
+  .world { display:flex;flex-direction:column;min-height:0; }
+  .viewport { flex:1 1 0;height:auto;min-height:0; }
+  .world-status,.world-toolbar { flex:none; }
+  .scene-side { min-height:0;overflow:auto; }
+}
+
+/* Textured scenes retain the same hit targets, with the grid visually subdued. */
+.painted-scene .cell {border-color:transparent}
+.painted-scene .cell.reachable {background:transparent;border-color:transparent}
+.painted-scene .cell.reachable:hover,.painted-scene .cell.reachable:focus-visible {background:#97c98d5c;border-color:#bbd4a3}
+.painted-scene .cell.current {border-color:#f6d18b}
+.painted-scene.scene-overview [data-detail-label] {display:none}

@@ -560,6 +560,7 @@
     // ---------- Сохранение персонажа (вызывается из saveLocalStorage) ----------
 
     let lastSessionData = null;
+    let lastSceneDataCode = null;
 
     // Эпик 5.3. Пересёк ли счёт порог ранга? Только напоминание мастеру в журнал — никаких автоначислений.
     function announceGuildRank(guildName, before, after) {
@@ -909,6 +910,37 @@
         },
         // Игрок сейчас в сессии (код есть). lastSessionData после выхода НЕ обнуляется, поэтому «в сессии?» надёжнее проверять по коду.
         isInSession: function () { return !!currentSessionCode; },
+        sceneSnapshot: function () {
+            if (!currentSessionCode || lastSceneDataCode !== currentSessionCode || !currentUser || !cloudDataReady || !window.MareSceneSession) return null;
+            const view = lastSessionData?.sceneControl?.mode==='city' ? window.MareCitySession?.view(lastSessionData,currentUser.uid) : window.MareSceneSession.status(lastSessionData, currentUser.uid);
+            if (!view) return null;
+            return { ...view, sessionKey: currentSessionCode, ...(waitingForClock || navigator.onLine===false ? {canMove:false,canEnter:false,portals:[],reason:'Нет подтверждённого соединения с сессией.'}: {}) };
+        },
+        actCityScene: async function(command) {
+            const code=currentSessionCode,uid=currentUser?.uid;
+            if(!code||!uid||!db||!cloudDataReady||waitingForClock||navigator.onLine===false||lastSceneDataCode!==code||command?.sessionKey!==code)throw Error('Нет активного города.');
+            const ref=db.collection('sessions').doc(code);
+            return db.runTransaction(async tx=>{
+                const doc=await tx.get(ref);
+                if(!doc.exists||currentSessionCode!==code||currentUser?.uid!==uid||!cloudDataReady||waitingForClock||navigator.onLine===false)throw Error('Сессия изменилась.');
+                const d=doc.data(),m=window.MareCitySession.plan(d,uid,command);
+                tx.update(ref,{['cityScenes.'+m.cityId+'.positions.'+uid]:m.position});
+                return {cost:m.cost};
+            });
+        },
+        moveSceneHero: async function (command) {
+            const code = currentSessionCode, uid = currentUser?.uid;
+            if (!code || !uid || !db || !cloudDataReady || waitingForClock || navigator.onLine===false || lastSceneDataCode !== code || command?.sessionKey !== code) throw new Error('Нет активной сцены.');
+            const ref = db.collection('sessions').doc(code);
+            return db.runTransaction(async tx => {
+                const doc = await tx.get(ref);
+                if (!doc.exists || currentSessionCode !== code || currentUser?.uid !== uid || !cloudDataReady || waitingForClock || navigator.onLine===false) throw new Error('Сессия изменилась.');
+                const d = doc.data(), move = window.MareSceneSession.planMove(d, uid, command);
+                tx.update(ref, { ['grid.tokens.' + move.key]: move.token });
+                return { cost: move.cost };
+            });
+        },
+
 
         // Списывает урон с конкретного противника в сессии и пишет запись в общий боевой журнал.
         // Возвращает Promise. isPlayerAction=true подписывает запись именем игрока, а не "Мастер".
@@ -2719,6 +2751,7 @@
         el('party-date').hidden = false;
         const clockChanged = resumed || GameClock.now(lastSessionData) !== GameClock.now(data);
         lastSessionData = data;
+        lastSceneDataCode = currentSessionCode;
         if (cloudDataReady && window.syncCounterLives?.(data)) window.stForceSave?.();
         if (clockChanged) {
             el('party-clock').hidden = GameClock.now(data) === null;
@@ -2772,6 +2805,7 @@
         // Применяем один раз и сразу же чистим очередь в сессии, чтобы не наложить повторно.
         processMyPendingEffects(data);
         if (cloudDataReady && typeof window.syncSessionTurns === 'function') window.syncSessionTurns(data, currentSessionCode);
+        window.dispatchEvent(new Event('mare-scene-state-changed'));
     }
     // ТЗ-2, эпик 2.4: «Вы в: [Данж]» и кнопки обыска оставшихся контейнеров.
     let _lastDungeonOpenedAt = null;
