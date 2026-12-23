@@ -3,7 +3,7 @@
     // Категории даны как в items-data.js/allItems; кузнец дополнительно берёт из weaponRecipes/
     // armorRecipes (базовые скованные вещи туда не всегда дублируются в allItems).
     const LIVING_MERCHANT_TYPES = {
-        innkeeper: { label: 'Трактир', gold: 750, categories: ['Готовые продукты', 'Напитки'] },
+        innkeeper: { label: 'Трактир', gold: 750, categories: ['Готовые продукты', 'Напитки', 'Блюдо (кулинария)'] },
         alchemist2: { label: 'Алхимик', gold: 1250, categories: ['Ингредиенты для алхимии'] },
         grocer: { label: 'Лавка общих товаров', gold: 1250, categories: ['Бытовые предметы', 'Шкуры'] },
         blacksmith2: { label: 'Кузнец', gold: 1500, categories: ['Легкая броня (лут)', 'Тяжелая броня (лут)', 'Одноручное (лут)', 'Двуручное (лут)'] },
@@ -398,6 +398,7 @@
                 break;
             case 'innkeeper':
                 take(itemsOf(['Готовые продукты']), 5, 9); take(itemsOf(['Напитки']), 4, 7);
+                take((window.recipes || []).map(r=>({name:r.name,category:'Блюдо (кулинария)',weight:r.weight,price:r.price,effect:r.effect})), 3, 5);
                 break;
             case 'foodVendor':
                 take(itemsOf(['Сырые продукты'], i => i.name !== 'Соль'), 8, 12);

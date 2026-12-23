@@ -811,6 +811,7 @@
 
     function populateCookingTargets() {
         const select = el('cook-teach-player');
+        if (el('cook-teach-recipe')?.options.length === 1 && !el('cook-teach-search')?.value) gmFindCookingRecipes();
         const prev = select.value;
         const uids = Object.keys(lastData.participants || {}).filter(uid => !Object.hasOwn(lastData.kicked || {}, uid));
         select.replaceChildren(new Option('Выберите героя', ''), ...uids.map(uid =>
@@ -821,13 +822,20 @@
     window.gmFindCookingRecipes = function () {
         const normalize = value => value.toLowerCase().replace(/ё/g, 'е').trim();
         const query = normalize(el('cook-teach-search').value);
-        const recipes = query ? (window.recipes || []).filter(r =>
-            [r.name, ...r.ingredients.map(i => i.name)].some(value => normalize(value).includes(query))) : [];
-        el('cook-teach-recipe').replaceChildren(
-            new Option(recipes.length ? 'Выберите рецепт' : query ? 'Совпадений нет' : 'Введите название или ингредиент', ''),
+        const recipes = (window.recipes || []).filter(r =>
+            !query || [r.name, ...r.ingredients.map(i => i.name)].some(value => normalize(value).includes(query)));
+        const select = el('cook-teach-recipe'), prev = select.value;
+        select.replaceChildren(new Option(recipes.length ? 'Выберите рецепт' : 'Совпадений нет', ''),
             ...recipes.map(r => new Option(r.name, r.name)));
+        if (recipes.some(r => r.name === prev)) select.value = prev;
+        gmShowCookingRecipe();
     };
 
+    window.gmShowCookingRecipe = function () {
+        const rec = (window.recipes || []).find(r => r.name === el('cook-teach-recipe').value);
+        el('cook-teach-details').textContent = rec ? rec.ingredients.map(i=>i.name+' ×'+i.qty).join(', ') +
+            (rec.needsWater ? ' + вода (доступна у очага)' : '') + ' · ' + rec.effect : '';
+    };
     window.gmTeachCookingRecipe = async function () {
         const result = el('cook-teach-result');
         const button = el('cook-teach-submit');

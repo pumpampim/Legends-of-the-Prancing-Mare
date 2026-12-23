@@ -532,6 +532,10 @@
             }
             // Вещи с «поглощением магии» (Роба архимага и т.п.): шанс N% поглотить заклинание — урона нет, мана = стоимость заклинания.
             const gsA = data.gearSpecial || {};
+            if (pendingGmAttack.isSpell && !spellNegated && finalDmg > 0 && gsA.foodAbsorbPct > 0 && Math.random() * 100 < gsA.foodAbsorbPct) {
+                spellNegated = true; finalDmg = 0;
+                defNotes.push('🍲 Суп из молюсков: заклинание поглощено (' + gsA.foodAbsorbPct + '%)');
+            }
             if (pendingGmAttack.isSpell && !spellNegated && gsA.magicAbsorbPct > 0 && Math.random() * 100 < gsA.magicAbsorbPct) {
                 spellNegated = true; finalDmg = 0;
                 const gotMp = Math.max(1, parseInt(pendingGmAttack.spellCost) || 0);
