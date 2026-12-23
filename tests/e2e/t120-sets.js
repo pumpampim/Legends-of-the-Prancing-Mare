@@ -5,7 +5,15 @@ const { setupSession } = require('./setup');
   try {
     const report = await pc.evaluate(() => {
       const added = [...uniqueWeaponsData.filter(i => i.sourceCell), ...uniqueGearData];
-      if (added.length !== 100 || added.some(i => !i.location || !i.price || !i.slot || [...allItems, ...uniqueWeaponsData].filter(p => p.name === i.name).length !== 1)) throw Error('Каталог');
+      const items = [...allItems, ...uniqueWeaponsData];
+      if (added.length !== 102) throw Error('Ожидалось 102 записи каталога');
+      for (const item of added) {
+        if (!item.location || !item.price || !item.slot) throw Error('Неполная запись: ' + item.name);
+        const variants = items.filter(other => other.name === item.name);
+        if (variants.length === 1) continue;
+        const ids = variants.map(variant => variant.id);
+        if (ids.some(id => !id) || new Set(ids).size !== variants.length) throw Error('Неразличимые записи: ' + item.name);
+      }
       const fists = added.filter(i => isKastetItem(i));
       if (fists.length !== 5 || fists.some(i => weaponTypeToSelectValue(i.weaponType) !== 'unarmed')) throw Error('Кастеты');
       const put = name => {
