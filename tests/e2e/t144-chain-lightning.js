@@ -56,7 +56,8 @@ const S=require('./setup');
     await pc.evaluate(()=>{applyPlayerAttackDamage();applyPlayerAttackDamage();});
     await checkAll();
   }
-  await pc.reload();await pc.waitForFunction(()=>CloudSync.isDataReady());
+  // Готовность листа и восстановление подписки сессии — разные события.
+  await pc.reload();await pc.waitForFunction(()=>CloudSync.isDataReady()&&CloudSync.getSessionData()?.status==='active');
   for(const e of data){assert.equal(enemy(e.id).curHp,e.hp-e.dmg);assert.equal(enemy(e.id).curMp,e.mp-e.drain);}
   await S.gmNextTurn(pc);await reset();const miss=await cast('spell:'+id,false);assert.equal(miss.hit,false);await S.wait(300);
   for(const e of data){assert.equal(enemy(e.id).curHp,e.hp);assert.equal(enemy(e.id).curMp,e.mp);}
