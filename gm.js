@@ -3620,7 +3620,7 @@
     // Категории даны как в items-data.js/allItems; кузнец дополнительно берёт из weaponRecipes/
     // armorRecipes (базовые скованные вещи туда не всегда дублируются в allItems).
     const LIVING_MERCHANT_TYPES = {
-        innkeeper: { label: 'Трактир', gold: 750, categories: ['Готовые продукты', 'Напитки'] },
+        innkeeper: { label: 'Трактир', gold: 750, categories: ['Готовые продукты', 'Напитки', 'Блюдо (кулинария)'] },
         alchemist2: { label: 'Алхимик', gold: 1250, categories: ['Ингредиенты для алхимии'] },
         grocer: { label: 'Лавка общих товаров', gold: 1250, categories: ['Бытовые предметы', 'Шкуры'] },
         blacksmith2: { label: 'Кузнец', gold: 1500, categories: ['Легкая броня (лут)', 'Тяжелая броня (лут)', 'Одноручное (лут)', 'Двуручное (лут)'] },
@@ -4015,6 +4015,7 @@
                 break;
             case 'innkeeper':
                 take(itemsOf(['Готовые продукты']), 5, 9); take(itemsOf(['Напитки']), 4, 7);
+                take((window.recipes || []).map(r=>({name:r.name,category:'Блюдо (кулинария)',weight:r.weight,price:r.price,effect:r.effect})), 3, 5);
                 break;
             case 'foodVendor':
                 take(itemsOf(['Сырые продукты'], i => i.name !== 'Соль'), 8, 12);
@@ -5420,6 +5421,7 @@
 
     function populateCookingTargets() {
         const select = el('cook-teach-player');
+        if (el('cook-teach-recipe')?.options.length === 1 && !el('cook-teach-search')?.value) gmFindCookingRecipes();
         const prev = select.value;
         const uids = Object.keys(lastData.participants || {}).filter(uid => !Object.hasOwn(lastData.kicked || {}, uid));
         select.replaceChildren(new Option('Выберите героя', ''), ...uids.map(uid =>
@@ -5430,13 +5432,20 @@
     window.gmFindCookingRecipes = function () {
         const normalize = value => value.toLowerCase().replace(/ё/g, 'е').trim();
         const query = normalize(el('cook-teach-search').value);
-        const recipes = query ? (window.recipes || []).filter(r =>
-            [r.name, ...r.ingredients.map(i => i.name)].some(value => normalize(value).includes(query))) : [];
-        el('cook-teach-recipe').replaceChildren(
-            new Option(recipes.length ? 'Выберите рецепт' : query ? 'Совпадений нет' : 'Введите название или ингредиент', ''),
+        const recipes = (window.recipes || []).filter(r =>
+            !query || [r.name, ...r.ingredients.map(i => i.name)].some(value => normalize(value).includes(query)));
+        const select = el('cook-teach-recipe'), prev = select.value;
+        select.replaceChildren(new Option(recipes.length ? 'Выберите рецепт' : 'Совпадений нет', ''),
             ...recipes.map(r => new Option(r.name, r.name)));
+        if (recipes.some(r => r.name === prev)) select.value = prev;
+        gmShowCookingRecipe();
     };
 
+    window.gmShowCookingRecipe = function () {
+        const rec = (window.recipes || []).find(r => r.name === el('cook-teach-recipe').value);
+        el('cook-teach-details').textContent = rec ? rec.ingredients.map(i=>i.name+' ×'+i.qty).join(', ') +
+            (rec.needsWater ? ' + вода (доступна у очага)' : '') + ' · ' + rec.effect : '';
+    };
     window.gmTeachCookingRecipe = async function () {
         const result = el('cook-teach-result');
         const button = el('cook-teach-submit');
@@ -6307,6 +6316,10 @@
             }
             // Вещи с «поглощением магии» (Роба архимага и т.п.): шанс N% поглотить заклинание — урона нет, мана = стоимость заклинания.
             const gsA = data.gearSpecial || {};
+            if (pendingGmAttack.isSpell && !spellNegated && finalDmg > 0 && gsA.foodAbsorbPct > 0 && Math.random() * 100 < gsA.foodAbsorbPct) {
+                spellNegated = true; finalDmg = 0;
+                defNotes.push('🍲 Суп из молюсков: заклинание поглощено (' + gsA.foodAbsorbPct + '%)');
+            }
             if (pendingGmAttack.isSpell && !spellNegated && gsA.magicAbsorbPct > 0 && Math.random() * 100 < gsA.magicAbsorbPct) {
                 spellNegated = true; finalDmg = 0;
                 const gotMp = Math.max(1, parseInt(pendingGmAttack.spellCost) || 0);

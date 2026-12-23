@@ -24,9 +24,9 @@ const cookingIngredients = {
     "Красное яблоко": { price: 3, weight: 0.1, category: "Еда (сырое)" },
     "Помидор": { price: 4, weight: 0.1, category: "Еда (сырое)" },
     "Мясо кабана": { price: 2, weight: 1.0, category: "Еда (сырое)" },
-    "Мясо пепельного прыгуна": { price: 2, weight: 2.0, category: "Еда (сырое)" },
+    "Мясо пепельного прыгуна": { price: 2, weight: 0.5, category: "Еда (сырое)" },
     "Нога пепельного прыгуна": { price: 2, weight: 1.0, category: "Еда (сырое)" },
-    "Пепельный батат": { price: 1, weight: 10.0, category: "Еда (сырое)" },
+    "Пепельный батат": { price: 1, weight: 0.1, category: "Еда (сырое)" },
     "Яблочный пирог": { price: 5, weight: 0.5, category: "Готовый продукт" },
     "Печёный картофель": { price: 2, weight: 0.1, category: "Готовый продукт" },
     "Пирожное с заварным кремом": { price: 4, weight: 0.5, category: "Готовый продукт" },
@@ -42,7 +42,7 @@ const cookingIngredients = {
     "Початый круг эйдарского сыра": { price: 10, weight: 2.0, category: "Готовый продукт" },
     "Початый круг козьего сыра": { price: 8, weight: 2.0, category: "Готовый продукт" },
     "Сладкий рулет": { price: 2, weight: 0.1, category: "Готовый продукт" },
-    "Вареное мясо кабана": { price: 15, weight: 0, category: "Готовый продукт" },
+    "Вареное мясо кабана": { price: 15, weight: 1, category: "Готовый продукт" },
     "Черновересковый мёд": { price: 25, weight: 0.2, category: "Напиток" },
     "Мёд Хоннинга": { price: 20, weight: 0.5, category: "Напиток" },
     "Вино «Алто»": { price: 12, weight: 0.5, category: "Напиток" },
@@ -54,16 +54,16 @@ const cookingIngredients = {
     "Строс М'Кайский ром": { price: 12, weight: 0.5, category: "Напиток" },
     "Черновересковый мёд отборный": { price: 100, weight: 0.5, category: "Напиток" },
     "Мед с можжевеловыми ягодами": { price: 5, weight: 0.5, category: "Напиток" },
-    "Аргонианский эль": { price: 5, weight: 2.0, category: "Напиток" },
+    "Аргонианский эль": { price: 5, weight: 0.5, category: "Напиток" },
     "Вино Джесики": { price: 12, weight: 0.5, category: "Напиток" },
-    "Зольный мед (алко)": { price: 50, weight: 2.0, category: "Напиток" },
-    "Мацт": { price: 5, weight: 2.0, category: "Напиток" },
-    "Суджамма": { price: 10, weight: 2.0, category: "Напиток" },
-    "Угольное вино": { price: 15, weight: 2.0, category: "Напиток" },
-    "Флин": { price: 15, weight: 2.0, category: "Напиток" },
-    "Шейн": { price: 10, weight: 2.0, category: "Напиток" },
-    "Красноводная скума": { price: 75, weight: 2.0, category: "Напиток" },
-    "Зелье крови": { price: 100, weight: 2.0, category: "Напиток" },
+    "Зольный мед (алко)": { price: 50, weight: 0.5, category: "Напиток" },
+    "Мацт": { price: 5, weight: 0.5, category: "Напиток" },
+    "Суджамма": { price: 10, weight: 0.5, category: "Напиток" },
+    "Угольное вино": { price: 15, weight: 0.5, category: "Напиток" },
+    "Флин": { price: 15, weight: 0.5, category: "Напиток" },
+    "Шейн": { price: 10, weight: 0.5, category: "Напиток" },
+    "Красноводная скума": { price: 75, weight: 0.5, category: "Напиток" },
+    "Зелье крови": { price: 100, weight: 0.5, category: "Напиток" },
     "Кувшин молока": { price: 2, weight: 1.0, category: "Напиток" },
     "Белянка": { price: 2, weight: 0.333, category: "Алхимия (для готовки)" },
     "Лаванда": { price: 2, weight: 0.1, category: "Алхимия (для готовки)" },
@@ -94,7 +94,7 @@ const recipes = [
         price: 25,
         needsWater: true,
         ingredients: [{ name: "Соль", qty: 2 }, { name: "Помидор", qty: 3 }, { name: "Чеснок", qty: 1 }, { name: "Лук-порей", qty: 2 }],
-        effect: "+10 урона заклинаний заклинания на 75 ходов"
+        effect: "+10 урона заклинаний на 75 ходов"
     },
     {
         name: "Похлёбка из капусты и яблок",
@@ -246,7 +246,7 @@ const recipes = [
         price: 40,
         needsWater: false,
         ingredients: [{ name: "Мора тапинелла", qty: 1 }, { name: "Чеснок", qty: 1 }, { name: "Кувшин молока", qty: 1 }],
-        effect: "5 к скорости на 75 ходов"
+        effect: "+5 к скорости на 75 ходов"
     },
     // ---- Новые рецепты (23): рыба Anniversary Edition + выпечка и мясные блюда. Названия рыб — официальные русские. ----
     {
@@ -475,7 +475,7 @@ function improvisedDish(potMap) {
     };
 }
 // Сырое мясо/рыба/яйцо (не овощ и не фрукт): в котле — плюс к ХП, просто съеденное — минус.
-function isRawMeat(name) { const ing = (window.cookingIngredients || {})[name]; return !!ing && ing.category === 'Еда (сырое)' && !COOK_VEG.includes(name); }
+function isRawMeat(name) { name = String(name || "").replace(/#stolen$/, ""); const ing = (window.cookingIngredients || {})[name]; return !!ing && ing.category === 'Еда (сырое)' && !COOK_VEG.includes(name); }
 window.isRawMeat = isRawMeat;
 window.COOK_IMPROV = COOK_IMPROV;
 window.improvisedDish = improvisedDish;
@@ -483,3 +483,37 @@ window.improvisedDish = improvisedDish;
 window.cookingIngredients = cookingIngredients;
 window.recipes = recipes;
 window.failedDish = failedDish;
+
+// Узкий разбор именно пищевого эффекта, включая сохранённые блюда со старым текстом.
+// Не передаём описания рыбы/ингредиентов в общий парсер заклинаний.
+function cookEffectFields(text) {
+    const t = String(text || '').split(/\s+\+\s+/)[0].trim();
+    const d = t.match(/(\d+)\s*ход/i);
+    if (!d && !/^\+\s*\d+\s*(?:хп|мп)$/i.test(t)) return null;
+    const value = Number((t.match(/\d+/) || [])[0]);
+    if (!(value > 0) || !(Number(d?.[1] || 75) > 0)) return null;
+    const fields = {};
+    if (/\bхп\b/i.test(t) || /запас здоровья/i.test(t) || /(?:^|\s)хп(?:\s|$)/i.test(t)) fields.hp = value;
+    else if (/запас магии|(?:^|\s)мп(?:\s|$)/i.test(t)) fields.mp = value;
+    else if (/к скорости/i.test(t)) fields.speed = value;
+    else if (/к брон[ие]/i.test(t)) fields.armor = value;
+    else if (/переносимого веса/i.test(t)) fields.weight = value;
+    else if (/урона? заклинаний/i.test(t)) fields.foodSpellFlat = value;
+    else if (/урона? (?:для )?атак ближнего боя|к урону для атак ближнего боя/i.test(t)) fields.foodMeleeFlat = value;
+    else if (/урону через броню/i.test(t)) fields.foodTrueDmg = value;
+    else if (/физическому урону/i.test(t)) fields.percentEffects = [{type:'weaponDamagePercent',value}];
+    else if (/поглотить заклинани/i.test(t)) fields.foodAbsorb = value;
+    else if (/сопротивлени/i.test(t)) {
+        const types = [];
+        for (const [pattern,key] of [[/огн/i,'fire'],[/холод/i,'frost'],[/электрич/i,'shock'],[/яд/i,'poison'],[/болезн/i,'disease'],[/магии/i,'magic'],[/стрел и болтов/i,'arrow']]) if (pattern.test(t)) types.push(key);
+        if (!types.length) return null;
+        fields.res = Object.fromEntries(types.map(k => [k,value]));
+    } else if (/к (?:броскам|кубам)/i.test(t)) {
+        const skills = [];
+        for (const [pattern,name] of [[/Краснореч/i,'Красноречие'],[/Скрытност/i,'Скрытность'],[/Иллюзи/i,'Иллюзия'],[/Восстановлен/i,'Восстановление']]) if (pattern.test(t)) skills.push(name);
+        if (!skills.length) return null;
+        fields.foodSkillRolls = skills.map(skill => ({skill,value}));
+    } else return null;
+    return {turnsRemaining:Number(d?.[1] || 75), ...fields};
+}
+window.cookEffectFields = cookEffectFields;

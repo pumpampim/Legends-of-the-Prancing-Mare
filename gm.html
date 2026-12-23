@@ -1279,7 +1279,8 @@
             <label for="cook-teach-search">Найти блюдо или ингредиент</label>
             <input id="cook-teach-search" type="search" oninput="gmFindCookingRecipes()">
             <label for="cook-teach-recipe">Рецепт</label>
-            <select id="cook-teach-recipe"><option value="">Введите название или ингредиент</option></select>
+            <select id="cook-teach-recipe" onchange="gmShowCookingRecipe()"><option value="">Выберите рецепт</option></select>
+            <div id="cook-teach-details" style="font-size:13px;opacity:.85;" aria-live="polite"></div>
             <button type="button" id="cook-teach-submit" onclick="gmTeachCookingRecipe()">Обучить рецепту</button>
             <div id="cook-teach-result" role="status"></div>
         </div>
@@ -1549,7 +1550,7 @@
 <script src="enemy-ranks.js?v=f00ae2fd"></script>
 <script src="crime-core.js?v=600867f0"></script>
 <script src="item-sort.js?v=241f111e"></script>
-<script src="items-data.js?v=1db6d74e"></script>
+<script src="items-data.js?v=3724b198"></script>
 <script src="smithing-data.js?v=618a253c"></script>
     <script src="gear-legacy.js?v=aa935dc3"></script>
 <script src="enchant-data.js?v=22e192d0"></script>
@@ -1561,7 +1562,7 @@
 <script src="rumors-data.js?v=d37946aa"></script>
 <script src="holds-map.js?v=e8a80b09"></script>
 <script src="spell-tomes-data.js?v=1650ba61"></script>
-<script src="cooking-data.js?v=ae1c514c"></script>
+<script src="cooking-data.js?v=300dd46d"></script>
 <script src="alchemy-data.js?v=9a89a3da"></script>
 <script src="fish-data.js?v=32312443"></script>
 <script src="spell-data.js?v=39029398"></script>
@@ -1576,17 +1577,17 @@
 <script src="art-data.js?v=c9b45ba1"></script>
 <script src="pets-data.js?v=698f56d0"></script>
 <script src="traps-data.js?v=fcc0c805"></script>
-<script src="combat-bonuses.js?v=3ea17b7a"></script>
+<script src="combat-bonuses.js?v=11dc1c63"></script>
 <script src="combat-calc.js?v=284d6c67"></script>
 <script src="enemy-loot.js?v=e5f318b3"></script>
 <script src="enemy-perks.js?v=373a7daf"></script>
 <script src="grid-core.js?v=e83826d5"></script>
-<script defer src="dungeon-presets-data.js?v=298b40c5"></script>
+<script defer src="dungeon-presets-data.js?v=5b50efb7"></script>
 <script src="rest-effects.js?v=0ef6aeca"></script>
 <script src="session-turn.js?v=8601257e"></script>
 <script src="game-clock.js?v=1f7558aa"></script>
 <script src="gm-bestiary.js?v=2728c2d6"></script>
-<script src="gm.js?v=71990151"></script>
+<script src="gm.js?v=dfad2f2b"></script>
 <script src="js/17-icons.js?v=154e0c04"></script>
 <script src="js/gm-mobile.js?v=96805317"></script>
 <script src="gm-grid.js?v=ecddc940"></script>

@@ -350,6 +350,7 @@ const allItems = [
     { name: "Печёный картофель", category: "Готовые продукты", type: "food", weight: 0.1, price: 2 },
     { name: "Пирожное с заварным кремом", category: "Готовые продукты", type: "food", weight: 0.5, price: 4 },
     { name: "Хлеб", category: "Готовые продукты", type: "food", weight: 0.2, price: 2 },
+    { name: "Миска мамонтового сыра", category: "Блюдо (добыча)", type: "food", weight: 1, price: 0, effect: "+10% сопротивления урону стрел и болтов на 75 ходов" },
     { name: "Пчелиный мёд", category: "Готовые продукты", type: "food", weight: 0.1, price: 2, effect: "+2 хп" },
     { name: "Капустный суп", category: "Готовые продукты", type: "food", weight: 0.5, price: 5 },
     { name: "Кусок эйдарского сыра", category: "Готовые продукты", type: "food", weight: 0.25, price: 5 },

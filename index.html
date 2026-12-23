@@ -553,8 +553,8 @@
     <script src="vendor/firebase/firebase-firestore-compat.js?v=62807db1"></script>
     <script src="perks.js?v=d30e2b8f"></script>
     <script src="item-sort.js?v=241f111e"></script>
-    <script src="items-data.js?v=1db6d74e"></script>
-    <script src="cooking-data.js?v=ae1c514c"></script>
+    <script src="items-data.js?v=3724b198"></script>
+    <script src="cooking-data.js?v=300dd46d"></script>
     <script src="smithing-data.js?v=618a253c"></script>
     <script src="gear-legacy.js?v=aa935dc3"></script>
     <script src="enchant-data.js?v=22e192d0"></script>
@@ -575,7 +575,7 @@
     <script src="enemy-loot.js?v=e5f318b3"></script>
     <script src="pets-data.js?v=698f56d0"></script>
     <script src="holds-map.js?v=e8a80b09"></script>
-    <script src="combat-bonuses.js?v=3ea17b7a"></script>
+    <script src="combat-bonuses.js?v=11dc1c63"></script>
     <script src="builds-data.js?v=2581d485"></script>
 <link rel="stylesheet" href="wayfinder.css?v=3b5eb5e2">
 <style>
@@ -1584,12 +1584,13 @@
             </div>
             <div class="profession-body" id="prof-body-cooking">
                 <h2><span class="skyrim-icon icon-pot" aria-hidden="true"></span> Кухня</h2>
-                <p style="font-size:14px; opacity:.8;">Отметь продукты из инвентаря и их количество для готовки. Совпало с рецептом — получишь настоящее блюдо, нет — выйдет похлёбка (она тоже качает Кулинарию, но в 4 раза слабее). Ингредиенты списываются в любом случае.</p>
+                <p style="font-size:14px; opacity:.8;">Отметь продукты из инвентаря и их количество для готовки. Совпало с рецептом — получишь настоящее блюдо, не совпало — получится импровизированное блюдо (при навыке от 20) или невнятное варево; это даёт половину успеха навыка. Вода у очага доступна по умолчанию. Одновременно действуют не более двух блюд.</p>
                 <div id="kitchen-pot-list" style="max-height:240px; overflow-y:auto; margin-bottom:8px;">
                     <p style="opacity:.6; font-size:14px;">В инвентаре пока нет продуктов для готовки.</p>
                 </div>
+                <div id="kitchen-intent" style="font-size:13px;margin:4px 0;" aria-live="polite"></div>
                 <div id="kitchen-alchemy-block" style="display:none; margin-bottom:8px;">
-                    <label for="kitchen-alchemy-ing" style="font-size:14px;"><span class="skyrim-icon icon-potion" aria-hidden="true"></span> «Утончённый вкус»: добавить алхимический ингредиент из сумки (1 шт. уйдёт в блюдо; берётся его первое полезное свойство, эффект — вручную)</label>
+                    <label for="kitchen-alchemy-ing" style="font-size:14px;"><span class="skyrim-icon icon-potion" aria-hidden="true"></span> «Утончённый вкус»: добавить алхимический ингредиент из сумки (1 шт. уйдёт в блюдо; берётся его первое полезное свойство, эффект применяется автоматически)</label>
                     <select id="kitchen-alchemy-ing"><option value="">— без добавки —</option></select>
                 </div>
                 <button class="btn-success" style="width:100%;" onclick="cookFood()">Готовить</button>
@@ -2207,22 +2208,22 @@
 <script src="session-turn.js?v=8601257e"></script>
 <script src="game-clock.js?v=1f7558aa"></script>
 <script src="sheet-insights.js?v=04e49cd2"></script>
-<script src="js/01-core-origin.js?v=c6e4d9a5"></script>
-<script src="js/02-powers-time.js?v=b1ed83f2"></script>
-<script src="js/03-creation-spells.js?v=0dfbb877"></script>
+<script src="js/01-core-origin.js?v=b9ba995e"></script>
+<script src="js/02-powers-time.js?v=42257f46"></script>
+<script src="js/03-creation-spells.js?v=21c802ac"></script>
 <script src="js/04-spell-casting.js?v=4d940159"></script>
 <script src="js/05-inventory.js?v=e30f8ffe"></script>
-<script src="js/06-trade-merchants.js?v=06d7a06b"></script>
+<script src="js/06-trade-merchants.js?v=0b526038"></script>
 <script src="js/07-craft-enchant-equip.js?v=a3efc662"></script>
 <script src="js/08-equipment-guilds.js?v=63bb9391"></script>
-<script src="js/09-combat-grid.js?v=b95c2bdf"></script>
-<script src="js/10-resist-gear-fish-hunt.js?v=644a9622"></script>
+<script src="js/09-combat-grid.js?v=c98e5437"></script>
+<script src="js/10-resist-gear-fish-hunt.js?v=249a9bdf"></script>
 <script src="js/11-session-trade-map.js?v=00ed0262"></script>
 <script src="js/12-supernatural-lich.js?v=56cdcd57"></script>
 <script src="js/19-cultist.js?v=8dcf1680"></script>
-<script src="js/13-spell-damage-update.js?v=94250b12"></script>
-<script src="js/14-diary-death-combat.js?v=11f8c844"></script>
-<script src="js/15-traps-boot.js?v=ac1e77a4"></script>
+<script src="js/13-spell-damage-update.js?v=a7e3e6e8"></script>
+<script src="js/14-diary-death-combat.js?v=6579705b"></script>
+<script src="js/15-traps-boot.js?v=688aaffb"></script>
 
 <!-- Firebase: конфиг проекта + логика облачной синхронизации -->
 <script src="crime-core.js?v=600867f0"></script>

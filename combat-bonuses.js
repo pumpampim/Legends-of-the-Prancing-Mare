@@ -54,7 +54,7 @@
         let wepType = 'unarmed';
         const infoNotes = [];
         let enchantDmgMain = 0, offhandDmg = 0, offhandEnchantDmg = 0, statModForFormula = 0, statLabelForFormula = 'Сила';
-        let trueDmg = 0;      // урон «сквозь сопротивление» (Копейщик/Пикосажатель/Боевые искусства): идёт отдельным ударом без резиста
+        let trueDmg = I.foodTrueDmg || 0;      // урон «сквозь сопротивление» (Копейщик/Пикосажатель/Боевые искусства): идёт отдельным ударом без резиста
         let decapChance = 0; // «Безжалостный/Сокрушительный удар»: шанс обезглавить силовой атакой
         let armorIgnore = 0;  // доля брони (физ. резиста) цели, которую удар игнорирует: 0.45 = 45%
 
@@ -252,7 +252,7 @@
             add('Стальные кулаки', I.steelFistsArmor); steelFistsNote = I.steelFistsArmor;
         }
         const weaponDmgFlat = I.weaponDmgFlat || 0;
-        if (weaponDmgFlat) { steps.push({ source: 'ослабление', op: 'add', value: weaponDmgFlat }, { source: 'не ниже 0', op: 'max0' }); totalDmg = Math.max(0, totalDmg + weaponDmgFlat); }
+        if (weaponDmgFlat) { steps.push({ source: weaponDmgFlat < 0 ? 'ослабление' : 'активные эффекты', op: 'add', value: weaponDmgFlat }, { source: 'не ниже 0', op: 'max0' }); totalDmg = Math.max(0, totalDmg + weaponDmgFlat); }
 
         // Бонусы бога
         const godDmgNotes = [];

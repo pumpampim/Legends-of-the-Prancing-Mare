@@ -336,6 +336,9 @@
     const rkeys = (W.recipes || []).map(r => r.ingredients.map(i => i.name + 'x' + i.qty).sort().join('|'));
     ok(new Set(rkeys).size === rkeys.length, 'Кухня: нет двух рецептов с одинаковым составом (второй никогда бы не сработал)');
     ok(new Set((W.recipes || []).map(r => r.name)).size === (W.recipes || []).length, 'Кухня: названия блюд уникальны');
+    ok((W.recipes || []).every(r => W.cookEffectFields(r.effect)?.turnsRemaining === 75), 'Кухня: каждый из 44 эффектов механически разбирается');
+    ok(Object.entries(CK).every(([name, v]) => (W.allItems || []).some(i=>i.name===name && i.weight===v.weight && i.price===v.price)), 'Кухня: цена и вес каждого продукта совпадают с каталогом');
+    ok((W.recipes || []).every(r => r.ingredients.reduce((n,i)=>n+i.qty,0) <= W.COOK_IMPROV.maxUnits), 'Кухня: каждый рецепт помещается в котёл');
     // Кузня: цена боеприпасов с эффектом — за ШТУКУ (в таблице была за пачку из 20: пачка стрел продавалась за 5600)
     const badAmmo = (W.weaponRecipes || []).filter(r => r.isAmmo && (r.yieldCount || 1) > 1 && r.price * r.yieldCount > 400).map(r => r.name);
     ok(badAmmo.length === 0, 'Кузня: цены боеприпасов за штуку, пачка не дороже 400', badAmmo.join('; '));
