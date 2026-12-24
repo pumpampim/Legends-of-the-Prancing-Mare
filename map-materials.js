@@ -1,11 +1,11 @@
 (function(){
- const root='img/scenes/materials/',revision='cc0-25';
+ const root='img/scenes/materials/',revision='cc0-69';
  const artUrl=p=>p+'?v='+revision,url=k=>artUrl(root+k+'.webp');
  function material(theme,surface){return ({crypt:'crypt',cave:'cave',mine:'mine',dwemer:'dwemer',fort:'stone',ice:'ice',wild:'grass',ash:'ash',windhelm:'snow',winterhold:'snow',dawnstar:'snow',snow:'snow',markarth:'dwemer',falkreath:'grass',riften:'wood',morthal:'dirt'})[theme]||({wood:'wood',dirt:'dirt',snow:'snow',stone:'stone'})[surface]||'stone';}
  function floorMaterial(theme,surface){const base=material(theme,surface);return ['stone','crypt','cave','mine','dwemer','ice','ash','grass','dirt'].includes(base)?'mixed-'+base:base;}
  function floorForChar(theme,surface,ch){return ch==='g'?(theme==='ice'?'mixed-ice':theme==='ash'?'mixed-ash':'mixed-grass'):ch==='d'?'mixed-dirt':ch==='n'?'mixed-ice':ch==='k'||ch==='s'&&surface==='wood'?'wood':floorMaterial(theme,surface);}
  function period(k){return k.startsWith('mixed-')?[6,6]:k==='wood'?[4,2]:['grass','dirt','snow','ice','cave','rock','ash','tree','water'].includes(k)?[3,3]:[2,2];}
- const materialForTerrain={wall:'wall',rock:'rock',tree:'tree',water:'water',bush:'grass',door:'wood',openDoor:'wood'};
+ const materialForTerrain={wall:'wall',rock:'rock',tree:'tree',water:'water',bush:'grass',door:'wood',openDoor:'wood',furniture:'wood'};
  const masks=new Map(),smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
  function naturalMask(s,g,seen=null,kind='rock'){
   if(!s?.dungeon)return null;

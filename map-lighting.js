@@ -1,8 +1,14 @@
 // Display only; sources use the actual grid/radius and permitted cells.
 (function(){
  const colors={torch:{rgb:[255,180,77],strength:.46},candle:{rgb:[255,207,129],strength:.43},magic:{rgb:[112,196,255],strength:.59},manual:{rgb:[255,190,102],strength:.48},decorative:{rgb:[255,153,66],strength:.37},arcane:{rgb:[112,172,255],strength:.40},fungus:{rgb:[83,163,216],strength:.22}};
- const props={forge:'decorative',hearth:'decorative','cooking-pot':'decorative',smelter:'decorative',brazier:'decorative',campfire:'decorative',lantern:'decorative','ritual-altar':'candle','mushrooms-blue':'fungus',shrine:'candle',alchemy:'candle',enchanter:'arcane'};
- function ambient(s,period){if(s?.dungeon&&s.surface!=='dirt'&&s.theme!=='wild'&&s.theme!=='ash')return {rgb:[9,17,29],opacity:.30};if(s?.interior)return null;return ({'Ночь':{rgb:[13,25,57],opacity:.43},'Вечер':{rgb:[70,36,28],opacity:.18},'Утро':{rgb:[91,66,34],opacity:.10}})[period]||null;}
+ const props={forge:'decorative',hearth:'decorative','cooking-pot':'decorative',smelter:'decorative',brazier:'decorative',campfire:'decorative',lantern:'decorative','dunmer-lantern':'decorative','shrine-azura':'candle','shrine-boethiah':'candle','shrine-mephala':'candle','ritual-altar':'candle','mushrooms-blue':'fungus',shrine:'candle',alchemy:'candle',enchanter:'arcane','telvanni-staff-table':'arcane','winterhold-focus':'arcane','winterhold-garden':'fungus'};
+ function ambient(s,period){if(s?.dungeon&&s.surface!=='dirt'&&s.theme!=='wild'&&s.theme!=='ash'){
+   // Authored terrain already contains shaded materials. Avoid a second
+   // heavy universal wash, preserving legibility and local atmosphere.
+   // This is a visual overlay only; visibility remains GridCore/fog.
+   if(s.detailArt)return ({ice:{rgb:[11,25,48],opacity:.20},cave:{rgb:[12,23,26],opacity:.18},mine:{rgb:[26,20,16],opacity:.17},crypt:{rgb:[17,21,31],opacity:.18},dwemer:{rgb:[28,23,18],opacity:.14},fort:{rgb:[23,22,25],opacity:.15}})[s.theme]||{rgb:[9,17,29],opacity:.20};
+   return {rgb:[9,17,29],opacity:.30};
+  }if(s?.interior)return null;return ({'Ночь':{rgb:[13,25,57],opacity:.43},'Вечер':{rgb:[70,36,28],opacity:.18},'Утро':{rgb:[91,66,34],opacity:.10}})[period]||null;}
  function decorative(s){if(!s)return [];return window.MareMapProps.create(s).filter(p=>props[p.type]).map(p=>({x:p.x,y:p.y,radius:p.type==='hearth'?20:p.type==='mushrooms-blue'?5:15,kind:props[p.type],decorative:true}));}
  function sourceCells(grid,lamp,visible){return [...window.GridCore.visibleCells(grid,lamp,Number(lamp.radius)||0)].filter(k=>!visible||visible.has(k));}
  function runs(cells){const rows=new Map();for(const k of cells){const [x,y]=k.split('_').map(Number);if(!rows.has(y))rows.set(y,[]);rows.get(y).push(x);}const out=[];for(const [y,xs] of rows){xs.sort((a,b)=>a-b);let start=xs[0],end=start;for(let i=1;i<xs.length;i++)if(xs[i]===end+1)end++;else{out.push({x:start,y,w:end-start+1});start=end=xs[i];}out.push({x:start,y,w:end-start+1});}return out;}

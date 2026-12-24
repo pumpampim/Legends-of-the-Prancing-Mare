@@ -1,0 +1,28 @@
+/* No layout or input interception: a disposable visual layer over the scene. */
+.combat-fx-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;overflow:hidden}
+.fx-event{pointer-events:none;animation:fx-fade 1.1s ease-out both}
+.fx-aura,.fx-ring{transform-box:fill-box;transform-origin:center;animation:fx-burst .85s ease-out both}
+.fx-ray{stroke-dasharray:1;stroke-dashoffset:1;animation:fx-trace .24s ease-out forwards}
+.fx-ray-glow{animation:fx-fade .7s ease-out both}
+.fx-cut{animation:fx-cut .66s ease-out both;stroke-linecap:round}
+.fx-spark{animation:fx-spark .8s ease-out both}
+.fx-label{font:700 12px Georgia,serif;paint-order:stroke;stroke:#17130f;stroke-width:2px;stroke-linejoin:round;animation:fx-label .95s ease-out both}
+@keyframes fx-fade{0%,12%{opacity:1}72%{opacity:.9}100%{opacity:0}}
+@keyframes fx-burst{0%{transform:scale(.62);opacity:.85}60%{opacity:.6}100%{transform:scale(1.48);opacity:0}}
+@keyframes fx-trace{to{stroke-dashoffset:0}}
+@keyframes fx-cut{0%{opacity:.15}20%,55%{opacity:1}100%{opacity:0}}
+@keyframes fx-spark{0%{opacity:0;transform:translate(0,0)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+@keyframes fx-label{0%{opacity:.7;transform:translateY(3px)}25%,65%{opacity:1}100%{opacity:0;transform:translateY(-13px)}}
+@media(prefers-reduced-motion:reduce){.fx-event,.fx-aura,.fx-ring,.fx-ray,.fx-ray-glow,.fx-cut,.fx-spark,.fx-label{animation:none}.fx-ray{stroke-dashoffset:0}.fx-spark{display:none}}
+#gg-combat-fx{right:auto;bottom:auto}
+.fx-flame{animation:fx-cut .66s ease-out both}
+@media(prefers-reduced-motion:reduce){.fx-flame{animation:none}}
+.hero-token.actor-ward-active::after{content:"";position:absolute;inset:5%;border:1px solid #9ed5ef;border-radius:50%;box-shadow:0 0 7px #70badd, inset 0 0 8px #70badd66;pointer-events:none}
+.spell-zone-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:hidden}
+.fx-zone-shimmer{animation:zone-shimmer 4s linear infinite}
+@keyframes zone-shimmer{to{stroke-dashoffset:-32}}
+@media(prefers-reduced-motion:reduce){.fx-zone-shimmer{animation:none}}
+.fx-sprite{transform-box:fill-box;transform-origin:center;mix-blend-mode:screen;animation:fx-painted-impact .95s ease-out both}
+@keyframes fx-painted-impact{0%{transform:scale(.38);opacity:.2}20%{transform:scale(1.05);opacity:.98}55%{transform:scale(1.12);opacity:.9}100%{transform:scale(1.43);opacity:0}}
+@media(prefers-reduced-motion:reduce){.fx-sprite{animation:none}}
+.fx-ray-glow{filter:blur(.9px)}

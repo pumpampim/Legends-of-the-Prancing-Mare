@@ -117,7 +117,8 @@
         const tokens=Object.entries(d.grid.tokens||{}).flatMap(([key,t])=>{
             const en=tokenInfo(d,t);
             if(!en||!Number.isInteger(t.x)||!Number.isInteger(t.y)||fog&&key!==m?.key&&!G().footprint(t).some(p=>fog.visible.has(G().key(p.x,p.y))))return [];
-            return [{key,kind:t.kind,x:t.x,y:t.y,size:G().size(t),name:String(en.name).slice(0,100),dead:en.dead,own:key===m?.key}];
+            const actor=t.kind==='p'?window.MareSharedActor?.sanitize(d.participants?.[t.ref]?.sceneActorProfile):null;
+            return [{key,kind:t.kind,x:t.x,y:t.y,size:G().size(t),name:String(en.name).slice(0,100),dead:en.dead,own:key===m?.key,...(actor?{actor}:{})}];
         });
         const canMove=!!(m&&control.activeUid===uid&&!p.fallen&&Number(p.curHp)>0);
         const cells={...d.grid.cells};
@@ -128,7 +129,7 @@
             id:String(control.id||''),rev:num(control.rev),templateId:String(control.templateId||''),turn:Number(d.sessionTurnCounter)||0,tick:tick(d),
             activeName:control.activeUid?String(d.participants?.[control.activeUid]?.name||'Игрок'):null,
             canMove,reason:!m?'Мастер ещё не поставил героя на поле.':p.fallen||Number(p.curHp)<=0?'Герой не может двигаться.':control.activeUid!==uid?'Сейчас не твой ход.':'',
-            grid:{w:d.grid.w,h:d.grid.h,cells},tokens,containers:window.MareMapContainers?.visible(d,uid,seen)||[],fog:fog?{radius:fog.radius,visible:[...fog.visible],explored:[...seen],
+            grid:{w:d.grid.w,h:d.grid.h,cells},tokens,combatFx:window.MareCombatFX?.project(d,tokens,fog?.visible||null),spellZones:window.MareCombatFX?.projectZones(d,uid,fog?.visible||null),containers:window.MareMapContainers?.visible(d,uid,seen,fog?.visible||seen)||[],fog:fog?{radius:fog.radius,visible:[...fog.visible],explored:[...seen],
               lights:lights(d).filter(l=>fog.visible.has(G().key(l.x,l.y)))}:null,
             lightActions:fog?{torchAvailable:!!p.sceneLightProfile?.torchPresent,torchLit:!!p.sceneTorch&&!!p.sceneLightProfile?.torchPresent,magelightReady:!!p.sceneLightProfile?.magelightId&&d.grid.lights?.['magic-'+uid]?.spellEffectId!==p.sceneLightProfile.magelightId}:null,
             pos:m?{x:m.t.x,y:m.t.y,size:G().size(m.t)}:null,speed:m?.speed||0,left:m?.left||0,used:m?.used||0,
