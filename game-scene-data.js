@@ -114,10 +114,10 @@
     const hero = {
         id: 'demo-hero', name: 'Путник', race: 'Норд', level: 1,
         equipment: [
-            { slot: 'Голова', name: 'Железный шлем', icon: 'helm' },
-            { slot: 'Тело', name: 'Кожаная броня', icon: 'tunic' },
-            { slot: 'Правая рука', name: 'Железный меч', icon: 'sword' },
-            { slot: 'Левая рука', name: 'Деревянный щит', icon: 'shield' }
+            { id:'helmet', slot: 'Голова', name: 'Железный шлем', icon: 'helm' },
+            { id:'chest', armorType:'Лёгкая', slot: 'Тело', name: 'Кожаная броня', icon: 'tunic' },
+            { id:'meleeWeapon', visualKind:'sword', slot: 'Правая рука', name: 'Железный меч', icon: 'sword' },
+            { id:'shield', visualKind:'shield', slot: 'Левая рука', name: 'Деревянный щит', icon: 'shield' }
         ]
     };
     const types = { '#': 'wall', R: 'rock', T: 'tree', W: 'water', g: 'grass', '.': 'floor', H: 'building', s: 'steps', o: 'outside', m: 'stall', Y: 'goldTree', F: 'forge', c:'cliff', d:'dirt', k:'deck', f:'farm', v:'grave', Q:'furniture', p:'pine', n:'snow', q:'ruin',D:'door',O:'openDoor' };
@@ -129,6 +129,7 @@
             if (['wall', 'rock', 'tree', 'water','door','openDoor'].includes(type)) cells[GridCore.key(x, y)] = type;
             else if (type === 'goldTree' || type === 'pine') cells[GridCore.key(x,y)] = 'tree';
             else if (type === 'building') cells[GridCore.key(x,y)] = 'wall';
+            else if (type === 'furniture' && scene.cityId) cells[GridCore.key(x,y)] = 'furniture';
             else if (type === 'outside' || type === 'stall' || type === 'forge' || type === 'cliff' || type === 'grave' || type === 'furniture' || type === 'ruin') cells[GridCore.key(x,y)] = 'rock';
         }
         const grid = { w, h, cells, tokens: {} };

@@ -21,6 +21,41 @@ service cloud.firestore {
     }
 
     // Приём в партию и создание доступны через сервер. Игрок может выйти сам.
+    // New sessions have GM-owned individual locations. A participant may
+    // change only their own position in their assigned city; cross-city
+    // copies, mode changes and shared-clock changes are master-only.
+    function individualWorldWrite() {
+      let old = resource.data;
+      let next = request.resource.data;
+      let changed = next.diff(old).affectedKeys();
+      return !changed.hasAny(['worldMode','cityAssignments','merchantDirectory'])
+        && (old.get('worldMode','classic') != 'individual'
+          || (old.status == 'active' && request.auth.uid in old.get('participants', {})
+            && !(request.auth.uid in old.get('kicked', {}))
+            && !changed.hasAny(['sceneControl','partyPos','currentHold','clockMinute','clockStartedAt','timePeriod','gameDayCounter','gameDayPlayerMax','partyDateAnchor','worldDay','worldDate'])
+            && (!changed.hasAny(['cityScenes']) || ownCityPosition(old,next))));
+    }
+    function ownCityPosition(old,next) {
+      let city = old.get('cityAssignments',{}).get(request.auth.uid,{}).get('cityId','');
+      let oldCities = old.get('cityScenes',{});
+      let newCities = next.get('cityScenes',{});
+      let oldCity = oldCities.get(city,{});
+      let newCity = newCities.get(city,{});
+      let oldPositions = oldCity.get('positions',{});
+      let newPositions = newCity.get('positions',{});
+      let p = newPositions.get(request.auth.uid,{});
+      return city is string && city.size() > 0
+        && old.get('sceneControl',{}).get('enabled',false) == true
+        && newCities.diff(oldCities).affectedKeys().hasOnly([city])
+        && newCity.diff(oldCity).affectedKeys().hasOnly(['positions'])
+        && newPositions.diff(oldPositions).affectedKeys().hasOnly([request.auth.uid])
+        && p.keys().hasOnly(['sceneId','mapVersion','x','y','rev'])
+        && p.sceneId is string && p.sceneId.size() <= 100
+        && p.mapVersion is int && p.mapVersion >= 1
+        && p.x is int && p.x >= 0 && p.x < 100
+        && p.y is int && p.y >= 0 && p.y < 100
+        && p.rev is int && p.rev == oldPositions.get(request.auth.uid,{}).get('rev',0) + 1;
+    }
     match /sessions/{code} {
       allow get: if signedIn() && (resource.data.gmUid == request.auth.uid || participant(resource.data, request.auth.uid));
       allow list: if signedIn() && resource.data.gmUid == request.auth.uid;
@@ -28,11 +63,245 @@ service cloud.firestore {
         (resource.data.gmUid == request.auth.uid
           && request.resource.data.get('joinMode', 'approval') in ['approval', 'open'])
         || (participant(resource.data, request.auth.uid)
+          && individualWorldWrite()
           && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['kicked', 'joinMode', 'status', 'createdAt'])
           && request.resource.data.participants.diff(resource.data.participants).addedKeys().size() == 0
           && request.resource.data.participants.diff(resource.data.participants).removedKeys().hasOnly([request.auth.uid]))
       );
       allow delete: if signedIn() && resource.data.gmUid == request.auth.uid && resource.data.status == 'closed';
+    }
+    // A separate GM-only write path; the existing session fields remain unchanged.
+    match /sessions/{code}/npcDialogues/{npcId} {
+      allow get: if owner(code) || (signedIn()
+        && participant(get(/databases/$(database)/documents/sessions/$(code)).data, request.auth.uid));
+      allow create, update: if owner(code)
+        && npcId.matches('npc-[a-z0-9-]+')
+        && request.resource.data.keys().hasOnly(['version','rev','greeting','choices'])
+        && request.resource.data.version == 1
+        && request.resource.data.rev is int && request.resource.data.rev > 0
+        && request.resource.data.greeting is string && request.resource.data.greeting.size() <= 1200
+        && request.resource.data.choices is list && request.resource.data.choices.size() <= 8;
+      allow delete: if owner(code);
+    }
+    match /sessions/{code}/npcServiceOffers/{npcId} {
+      function master() { return owner(code); }
+      function member() { return signedIn() && participant(get(/databases/$(database)/documents/sessions/$(code)).data, request.auth.uid); }
+      allow get: if master() || member();
+      allow create, update: if master() && npcId.matches('npc-[a-z0-9-]+')
+        && request.resource.data.keys().hasOnly(['version','rev','offers'])
+        && request.resource.data.version == 1
+        && request.resource.data.rev is int && request.resource.data.rev > 0
+        && request.resource.data.offers is map && request.resource.data.offers.size() <= 8;
+      allow delete: if master();
+    }
+    // Paid passenger bookings are the consent receipts. Trip selection and
+    // tariffs cannot be edited by participants after the creator pays.
+    // Full stock is one document per NPC, not embedded in the session.
+    // Members can only settle in their assigned city and exchange equal
+    // gold with their own sheet. Tariffs/identity are master-owned.
+    // Economic history and personal NPC budgets are GM-private, isolated
+    // from ordinary player access. A slot receipt is immutable.
+    match /sessions/{code}/npcEconomyMeta/world {
+      function master() { return owner(code); }
+      allow read: if master();
+      allow create, update: if master()
+        && request.resource.data.keys().hasOnly(['version','cursor','paused','purchases','supplies','needs','recent','orderMerchants'])
+        && request.resource.data.version == 1
+        && request.resource.data.cursor is int && request.resource.data.cursor >= 0
+        && request.resource.data.paused is bool
+        && request.resource.data.purchases is int && request.resource.data.purchases >= 0
+        && request.resource.data.supplies is int && request.resource.data.supplies >= 0
+        && request.resource.data.needs is int && request.resource.data.needs >= 0
+        && request.resource.data.recent is list && request.resource.data.recent.size() <= 18
+        && request.resource.data.get('orderMerchants',[]) is list && request.resource.data.get('orderMerchants',[]).size() <= 117
+        && (resource == null || request.resource.data.cursor >= resource.data.cursor);
+    }
+    match /sessions/{code}/npcWorldResidents/{npcId} {
+      function master() { return owner(code); }
+      allow read: if master();
+      allow create, update: if master() && npcId.matches('npc-[a-z0-9-]+')
+        && request.resource.data.keys().hasOnly(['version','npcId','budget','lastPurchaseDay','lastSupplyDay','pantry','meals','unmet','earned','spent','last'])
+        && request.resource.data.version == 1 && request.resource.data.npcId == npcId
+        && request.resource.data.budget is int && request.resource.data.budget >= 0
+        && request.resource.data.pantry is map && request.resource.data.pantry.size() <= 12
+        && request.resource.data.lastPurchaseDay is int && request.resource.data.lastSupplyDay is int
+        && request.resource.data.meals is int && request.resource.data.unmet is int
+        && request.resource.data.earned is int && request.resource.data.spent is int;
+    }
+    match /sessions/{code}/npcWorldEvents/{eventId} {
+      function master() { return owner(code); }
+      allow read: if master();
+      allow create: if master() && eventId.matches('slot-[0-9]+')
+        && request.resource.data.keys().hasOnly(['version','minute','events'])
+        && request.resource.data.version == 1 && request.resource.data.minute is int
+        && request.resource.data.minute >= 0
+        && request.resource.data.events is list && request.resource.data.events.size() <= 20;
+    }
+    match /sessions/{code}/npcMerchantStocks/{npcId} {
+      function party() { return get(/databases/$(database)/documents/sessions/$(code)).data; }
+      function master() { return owner(code); }
+      function member() { return signedIn() && participant(party(), request.auth.uid); }
+      function validStock(d) {
+        return d.keys().hasOnly(['npcId','type','key','cityId','hold','label','items','gold','updatedAt','generatedOnDay','publishedAtMinute','worldOrders','disposition','investors','lastTrade','pets'])
+          && d.npcId == npcId && npcId.matches('npc-[a-z0-9-]+')
+          && d.type in ['innkeeper','alchemist2','grocer','blacksmith2','clothier','fletcher','jeweler','foodVendor','courtWizard','khajiitCaravan','pawnbrokerLive']
+          && d.hold is string && d.key == d.type+'@'+d.hold+'@'+npcId
+          && d.cityId is string && d.label is string && d.label.size() <= 300
+          && d.items is list && d.items.size() <= 300 && d.gold is int && d.gold >= 0
+          && d.updatedAt is int && d.generatedOnDay is int && d.get('publishedAtMinute',0) is int && d.disposition is int && d.disposition >= -2 && d.disposition <= 2
+          && d.get('investors',[]) is list && d.get('worldOrders',[]) is list && d.get('worldOrders',[]).size() <= 6 && d.get('pets',false) == false;
+      }
+      function localMember() {
+        let p = party();
+        let city = p.get('cityAssignments',{}).get(request.auth.uid,{}).get('cityId','');
+        return member() && p.get('worldMode','classic') == 'individual' && city != '' && city == resource.data.cityId;
+      }
+      function settleTrade(d) {
+        let uid = request.auth.uid;
+        let p = party();
+        let t = d.lastTrade;
+        let pos = p.get('cityScenes',{}).get(resource.data.cityId,{}).get('positions',{}).get(uid,{});
+        let before = get(/databases/$(database)/documents/characters/$(uid)).data;
+        let after = getAfter(/databases/$(database)/documents/characters/$(uid)).data;
+        let oldInvestors = resource.data.get('investors',[]);
+        let newInvestors = d.get('investors',[]);
+        return localMember() && resource.data.disposition > -2
+          && !p.participants[uid].get('fallen',false) && p.participants[uid].get('inTown',true)
+          && d.diff(resource.data).affectedKeys().hasOnly(['items','gold','investors','lastTrade'])
+          && t.keys().hasOnly(['uid','delta','sceneId','positionRev','receipt'])
+          && t.uid == uid && t.sceneId == pos.get('sceneId','') && t.positionRev == pos.get('rev',0)
+          && t.receipt is string && t.receipt != resource.data.get('lastTrade',{}).get('receipt','')
+          && t.delta is int && d.gold == resource.data.gold+t.delta && after.gold == before.gold-t.delta
+          && after.gold >= 0
+          && ((newInvestors == oldInvestors && d.items != resource.data.items && after.inventory != before.inventory)
+              || (d.items == resource.data.items && t.delta == 500 && !(uid in oldInvestors) && newInvestors == oldInvestors.concat([uid])));
+      }
+      allow get: if master() || localMember();
+      allow list: if master();
+      allow create: if master() && validStock(request.resource.data);
+      allow update: if validStock(request.resource.data) && (master() || settleTrade(request.resource.data));
+      allow delete: if master();
+    }
+
+    match /sessions/{code}/npcTrips/{tripId} {
+      function party() { return get(/databases/$(database)/documents/sessions/$(code)).data; }
+      function master() { return owner(code); }
+      function member() { return signedIn() && participant(party(), request.auth.uid); }
+      function validTrip(d) {
+        let p = party();
+        let offerDoc = get(/databases/$(database)/documents/sessions/$(code)/npcServiceOffers/$(d.npcId)).data;
+        let offer = offerDoc.offers[d.offerId];
+        let bookingId = 'book-' + tripId;
+        let b = getAfter(/databases/$(database)/documents/sessions/$(code)/npcBookings/$(request.auth.uid)/orders/$(bookingId)).data;
+        let city = p.get('cityAssignments',{}).get(request.auth.uid,{}).get('cityId','');
+        return p.get('worldMode','classic') == 'individual'
+          && tripId.matches('trip-[a-zA-Z0-9-]{12,96}')
+          && d.keys().hasOnly(['version','creator','passengers','npcId','offerId','offerRev','kind','label','details','price','originCity','originScene','destinationCity','createdMinute','status'])
+          && d.version == 1 && d.creator == request.auth.uid && d.status == 'open'
+          && d.passengers is list && d.passengers.size() >= 1 && d.passengers.size() <= 8
+          && d.passengers.toSet().size() == d.passengers.size() && request.auth.uid in d.passengers
+          && d.passengers.toSet().hasOnly(p.participants.keys()) && !d.passengers.toSet().hasAny(p.get('kicked',{}).keys())
+          && d.kind in ['carriage','ferry'] && d.price is int && d.price >= 0
+          && offerDoc.rev == d.offerRev && offer.kind == d.kind && offer.price == d.price && offer.label == d.label && offer.details == d.details
+          && city != '' && d.originCity == city && d.originScene == p.get('cityScenes',{}).get(city,{}).get('positions',{}).get(request.auth.uid,{}).get('sceneId','')
+          && d.destinationCity != d.originCity && (d.destinationCity == d.offerId || (d.offerId == 'solstheim' && d.destinationCity == 'raven-rock'))
+          && d.createdMinute is int && d.createdMinute == p.get('gameDayCounter',0)*1440 + p.clockMinute
+          && b.uid == request.auth.uid && b.tripId == tripId && b.status == 'reserved' && b.price == d.price;
+      }
+      allow get, list: if master() || member();
+      allow create: if member() && validTrip(request.resource.data);
+      allow update: if master() && resource.data.status == 'open'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','arrivedPassengers','minutes'])
+        && request.resource.data.arrivedPassengers is list
+        && request.resource.data.arrivedPassengers.toSet().hasOnly(resource.data.passengers)
+        && ((request.resource.data.status == 'completed' && request.resource.data.arrivedPassengers.size() >= 1
+             && request.resource.data.minutes is int && request.resource.data.minutes >= 1 && request.resource.data.minutes <= 43200)
+          || (request.resource.data.status == 'cancelled' && request.resource.data.arrivedPassengers.size() == 0 && request.resource.data.minutes == 0));
+      allow delete: if false;
+    }
+
+    match /sessions/{code}/npcBookings/{uid}/orders/{bookingId} {
+      function master() { return owner(code); }
+      function member() { return signedIn() && participant(get(/databases/$(database)/documents/sessions/$(code)).data, request.auth.uid); }
+      function published(d) { return get(/databases/$(database)/documents/sessions/$(code)/npcServiceOffers/$(d.npcId)).data; }
+      function matchesOffer(d) {
+        let p = published(d);
+        let offer = p.offers[d.offerId];
+        return p.rev == d.offerRev && offer.price == d.price && offer.kind == d.kind
+          && offer.label == d.label && offer.details == d.details;
+      }
+      function validTripBooking(d) {
+        let t = getAfter(/databases/$(database)/documents/sessions/$(code)/npcTrips/$(d.tripId)).data;
+        let p = get(/databases/$(database)/documents/sessions/$(code)).data;
+        let city = p.get('cityAssignments',{}).get(uid,{}).get('cityId','');
+        return p.get('worldMode','classic') == 'individual'
+          && bookingId == 'book-' + d.tripId && uid in t.passengers && t.status == 'open'
+          && t.npcId == d.npcId && t.offerId == d.offerId && t.offerRev == d.offerRev && t.kind == d.kind && t.label == d.label && t.details == d.details && t.price == d.price
+          && t.originCity == city && t.originScene == p.get('cityScenes',{}).get(city,{}).get('positions',{}).get(uid,{}).get('sceneId','');
+      }
+      function bookingParty() { return get(/databases/$(database)/documents/sessions/$(code)).data; }
+      function roomLocation(p,city) { return p.get('cityScenes',{}).get(city,{}).get('positions',{}).get(uid,{}); }
+      function validLodging(d) {
+        let p = bookingParty();
+        let city = p.get('cityAssignments',{}).get(uid,{}).get('cityId','');
+        return p.get('worldMode','classic') == 'individual' && d.kind == 'room'
+          && d.lodging.keys().hasOnly(['cityId','sceneId']) && city != ''
+          && d.lodging.cityId == city && d.lodging.sceneId == roomLocation(p,city).get('sceneId','');
+      }
+      function validRestRequest() {
+        let p = bookingParty();
+        let r = request.resource.data.restRequest;
+        let city = p.get('cityAssignments',{}).get(uid,{}).get('cityId','');
+        let pos = roomLocation(p,city);
+        return member() && request.auth.uid == uid
+          && resource.data.kind == 'room' && resource.data.status == 'reserved' && 'lodging' in resource.data
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['restRequest'])
+          && r.keys().hasOnly(['usePoultice','cityId','sceneId','positionRev','requestedMinute'])
+          && r.usePoultice is bool && city != '' && r.cityId == city && r.cityId == resource.data.lodging.cityId
+          && r.sceneId == resource.data.lodging.sceneId && r.sceneId == pos.get('sceneId','')
+          && r.positionRev is int && r.positionRev == pos.get('rev',0)
+          && r.requestedMinute is int && r.requestedMinute == p.get('gameDayCounter',0)*1440 + p.clockMinute;
+      }
+      function validRestCompletion() {
+        let d = request.resource.data;
+        return 'lodging' in resource.data && 'restRequest' in resource.data && resource.data.kind == 'room'
+          && d.status == 'completed' && d.diff(resource.data).affectedKeys().hasOnly(['status','restMinutes','restResult'])
+          && d.restMinutes is int && d.restMinutes >= 1 && d.restMinutes <= 1440
+          && d.restResult.keys().hasOnly(['hpBefore','hpAfter','mpBefore','mpAfter','poultice','removed','cultBonus'])
+          && d.restResult.poultice is bool;
+      }
+      function goldBefore() { return get(/databases/$(database)/documents/characters/$(uid)).data.gold; }
+      function goldAfter() { return getAfter(/databases/$(database)/documents/characters/$(uid)).data.gold; }
+      allow get, list: if master() || (member() && request.auth.uid == uid);
+      allow create: if member() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['version','uid','npcId','offerId','offerRev','kind','label','details','price','status','day','tripId','lodging'])
+        && request.resource.data.uid == uid && request.resource.data.version == 1
+        && request.resource.data.status == 'reserved'
+        && request.resource.data.price is int && request.resource.data.price >= 0
+        && request.resource.data.day is int
+        && bookingId.matches('book-[a-zA-Z0-9-]+')
+        && matchesOffer(request.resource.data)
+        && (!('tripId' in request.resource.data) || validTripBooking(request.resource.data))
+        && (!('lodging' in request.resource.data) || validLodging(request.resource.data))
+        && (request.resource.data.kind != 'room' || 'lodging' in request.resource.data || bookingParty().get('worldMode','classic') != 'individual')
+        && goldBefore() >= request.resource.data.price
+        && goldAfter() == goldBefore() - request.resource.data.price;
+      allow update: if (request.auth != null && request.auth.uid == uid && 'lodging' in resource.data && 'restRequest' in request.resource.data && validRestRequest()) || (master() && resource.data.status == 'reserved'
+        && (validRestCompletion() || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && ((request.resource.data.status == 'completed' && !('lodging' in resource.data))
+            || (request.resource.data.status == 'refunded' && goldAfter() == goldBefore() + resource.data.price)))));
+      allow delete: if false;
+    }
+
+    match /sessions/{code}/npcState/world {
+      allow get: if owner(code) || (signedIn()
+        && participant(get(/databases/$(database)/documents/sessions/$(code)).data, request.auth.uid));
+      allow create, update: if owner(code)
+        && request.resource.data.keys().hasOnly(['version', 'overrides'])
+        && request.resource.data.version == 1
+        && request.resource.data.overrides is map
+        && request.resource.data.overrides.size() <= 539;
+      allow delete: if owner(code);
     }
     match /joinQueues/{code} {
       allow get: if owner(code);

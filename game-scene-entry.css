@@ -11,3 +11,20 @@
 #scene-frame { flex:1 1 0; min-height:0; width:100%; border:0; background:#171c1e; }
 #scene-entry[hidden] { display:none !important; }
 body:has(#scene-shell[open]) { overflow:hidden; }
+/* A real in-world race preview inside the existing creation form, without
+   changing creation data or the player's own uploaded portrait. */
+.creation-actor-preview{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:12px;padding:12px;margin:12px 0;border:1px solid #87704a;border-radius:4px;background:radial-gradient(ellipse at 20% 30%,#524437,#1e2623 70%);box-shadow:inset 0 0 0 2px #1a1c17}
+.creation-actor-preview[hidden]{display:none!important}
+.creation-actor-art{aspect-ratio:1;border:1px solid #8a744d;border-radius:3px;background:radial-gradient(ellipse,#655444,#141c19 75%);display:grid;place-items:center}
+.creation-actor-art svg{width:100%;height:100%;display:block}
+.creation-actor-caption small{display:block;color:#bea778;font-size:11px;letter-spacing:.07em;text-transform:uppercase}
+.creation-actor-caption strong{display:block;font:22px Georgia,serif;color:#e7d0a1;margin:4px 0;overflow-wrap:anywhere}
+.creation-actor-caption span{color:#dac293;font-size:14px}
+.creation-actor-caption p{color:#acae9e;font-size:12px;margin:5px 0 0;line-height:1.45}
+@media(max-width:480px){.creation-actor-preview{grid-template-columns:78px minmax(0,1fr);gap:8px;padding:8px}.creation-actor-caption strong{font-size:18px}}
+/* The character creator's full-body preview deliberately differs from the
+   overhead token: crisp full-figure illustration and room to read details. */
+.creation-actor-preview{grid-template-columns:minmax(125px,200px) minmax(0,1fr)}
+.creation-actor-art{aspect-ratio:3/5;min-height:220px;overflow:hidden}
+.creation-actor-art .full-actor-figure{width:100%;height:100%;display:block}
+@media(max-width:480px){.creation-actor-preview{grid-template-columns:minmax(90px,130px) minmax(0,1fr)}.creation-actor-art{min-height:180px}}

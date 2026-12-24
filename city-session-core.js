@@ -12,8 +12,34 @@
         return s&&s.cityId===cityId&&pt&&G().passable(M().grid(s.id),pt.x,pt.y)?{sceneId:s.id,pointId:pt.id,x:pt.x,y:pt.y}:null;
     }
     function arrived(d,cityId){return !!arrival(d,cityId);}
+    const individual=d=>d?.worldMode==='individual';
+    const assigned=(d,uid)=>individual(d)?d.cityAssignments?.[uid]||null:null;
+    function control(d,uid){
+        const ctl=d?.sceneControl,a=assigned(d,uid);
+        if(!ctl?.enabled)return null;
+        if(!individual(d))return ctl.mode==='city'&&arrived(d,ctl.cityId)?ctl:null;
+        // A selected hero placed on an actual battle grid participates in
+        // that battle. The other assigned heroes keep their own city.
+        if(ctl.mode==='battle'&&d.grid?.tokens?.[G().tokenKey('p',uid)])return null;
+        const cityId=a?.cityId,city=validCity(cityId);
+        if(!city||a&&(!Number.isInteger(a.rev)||a.rev<1))return null;
+
+        return {enabled:true,mode:'city',cityId,cityVersion:M().version,id:'world-'+ctl.id+'-'+uid+'-'+a.rev,rev:a.rev};
+    }
+    function entryFor(d,cityId,uid){
+        if(individual(d)){const c=validCity(cityId),s=c&&scene(c.root),p=s?.points.find(q=>q.id===s.entry);return p?{sceneId:s.id,pointId:p.id,x:p.x,y:p.y}:null;}
+        return arrival(d,cityId);
+    }
+    function currentCity(d,uid){return control(d,uid)?.cityId||null;}
+    function location(d,uid){
+        if(!individual(d))return d?.partyPos||null;
+        const city=validCity(assigned(d,uid)?.cityId||currentCity(d,uid));
+        if(!city)return null;
+        const node=window.HoldsMap?.NODES?.[city.name],ov=window.HoldsMap?.settleOvOf(d.mapSettle,city.hold,city.name);
+        return {...(node&&node.hold===city.hold?node:{}),...(ov?{x:ov.x,y:ov.y}:{}),name:city.name,hold:city.hold};
+    }
     function active(d,uid){
-        return !!(window.MareSceneSession.isMember(d,uid)&&d.sceneControl?.enabled&&d.sceneControl.mode==='city'&&d.sceneControl.cityVersion===M().version&&arrived(d,d.sceneControl.cityId));
+        const ctl=control(d,uid);return !!(window.MareSceneSession.isMember(d,uid)&&ctl?.cityVersion===M().version&&entryFor(d,ctl.cityId,uid));
     }
     const position=(d,cityId,uid)=>d.cityScenes?.[cityId]?.positions?.[uid]||null;
     function validPos(cityId,p){
@@ -23,9 +49,10 @@
     function peeps(d,cityId,sceneId,except){
         const out=[];
         for(const [uid,p] of Object.entries(d.cityScenes?.[cityId]?.positions||{})){
-            if(uid===except||!window.MareSceneSession.isMember(d,uid)||!validPos(cityId,p)||p.sceneId!==sceneId)continue;
+            if(uid===except||!window.MareSceneSession.isMember(d,uid)||individual(d)&&currentCity(d,uid)!==cityId||!validPos(cityId,p)||p.sceneId!==sceneId)continue;
             const pl=d.participants[uid];
-            out.push({key:G().tokenKey('p',uid),uid,kind:'p',x:p.x,y:p.y,size:1,name:String(pl.name||'Игрок').slice(0,100),dead:!!pl.fallen||Number(pl.curHp)<=0,own:false});
+            const actor=window.MareSharedActor?.sanitize(pl.sceneActorProfile);
+            out.push({key:G().tokenKey('p',uid),uid,kind:'p',x:p.x,y:p.y,size:1,name:String(pl.name||'Игрок').slice(0,100),dead:!!pl.fallen||Number(pl.curHp)<=0,own:false,...(actor?{actor}:{})});
         }
         return out;
     }
@@ -51,11 +78,11 @@
     }
     function view(d,uid){
         if(!active(d,uid))return null;
-        const city=validCity(d.sceneControl.cityId),p=position(d,city.id,uid),placed=validPos(city.id,p),s=scene(placed?p.sceneId:arrival(d,city.id).sceneId);
+        const ctl=control(d,uid),city=validCity(ctl.cityId),p=position(d,city.id,uid),placed=validPos(city.id,p),s=scene(placed?p.sceneId:entryFor(d,city.id,uid).sceneId);
         const pl=d.participants[uid],speed=window.MareSceneSession.playerSpeed(pl),canAct=!pl.fallen&&Number(pl.curHp)>0;
         const tokens=peeps(d,city.id,s.id,uid);
         if(placed)tokens.push({key:G().tokenKey('p',uid),uid,kind:'p',x:p.x,y:p.y,size:1,name:String(pl.name||'Игрок').slice(0,100),dead:!canAct,own:true});
-        return {mode:'city',mapVersion:M().sceneVersion(s.id),id:d.sceneControl.id,rev:Number(d.sceneControl.rev)||0,cityId:city.id,sceneId:s.id,positionRev:placed?p.rev:null,templateId:s.id,
+        return {mode:'city',mapVersion:M().sceneVersion(s.id),id:ctl.id,rev:Number(ctl.rev)||0,cityId:city.id,sceneId:s.id,positionRev:placed?p.rev:null,templateId:s.id,
             grid:M().grid(s.id),pos:placed?{x:p.x,y:p.y,size:1}:null,tokens,canMove:placed&&canAct&&speed>=5,canEnter:!placed&&canAct,
             reason:!canAct||placed&&speed<5?'Герой не может двигаться.':!placed?(p&&p.mapVersion!==M().sceneVersion(p.sceneId)?'Карта обновлена. Войди у ворот или попроси мастера поставить героя.':'Войди в город в месте прибытия.'):'',
             speed,hero:{name:String(pl.name||'Игрок').slice(0,100),level:Math.max(1,Number(pl.level)||1),hp:Number(pl.curHp)||0,maxHp:Number(pl.maxHp)||0,mp:Number(pl.curMp)||0,maxMp:Number(pl.maxMp)||0},
@@ -64,13 +91,13 @@
     }
     function plan(d,uid,c){
         if(!active(d,uid))throw Error('Город не открыт или отряд ещё не прибыл.');
-        const ctl=d.sceneControl,city=validCity(ctl.cityId),p=position(d,city.id,uid),placed=validPos(city.id,p),pl=d.participants[uid];
+        const ctl=control(d,uid),city=validCity(ctl.cityId),p=position(d,city.id,uid),placed=validPos(city.id,p),pl=d.participants[uid];
         if(pl.fallen||!(Number(pl.curHp)>0))throw Error('Герой не может двигаться.');
         if(c.id!==ctl.id||c.rev!==(Number(ctl.rev)||0)||c.cityId!==city.id)throw Error('Сцена изменилась.');
         let dest,cost=0;
         if(c.action==='enter'){
             if(placed||c.positionRev!==null)throw Error('Герой уже в городе.');
-            const entry=arrival(d,city.id),s=scene(entry.sceneId);
+            const entry=entryFor(d,city.id,uid),s=scene(entry.sceneId);
             dest={sceneId:s.id,mapVersion:M().sceneVersion(s.id),...spawn(d,city.id,uid,s.id,entry.x,entry.y),rev:(Number(p?.rev)||0)+1};
         }else{
             if(!placed||c.positionRev!==p.rev||c.sceneId!==p.sceneId||c.fromX!==p.x||c.fromY!==p.y)throw Error('Позиция изменилась. Выбери действие снова.');
@@ -98,5 +125,14 @@
         const current=position(d,cityId,uid);
         return {sceneId:s.id,mapVersion:M().sceneVersion(s.id),...spawn(d,cityId,uid,s.id,p.x,p.y),rev:(Number(current?.rev)||0)+1};
     }
-    window.MareCitySession={validCity,scene,arrival,arrived,active,position,validPos,peeps,blocked,spawn,view,plan,masterPlace};
+    function transfer(d,cityId,uid,sceneId,pointId){
+        if(!individual(d)||!window.MareSceneSession.isMember(d,uid)||!validCity(cityId))throw Error('Герой или город недоступны.');
+        const old=assigned(d,uid),assignment={cityId,rev:(Number(old?.rev)||0)+1};
+        d.cityAssignments={...(d.cityAssignments||{}),[uid]:assignment};
+        const pos=masterPlace(d,cityId,uid,sceneId,pointId);
+        d.cityScenes=d.cityScenes||{};d.cityScenes[cityId]=d.cityScenes[cityId]||{positions:{}};d.cityScenes[cityId].positions=d.cityScenes[cityId].positions||{};
+        d.cityScenes[cityId].positions[uid]=pos;
+        return {assignment,position:pos};
+    }
+    window.MareCitySession={individual,assigned,control,currentCity,location,entryFor,transfer,validCity,scene,arrival,arrived,active,position,validPos,peeps,blocked,spawn,view,plan,masterPlace};
 })();

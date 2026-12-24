@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Под другим углом · Гарцующая кобыла</title>
-  <link rel="stylesheet" href="game-scene.css?v=059e1a9f">
+  <link rel="stylesheet" href="game-scene.css?v=6997f388">
+<link rel="stylesheet" href="scene-combat-fx.css?v=325d990d">
 </head>
 <body>
   <main class="scene-app" aria-label="Экспериментальная игровая сцена">
     <header class="scene-top">
       <div class="scene-heading">
-        <p class="eyebrow">Легенды Гарцующей Кобылы <span class="badge">Версия 2.5</span></p>
+        <p class="eyebrow">Легенды Гарцующей Кобылы <span class="badge">Версия 10.22</span></p>
         <h1 id="scene-title"></h1>
         <p id="scene-subtitle" class="muted"></p>
         <label class="location-select">Сцена <select id="scene-select" aria-label="Выбрать тестовую сцену"></select></label>
@@ -37,72 +38,111 @@
             <button type="button" id="scene-fit" aria-label="Показать всю сцену">Обзор</button>
             <button type="button" id="scene-zoom-in" aria-label="Увеличить масштаб">+</button>
             <button type="button" id="scene-center" aria-label="К персонажу">◎</button>
+            <button type="button" id="scene-follow" aria-label="Камера следует за героем" aria-pressed="true" title="Следить за героем">Кам.</button>
           </div>
         </div>
         <div class="viewport" id="scene-viewport" tabindex="0" aria-label="Прокручиваемая карта; на клетках используйте стрелки и Enter">
           <div id="scene-map" class="map">
             <svg id="scene-art" class="map-art" aria-hidden="true"></svg>
             <div id="scene-cells" class="cell-grid" role="group" aria-label="Клетки карты"></div>
-            <div id="scene-others" class="other-token-layer" aria-hidden="true"></div>
+            <svg id="scene-spell-zones" class="spell-zone-layer" aria-hidden="true"></svg>
+            <svg id="scene-route" class="scene-route" aria-hidden="true"></svg>
+            <div id="scene-npcs" class="scene-npc-layer" aria-label="Жители сцены"></div>
+            <div id="scene-others" class="other-token-layer"></div>
             <div id="scene-token" class="hero-token" aria-label="Путник в снаряжении" role="img"></div>
+            <svg id="scene-combat-fx" class="combat-fx-layer" aria-hidden="true"></svg>
+            <div id="scene-feedback" class="scene-feedback" aria-hidden="true"></div>
           </div>
         </div>
-        <div id="scene-city-actions" class="city-actions" hidden></div>
+        <div id="scene-context-actions"><div id="scene-city-actions" class="city-actions" hidden></div><div id="scene-stations" class="city-actions" hidden aria-label="Станки поблизости"></div>
         <div id="scene-light-actions" class="city-actions" hidden></div>
-        <div id="scene-loot-actions" class="city-actions" hidden></div>
+        <div id="scene-loot-actions" class="city-actions" hidden></div><div id="scene-room-rest" class="city-actions" hidden></div></div>
         <div class="world-status">
           <span><i class="reach-swatch"></i> Доступные клетки · 1 клетка = 5 футов</span>
+          <span id="scene-route-readout" class="route-readout" hidden></span>
           <span id="scene-message" role="status" aria-live="polite">Выбери подсвеченную клетку.</span>
         </div>
       </div>
-      <aside class="scene-side">
+      <aside class="scene-side" id="scene-side">
+        <div class="mobile-status" aria-label="Состояние персонажа и мира">
+          <div class="mobile-vitals"><span class="mobile-hp"><b>ХП</b><meter id="mobile-hp-meter" min="0" max="1" value="0" aria-label="Здоровье"></meter><span id="mobile-hp">—</span></span><span class="mobile-mp"><b>МП</b><meter id="mobile-mp-meter" min="0" max="1" value="0" aria-label="Магия"></meter><span id="mobile-mp">—</span></span></div>
+          <button type="button" id="mobile-details-toggle" aria-expanded="false" aria-controls="scene-world-details" aria-describedby="mobile-world mobile-effects" aria-label="Мир, активные эффекты и сведения о карте">
+            <span id="mobile-world">День · Ясно</span><span class="mobile-detail-caption"><span id="mobile-effects">Эффекты: 0</span><span aria-hidden="true"> ▾</span></span>
+          </button>
+        </div>
+        <div id="scene-world-details" class="scene-world-details">
         <section class="side-card world-clock"><h2><img src="img/ui/moon.webp" alt=""> Мир</h2><div class="clock-line"><span id="scene-clock">День</span><strong id="scene-weather">Ясно</strong></div><small>Общее время и погода сессии</small></section>
         <section class="side-card effects"><h2><img src="img/ui/hourglass.webp" alt=""> Активные эффекты</h2><div id="scene-effects-list"><p>Нет эффектов в тестовой сцене.</p></div><small id="scene-effects-note">Длительность появится при подключении к сессии.</small></section>
-        <section class="side-card overview"><h2><img src="img/ui/compass.webp" alt=""> Обзор сцены</h2><svg id="scene-minimap" role="img" aria-label="Обзор тестовой карты"></svg><small>Обзор сцены; в данже показывает только исследованные клетки.</small></section>
+        <p id="mobile-map-note" class="mobile-map-note" hidden></p></div>
+        <section id="scene-trip-invites" class="side-card npc-trip-invites" hidden></section><section class="side-card overview"><h2><img src="img/ui/compass.webp" alt=""> Обзор сцены</h2><svg id="scene-minimap" role="img" aria-label="Обзор тестовой карты"></svg><small id="scene-minimap-hint">Обзор сцены; в данже показывает только исследованные клетки.</small></section>
         <section id="scene-character" class="side-card character-panel" hidden aria-labelledby="scene-hero-title">
           <div class="panel-heading"><h2 id="scene-hero-title">Персонаж</h2><button id="scene-panel-close" type="button" aria-label="Закрыть панель персонажа">×</button></div>
           <div class="character-summary"><div id="scene-portrait" class="portrait" aria-hidden="true"></div><div><h3 id="scene-hero-name"></h3><p id="scene-hero-meta"></p><p class="muted" id="scene-hero-note">Демонстрационное снаряжение</p></div></div>
           <div id="scene-gear" class="gear-list"></div>
+          <button type="button" class="scene-hands-link" id="scene-open-hands" hidden>В руках и ножнах</button>
           <p id="scene-hero-vitals">Эффекты: нет.</p>
         </section>
       </aside>
     </section>
+    <section id="scene-npc-card" class="scene-npc-card" hidden aria-labelledby="scene-npc-name">
+      <header><span>ЖИТЕЛЬ МИРА</span><button type="button" id="scene-npc-close" aria-label="Закрыть сведения о жителе">×</button></header>
+      <div class="npc-card-identity"><div id="scene-npc-portrait" class="scene-npc-portrait"></div>
+      <div class="npc-card-meta"><h2 id="scene-npc-name"></h2><p id="scene-npc-role"></p><p id="scene-npc-hours" class="npc-card-note"></p></div></div>
+      <p class="npc-card-note npc-schedule-explanation">Расписание зависит от общих часов и решений мастера.</p><p id="scene-npc-trade-note" class="npc-card-note" hidden></p><div class="npc-card-actions"><button id="scene-npc-trade" class="scene-action-button" hidden>Торговать</button><button id="scene-npc-talk" class="scene-action-button" hidden>Поговорить</button><button id="scene-npc-service" class="scene-action-button" hidden>Услуги</button></div><section id="scene-npc-offers" hidden aria-live="polite"></section><section id="scene-npc-dialogue" hidden aria-live="polite"><p id="scene-npc-greeting"></p><div id="scene-npc-choices"></div><p id="scene-npc-reply"></p></section>
+    </section>
     <section id="scene-look-panel" class="scene-look-panel" hidden aria-labelledby="scene-look-title">
-      <header class="look-header"><div><p class="eyebrow">Интерфейс · визуальный прототип</p><h2 id="scene-look-title"></h2></div><button id="scene-look-close" type="button" aria-label="Закрыть панель">×</button></header>
-      <div id="scene-look-content" class="look-content"></div>
+      <header class="look-header"><div><p class="eyebrow">Личная книга путника</p><h2 id="scene-look-title"></h2></div><button id="scene-look-close" type="button" aria-label="Закрыть панель">×</button></header>
+      <div id="scene-look-status" class="look-status" aria-live="polite"></div><div id="scene-look-content" class="look-content"></div>
       <footer>Пример оформления. Игровые действия остаются в текущем листе.</footer>
     </section>
     <nav class="actionbar" aria-label="Игровые действия">
       <div class="action-group" aria-label="Герой">
-        <button type="button" data-action="character" id="scene-character-btn" aria-expanded="false" aria-controls="scene-character"><img src="img/ui/helm.webp" alt=""><span>Персонаж</span></button>
-        <button type="button" data-action="inventory" disabled title="Будущий этап"><img src="img/ui/satchel.webp" alt=""><span>Инвентарь</span></button>
+        <button type="button" data-action="character" id="scene-character-btn" aria-expanded="false" aria-controls="scene-character"><img src="img/ui/scene-character.svg" alt=""><span>Персонаж</span></button>
+        <button type="button" data-action="inventory" disabled title="Будущий этап"><img src="img/ui/scene-inventory.svg" alt=""><span>Инвентарь</span></button>
       </div>
       <div class="action-group" aria-label="Магия">
-        <button type="button" data-action="spells" disabled title="Будущий этап"><img src="img/ui/tome.webp" alt=""><span>Книга заклинаний</span></button>
-        <button type="button" data-action="favorites" disabled title="Будущий этап"><img src="img/ui/star.webp" alt=""><span>Избранное</span></button>
+        <button type="button" data-action="spells" disabled title="Будущий этап"><img src="img/ui/scene-book.svg" alt=""><span>Книга заклинаний</span></button>
+        <button type="button" data-action="favorites" disabled title="Будущий этап"><img src="img/ui/scene-favorite.svg" alt=""><span>Избранное</span></button>
       </div>
       <div class="action-group" aria-label="Бой">
-        <div class="attack-stack"><label title="Будущий этап"><input type="checkbox" disabled> Силовая</label><button type="button" data-action="attack" disabled title="Будущий этап"><img src="img/ui/swords.webp" alt=""><span>Атака</span></button></div>
+        <div class="attack-stack"><label title="Будущий этап"><input id="scene-power-choice" type="checkbox" disabled> Силовая</label><button type="button" data-action="attack" disabled title="Будущий этап"><img src="img/ui/scene-attack.svg" alt=""><span>Атака</span></button></div>
       </div>
       <div class="action-group" aria-label="Общение и задания">
-        <button type="button" data-action="social" disabled title="Будущий этап"><img src="img/ui/handshake.webp" alt=""><span>Общение</span></button>
-        <button type="button" data-action="quests" disabled title="Будущий этап"><img src="img/ui/scroll.webp" alt=""><span>Квесты</span></button>
+        <button type="button" data-action="social" disabled title="Будущий этап"><img src="img/ui/scene-social.svg" alt=""><span>Общение</span></button>
+        <button type="button" data-action="quests" disabled title="Будущий этап"><img src="img/ui/scene-quests.svg" alt=""><span>Квесты</span></button>
       </div>
     </nav>
     <footer id="scene-footer">Движение и экипировка здесь демонстрационные. Лист персонажа, общие часы и игровая сессия не изменяются.</footer>
   </main>
-  <script src="grid-core.js?v=a918558f"></script>
-  <script src="game-scene-data.js?v=d9749c50"></script>
-  <script src="city-maps-data.js?v=ed72ee44"></script>
-<script src="world-map-catalog.js?v=d116fced"></script>
-<script src="dungeon-canonical-profiles.js?v=b5128524"></script>
-<script src="dungeon-maps-data.js?v=d2dbc35f"></script>
-<script src="map-materials.js?v=6161f569"></script>
-<script src="map-props.js?v=d59471be"></script>
-<script src="map-atmosphere.js?v=d6a54dff"></script>
-<script src="map-lighting.js?v=8c2541a4"></script>
-<script src="map-containers.js?v=cd00364f"></script>
-  <script src="scene-look.js?v=fb2a213f"></script>
-  <script src="game-scene.js?v=226e168f"></script>
+  <script src="scene-combat-fx.js?v=03cbc58b"></script>
+  <script src="grid-core.js?v=5a1ab640"></script>
+  <script src="game-scene-data.js?v=c4fc37f3"></script>
+  <script src="city-maps-data.js?v=1bbe075f"></script>
+<script src="world-map-catalog.js?v=cd7fbc07"></script>
+<script src="dungeon-canonical-profiles.js?v=b492417d"></script>
+<script src="dungeon-maps-data.js?v=007a4472"></script>
+<script src="map-mobile-tiles.js?v=5d610530"></script>
+<script src="map-materials.js?v=e4504790"></script>
+<script src="map-props.js?v=7f5f375f"></script>
+<script src="map-ambient-anchors.js?v=b7b472de"></script>
+<script src="map-atmosphere.js?v=f22b20b7"></script>
+<script src="map-lighting.js?v=440e8c6c"></script>
+<script src="map-containers.js?v=ca79294f"></script>
+  <script src="art-data.js?v=5207dab8"></script>
+  <script src="npc-catalog-data.js?v=f4a55b0e"></script>
+  <script src="npc-catalog.js?v=b72f29b2"></script>
+<script src="npc-schedule.js?v=3d8714e9"></script>
+<script src="npc-services.js?v=5c7d3e5c"></script>
+<script src="npc-dialogue.js?v=a1f4e4c2"></script>
+<script src="npc-booking.js?v=81d3d25f"></script>
+<script src="scene-stations.js?v=59c6944a"></script>
+  <script src="item-visuals.js?v=f5cf8557"></script>
+<script src="scene-actor-profile.js?v=779c9e88"></script>
+<script src="scene-actors.js?v=c6b7ff35"></script>
+<script src="actor-full-anchors.js?v=1cf306f1"></script>
+<script src="scene-full-actor.js?v=c05d90cb"></script>
+<script src="scene-enemy-actors.js?v=97795f65"></script>
+  <script src="scene-look.js?v=ef64d234"></script>
+  <script src="game-scene.js?v=e4b08d60"></script>
 </body>
 </html>

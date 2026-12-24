@@ -12,7 +12,8 @@
         bush: { name: 'Кусты', icon: '🌿', color: '#4d7a3a', pass: true, sight: true },
         door: {name:'Закрытая дверь',icon:'▣',color:'#785338',pass:false,sight:false},
         openDoor:{name:'Открытая дверь',icon:'□',color:'#ad8a57',pass:true,sight:true},
-        container:{name:'Контейнер',icon:'▣',color:'#84674d',pass:false,sight:true}
+        container:{name:'Контейнер',icon:'▣',color:'#84674d',pass:false,sight:true},
+        furniture:{name:'Мебель',icon:'▣',color:'#76634c',pass:false,sight:true}
     };
     const RANGED_BASE_CELLS = 12; // 60 футов без штрафа для луков и заклинаний
     const key = (x, y) => x + '_' + y;

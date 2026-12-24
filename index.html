@@ -545,8 +545,8 @@
     <!-- Шрифты и Firebase SDK лежат на самом сайте (vendor/): на iPhone страница подолгу висела белой, пока ждала серверы шрифтов и SDK Google -->
     <link rel="stylesheet" href="vendor/fonts.css?v=8cf25e67">
 
-    <link rel="stylesheet" href="style.css?v=02740cd5">
-    <link rel="stylesheet" href="game-scene-entry.css?v=ffb6b7d2">
+    <link rel="stylesheet" href="style.css?v=ba214fd8">
+    <link rel="stylesheet" href="game-scene-entry.css?v=4b6828b5">
 
     <!-- Firebase SDK (см. README-FIREBASE.md для настройки своего проекта) -->
     <script src="vendor/firebase/firebase-app-compat.js?v=6430f95a"></script>
@@ -575,7 +575,7 @@
     <script src="enemies-data.js?v=b54718e9"></script>
     <script src="enemy-loot.js?v=e5f318b3"></script>
     <script src="pets-data.js?v=698f56d0"></script>
-    <script src="holds-map.js?v=e8a80b09"></script>
+    <script src="holds-map.js?v=29735f8b"></script>
     <script src="combat-bonuses.js?v=11dc1c63"></script>
     <script src="builds-data.js?v=2581d485"></script>
 <link rel="stylesheet" href="wayfinder.css?v=3b5eb5e2">
@@ -755,6 +755,12 @@
                     <button type="button" style="width:auto; padding:4px 10px;" onclick="sendSheetToGm()" title="Одной строкой в журнал сессии: HP, MP, золото, уровень">📤 Мастеру</button>
                 </div>
                 
+                <label for="char-gender">Внешность героя</label>
+                <select id="char-gender" onchange="saveLocalStorage(true)" aria-label="Облик героя"><option value="male">Мужской облик</option><option value="female">Женский облик</option></select>
+                <div id="creation-actor-preview" class="creation-actor-preview" hidden>
+                    <div class="creation-actor-art" id="creation-actor-art" aria-hidden="true"></div>
+                    <div class="creation-actor-caption"><small>Облик в игровом мире</small><strong id="creation-actor-name">Путник</strong><span id="creation-actor-race"></span><p>Предпросмотр модели выбранной расы и облика. Снаряжение появится на герое после экипировки.</p></div>
+                </div>
                 <label>Раса (Автоприбавка навыков активна!)</label>
                 <select id="char-race" onchange="onRaceChanged()">
                     <option value="nord">Норд (+10 HP, +5 HP/лвл, +10 Двуручное, +2 Тел, +1 Сил, 10% резист холоду)</option>
@@ -1421,7 +1427,8 @@
         <!-- КВЕСТЫ -->
         <div class="panel">
             <h2>📜 Активные квесты</h2>
-            <p style="font-size:13px; opacity:.75;">Квесты выдаёт мастер. Отмечай выполненные — мастер увидит статус и сможет выдать награду.</p>
+            <p style="font-size:13px; opacity:.75;">Квесты могут выдать мастер и жители. Поставки проверяются по реальным запасам лавок; обычные задания можно отмечать выполненными.</p>
+            <button id="quest-world-refresh" type="button" hidden onclick="refreshWorldQuestList()">Проверить поставки в этом городе</button><p id="quest-world-status" aria-live="polite" style="font-size:13px;"></p>
             <div id="quest-summary" style="font-weight:bold; margin-bottom:4px;"></div>
             <select id="quest-guild-filter" onchange="renderQuestList()" style="margin-bottom:6px; display:none;"></select>
             <div id="quest-list" style="max-height:420px; overflow-y:auto;"></div>
@@ -1580,6 +1587,7 @@
 
     <!-- ТАБ 7: ПРОФЕССИИ (Кулинария/Зачарование/Алхимия/Кузнечное дело — сворачиваемые разделы) -->
     <div id="tab7" class="tab-content">
+        <section id="station-visit" class="panel" hidden><h2 id="station-visit-title"></h2><p id="station-visit-message">Используется существующий рецепт; положение проверяется перед действием.</p><button type="button" class="btn-secondary" onclick="MareStationVisit.leave(true)">Вернуться к сцене</button><button type="button" class="btn-secondary" onclick="MareStationVisit.leave(false)">Прежний режим профессий</button></section>
         <div class="panel">
             <div class="profession-header" onclick="toggleProfession('cooking')">
                 <span><span class="skyrim-icon icon-pot" aria-hidden="true"></span> Кулинария</span><span id="prof-chevron-cooking">▸</span>
@@ -2145,6 +2153,7 @@
     </div>
 
     <div id="tab12" class="tab-content">
+        <div id="npc-trade-visit" class="panel" hidden><h2>Посещение лавки</h2><p id="npc-trade-visit-name"></p><div id="npc-trade-world-orders" hidden></div><p>Покупка, продажа и вклад доступны только в этой лавке, пока герой находится рядом.</p><button type="button" class="btn-secondary" onclick="CloudSync.endNpcTrade();renderBuyList();renderSellList();document.getElementById('scene-entry').click()">Вернуться к сцене</button><button type="button" class="btn-secondary" onclick="CloudSync.endNpcTrade();renderBuyList();renderSellList()">Перейти к прежней свободной торговле</button></div>
         <!-- ПРОДАЖА ПРЕДМЕТОВ -->
         <div class="panel">
             <h2><span class="skyrim-icon icon-coin" aria-hidden="true"></span> Продать вещи</h2>
@@ -2176,7 +2185,7 @@
                 <option value="other">Прочее</option>
             </select>
 
-            <div id="sell-items-list" style="max-height:320px; overflow-y:auto; margin-top:10px;"></div>
+            <section id="sell-cart" class="merchant-cart" hidden></section><div id="sell-items-list" style="max-height:320px; overflow-y:auto; margin-top:10px;"></div>
         </div>
 
         <!-- ПОКУПКА У ЖИВЫХ ТОРГОВЦЕВ (Задача C) -->
@@ -2201,12 +2210,12 @@
                 <option value="other">Прочее</option>
             </select>
             <div id="buy-merchant-info" style="font-size:13px; opacity:.8; margin:4px 0;"></div>
-            <div id="buy-items-list" style="max-height:320px; overflow-y:auto; margin-top:6px;"></div>
+            <section id="buy-cart" class="merchant-cart" hidden></section><div id="buy-items-list" style="max-height:320px; overflow-y:auto; margin-top:6px;"></div>
         </div>
     </div>
 
 <!-- Основной скрипт листа игрока: бывший один большой <script>, разрезан на файлы по темам без изменения кода; порядок загрузки важен -->
-<script src="rest-effects.js?v=0ef6aeca"></script>
+<script src="rest-effects.js?v=382b14e2"></script>
 <script src="session-turn.js?v=8601257e"></script>
 <script src="game-clock.js?v=1f7558aa"></script>
 <script src="sheet-insights.js?v=04e49cd2"></script>
@@ -2214,38 +2223,41 @@
 <script src="js/02-powers-time.js?v=42257f46"></script>
 <script src="js/03-creation-spells.js?v=21c802ac"></script>
 <script src="js/04-spell-casting.js?v=93ac3118"></script>
-<script src="js/05-inventory.js?v=e30f8ffe"></script>
-<script src="js/06-trade-merchants.js?v=0b526038"></script>
+<script src="js/05-inventory.js?v=dd50a142"></script>
+<script src="js/06-trade-merchants.js?v=17d7a5c2"></script>
 <script src="js/07-craft-enchant-equip.js?v=a3efc662"></script>
-<script src="js/08-equipment-guilds.js?v=63bb9391"></script>
-<script src="js/09-combat-grid.js?v=6b26ec50"></script>
+<script src="js/08-equipment-guilds.js?v=da9abc7a"></script>
+<script src="js/09-combat-grid.js?v=da48ae3f"></script>
 <script src="js/10-resist-gear-fish-hunt.js?v=249a9bdf"></script>
-<script src="js/11-session-trade-map.js?v=89f9fb1b"></script>
+<script src="js/11-session-trade-map.js?v=0a680b8d"></script>
 <script src="js/12-supernatural-lich.js?v=56cdcd57"></script>
 <script src="js/19-cultist.js?v=8dcf1680"></script>
-<script src="js/13-spell-damage-update.js?v=a7e3e6e8"></script>
-<script src="js/14-diary-death-combat.js?v=6579705b"></script>
-<script src="js/15-traps-boot.js?v=688aaffb"></script>
+<script src="js/13-spell-damage-update.js?v=d28a3c8b"></script>
+<script src="js/14-diary-death-combat.js?v=ce36f602"></script>
+<script src="js/15-traps-boot.js?v=71a54873"></script>
 
 <!-- Firebase: конфиг проекта + логика облачной синхронизации -->
 <script src="crime-core.js?v=600867f0"></script>
 <script src="session-admission.js?v=2bb0ef0c"></script>
 <script src="firebase-config.js?v=afb8108c"></script>
 <script src="combat-calc.js?v=284d6c67"></script>
-<script src="grid-core.js?v=a918558f"></script>
-<script src="game-scene-data.js?v=d9749c50"></script>
-<script src="city-maps-data.js?v=ed72ee44"></script>
-<script src="world-map-catalog.js?v=d116fced"></script>
-<script src="dungeon-canonical-profiles.js?v=b5128524"></script>
-<script src="dungeon-maps-data.js?v=d2dbc35f"></script>
-<script src="map-materials.js?v=6161f569"></script>
-<script src="map-props.js?v=d59471be"></script>
-<script src="map-atmosphere.js?v=d6a54dff"></script>
-<script src="map-lighting.js?v=8c2541a4"></script>
-<script src="map-containers.js?v=cd00364f"></script>
-<script src="city-session-core.js?v=7dcfe952"></script>
-<script src="scene-session-core.js?v=33aa044e"></script>
-<script src="cloud.js?v=2962bf08"></script>
+<script src="grid-core.js?v=5a1ab640"></script>
+<script src="game-scene-data.js?v=c4fc37f3"></script>
+<script src="city-maps-data.js?v=1bbe075f"></script>
+<script src="world-map-catalog.js?v=cd7fbc07"></script>
+<script src="dungeon-canonical-profiles.js?v=b492417d"></script>
+<script src="dungeon-maps-data.js?v=007a4472"></script>
+<script src="map-materials.js?v=e4504790"></script>
+<script src="map-props.js?v=7f5f375f"></script>
+<script src="map-atmosphere.js?v=f22b20b7"></script>
+<script src="map-lighting.js?v=440e8c6c"></script>
+<script src="map-containers.js?v=ca79294f"></script>
+<script src="city-session-core.js?v=e2cd0b50"></script>
+<script src="item-visuals.js?v=f5cf8557"></script>
+<script src="scene-actor-profile.js?v=779c9e88"></script>
+<script src="scene-combat-fx.js?v=03cbc58b"></script>
+<script src="scene-session-core.js?v=64f87962"></script>
+<script src="cloud.js?v=330d83b0"></script>
 <script>
 /* ===== Эпик 6: UX (6.3 кубик, 6.5 поиск, 6.6 восстановление, 6.7 цифры вкладок) ===== */
 (function () {
@@ -2574,7 +2586,7 @@
 <script src="estate-data.js?v=6c5967e7"></script>
 <script src="estate-plans.js?v=4871052c"></script>
     <script src="estate.js?v=48c498f6"></script>
-    <script src="art-data.js?v=c9b45ba1"></script>
+    <script src="art-data.js?v=5207dab8"></script>
 <script src="js/16-game-ui.js?v=acdab01e"></script>
 <script src="js/17-icons.js?v=154e0c04"></script>
 <script src="js/18-hints.js?v=a119b399"></script>
@@ -2582,8 +2594,25 @@
 <script src="wayfinder.js?v=c4343b03"></script>
 <dialog id="scene-shell" aria-label="Под другим углом">
     <div class="scene-shell-bar"><span>Под другим углом · эксперимент</span><button type="button" id="scene-close">← Вернуться к листу</button></div>
-    <iframe id="scene-frame" title="Игровая сцена — тестовый режим" sandbox="allow-scripts" data-src="game-scene.html?v=ff6979f2"></iframe>
+    <iframe id="scene-frame" title="Игровая сцена — тестовый режим" sandbox="allow-scripts" data-src="game-scene.html?v=0c5c1f13"></iframe>
 </dialog>
-<script src="game-scene-entry.js?v=9e780b1b"></script>
+<script src="npc-catalog-data.js?v=f4a55b0e"></script>
+<script src="npc-catalog.js?v=b72f29b2"></script>
+<script src="npc-schedule.js?v=3d8714e9"></script>
+<script src="npc-services.js?v=5c7d3e5c"></script>
+<script src="npc-dialogue-defaults.js?v=1410e642"></script>
+<script src="npc-dialogue.js?v=a1f4e4c2"></script>
+<script src="npc-economy.js?v=7cb81979"></script>
+<script src="npc-booking.js?v=81d3d25f"></script>
+<script src="scene-stations.js?v=59c6944a"></script>
+<script src="scene-station-visit.js?v=f4884ede"></script>
+<script src="merchant-cart.js?v=e0a8aa22"></script>
+<script src="merchant-cart-ui.js?v=b8ca01c4"></script>
+<script src="scene-actors.js?v=c6b7ff35"></script>
+<script src="actor-full-anchors.js?v=1cf306f1"></script>
+<script src="scene-full-actor.js?v=c05d90cb"></script>
+<script src="scene-player-trade.js?v=408c537d"></script>
+<script src="scene-sheet-actions.js?v=a4ea27a7"></script>
+<script src="game-scene-entry.js?v=747c2ad2"></script>
 </body>
 </html>

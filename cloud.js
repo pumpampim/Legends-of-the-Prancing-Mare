@@ -12,6 +12,8 @@
     let db = null;
     let currentUser = null;
     let currentSessionCode = null;
+    let npcTradeContext = null,npcTradeStock=null,npcTradeWatch=null;
+    function closeNpcTrade(){npcTradeWatch?.();npcTradeWatch=null;npcTradeStock=null;npcTradeContext=null;}
     let waitingForClock = false;
     window.stGetSessionCode = () => currentSessionCode; // для сборщика ошибок (js/00-error-log.js)
     let lastTurnBumpAt = 0; // троттлинг bumpSessionTurnCounter — см. ниже
@@ -45,6 +47,7 @@
     let lastSaveSeq = 0;
     let sheetIsStale = false;   // вкладки перекидываются листом по кругу — сохранение отсюда остановлено (showStaleSheetBanner)
     let awaitingOwnDoc = false; // вкладка вернулась из фона — не пишем, пока не сверимся с облаком
+    let latestOwnDoc = null,latestOwnDocUid=null;
     let syncedData = null;      // содержимое листа с меткой syncedStamp — база для слияния (mergeSheets)
     let syncedStamp = null;     // метка листа, который точно лежит в облаке и на котором построен наш (загружен, подтянут или записан нами)
     let lastSaveHash = null;    // отпечаток содержимого этого листа (saveHash) — чужая запись того же содержимого не считается устареванием
@@ -258,7 +261,7 @@
                 joinMessage('');
                 if (unsubSession) unsubSession();
                 unsubSession = null;
-                currentSessionCode = lastSessionData = null;
+                closeNpcTrade();currentSessionCode = lastSessionData = null;
                 el('session-active-block').style.display = 'none';
                 el('session-join-block').style.display = 'block';
                 el('session-code-input').placeholder = 'Например 012345';
@@ -285,7 +288,7 @@
                 });
             } else {
                 if (unsubSession) { unsubSession(); unsubSession = null; }
-                currentSessionCode = lastSessionData = null;
+                closeNpcTrade();currentSessionCode = lastSessionData = null;
                 waitingForClock = false;
                 linkedSessionCode = undefined;
             }
@@ -308,7 +311,7 @@
             if (currentUser?.uid !== uid) return;
             window.setTaughtCookRecipes?.(doc.data()?.taughtCookRecipes);
             if (!doc.exists) { awaitingOwnDoc = false; return; }
-            const data = doc.data();
+            const data = doc.data();latestOwnDoc=data;latestOwnDocUid=uid;
             const priorSynced=syncedData,localPendingBefore=!!(saveInFlight||saveQueued||pendingSave||window._dirty);
             // Снимок уже содержит этот урон; новый save на его основе не должен
             // списать его ещё раз. Метка может принадлежать оберегу/эффекту.
@@ -668,7 +671,7 @@
 
     // Цена и результат операции фиксируются вместе. Поле золота в форме
     // обновляет обычная подписка листа, в том числе при закрытии до ответа.
-    async function sessionPayment(cost, patchFor, withItems = false) {
+    async function sessionPayment(cost, patchFor, withItems = false, npcTrade = null, cartReceipt = null, serviceBooking = null, sceneTradeReceipt = null) {
         const code = currentSessionCode, uid = currentUser && currentUser.uid;
         if (!db || !uid || !code || !cloudDataReady || sheetIsStale || awaitingOwnDoc)
             throw new Error('Сначала дождись синхронизации листа.');
@@ -691,8 +694,41 @@
             const sheet = (await tx.get(character)).data();
             if (party?.status !== 'active' || !party.participants?.[uid]) throw new Error('Нет активной сессии.');
             if (!sheet) throw new Error('Лист недоступен.');
+            if(cartReceipt&&sheet.merchantCartReceipts?.includes(cartReceipt))return {already:true};
+            if(sceneTradeReceipt&&sheet.sceneTradeReceipts?.includes(sceneTradeReceipt))return {already:true};
+            let individualStockRef=null,individualStock=null;
+            if(npcTrade){
+                if(npcTrade.sessionKey!==code||currentSessionCode!==code||currentUser?.uid!==uid||npcTrade.uid!==uid||npcTrade.contextKey!==npcTrade.key||waitingForClock||navigator.onLine===false)throw Error('Посещение лавки завершилось. Вернись к торговцу.');
+                const npcDoc=await tx.get(session.collection('npcState').doc('world'));
+                window.MareNpcServices.verify(party,uid,npcTrade,npcDoc.exists?npcDoc.data():null);
+                const npcId=window.MareNpcServices.stockKey(npcTrade.key);
+                if(npcId){
+                    individualStockRef=session.collection('npcMerchantStocks').doc(npcId);
+                    individualStock=(await tx.get(individualStockRef)).data();
+                    if(!individualStock||individualStock.key!==npcTrade.key||individualStock.npcId!==npcTrade.npcId||individualStock.disposition<=-2)throw Error('Ассортимент торговца недоступен.');
+                }
+            }
+            let bookingRef=null,bookingData=null,tripRef=null,newTrip=null;
+            if(serviceBooking){
+                if(serviceBooking.sessionKey!==code||currentSessionCode!==code||currentUser?.uid!==uid||waitingForClock||navigator.onLine===false)throw Error('Сессия или позиция изменилась.');
+                bookingRef=session.collection('npcBookings').doc(uid).collection('orders').doc(serviceBooking.bookingId);
+                const existing=await tx.get(bookingRef);
+                if(existing.exists){if(existing.data().uid!==uid||existing.data().npcId!==serviceBooking.npcId||existing.data().offerId!==serviceBooking.offerId)throw Error('Другая бронь с этим идентификатором.');return {already:true};}
+                const world=await tx.get(session.collection('npcState').doc('world')),offers=await tx.get(session.collection('npcServiceOffers').doc(serviceBooking.npcId));
+                const npc=world.exists?world.data():null,B=window.MareNpcBooking;
+                const offer=B.verify(party,uid,serviceBooking,npc,offers.exists?offers.data():null),tripId=serviceBooking.tripId;
+                const group=window.MareCitySession.individual(party)&&B.destination(serviceBooking.npcId,serviceBooking.offerId,offer);
+                if(group){
+                    if(!/^trip-[a-zA-Z0-9-]{12,96}$/.test(tripId||'')||serviceBooking.bookingId!=='book-'+tripId)throw Error('Сначала выбери пассажиров поездки.');
+                    tripRef=session.collection('npcTrips').doc(tripId);
+                    const trip=await tx.get(tripRef),visit=window.MareNpcDialogue.visit(party,uid,serviceBooking,npc);
+                    if(trip.exists){B.validAcceptance(party,uid,serviceBooking,offer,trip.data(),visit.v);}
+                    else{newTrip=B.tripData(party,uid,serviceBooking,offer,visit.n,visit.v);}
+                }else if(tripId)throw Error('Эта услуга не является групповой поездкой.');
+                bookingData=window.MareNpcBooking.data(serviceBooking,offer,uid,party);
+            }
             const draft = resourceDraft(sheet, cost);
-            const patch = patchFor(party, draft, sheet, uid);
+            const patch = patchFor(individualStock?{...party,merchantStocks:{[npcTrade.key]:individualStock}}:party, draft, sheet, uid);
             if (!patch) return;
             if (!Object.keys(patch).length) throw new Error('Операция отменена.');
             const amount = goldOf(sheet)?.amount;
@@ -700,12 +736,24 @@
                 !Number.isSafeInteger(amount - draft.cost)) throw new Error('Не удалось проверить баланс.');
             if (amount < draft.cost) throw new Error('Не хватает золота: нужно ' + draft.cost + '.');
             if (draft.cost) draft.patch.gold = amount - draft.cost;
-            if(draft.patch.craftOrders){
+            if(individualStock&&patch.merchantStocks?.[npcTrade.key]){
+                const questPatch=window.MareNpcDialogue.worldProgress(sheet,individualStock,code,patch.merchantStocks[npcTrade.key]);
+                if(questPatch)Object.assign(draft.patch,questPatch);
+            }
+            if(draft.patch.craftOrders||draft.patch.merchantCartReceipts||draft.patch.sceneTradeReceipts||draft.patch.playerQuests){
                 Object.assign(draft.patch,{saveBy:'effect:'+TAB_ID,saveSeq:(parseInt(sheet.saveSeq)||0)+1,saveBase:saveStampOf(sheet)});
                 draft.patch.saveHash=sheetHash({...sheet,...draft.patch});
             }
+            if(individualStockRef){
+                const updated=patch.merchantStocks?.[npcTrade.key];
+                if(!updated||!Array.isArray(updated.items)||updated.items.length>300||!Number.isSafeInteger(updated.gold)||updated.gold<0||updated.gold-individualStock.gold!==draft.cost)throw Error('Некорректное состояние индивидуальной витрины.');
+                const lastTrade={uid,delta:draft.cost,sceneId:npcTrade.sceneId,positionRev:npcTrade.positionRev,receipt:cartReceipt||'trade-'+(crypto.randomUUID?.()||Date.now().toString(36))};
+                tx.update(individualStockRef,stripUndefinedForCloud({...updated,lastTrade}));delete patch.merchantStocks;
+            }
             if (Object.keys(draft.patch).length) tx.update(character, stripUndefinedForCloud(draft.patch));
-            tx.update(session, patch);
+            if(newTrip)tx.set(tripRef,newTrip);
+            if(bookingRef)tx.set(bookingRef,bookingData);
+            if(Object.keys(patch).length)tx.update(session, patch);
             return { stolen: draft.stolen };
         });
         if (committed?.stolen && currentUser?.uid === uid && window.plCountTheft) {
@@ -868,6 +916,7 @@
                         const sheet = (await tx.get(character)).data();
                         if (!sheet || currentSessionCode !== code || currentUser?.uid !== uid) return;
                         const latest = sheet.vitals || vitals;
+                        const actorProfile=window.MareSharedActor?.fromSheet(sheet);
                         const lightProfile=window.MareSceneSession?.lightProfile(sheet);
                         const lightPatch=lightProfile?{[prefix+'sceneLightProfile']:lightProfile}:{};
                         // Extra session read only when a light-relevant character value changes
@@ -883,7 +932,7 @@
                             }
                         }
                         tx.update(session, {
-                            ...patch,...lightPatch,
+                            ...patch,...lightPatch,...(actorProfile?{[prefix+'sceneActorProfile']:actorProfile}:{}),
                             [prefix + 'curHp']: Number(latest[0]) || 0,
                             [prefix + 'curMp']: Number(latest[1]) || 0,
                             [prefix + 'maxHp']: Number(latest[2]) || 0,
@@ -920,15 +969,217 @@
         // пришли из Firestore. null, если игрок не в сессии.
         clockPending: () => waitingForClock,
         getSessionData: function () {
+            if(lastSessionData?.worldMode==='individual'){
+                const stocks=Object.fromEntries(Object.entries(lastSessionData.merchantStocks||{}).filter(([k,s])=>s.pets||k.startsWith('khajiitCaravan@')||npcTradeContext?.key===k));
+                if(npcTradeContext&&npcTradeStock)stocks[npcTradeContext.key]=npcTradeStock;
+                return {...lastSessionData,merchantStocks:stocks};
+            }
             return lastSessionData;
         },
         // Игрок сейчас в сессии (код есть). lastSessionData после выхода НЕ обнуляется, поэтому «в сессии?» надёжнее проверять по коду.
         isInSession: function () { return !!currentSessionCode; },
+        npcServiceOffers: async function(command){
+            const code=currentSessionCode,uid=currentUser?.uid;
+            if(!code||!uid||!db||!cloudDataReady||waitingForClock||navigator.onLine===false||command.sessionKey!==code||!window.MareNpcCatalog.get(command.npcId))throw Error('Нет активного разговора.');
+            const ref=db.collection('sessions').doc(code);
+            const result=await db.runTransaction(async tx=>{
+                const party=await tx.get(ref),world=await tx.get(ref.collection('npcState').doc('world')),offers=await tx.get(ref.collection('npcServiceOffers').doc(command.npcId));
+                if(!party.exists||currentSessionCode!==code||currentUser?.uid!==uid)throw Error('Сессия изменилась.');
+                const visit=window.MareNpcDialogue.visit(party.data(),uid,command,world.exists?world.data():null);
+                const authored=window.MareNpcBooking.read(offers.exists?offers.data():null);
+                const enabled=!!authored&&visit.n.available!==false&&!(visit.n.schedule&&visit.n.available===null);
+                const reason=!authored?'Мастер ещё не опубликовал тарифы.':visit.n.available===false?'Житель сейчас не принимает заказы.':visit.n.schedule&&visit.n.available===null?'Дождись общих часов сессии.':'';
+                const individual=window.MareCitySession.individual(party.data()),B=window.MareNpcBooking;
+                const destinations=Object.entries((authored||B.baseline(command.npcId))?.offers||{}).filter(([id,o])=>B.destination(command.npcId,id,o)).map(([id])=>id);
+                return {offers:authored||B.baseline(command.npcId),enabled,reason,individual,destinations,destinationNames:Object.fromEntries(destinations.map(id=>[id,B.destination(command.npcId,id,(authored||B.baseline(command.npcId)).offers[id]).name])),passengers:individual?B.nearby(party.data(),visit.n):[],ownUid:uid};
+            });
+            const history=await ref.collection('npcBookings').doc(uid).collection('orders').where('npcId','==',command.npcId).get({source:'server'});
+            if(currentSessionCode!==code||currentUser?.uid!==uid)throw Error('Сессия изменилась.');
+            const bookings=history.docs.map(s=>s.data());
+            let invites=[];
+            if(result.individual){
+                const trips=await ref.collection('npcTrips').where('npcId','==',command.npcId).get({source:'server'});
+                invites=trips.docs.map(t=>({id:t.id,...t.data()})).filter(t=>t.status==='open'&&t.passengers.includes(uid)&&!bookings.some(b=>b.tripId===t.id)).map(t=>({id:t.id,label:t.label,price:t.price,offerId:t.offerId,offerRev:t.offerRev,creator:t.creator}));
+            }
+            if(currentSessionCode!==code||currentUser?.uid!==uid)throw Error('Сессия изменилась.');
+            return {...result,invites,bookings:bookings.map(b=>({label:b.label,price:b.price,status:b.status,tripId:b.tripId||null})).slice(-20)};
+        },
+        watchNpcTrips: function(callback){
+            const code=currentSessionCode,uid=currentUser?.uid;
+            if(!code||!uid||!db||!cloudDataReady)return ()=>{};
+            return db.collection('sessions').doc(code).collection('npcTrips').where('status','==','open').onSnapshot(snap=>{
+                if(currentSessionCode!==code||currentUser?.uid!==uid)return;
+                callback(snap.docs.map(d=>({id:d.id,...d.data()})).filter(t=>t.passengers.includes(uid)).map(t=>({id:t.id,npcId:t.npcId,label:t.label,price:t.price,creator:t.creator,originScene:t.originScene})));
+            },()=>callback([]));
+        },
+        bookNpcService: async function(command){
+            const code=currentSessionCode,uid=currentUser?.uid;
+            if(!code||!uid||command.sessionKey!==code||!window.MareNpcCatalog.get(command.npcId)||!/^book-[a-zA-Z0-9-]{12,100}$/.test(command.bookingId)||!Number.isSafeInteger(command.price)||command.price<0)throw Error('Некорректная бронь.');
+            return sessionPayment(command.price,(party,draft,sheet)=>({
+                combatLog:firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author:sheet.name||'Игрок',text:'🛎 '+(sheet.name||'Игрок')+' оформил(а) бронь у '+window.MareNpcCatalog.get(command.npcId).name+'. Подробности в услугах мастера.'})
+            }),false,null,null,command);
+        },
+        roomBookings: async function(){
+            const code=currentSessionCode,uid=currentUser?.uid;if(!code||!uid||lastSessionData?.worldMode!=='individual')return [];
+            const snap=await db.collection('sessions').doc(code).collection('npcBookings').doc(uid).collection('orders').where('kind','==','room').get({source:'server'});
+            if(currentSessionCode!==code||currentUser?.uid!==uid)return [];
+            return snap.docs.map(x=>({id:x.id,...x.data()})).filter(x=>x.status==='reserved'&&x.lodging);
+        },
+        watchRoomBookings: function(callback){
+            const code=currentSessionCode,uid=currentUser?.uid;if(!code||!uid||lastSessionData?.worldMode!=='individual')return ()=>{};
+            return db.collection('sessions').doc(code).collection('npcBookings').doc(uid).collection('orders').where('kind','==','room').onSnapshot(snap=>{
+                if(currentSessionCode===code&&currentUser?.uid===uid)callback(snap.docs.map(x=>({id:x.id,...x.data()})).filter(x=>x.status==='reserved'&&x.lodging));
+            },()=>callback([]));
+        },
+        requestRoomRest: async function(command){
+            const code=currentSessionCode,uid=currentUser?.uid;
+            if(!code||!uid||!db||!cloudDataReady||sheetIsStale||awaitingOwnDoc||waitingForClock||navigator.onLine===false||command.sessionKey!==code||!/^book-[a-zA-Z0-9-]{12,100}$/.test(command.bookingId))throw Error('Нет подтверждённого соединения или брони.');
+            if(saveInFlight)await sheetWrite;
+            if(pendingSave||window._dirty){window.stForceSave();await sheetWrite;}
+            const session=db.collection('sessions').doc(code),ref=session.collection('npcBookings').doc(uid).collection('orders').doc(command.bookingId);
+            return db.runTransaction(async tx=>{
+                const party=(await tx.get(session)).data(),booking=(await tx.get(ref)).data();
+                if(currentSessionCode!==code||currentUser?.uid!==uid)throw Error('Сессия изменилась.');
+                const req=MareNpcBooking.restRequest(party,uid,booking,command);
+                if(booking.restRequest&&JSON.stringify(booking.restRequest)===JSON.stringify(req))return true;
+                tx.update(ref,{restRequest:req});return true;
+            });
+        },
+        npcDialogue: async function(command,select=false){
+            const code=currentSessionCode,uid=currentUser?.uid;
+            if(!code||!uid||!db||!cloudDataReady||sheetIsStale||waitingForClock||navigator.onLine===false||command.sessionKey!==code||!window.MareNpcCatalog.get(command.npcId))throw Error('Нет активного разговора.');
+            const ref=db.collection('sessions').doc(code),npc=ref.collection('npcState').doc('world'),dialog=ref.collection('npcDialogues').doc(command.npcId),character=db.collection('characters').doc(uid);
+            const result=await db.runTransaction(async tx=>{
+                const party=await tx.get(ref),world=await tx.get(npc),published=await tx.get(dialog);
+                if(!party.exists||currentSessionCode!==code||currentUser?.uid!==uid)throw Error('Сессия изменилась.');
+                const visit=window.MareNpcDialogue.visit(party.data(),uid,command,world.exists?world.data():null);
+                const D=window.MareNpcDialogue,S=window.MareNpcServices,data=party.data();
+                const content=D.read(published.exists?published.data():null)||D.baseline(command.npcId);
+                // Only a published individual shop in this hero's current
+                // city is readable. Never read private economy ledgers.
+                const profile=S.profile(visit.n),directory=profile&&data.merchantDirectory?.[profile.key];
+                let stock=null;
+                if(window.MareCitySession.individual(data)&&directory?.npcId===visit.n.id&&directory.cityId===visit.v.cityId){
+                    const sd=await tx.get(ref.collection('npcMerchantStocks').doc(visit.n.id));
+                    if(sd.exists&&sd.data().npcId===visit.n.id&&sd.data().cityId===visit.v.cityId)stock=sd.data();
+                }
+                const enabled=!!stock&&S.visit(visit.v,visit.n,S.bindings(S.stockIndex(data))[visit.n.id],'ready').ok;
+                if(!select&&!stock&&!D.hasConditions(content))return {dialogue:D.projection(content)};
+                const characterDoc=await tx.get(character);if(!characterDoc.exists)throw Error('Лист недоступен.');
+                const sheet=characterDoc.data(),progress=stock?D.worldProgress(sheet,stock,code):null,updated={...sheet,...progress};
+                let result,patch=progress;
+                if(!select)result={dialogue:D.worldProjection(content,stock,updated,code,enabled,visit.n.id,visit.v,GameClock.now(data))};
+                else if(String(command.choiceId).startsWith(D.worldPrefix)){
+                    const chosen=D.worldChoice(content,stock,updated,code,visit.n,command.choiceId,command.dialogueRev,command.choicePath??[],enabled);
+                    if(chosen.patch)patch={...patch,...chosen.patch};
+                    result={...chosen.result,worldRefresh:D.worldProjection(content,stock,{...sheet,...patch},code,enabled,visit.n.id,visit.v,GameClock.now(data))};
+                }else{
+                    const chosen=D.choice(content,command.choiceId,command.dialogueRev,updated,command.npcId,visit.v,code,command.choicePath??[],GameClock.now(data));
+                    result=chosen.result;if(chosen.patch)patch={...patch,...chosen.patch};
+                    if(result.refreshChoices)result.worldRefresh=D.worldProjection(content,stock,{...sheet,...patch},code,enabled,visit.n.id,visit.v,GameClock.now(data));
+                }
+                if(patch){
+                    const write={...patch,saveBy:'effect:'+TAB_ID,saveSeq:(parseInt(sheet.saveSeq)||0)+1,saveBase:saveStampOf(sheet)};
+                    write.saveHash=sheetHash({...sheet,...write});
+                    tx.update(character,write);
+                }
+                return result;
+            });
+            if(currentSessionCode!==code||currentUser?.uid!==uid)throw Error('Сессия изменилась.');
+            return result;
+        },
+        refreshWorldQuests: async function(){
+            const code=currentSessionCode,uid=currentUser?.uid;
+            if(!code||!uid||!db||!cloudDataReady||sheetIsStale||awaitingOwnDoc||navigator.onLine===false)throw Error('Для проверки поставок нужна связь с сессией.');
+            if(saveInFlight)await sheetWrite;
+            if(pendingSave||window._dirty){window.stForceSave();await sheetWrite;}
+            if(currentSessionCode!==code||currentUser?.uid!==uid||sheetIsStale||awaitingOwnDoc)throw Error('Лист или сессия изменились.');
+            const session=db.collection('sessions').doc(code),character=db.collection('characters').doc(uid),D=window.MareNpcDialogue,S=window.MareNpcServices;
+            const result=await db.runTransaction(async tx=>{
+                const party=(await tx.get(session)).data(),sheet=(await tx.get(character)).data();
+                if(currentSessionCode!==code||currentUser?.uid!==uid||!sheet||party?.status!=='active'||!window.MareCitySession.individual(party)||!party.participants?.[uid]||party.kicked?.[uid])return {checked:0,remote:0};
+                const city=party.cityAssignments?.[uid]?.cityId;
+                const active=(sheet.playerQuests||[]).filter(q=>q.status==='active'&&q.worldOrder?.sessionKey===code);
+                const ids=[...new Set(active.map(q=>q.worldOrder.npcId))],stocks=[];
+                for(const id of ids){
+                    const profile=S.profile(window.MareNpcCatalog.get(id));if(!city||profile?.cityId!==city)continue;
+                    const directory=party.merchantDirectory?.[profile.key];
+                    // A removed merchant is a known cancellation. Never
+                    // read an unlisted/remote shop or private NPC ledger.
+                    if(!directory){stocks.push({npcId:id,items:[],worldOrders:[]});continue;}
+                    if(directory.npcId!==id||directory.cityId!==city)continue;
+                    const sd=await tx.get(session.collection('npcMerchantStocks').doc(id));
+                    if(sd.exists&&sd.data().npcId===id&&sd.data().cityId===city)stocks.push(sd.data());
+                }
+                let update=null;for(const stock of stocks){const patch=D.worldProgress({...sheet,...update},stock,code);if(patch)update=patch;}
+                if(update){const write={...update,saveBy:'effect:'+TAB_ID,saveSeq:(parseInt(sheet.saveSeq)||0)+1,saveBase:saveStampOf(sheet)};write.saveHash=sheetHash({...sheet,...write});tx.update(character,write);}
+                const local=new Set(stocks.map(s=>s.npcId)),checked=active.filter(q=>local.has(q.worldOrder.npcId)).length;
+                return {checked,remote:active.length-checked};
+            });
+            return {...result,text:'Проверено поставок здесь: '+result.checked+(result.remote?'. Запросы других городов ('+result.remote+') проверишь при возвращении.':'')};
+        },
+        checkStation: async function(command){
+            const code=currentSessionCode,uid=currentUser?.uid;
+            if(!code||!uid||!db||!cloudDataReady||waitingForClock||navigator.onLine===false||command.sessionKey!==code)throw Error('Нет активного города.');
+            const ref=db.collection('sessions').doc(code);
+            const station=await db.runTransaction(async tx=>{
+                const doc=await tx.get(ref);
+                if(!doc.exists||currentSessionCode!==code||currentUser?.uid!==uid)throw Error('Сессия изменилась.');
+                return window.MareStations.verify(doc.data(),uid,command);
+            });
+            if(currentSessionCode!==code||currentUser?.uid!==uid)throw Error('Сессия изменилась.');
+            return station;
+        },
+        cartQuoteState: function(){
+            if(!cloudDataReady||sheetIsStale||awaitingOwnDoc||!latestOwnDoc||!currentUser||latestOwnDocUid!==currentUser.uid)return null;
+            const local=window.stBuildSheet();
+            return window.MareMerchantCart.priceState({...latestOwnDoc,...local});
+        },
+        commitMerchantCart: async function(quote){
+            const code=currentSessionCode,uid=currentUser?.uid;
+            if(!code||!uid||quote.sessionKey!==code||quote.uid!==uid||!/^cart-[a-zA-Z0-9-]{12,100}$/.test(quote.id)||!Number.isSafeInteger(quote.total)||quote.total<0)throw Error('Корзина относится к другой сессии.');
+            if(window.MareNpcServices.stockKey(quote.key)&&!npcTradeContext)throw Error('Подойди к торговцу заново.');
+            const guarded=npcTradeContext||quote.visit;
+            const visit=guarded?{...guarded,contextKey:quote.key}:null;
+            return sessionPayment(quote.mode==='buy'?quote.total:-quote.total,(data,draft,sheet)=>window.MareMerchantCart.plan(data,draft,sheet,uid,quote),true,visit,quote.id);
+        },
+        getNpcTradeContext: function(){return npcTradeContext?{...npcTradeContext}:null;},
+        endNpcTrade: function(){closeNpcTrade();},
+        openNpcTrade: async function(command){
+            const code=currentSessionCode,uid=currentUser?.uid;
+            if(!code||!uid||!db||!cloudDataReady||waitingForClock||navigator.onLine===false||command.sessionKey!==code)throw Error('Нет активного города.');
+            const ref=db.collection('sessions').doc(code);
+            const result=await db.runTransaction(async tx=>{
+                const party=await tx.get(ref),npc=await tx.get(ref.collection('npcState').doc('world'));
+                if(!party.exists||currentSessionCode!==code||currentUser?.uid!==uid)throw Error('Сессия изменилась.');
+                const result=window.MareNpcServices.verify(party.data(),uid,command,npc.exists?npc.data():null),id=window.MareNpcServices.stockKey(result.key);
+                const stock=id?(await tx.get(ref.collection('npcMerchantStocks').doc(id))).data():null;
+                if(id&&(!stock||stock.key!==result.key||stock.npcId!==id||stock.disposition<=-2))throw Error('Витрина недоступна.');
+                return {...result,stock};
+            });
+            if(currentSessionCode!==code||currentUser?.uid!==uid)throw Error('Сессия изменилась.');
+            closeNpcTrade();npcTradeStock=result.stock;npcTradeContext={sessionKey:code,uid,npcId:command.npcId,id:command.id,rev:command.rev,sceneId:command.sceneId,positionRev:command.positionRev,key:result.key};
+            const id=window.MareNpcServices.stockKey(result.key);
+            if(id)npcTradeWatch=ref.collection('npcMerchantStocks').doc(id).onSnapshot(doc=>{
+                if(currentSessionCode!==code||currentUser?.uid!==uid||npcTradeContext?.key!==result.key)return;
+                npcTradeStock=doc.exists?doc.data():null;
+                window.renderBuyList?.();window.renderSellList?.();
+            },()=>{npcTradeStock=null;window.renderBuyList?.();window.renderSellList?.();});
+            return {ok:true,key:result.key};
+        },
+        watchNpcState: function(callback) {
+            const code=currentSessionCode,uid=currentUser?.uid;
+            if(!code||!uid||!db||!cloudDataReady)return ()=>{};
+            return db.collection('sessions').doc(code).collection('npcState').doc('world').onSnapshot(doc=>{
+                if(currentSessionCode===code&&currentUser?.uid===uid)callback(doc.exists?doc.data():null,'ready');
+            },()=>{if(currentSessionCode===code&&currentUser?.uid===uid)callback(null,'unavailable');});
+        },
+        heroLocation: function(){return window.MareCitySession?window.MareCitySession.location(lastSessionData,currentUser?.uid):lastSessionData?.partyPos||null;},
         sceneSnapshot: function () {
             if (!currentSessionCode || lastSceneDataCode !== currentSessionCode || !currentUser || !cloudDataReady || !window.MareSceneSession) return null;
-            const view = lastSessionData?.sceneControl?.mode==='city' ? window.MareCitySession?.view(lastSessionData,currentUser.uid) : window.MareSceneSession.status(lastSessionData, currentUser.uid);
+            const view = window.MareCitySession?.view(lastSessionData,currentUser.uid) || window.MareSceneSession.status(lastSessionData,currentUser.uid);
             if (!view) return null;
-            return { ...view, sessionKey: currentSessionCode, lightPeriod: Number.isInteger(lastSessionData?.clockMinute)?window.GameClock.period(lastSessionData.clockMinute):lastSessionData?.timePeriod||'День', clockLabel:window.GameClock.label(lastSessionData||{}), weather:lastSessionData?.currentWeather||'clear', ...(waitingForClock || navigator.onLine===false ? {canMove:false,canEnter:false,portals:[],lightActions:null,reason:'Нет подтверждённого соединения с сессией.'}: {}) };
+            return { ...view, sessionKey: currentSessionCode, clockMinute:Number.isInteger(lastSessionData?.clockMinute)?lastSessionData.clockMinute:null, lightPeriod: Number.isInteger(lastSessionData?.clockMinute)?window.GameClock.period(lastSessionData.clockMinute):lastSessionData?.timePeriod||'День', clockLabel:window.GameClock.label(lastSessionData||{}), weather:lastSessionData?.currentWeather||'clear', ...(waitingForClock || navigator.onLine===false ? {canMove:false,canEnter:false,portals:[],lightActions:null,reason:'Нет подтверждённого соединения с сессией.'}: {}) };
         },
         actCityScene: async function(command) {
             const code=currentSessionCode,uid=currentUser?.uid;
@@ -971,7 +1222,7 @@
         // dmgType (необязательно): 'physical'/'fire'/'frost'/'shock'/'poison'/'magic' — если у врага
         // есть resist[dmgType], урон уменьшается (или увеличивается, если там отрицательное число —
         // это уязвимость, как у тролля к огню).
-        applyDamageToEnemy: function (enemyId, dmgAmount, authorName, logText, dmgType, penetrationPct, intrinsicHit, { weaponSlows, novaPenalty, weaponWave } = {}) {
+        applyDamageToEnemy: function (enemyId, dmgAmount, authorName, logText, dmgType, penetrationPct, intrinsicHit, { weaponSlows, novaPenalty, weaponWave, fxWeapon } = {}) {
             if (!currentSessionCode || !db) return Promise.reject(new Error('Не в сессии.'));
             const ref = db.collection('sessions').doc(currentSessionCode);
             const novaStatusId = novaPenalty ? 'nova-' + Date.now() + Math.random().toString(36).slice(2, 8) : null;
@@ -1082,7 +1333,9 @@
                 if (inquisitorId && wasAlive && newHp > 0 && finalLogText) finalLogText += ' · Щит инквизитора: −50 брони, два собственных хода цели.';
                 if (novaStatusId && wasAlive && newHp > 0 && finalLogText) finalLogText += ' · −1 к кубам на следующее собственное действие цели.';
                 if (finalLogText) {
-                    update.combatLog = firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: authorName || 'Игрок', text: finalLogText });
+                    const F=window.MareCombatFX,G=window.GridCore;
+                    update.combatLog = firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: authorName || 'Игрок', text: finalLogText,
+                        ...(wasAlive&&F&&G?F.log(data,fxWeapon==='area'?'':G.tokenKey('p',currentUser?.uid),G.tokenKey('e',enemyId),F.kind(dmgType,fxWeapon),Math.max(0,Math.min(finalDmg,Number(data.enemies[idx].curHp)||0))):{}) });
                 }
                 tx.update(ref, update); __txRes = ({ newHp, enemyName: enemies[idx].name, finalDmg, resist, lifeStolen, manaStolen, killed: wasAlive && newHp <= 0, enemy: enemies[idx] });
             })).then(() => __txRes);
@@ -1124,6 +1377,7 @@
                 const ids = window.GridCore.chainEnemyIds(data.grid, enemies, targetId, 15);
                 if (!ids.length) throw new Error('Цель уже не в бою.');
                 const results = [];
+                const fxEvents=[];let fxFrom=window.GridCore.tokenKey('p',currentUser?.uid);
                 for (const id of ids) {
                     const i = enemies.findIndex(e => e.id === id), e = enemies[i];
                     const pv = window.StCombat.previewDamage(e, dmg, 'shock', penetrationPct);
@@ -1134,13 +1388,14 @@
                     markEnemyHitBy(patch, pv.finalDmg > 0, killed);
                     if (pv.finalDmg > 0 && Array.isArray(e.statusEffects)) patch.statusEffects = e.statusEffects.filter(st => !stBreaksOnDamage(st));
                     enemies[i] = Object.assign({}, e, patch);
+                    fxEvents.push({from:fxFrom,to:window.GridCore.tokenKey('e',id),kind:'shock',amount:Number(e.curHp)-newHp});fxFrom=window.GridCore.tokenKey('e',id);
                     results.push({ newHp, enemyName:e.name, finalDmg:pv.finalDmg, resist:pv.resist, killed, enemy:enemies[i], mpLost:oldMp-newMp });
                 }
                 const first = results[0], detail = results.map(r => `«${r.enemyName}»: ${r.finalDmg} ХП, ${r.mpLost} МП`).join(' → ');
                 const primaryLog = (logText || '⚡ Нестабильное напряжение').replace(/(ПОПАДАНИЕ, )урон \d+(?:\.\d+)?/, `$1урон ${first.finalDmg}`);
                 const text = `${primaryLog} · Цепь: ${detail}.` +
                     (!window.GridCore.tokenOf(data.grid,'e',targetId) ? ' Без сетки: дополнительные цели определяет мастер.' : '');
-                tx.update(ref, { enemies, combatLog:firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author:authorName||'Игрок',text}) });
+                tx.update(ref, { enemies, combatLog:firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author:authorName||'Игрок',text,...(window.MareCombatFX?.list(data,fxEvents)||{})}) });
                 return Object.assign({}, first, { chainHits:results.length, chainDetail:detail });
             });
         },
@@ -1202,7 +1457,7 @@
                 const data=doc.data(), enemies=(data.enemies||[]).slice();
                 const plan=window.boneSpiritTargetPlan(data,uid);
                 if (plan.reason) throw Error(plan.reason);
-                const hits=[];
+                const hits=[],fxEvents=[];
                 for(let n=0;n<count;n++){
                     const id=plan.ids.find(id=>enemies.some(e=>e.id===id&&Number(e.curHp)>0));
                     if(!id)break;
@@ -1214,11 +1469,12 @@
                     markEnemyHitBy(patch,pv.finalDmg>0,killed);
                     if(pv.finalDmg>0&&Array.isArray(e.statusEffects))patch.statusEffects=e.statusEffects.filter(st=>!stBreaksOnDamage(st));
                     enemies[i]=Object.assign({},e,patch);
+                    fxEvents.push({from:window.GridCore.tokenKey('p',uid),to:window.GridCore.tokenKey('e',id),kind:'magic',amount:Number(e.curHp)-newHp});
                     hits.push({name:e.name,damage:pv.finalDmg,newHp});
                 }
                 if(!hits.length)throw Error('Нет враждебной нежити.');
                 const detail=hits.map(h=>`«${h.name}»: ${h.damage} урона`).join('; ');
-                tx.update(ref,{enemies,combatLog:firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author:authorName||'Игрок',text:`☀ Костяной дух: ${detail}. Автоматический поиск нежити.`})});
+                tx.update(ref,{enemies,combatLog:firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author:authorName||'Игрок',text:`☀ Костяной дух: ${detail}. Автоматический поиск нежити.`,...(window.MareCombatFX?.list(data,fxEvents)||{})})});
                 return {hits,detail};
             });
         },
@@ -1246,7 +1502,7 @@
                 const update={enemies};
                 if(pulled?.moved)update.grid=Object.assign({},data.grid,{tokens:Object.assign({},data.grid.tokens,{[window.GridCore.tokenKey('e',targetId)]:pulled.token})});
                 const detail=killed?'цель погибла':`броня −${armor} на два собственных хода; ${pulled?`притянута на ${pulled.moved} фт${pulled.adjacent?'':' (препятствие)'}`:'без сетки — перемещение решает мастер'}`;
-                update.combatLog=firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author:authorName||'Игрок',text:`${(logText||'Хватка теней').replace(/(ПОПАДАНИЕ, )урон \d+(?:\.\d+)?/,`$1урон ${pv.finalDmg}`)} · ${detail}.`});
+                update.combatLog=firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author:authorName||'Игрок',text:`${(logText||'Хватка теней').replace(/(ПОПАДАНИЕ, )урон \d+(?:\.\d+)?/,`$1урон ${pv.finalDmg}`)} · ${detail}.`,...(window.MareCombatFX?.log(data,window.GridCore.tokenKey('p',uid),window.GridCore.tokenKey('e',targetId),'magic',Number(e.curHp)-newHp)||{})});
                 tx.update(ref,update);return{newHp,enemyName:e.name,finalDmg:pv.finalDmg,resist:pv.resist,killed,enemy:enemies[i],shadowDetail:detail};
             });
         },
@@ -1265,7 +1521,7 @@
                 const cone=origin&&aim?G.coneTokens(grid,origin,aim,15,15):null;
                 if(cone&&!cone.some(t=>t.kind==='e'&&t.ref===targetId))throw Error('Первичная цель вне конуса 15 футов.');
                 const ids=new Set(cone?cone.filter(t=>t.kind==='e').map(t=>t.ref):[targetId]), bonus=enhanced?70:50;
-                const hits=[],allies=new Map();
+                const hits=[],allies=new Map(),fxEvents=[];
                 for(let i=0;i<enemies.length;i++){
                     const e=enemies[i];if(!ids.has(e.id)||!(e.curHp>0))continue;
                     const pv=window.StCombat.previewDamage(e,dmg,dmgType,penetrationPct),newHp=Math.max(0,e.curHp-pv.finalDmg),killed=newHp<=0;
@@ -1275,6 +1531,7 @@
                     let statuses=(e.statusEffects||[]).filter(s=>!pv.finalDmg||!stBreaksOnDamage(s));
                     if(!killed)statuses=statuses.filter(s=>s.name!=='Проклятие ужаса').concat([{id:castId+'-'+e.id,name:'Проклятие ужаса',desc:`Броня −${bonus}; четыре собственных хода цели`,turns:null,ownTurnsRemaining:4,armorBreak:bonus}]);
                     patch.statusEffects=statuses;enemies[i]=Object.assign({},e,patch);
+                    fxEvents.push({from:G.tokenKey('p',uid),to:G.tokenKey('e',e.id),kind:window.MareCombatFX?.kind(dmgType,'area')||'magic',amount:Number(e.curHp)-newHp});
                     hits.push({id:e.id,newHp,enemyName:e.name,finalDmg:pv.finalDmg,resist:pv.resist,killed,enemy:enemies[i]});
                 }
                 (cone||[]).filter(t=>t.kind==='s').forEach(t=>{
@@ -1288,7 +1545,7 @@
                 const first=hits.find(x=>x.id===targetId),detail=hits.map(r=>`«${r.enemyName}»: ${r.finalDmg} ХП${r.killed?'':`, броня −${bonus} на 4 собств. хода`}`).join('; ');
                 const allyCount=[...allies.values()].reduce((n,s)=>n+s.size,0);
                 const text=`${(logText||'Проклятие ужаса').replace(/(ПОПАДАНИЕ, )урон \d+(?:\.\d+)?/,`$1урон ${first.finalDmg}`)} · Конус: ${detail}; призывов союзников: ${allyCount}.`+(!cone?' Без сетки: дополнительные цели определяет мастер.':'');
-                update.combatLog=firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author:authorName||'Игрок',text});
+                update.combatLog=firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author:authorName||'Игрок',text,...(window.MareCombatFX?.list(data,fxEvents)||{})});
                 tx.update(ref,update);return Object.assign({},first,{curseDetail:detail+'; призывов союзников: '+allyCount});
             });
         },
@@ -1319,7 +1576,7 @@
                 const logText = `✨ ${authorName || 'Игрок'} накладывает на «${enemies[idx].name}»: ${statusName}${turns ? ` (${turns} х.)` : ''} — ${statusDesc}`;
                 tx.update(ref, {
                     enemies: enemies,
-                    combatLog: firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: authorName || 'Игрок', text: logText })
+                    combatLog: firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: authorName || 'Игрок', text: logText, ...(window.MareCombatFX?.log(data,window.GridCore.tokenKey('p',currentUser?.uid),window.GridCore.tokenKey('e',enemyId),'control')||{}) })
                 }); __txRes = ({ enemyName: enemies[idx].name });
             })).then(() => __txRes);
         },
@@ -1371,10 +1628,10 @@
             return db.runTransaction(tx => tx.get(ref).then(doc => {
                 if (!doc.exists) throw new Error('Сессия не найдена.');
                 const data = doc.data();
-                const names = [];
+                const names = [],fxEvents=[];
                 const enemies = (Array.isArray(data.enemies) ? data.enemies : []).map(e => {
                     if ((e.curHp || 0) <= 0 || !predicate(e)) return e;
-                    names.push(e.name);
+                    names.push(e.name);fxEvents.push({from:window.GridCore.tokenKey('p',currentUser?.uid),to:window.GridCore.tokenKey('e',e.id),kind:'control'});
                     const statuses = (Array.isArray(e.statusEffects) ? e.statusEffects : []).filter(x => x.name !== statusName);
                     statuses.push(Object.assign({ id: 'st' + Date.now() + Math.random().toString(36).slice(2, 8), name: statusName, desc: statusDesc, turns: turns || null }, (window.StCombat && window.StCombat.statusRule) ? window.StCombat.statusRule(statusName) : {}, extra || {}));
                     return Object.assign({}, e, { statusEffects: statuses });
@@ -1382,7 +1639,7 @@
                 if (!names.length) { __txRes = { count: 0, names: [] }; return; }
                 tx.update(ref, {
                     enemies: enemies,
-                    combatLog: firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: authorName || 'Игрок', text: `✨ ${authorName || 'Игрок'}: «${statusName}» накладывается на: ${names.join(', ')}${turns ? ` (${turns} х.)` : ''} — ${statusDesc}` })
+                    combatLog: firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: authorName || 'Игрок', text: `✨ ${authorName || 'Игрок'}: «${statusName}» накладывается на: ${names.join(', ')}${turns ? ` (${turns} х.)` : ''} — ${statusDesc}`,...(window.MareCombatFX?.list(data,fxEvents)||{}) })
                 }); __txRes = ({ count: names.length, names });
             })).then(() => __txRes);
         },
@@ -1396,10 +1653,10 @@
             return db.runTransaction(tx => tx.get(ref).then(doc => {
                 if (!doc.exists) throw new Error('Сессия не найдена.');
                 const data = doc.data();
-                const names = [];
+                const names = [],fxEvents=[];
                 const enemies = (Array.isArray(data.enemies) ? data.enemies : []).map(e => {
                     if (!re.test(e.name || '') || (e.curHp || 0) <= 0) return e;
-                    names.push(e.name);
+                    names.push(e.name);fxEvents.push({from:window.GridCore.tokenKey('p',currentUser?.uid),to:window.GridCore.tokenKey('e',e.id),kind:'control'});
                     const statuses = (Array.isArray(e.statusEffects) ? e.statusEffects : []).filter(x => x.name !== statusName);
                     statuses.push(Object.assign({ id: 'st' + Date.now() + Math.random().toString(36).slice(2, 8), name: statusName, desc: statusDesc, turns: turns || null }, (window.StCombat && window.StCombat.statusRule) ? window.StCombat.statusRule(statusName) : {}, extra || {}));
                     return Object.assign({}, e, { statusEffects: statuses });
@@ -1407,12 +1664,43 @@
                 if (!names.length) { __txRes = { count: 0, names: [] }; return; }
                 tx.update(ref, {
                     enemies: enemies,
-                    combatLog: firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: authorName || 'Игрок', text: `✨ ${authorName || 'Игрок'}: «${statusName}» накладывается на: ${names.join(', ')} (${statusDesc}${turns ? ', ' + turns + ' х.' : ''})` })
+                    combatLog: firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: authorName || 'Игрок', text: `✨ ${authorName || 'Игрок'}: «${statusName}» накладывается на: ${names.join(', ')} (${statusDesc}${turns ? ', ' + turns + ' х.' : ''})`,...(window.MareCombatFX?.list(data,fxEvents)||{}) })
                 }); __txRes = ({ count: names.length, names });
             })).then(() => __txRes);
         },
 
         // Прямое изменение ХП/маны врага (лечение/урон от зелий и ядов, ручные правки). dHp/dMp — со знаком.
+        // Drain and credit the caster in one transaction. The attack's
+        // receipt survives an uncertain response or a closed character sheet.
+        absorbEnemyMana: async function(enemyId,amount,receipt,authorName){
+            const code=currentSessionCode,uid=currentUser?.uid;
+            if(!code||!uid||!db||!cloudDataReady||sheetIsStale||awaitingOwnDoc)throw Error('Дождись синхронизации листа.');
+            if(!Number.isSafeInteger(amount)||amount<=0||amount>100000||!/^absorb-[a-zA-Z0-9-]{12,100}$/.test(receipt))throw Error('Некорректное поглощение маны.');
+            // The cast already spent mana in the legacy sheet; persist that
+            // cost before reading the authoritative balance and applying gain.
+            if(window._dirty)window.stForceSave();
+            window.CloudSync.flushSave();
+            if(saveInFlight)await sheetWrite;
+            if(currentSessionCode!==code||currentUser?.uid!==uid||sheetIsStale||awaitingOwnDoc||saveInFlight||pendingSave||window._dirty)throw Error('Дождись сохранения стоимости каста.');
+            const ref=db.collection('sessions').doc(code),character=db.collection('characters').doc(uid),prefix='participants.'+uid+'.';
+            return db.runTransaction(async tx=>{
+                const party=(await tx.get(ref)).data(),sheet=(await tx.get(character)).data();
+                if(!party||party.status!=='active'||!party.participants?.[uid]||party.kicked?.[uid]||!sheet||!Array.isArray(sheet.vitals)||sheet.vitals.length!==4)throw Error('Лист или сессия недоступны.');
+                const receipts=Array.isArray(sheet.enemyManaReceipts)?sheet.enemyManaReceipts:[];
+                const old=receipts.find(x=>x.id===receipt);
+                if(old){if(old.enemyId!==enemyId)throw Error('Квитанция относится к другой цели.');return old;}
+                const enemies=(party.enemies||[]).slice(),i=enemies.findIndex(e=>e.id===enemyId);
+                if(i<0||Number(enemies[i].curHp)<=0)throw Error('Цель больше недоступна.');
+                const enemy=enemies[i],before=Math.max(0,Number(enemy.curMp)||0),drained=Math.min(amount,before),vitals=sheet.vitals.slice(),own=Number(vitals[1])||0,max=Number(vitals[3])||0,gained=Math.max(0,Math.min(drained,max-own));
+                enemies[i]={...enemy,curMp:before-drained};vitals[1]=String(own+gained);
+                const result={id:receipt,enemyId,enemyName:enemy.name||'противник',drained,gained};
+                const write={vitals,enemyManaReceipts:[...receipts.slice(-99),result],saveBy:'effect:'+TAB_ID,saveSeq:(Number(sheet.saveSeq)||0)+1,saveBase:saveStampOf(sheet)};
+                write.saveHash=sheetHash({...sheet,...write});tx.update(character,write);
+                tx.update(ref,{enemies,[prefix+'curMp']:own+gained,combatLog:firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author:authorName||'Игрок',text:'🌀 '+(authorName||'Игрок')+' поглощает '+drained+' маны у «'+result.enemyName+'»; получено '+gained+'.'})});
+                return result;
+            });
+        },
+
         modifyEnemyVitals: function (enemyId, dHp, dMp, authorName, logText) {
             if (!currentSessionCode || !db) return Promise.reject(new Error('Не в сессии.'));
             const ref = db.collection('sessions').doc(currentSessionCode);
@@ -1600,6 +1888,7 @@
             return db.runTransaction(tx => tx.get(ref).then(doc => {
                 if (!doc.exists) return;
                 const d = doc.data() || {};
+                if(d.worldMode==='individual')return; // GM owns the shared clock in this mode.
                 const byUid = Object.assign({}, d.gameDayByUid || {});
                 const max = parseInt(d.gameDayPlayerMax) || 0;
                 // нет отметки (вошёл до этой версии) — считаем, что он на том же дне, что и лидер, и делает тот же переход
@@ -1763,6 +2052,7 @@
         // номера сдвинулись — тогда ищем товар по имени, а не списываем соседний.
         buyFromMerchantStock: function (key, itemIdx, price, qty, expect, pet, halfPrice = false) {
             if (!currentSessionCode || !db) return Promise.reject(new Error('Не в сессии.'));
+            if(window.MareNpcServices.stockKey(key)&&npcTradeContext?.key!==key)return Promise.reject(Error('Подойди к торговцу заново.'));
             return sessionPayment(price, (data, draft, sheet) => {
                 const stocks = Object.assign({}, data.merchantStocks || {});
                 const stock = stocks[key];
@@ -1794,19 +2084,20 @@
                         weaponDmg: source.dmg, capacity: source.capacity, thrown: source.thrown,
                         throwKind: source.throwKind, isStaff: staff || undefined
                     };
-                    const bought = draft.add(entry, want);
+                    const bought = draft.add(enrichItemFromDb({...entry}), want);
                     const prevN = bought.count - want, prevU = Number(bought.boughtUnit) || 0;
                     bought.boughtUnit = prevU && prevN ? (prevU * prevN + price) / bought.count : price / want;
                     bought.boughtQty = Math.min(bought.count, (Number(bought.boughtQty) || 0) + want);
                 }
                 return { merchantStocks: stocks };
-            }, true);
+            }, true, npcTradeContext?{...npcTradeContext,contextKey:key}:null);
         },
 
         // Продажа ЖИВОМУ торговцу: вещь попадает в его общий ассортимент (её можно сразу выкупить),
         // золото торговца уменьшается на сумму сделки; не хватает золота — сделка отклоняется.
         sellToMerchantStock: function (key, entry, qty, total) {
             if (!currentSessionCode || !db) return Promise.reject(new Error('Не в сессии.'));
+            if(window.MareNpcServices.stockKey(key)&&npcTradeContext?.key!==key)return Promise.reject(Error('Подойди к торговцу заново.'));
             return sessionPayment(-total, (data, draft) => {
                 const stocks = Object.assign({}, data.merchantStocks || {});
                 const stock = stocks[key];
@@ -1826,13 +2117,14 @@
                     if (!rest.boughtQty) { delete rest.boughtQty; delete rest.boughtUnit; }
                 }
                 return { merchantStocks: stripUndefinedForCloud(stocks) };
-            }, true);
+            }, true, npcTradeContext?{...npcTradeContext,contextKey:key}:null);
         },
 
         // Перк «Вкладчик»: игрок вкладывает золото в лавку — запас золота торговца растёт навсегда,
         // а сам игрок записывается в investors (для «Скупщика»: такой торговец берёт у него краденое).
         investInMerchantStock: function (key, amount, uid, name) {
             if (!currentSessionCode || !db) return Promise.reject(new Error('Не в сессии.'));
+            if(window.MareNpcServices.stockKey(key)&&npcTradeContext?.key!==key)return Promise.reject(Error('Подойди к торговцу заново.'));
             return sessionPayment(amount, data => {
                 const stocks = Object.assign({}, data.merchantStocks || {});
                 const stock = stocks[key];
@@ -1845,7 +2137,7 @@
                     merchantStocks: stripUndefinedForCloud(stocks),
                     combatLog: firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: name || 'Игрок', text: `💰 ${name || 'Игрок'} вкладывает ${amount} золота в лавку «${stock.label || 'Торговец'}» (перк «Вкладчик»)` })
                 };
-            }, true);
+            }, true, npcTradeContext?{...npcTradeContext,contextKey:key}:null);
         },
 
         // Задача I.1: игрок пишет свой результат группового броска — прямо в сессию, чтобы
@@ -1992,20 +2284,43 @@
             return completed;
         },
 
+        requestWorkQuestClaim: async function(questId){
+            const code=currentSessionCode,uid=currentUser?.uid;
+            if(!code||!uid||!db||!cloudDataReady||sheetIsStale||awaitingOwnDoc||navigator.onLine===false)throw Error('Для заявки нужна активная синхронизированная сессия.');
+            if(saveInFlight)await sheetWrite;
+            if(pendingSave||window._dirty){window.stForceSave();await sheetWrite;}
+            if(code!==currentSessionCode||uid!==currentUser?.uid||sheetIsStale||awaitingOwnDoc)throw Error('Сессия или лист изменились.');
+            const ref=db.collection('sessions').doc(code),character=db.collection('characters').doc(uid);
+            return db.runTransaction(async tx=>{
+                const party=(await tx.get(ref)).data(),sheet=(await tx.get(character)).data();
+                if(currentSessionCode!==code||currentUser?.uid!==uid||sheet?.sessionCode!==code||party?.status!=='active'||!Object.hasOwn(party.participants||{},uid)||Object.hasOwn(party.kicked||{},uid))throw Error('Герой больше не подключён к этой сессии.');
+                const quests=sheet.playerQuests||[],q=quests.find(x=>x.id===questId),claims=party.questClaims||[];
+                if(!q||!window.MareNpcDialogue.reviewKind(q.kind)||window.MareNpcDialogue.reviewSession(q)!==code)throw Error('Нет такого поручения в этой сессии.');
+                if(q.status==='review'&&claims.some(c=>c.uid===uid&&c.questId===questId))return true;
+                if(q.status!=='active')throw Error('Это поручение уже обработано.');
+                const minutes=Number(q.workMinutes)||0,now=GameClock.now(party);
+                if(minutes>0&&(!Number.isSafeInteger(now)||!Number.isSafeInteger(q.workStartedMinute)||now-q.workStartedMinute<minutes))throw Error('Смена ещё не закончилась по общим игровым часам.');
+                const write={playerQuests:quests.map(x=>x.id===questId?{...x,status:'review'}:x),saveBy:'effect:'+TAB_ID,saveSeq:(parseInt(sheet.saveSeq)||0)+1,saveBase:saveStampOf(sheet)};write.saveHash=sheetHash({...sheet,...write});
+                const claim={id:'qc-work-'+(crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2)),uid,name:party.participants[uid].name||'Игрок',questId,title:q.title,guild:q.kind==='story'?'Сюжетное поручение':q.kind==='paidWork'?'Подработка · '+q.workWage+' зол. (сюжетная выплата)':'Ученичество',ts:Date.now()};
+                tx.update(character,write);tx.update(ref,{questClaims:[...claims,claim]});return true;
+            });
+        },
         // Квесты гильдий: игрок подаёт ЗАЯВКУ, +1 заказ и награды начисляются только после решения мастера (gm.js: resolveQuestClaim).
         requestQuestClaim: function (q) {
             if (!currentUser || !db || !currentSessionCode) return Promise.reject(new Error('Это задание подтверждает мастер — нужна активная сессия.'));
             const ref = db.collection('sessions').doc(currentSessionCode);
             const uid = currentUser.uid;
-            return db.runTransaction(tx => tx.get(ref).then(doc => {
+            return db.runTransaction(async tx => {
+                const doc=await tx.get(ref),sheet=await tx.get(db.collection('characters').doc(uid));
                 if (!doc.exists) throw new Error('Сессия не найдена.');
+                if(sheet.data()?.playerQuests?.some(x=>x.id===q.questId&&window.MareNpcDialogue.reviewKind(x.kind)))throw Error('Поручение подтверждается через специальную заявку.');
                 const d = doc.data() || {};
                 const list = Array.isArray(d.questClaims) ? d.questClaims.slice() : [];
                 if (list.some(c => c.uid === uid && c.questId === q.questId)) return;
                 const p = (d.participants || {})[uid] || {};
                 list.push({ id: 'qc' + Date.now() + Math.random().toString(36).slice(2, 5), uid: uid, name: p.name || 'Игрок', questId: q.questId, title: q.title || '', guild: q.guild || '', ts: Date.now() });
                 tx.update(ref, { questClaims: list });
-            }));
+            });
         },
         // Решение мастера обрабатывается только по серверной очереди.
         processQuestDecisions: function(){
@@ -2143,10 +2458,10 @@
         },
 
         // Пишет произвольную запись в общий боевой журнал сессии от имени игрока.
-        postCombatLog: function (text, authorName) {
+        postCombatLog: function (text, authorName, missTargetId) {
             if (!currentSessionCode || !db || !text) return Promise.resolve();
             return db.collection('sessions').doc(currentSessionCode).update({
-                combatLog: firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: authorName || 'Игрок', text: text })
+                combatLog: firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: authorName || 'Игрок', text: text, ...(missTargetId&&window.MareCombatFX&&window.GridCore?window.MareCombatFX.log(lastSessionData,window.GridCore.tokenKey('p',currentUser?.uid),window.GridCore.tokenKey('e',missTargetId),'miss'): {}) })
             });
         },
 
@@ -2292,10 +2607,18 @@
             return sessionPayment(trade.give.gold, (party, draft, sheet, uid) => {
                 if (trade.from !== uid || !party.participants[trade.to] || party.trades?.[id])
                     throw new Error('Проверь получателя и предложение.');
+                if(trade.sceneTrade===true)window.MareScenePlayerTrade.validateOffer(party,uid,trade,sheet);
                 const items = trade.give.items.map(it => draft.take(it.itemId, it.count));
                 const offer = { ...trade, give: { ...trade.give, items } };
-                return { ['trades.' + id]: stripUndefinedForCloud(offer) };
-            }, true);
+                const patch={ ['trades.' + id]: stripUndefinedForCloud(offer) };
+                if(trade.sceneTrade===true){
+                    const receipts=Array.isArray(sheet.sceneTradeReceipts)?sheet.sceneTradeReceipts:[];
+                    draft.patch.sceneTradeReceipts=[...receipts.slice(-99),id];
+                    const text='🤝 '+trade.fromName+' предлагает '+trade.toName+' обмен: '+items.map(i=>i.name+' × '+i.count).concat(trade.give.gold?[trade.give.gold+' зол.']:[]).join(', ')+(trade.want.gold?' за '+trade.want.gold+' зол.':'')+'.';
+                    patch.combatLog=firebase.firestore.FieldValue.arrayUnion({id:'scene-trade-'+id,ts:trade.ts,author:trade.fromName,text});
+                }
+                return patch;
+            }, true, null, null, null, trade.sceneTrade===true?id:null);
         },
         respondTrade: function (id, fromStatuses, newStatus) {
             return sessionPayment(0, (party, draft, sheet, uid) => {
@@ -2304,6 +2627,7 @@
                 if (uid !== (newStatus === 'cancelled' ? t.from : t.to)) throw new Error('Предложение недоступно.');
                 const patch = { ['trades.' + id + '.status']: newStatus };
                 if (newStatus === 'accepted') {
+                    if(t.sceneTrade===true){const proximity=window.MareScenePlayerTrade.proximity(party,t.from,t.to);if(!proximity.ok)throw Error(proximity.reason);}
                     if (Number(sheet.gold) < t.want.gold) throw new Error('Не хватает золота.');
                     draft.cost = t.want.gold - t.give.gold;
                     for (const it of t.give.items || []) draft.add(it, it.count);
@@ -2452,6 +2776,7 @@
             }
             function rememberMembership() {
                 waitingForClock = true;
+                if(currentSessionCode!==code)closeNpcTrade();
                 currentSessionCode = code;
                 localStorage.setItem(SESSION_KEY, code);
                 linkCharacterSession();
@@ -2493,8 +2818,9 @@
             Object.assign(patch, { [pref + 'name']: name, [pref + 'curHp']: curHp, [pref + 'curMp']: curMp, [pref + 'maxHp']: maxHp, [pref + 'maxMp']: maxMp, [pref + 'updatedAt']: firebase.firestore.FieldValue.serverTimestamp() });
             // Аватар сразу при входе — иначе он появлялся в отряде только после следующего сохранения листа.
             if (typeof window.getPortraitThumb === 'function') patch[pref + 'portraitThumb'] = window.getPortraitThumb();
+            const visual=window.MareSharedActor?.fromSheet(window.stBuildSheet?.());if(visual)patch[pref+'sceneActorProfile']=visual;
             // Новый в сессии игрок стоит на текущем дне партии — от этой точки считаются его «Следующий день» (bumpGameDayCounter).
-            if (!(doc.data().gameDayByUid || {}).hasOwnProperty(currentUser.uid)) patch['gameDayByUid.' + currentUser.uid] = parseInt(doc.data().gameDayPlayerMax) || 0;
+            if (!(doc.data().gameDayByUid || {}).hasOwnProperty(currentUser.uid)) patch['gameDayByUid.' + currentUser.uid] = parseInt(doc.data().worldMode==='individual'?doc.data().gameDayCounter:doc.data().gameDayPlayerMax) || 0;
 
             return session.update(patch).then(() => {
                 if (user !== currentUser || version !== admissionVersion) return;
@@ -2530,7 +2856,7 @@
             ['participants.' + currentUser.uid]: firebase.firestore.FieldValue.delete()
         }).catch(() => {});
         if (unsubSession) { unsubSession(); unsubSession = null; }
-        currentSessionCode = null;
+        closeNpcTrade();currentSessionCode = null;
         linkCharacterSession();
         waitingForClock = false;
         lastSessionData = null;   // раньше после выхода «старая» сессия оставалась в getSessionData()
@@ -2768,6 +3094,38 @@
     document.addEventListener('DOMContentLoaded', stUpdateSoundBtn);
     setTimeout(stUpdateSoundBtn, 0);
 
+    let calendarSyncBusy=false,calendarSyncKey='',calendarRetryKey='',calendarRetryCount=0,calendarRetryTimer=null;
+    async function syncWorldCalendar(data){
+        const code=currentSessionCode,uid=currentUser?.uid;
+        if(!code||!uid||!cloudDataReady||awaitingOwnDoc||sheetIsStale||waitingForClock||data?.worldMode!=='individual'||calendarSyncBusy)return;
+        const key=uid+'|'+code+'|'+(Number(data.gameDayCounter)||0)+'|'+JSON.stringify(data.partyDateAnchor||null);
+        if(calendarSyncKey===key)return;
+        if(calendarRetryKey!==key){calendarRetryKey=key;calendarRetryCount=0;clearTimeout(calendarRetryTimer);calendarRetryTimer=null;}
+        calendarSyncBusy=true;
+        try{
+            if(saveInFlight)await sheetWrite;
+            if(pendingSave||window._dirty){window.stForceSave();await sheetWrite;}
+            const session=db.collection('sessions').doc(code),ref=db.collection('characters').doc(uid);
+            const done=await db.runTransaction(async tx=>{
+                const party=(await tx.get(session)).data(),sheet=(await tx.get(ref)).data();
+                if(currentSessionCode!==code||currentUser?.uid!==uid||!MareSceneSession.isMember(party,uid)||party.worldMode!=='individual'||!sheet?.creationState?.done)return false;
+                const patch=MareCalendar.plan(sheet,party,code,uid);if(patch)tx.update(ref,Object.keys(patch).length===1?patch:MareRest.stamped(sheet,patch,'calendar-'+code+'-'+(party.gameDayCounter||0)));
+                return true;
+            });
+            if(done&&currentSessionCode===code&&currentUser?.uid===uid){calendarSyncKey=key;calendarRetryCount=0;clearTimeout(calendarRetryTimer);calendarRetryTimer=null;}
+        }catch(e){
+            // The SDK can exhaust all its optimistic transaction retries while
+            // several tabs are saving. A fresh read can safely catch up the
+            // calendar (MareCalendar.plan is idempotent for a day counter).
+            const contention=e?.code==='aborted'||e?.code==='firestore/aborted'||e?.message==='transaction contention';
+            if(contention&&currentSessionCode===code&&currentUser?.uid===uid&&calendarRetryCount<3){
+                clearTimeout(calendarRetryTimer);
+                const delay=250*2**calendarRetryCount++;
+                calendarRetryTimer=setTimeout(()=>{calendarRetryTimer=null;if(currentSessionCode===code&&currentUser?.uid===uid&&lastSessionData?.worldMode==='individual')syncWorldCalendar(lastSessionData);},delay);
+            }else console.error('Не удалось синхронизировать общий календарь:',e);
+        }
+        finally{calendarSyncBusy=false;}
+    }
     function renderSession(data, resumed) {
         // Выгнанных мастером не показываем в отряде, даже если запоздавшая запись снова создала их строку.
         Object.keys(data.kicked || {}).forEach(uid => { if (data.participants) delete data.participants[uid]; });
@@ -2777,6 +3135,7 @@
         const clockChanged = resumed || GameClock.now(lastSessionData) !== GameClock.now(data);
         lastSessionData = data;
         lastSceneDataCode = currentSessionCode;
+        if(data.worldMode==='individual')syncWorldCalendar(data);
         if (cloudDataReady && window.syncCounterLives?.(data)) window.stForceSave?.();
         if (clockChanged) {
             el('party-clock').hidden = GameClock.now(data) === null;
@@ -2796,13 +3155,14 @@
         if (typeof window.renderPartyStash === 'function') window.renderPartyStash(data);
         renderOoc(data.oocChat || []);
         updateNotifyButton();
-        if (typeof window.onPartyPosChanged === 'function') window.onPartyPosChanged(data.partyPos, currentSessionCode);
+        const heroLocation=window.MareCitySession?window.MareCitySession.location(data,currentUser?.uid):data.partyPos;
+        if (typeof window.onPartyPosChanged === 'function') window.onPartyPosChanged(heroLocation, currentSessionCode);
         renderPollModal(data.polls || {});
         renderGmOnlineIndicator(data.gmLastSeen);
         renderCampStatus(data.campState);
         renderGmWhispersInbox(data.gmWhispers || []);
         renderParty(data.participants || {});
-        renderJournal(data.journal || {}, { hold: (data.partyPos && data.partyPos.hold) || data.currentHold || '' });
+        renderJournal(data.journal || {}, { hold: heroLocation?.hold || data.currentHold || '' });
         if (typeof window.processTrades === 'function') window.processTrades(data.trades || {});
         if (typeof window.processCraftOrderClaims === 'function') { try { window.processCraftOrderClaims(data.craftOrderClaims || {}); } catch (e) { console.error(e); } }
         renderPlayerDungeon(data.currentDungeon || null,data);
@@ -2872,6 +3232,9 @@
     // потом отдельно очищать очередь: два снимка/две вкладки лечат дважды, а
     // закрытие страницы между очисткой и сохранением теряет лечение.
     const instantInFlight = new Set(),instantRerun=new Set();
+    // SDK может исчерпать свои попытки при одновременных изменениях сессии.
+    // Держим очередь на сервере и даём конкурирующим записям завершиться.
+    const instantContention = new Map();
     function isInstantEffect(e) { return !!(e && e.instant && !e.cmd && !e.remove); }
     // Страх/паралич от мастера требуют ровно одного спасброска. Простые статусы
     // без отдельных побочных действий можно зафиксировать вместе с очередью.
@@ -2896,9 +3259,10 @@
 
     async function processInstantEffects(uid, code) {
         const key = uid + ':' + code;
+        if ((instantContention.get(key)?.until || 0) > Date.now()) return;
         if (instantInFlight.has(key)) { instantRerun.add(key); return; }
         instantInFlight.add(key);
-        let retry = false,questProgress=false;
+        let retry = false,questProgress=false,retryDelay=2000;
         const stillHere = () => currentUser?.uid === uid && currentSessionCode === code && cloudDataReady;
         try {
             // Отправить уже начатые локальные правки до чтения сохранённых ХП/МП.
@@ -3001,10 +3365,11 @@
                         if(e.dmgType==='physical')res.physical=window.StCombat.wardPhysicalResist({...sheet,activeTimedEffects:effects},code,party.sessionTickCounter);
                         let dmg=Math.max(0,Math.round(noticeDmg*(1-window.StCombat.playerIncomingResist(res,e.dmgType||'physical')/100)));
                         if(dmg>0&&e.dmgType==='fire'&&sheet.sign==='lord')dmg+=2+Math.floor(Math.random()*6)+Math.floor(Math.random()*6);
+                        let aoeWardAbsorbed=0;
                         const wi=effects.findIndex(s=>s?.ward&&(s.ward.left||0)>0&&s.turnsRemaining!==0&&!window.StCombat.wardExpired(s.ward,code,party.sessionTickCounter));
                         if(dmg>0&&wi>=0){
                             const s=effects[wi],w=s.ward,absorbed=Math.min(dmg,Number(w.left)||0),left=w.left-absorbed;
-                            dmg-=absorbed;const before=Number(vitals[1])||0,max=Number(vitals[3])||0;
+                            dmg-=absorbed;aoeWardAbsorbed=absorbed;const before=Number(vitals[1])||0,max=Number(vitals[3])||0;
                             const gain=Math.max(0,Math.min(max-before,window.StCombat.wardManaGain(s,absorbed,!!sheet.perkStates?.['skill11-perk7-step1'])));
                             vitals[1]=String(before+gain);
                             if(left>0)effects[wi]={...s,ward:{...w,left}};else effects.splice(wi,1);
@@ -3014,9 +3379,12 @@
                         if(dmg>0&&keeperLeft>0&&sheet.chkDefensiveStance&&wearsKeeper){const ab=Math.min(dmg,keeperLeft);dmg-=ab;keeperLeft-=ab;damageNotes.push(`Барьер Хранителя: поглощено ${ab}.`);}
                         const horse=riding&&pets.find(p=>p.rideable&&!p.dead);
                         if(dmg>0&&horse){const toHorse=Math.min(Math.round(dmg*((window.PET_RIDING||{}).horseShare||.7)),Number(horse.hp)||0);dmg-=toHorse;hurtPet(horse,toHorse);damageNotes.push(`Лошадь «${horse.name}» приняла ${toHorse} ХП.`);}
-                        vitals[0]=String(Math.max(0,(Number(vitals[0])||0)-dmg));
+                        const previousHp=Number(vitals[0])||0;vitals[0]=String(Math.max(0,previousHp-dmg));
                         damageNotes.push(`${source}: −${dmg} ХП.`);
-                        saveLogs.push({...(e.id?{id:'aoe:'+e.id}:{}),ts:Date.now(),author:who,text:`💥 ${who}: ${source} — ${dmg} ХП после защиты.`});
+                        const f=window.MareCombatFX,to=window.GridCore.tokenKey('p',uid),visual=[];
+                        if(aoeWardAbsorbed>0)visual.push({from:'',to,kind:'ward'});
+                        if(dmg>0||!aoeWardAbsorbed)visual.push({from:'',to,kind:f?.kind(e.dmgType,'area')||'magic',amount:previousHp-Number(vitals[0])});
+                        saveLogs.push({...(e.id?{id:'aoe:'+e.id}:{}),ts:Date.now(),author:who,text:`💥 ${who}: ${source} — ${dmg} ХП после защиты.`,...(f?.list(party,visual)||{})});
                         noticeDmg=dmg;
                         if(!dmg)continue;
                     }
@@ -3072,6 +3440,8 @@
                         const existing = effects.find(x => (x.effectName || x.name) === (entry.effectName || entry.name));
                         if (existing) Object.assign(existing, entry, { id: existing.id }); else effects.push(entry);
                         wards.push(e.effectName);
+                        const fx=window.MareCombatFX?.log(party,'',window.GridCore.tokenKey('p',uid),'ward');
+                        if(fx?.fx)saveLogs.push({...(e.id?{id:e.id}:{}),ts:Date.now(),author:sheet.name||'Игрок',text:'🔰 '+(sheet.name||'Игрок')+': оберег применён.',...fx});
                         continue;
                     }
                     if (isSavingStatus(e)) {
@@ -3168,11 +3538,15 @@
                     const vampire = !!sheet.supernaturalState?.vampirism;
                     if ((undeadHeal && !(vampire || lich)) || (e.undeadOnly && !undeadHeal && !vampire) ||
                         (e.restorationHpHeal && lich && !undeadHeal)) { ignored.push(e.effectName); continue; }
+                    const beforeHealHp=Number(vitals[0])||0;
                     for (const [field, i] of [['hp', 0], ['mp', 1]]) {
                         if (!e[field]) continue;
                         const cur = parseInt(vitals[i]) || 0, max = parseInt(vitals[i + 2]) || 0;
                         vitals[i] = String(Math.max(cur, Math.min(max, cur + Number(e[field]))));
                     }
+                    const gained=(Number(vitals[0])||0)-beforeHealHp;
+                    if(gained>0){const fx=window.MareCombatFX?.log(party,'',window.GridCore.tokenKey('p',uid),'heal',gained);
+                        if(fx?.fx)saveLogs.push({...(e.id?{id:e.id}:{}),ts:Date.now(),author:sheet.name||'Игрок',text:'✨ '+(sheet.name||'Игрок')+': восстановлено '+gained+' ХП.',...fx});}
                     names.push(e.effectName);
                 }
                 // Одним коммитом меняем квест, прогресс гильдии, награду и очередь.
@@ -3182,13 +3556,17 @@
                     const q=quests.find(q=>q.id===d.questId);
                     if(!q)continue; // выдача квеста мастером ещё может ждать записи в лист
                     questDone.push(d);questReceipts.add(id);
-                    if(q.status==='done'||q.status==='abandoned')continue;
+                    if(q.status==='done'||q.status==='abandoned'||window.MareNpcDialogue.reviewKind(q.kind)&&(q.status!=='review'||window.MareNpcDialogue.reviewSession(q)!==code))continue;
                     if(!d.ok){
                         if(q.status==='review'){q.status='active';rewardNotes.push('Мастер: квест «'+q.title+'» пока не выполнен.');}
                         continue;
                     }
+                    if(q.kind==='paidWork'){
+                        const wage=q.workWage;if(!Number.isSafeInteger(wage)||wage<=0||wage>100000||!Number.isSafeInteger(gold+wage)){q.status='active';rewardNotes.push('Не удалось подтвердить оплату работы «'+q.title+'». Попроси мастера проверить сумму.');continue;}
+                        gold+=wage;rewardNotes.push('Подработка «'+q.title+'»: +'+wage+' зол. — подтверждённая сюжетная выплата мастером.');
+                    }
                     q.status='done';rewardNotes.push('Квест «'+q.title+'» выполнен.');
-                    if(!q.guild)continue;
+                    if(!q.guild||window.MareNpcDialogue.reviewKind(q.kind))continue;
                     const gd=guilds[q.guild],before=typeof gd==='number'?gd:parseInt(gd?.orders)||0,after=before+1;
                     guilds[q.guild]={...(typeof gd==='number'?{member:gd>0}:gd||{}),orders:after};
                     const crossed=(GUILD_RANK_TIERS[q.guild]||[]).filter(t=>t.at>0&&t.at>before&&t.at<=after).pop();
@@ -3248,6 +3626,7 @@
                 tx.update(session, patch);
                 return { names, ignored, saves, wards, curseSummons, damageNotes, armorNotes, timedNames, removedNames, rewardNotes, guildRanks, questProgress:questDone.length>0 };
             });
+            instantContention.delete(key);
             if (result && stillHere()) {
                 questProgress=!!result.questProgress;
                 const messages = [];
@@ -3266,13 +3645,25 @@
             }
         } catch (e) {
             retry = true;
-            console.error('Ошибка применения мгновенных эффектов:', e);
+            const conflict = ['aborted','firestore/aborted'].includes(e?.code) ||
+                (!e?.code && e?.message === 'transaction contention');
+            if (conflict) {
+                const count=Math.min(10,(instantContention.get(key)?.count||0)+1);
+                retryDelay=Math.min(2000,300*2**(count-1));
+                instantContention.set(key,{count,until:Date.now()+retryDelay});
+                // Не маскируем постоянный сбой и не сбрасываем очередь.
+                if (count>=3) console.error('Повторный конфликт применения мгновенных эффектов:',e);
+                else console.warn('Конфликт транзакции мгновенных эффектов; повторим без потери очереди.',e);
+            } else {
+                instantContention.delete(key);
+                console.error('Ошибка применения мгновенных эффектов:', e);
+            }
         } finally {
             instantInFlight.delete(key);
             const rerun=instantRerun.delete(key);
             // Новое лечение могло прийти, пока предыдущая транзакция шла.
             if (stillHere() && (rerun || retry || (questProgress&&lastSessionData?.questDecisions?.some(d=>d?.uid===uid)) || lastSessionData?.participants?.[uid]?.pendingStatusEffects?.some(isAtomicIncomingEffect)))
-                setTimeout(() => { if (stillHere()) processInstantEffects(uid, code); }, retry ? 2000 : 250);
+                setTimeout(() => { if (stillHere()) processInstantEffects(uid, code); }, retry ? retryDelay : 250);
         }
     }
 

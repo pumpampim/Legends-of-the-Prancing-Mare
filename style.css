@@ -2573,3 +2573,29 @@ body.st-newview .st-newview-btn-top { position: fixed; top: 8px; right: 12px; z-
     outline: 2px solid var(--accent-color);
     outline-offset: -2px;
 }
+
+/* Atomic buy/sell baskets, same visual language as the character sheet. */
+.merchant-cart{margin:12px 0;padding:12px;border:1px solid var(--accent-color);background:rgba(95,83,56,.12);border-radius:5px}
+.merchant-cart h3{margin:0 0 5px;color:var(--accent-color)}
+.merchant-cart>p{margin:5px 0;font-size:13px}
+.merchant-cart-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border-bottom:1px solid rgba(139,126,97,.28);padding:6px 0}
+.merchant-cart-row span{flex:1 1 150px;min-width:0}
+.merchant-cart-row input{width:62px;min-width:0}
+.merchant-cart button{width:auto;padding:5px 10px;margin:0}
+.merchant-cart-actions{display:flex;flex-wrap:wrap;gap:6px}
+.merchant-cart-total{font-weight:bold;color:var(--accent-color)}
+.merchant-cart-warning{color:#d69055}
+
+/* Branching NPC dialogue editor; nested options are visually grouped
+   without duplicating toolbar actions. */
+#gg-dialogue-choices fieldset{margin:8px 0;padding:8px;border:1px solid #78694f;border-radius:4px;}
+#gg-dialogue-choices label{display:block;margin:5px 0;}
+#gg-dialogue-choices label>input:not([type=number]),#gg-dialogue-choices label>textarea{display:block;width:100%;box-sizing:border-box;}
+.npc-dialogue-branch{margin:6px 0;padding:6px;border-left:2px solid #a68b55;background:rgba(90,73,43,.12);}
+.npc-dialogue-branch>summary{cursor:pointer;color:#dbc294;}
+.npc-dialogue-conditions{margin:6px 0;padding:7px;border:1px solid #554b39;border-radius:4px;background:rgba(70,61,44,.16);}
+.npc-dialogue-conditions>summary{cursor:pointer;color:#dbc294;}
+.npc-dialogue-conditions>p{font-size:12px;opacity:.78;line-height:1.35;}
+#gg-dialogue-choices .npc-dialogue-conditions select{display:block;width:100%;max-width:100%;box-sizing:border-box;}
+#gg-dialogue-choices .npc-dialogue-conditions input[type=number]{width:8em;max-width:100%;}
+.npc-dialogue-children{padding-left:6px;}
