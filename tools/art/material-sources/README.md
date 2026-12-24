@@ -18,4 +18,8 @@
 | withered.webp | [Withered Grass](https://polyhaven.com/a/withered_grass) |
 | thatch.webp | [Thatched Roof 001 A](https://ambientcg.com/view?id=ThatchedRoof001A) (procedural PBR material, not a scan) |
 
+| stair-stone.webp | [Rock 01](https://polyhaven.com/a/rock_01) |
+| stair-wood.webp | [Weathered Planks](https://polyhaven.com/a/weathered_planks) |
+| weathered-road.webp | [Stone Pathway 02](https://polyhaven.com/a/stone_pathway_02) |
+
 В игре используются авторская цветокоррекция и повторение бесшовных материалов в координатах карты. Масштаб, геометрия, границы препятствий и игровые состояния не берутся из изображений.
