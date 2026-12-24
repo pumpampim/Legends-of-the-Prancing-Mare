@@ -1,0 +1,259 @@
+{
+  "id": "dawnstar-city",
+  "before": [
+    "dawnstar-city",
+    [
+      "oooooooooooooooooooooooooooooooooooooooooooo",
+      "onnnWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWnnnno",
+      "onnnWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWnnnno",
+      "onnnWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWnnnno",
+      "onnnWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWnnnno",
+      "onnnWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWnnnno",
+      "onnnWWWWWWWWWWkkkWWWWWWWWWWkkkWWWWWWWWWnnnno",
+      "onnnWWWWWWWWWWkkkWWWWWWWWWWkkkWWWWWWWWWnnnno",
+      "onnnWWWWWWWWWWkkkWWWWWWWWWWkkkWWWWWWWWWnnnno",
+      "onnnWHHHHHWWHHHHHWWWWWWWWWWkkkWWWWWWWWWnnnno",
+      "onnnnHHHHHkkHHHHHkkkkkkkkkkkkkHHHHHHnnnnnnno",
+      "onnnnHHHHHkkHHHHHkFkkkkkkkkkkkHHHHHHnnnnnnno",
+      "onnnnHHHHH.kHHHHHk.kkkkkkkkkkkHHHHHHnnnnnnno",
+      "onndddddddddddddddddddddddddddddd.dddddddnno",
+      "onHHHHdddddddddddddddddddddddddddddddddddnno",
+      "onHHHH.dddddddddddddddddddd.dddddddddddddnno",
+      "onHHHHn.nnnnnnnn.nnndddnHHHHHHnnnnnnnn.nnnno",
+      "onnnnHHHHHnnnHHHHHHHdddnHHHHHHnnn.nnHHHHHnno",
+      "onnnnHHHHHnnnHHHHHHHdddnHHHHHHnHHHHHHHHHHnno",
+      "onnnnHHHHHnnnHHHHHHHdddnnnnnnnnHHHHHHHHHHnno",
+      "onnnnHHHHHnnnHHHHHHHdddnnnnnnnnHHHHHHHHHHnno",
+      "onnnnnnnnnnnnnnnnnnndddnnnnnnnnHHHHHnnnnnnno",
+      "onnnnnnnnnnnnnnnnnnnd.dnnnnnnnnnnnnnnnnnnnno",
+      "onnnnnnnnHHHHHnnnHHHHHHHHHHnnnnnnnnnn.nnnnno",
+      "onnnnnnnnHHHHH.nnHHHHHHHHHHnnnnnnnnnnHHHHHno",
+      "onnnnnnnnHHHHHnnnHHHHHHHHHHnnnnnnnnnnHHHHHno",
+      "onnnnnnnnHHHHHnnnHHHHHHHHHHnnnnnnnnnnHHHHHno",
+      "onnnnnnnnnnnnnnnnHHHHHHHHHHnnnnnnnnnnHHHHHno",
+      "onnnnnnnnnnnnnnnnHHHHHHHHHHnnnnnnnnnnnnnnnno",
+      "onnnnnnnnnnnnnnnnnnndddnnnnnnnnnnnnnnnnnnnno",
+      "oooooooooooooooooooooooooooooooooooooooooooo"
+    ],
+    [
+      {
+        "id": "entry",
+        "name": "Южная дорога",
+        "x": 21,
+        "y": 29,
+        "labelX": 21,
+        "labelY": 28.6
+      },
+      {
+        "id": "harbor",
+        "name": "Гавань",
+        "x": 22,
+        "y": 11,
+        "labelX": 22,
+        "labelY": 10.6
+      },
+      {
+        "id": "boatman",
+        "name": "Лодочник",
+        "x": 28,
+        "y": 8,
+        "labelX": 28,
+        "labelY": 7.6
+      },
+      {
+        "id": "white-hall",
+        "name": "Белый зал",
+        "x": 21,
+        "y": 22,
+        "labelX": 21.5,
+        "labelY": 25.5
+      },
+      {
+        "id": "windpeak",
+        "name": "Таверна «Пик ветров»",
+        "x": 16,
+        "y": 16,
+        "labelX": 16,
+        "labelY": 18.5
+      },
+      {
+        "id": "mortar",
+        "name": "Ступка и пестик",
+        "x": 27,
+        "y": 15,
+        "labelX": 26.5,
+        "labelY": 17
+      },
+      {
+        "id": "fruki",
+        "name": "Дом Фруки",
+        "x": 10,
+        "y": 12,
+        "labelX": 7,
+        "labelY": 10.5
+      },
+      {
+        "id": "rustleif",
+        "name": "Дом Рустлейфа",
+        "x": 18,
+        "y": 12,
+        "labelX": 14,
+        "labelY": 10.5
+      },
+      {
+        "id": "leigelf",
+        "name": "Дом Лейгельфа",
+        "x": 7,
+        "y": 16,
+        "labelX": 7,
+        "labelY": 18.5
+      },
+      {
+        "id": "irgnir",
+        "name": "Дом Иргнир",
+        "x": 33,
+        "y": 17,
+        "labelX": 33,
+        "labelY": 19.5
+      },
+      {
+        "id": "silus",
+        "name": "Дом Сила Весула",
+        "x": 33,
+        "y": 13,
+        "labelX": 32.5,
+        "labelY": 11
+      },
+      {
+        "id": "beitild",
+        "name": "Дом Бейтильд",
+        "x": 38,
+        "y": 16,
+        "labelX": 38,
+        "labelY": 18.5
+      },
+      {
+        "id": "brina",
+        "name": "Дом Брины",
+        "x": 14,
+        "y": 24,
+        "labelX": 11,
+        "labelY": 24.5
+      },
+      {
+        "id": "quicksilver",
+        "name": "Ртутная шахта · вход в данж",
+        "x": 6,
+        "y": 15,
+        "labelX": 3.5,
+        "labelY": 15
+      },
+      {
+        "id": "iron-breaker",
+        "name": "Железорудная шахта · вход в данж",
+        "x": 37,
+        "y": 23,
+        "labelX": 39,
+        "labelY": 25.5
+      },
+      {
+        "id": "smithy",
+        "name": "Кузница у гавани",
+        "x": 19,
+        "y": 11,
+        "labelX": 19,
+        "labelY": 10.6
+      }
+    ],
+    [
+      {
+        "id": "door-white-hall",
+        "label": "Войти: Белый зал",
+        "x": 21,
+        "y": 22,
+        "toScene": "dawnstar-white-hall",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-windpeak",
+        "label": "Войти: Таверна «Пик ветров»",
+        "x": 16,
+        "y": 16,
+        "toScene": "dawnstar-windpeak",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-mortar",
+        "label": "Войти: Ступка и пестик",
+        "x": 27,
+        "y": 15,
+        "toScene": "dawnstar-mortar",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-fruki",
+        "label": "Войти: Дом Фруки",
+        "x": 10,
+        "y": 12,
+        "toScene": "dawnstar-fruki",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-rustleif",
+        "label": "Войти: Дом Рустлейфа",
+        "x": 18,
+        "y": 12,
+        "toScene": "dawnstar-rustleif",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-leigelf",
+        "label": "Войти: Дом Лейгельфа",
+        "x": 7,
+        "y": 16,
+        "toScene": "dawnstar-leigelf",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-irgnir",
+        "label": "Войти: Дом Иргнир",
+        "x": 33,
+        "y": 17,
+        "toScene": "dawnstar-irgnir",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-silus",
+        "label": "Войти: Дом Сила Весула",
+        "x": 33,
+        "y": 13,
+        "toScene": "dawnstar-silus",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-beitild",
+        "label": "Войти: Дом Бейтильд",
+        "x": 38,
+        "y": 16,
+        "toScene": "dawnstar-beitild",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-brina",
+        "label": "Войти: Дом Брины",
+        "x": 14,
+        "y": 24,
+        "toScene": "dawnstar-brina",
+        "toPortal": "exit"
+      }
+    ],
+    null,
+    null,
+    "img/scenes/dawnstar-city-v2.webp"
+  ],
+  "beforeSha": "61fbaeac3f6cbbe04a3eec6ee5f224538374076054dfb71a995df6608d5a1dc2",
+  "otherSha": "256b57e48694cb68c0d9002e3ba21568e09a0e609c2137324e9faa38fdb8654c",
+  "oldVersion": 1,
+  "afterSha": "5b7e8c1b9a48065b3659142a9e55271d279d807b991652f3f67afc6256cc6f78",
+  "version": 2
+}

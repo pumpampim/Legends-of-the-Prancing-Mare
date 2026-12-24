@@ -13,12 +13,20 @@
             const inherited = await gmCollectInheritedStash();
             const key = 'mare.create.' + currentUser.uid;
             const requestId = sessionStorage.getItem(key) || crypto.randomUUID();
+            const modeKey=key+'.worldMode',worldMode=sessionStorage.getItem(modeKey)||(el('gm-world-mode').value==='individual'?'individual':'classic');
+            sessionStorage.setItem(modeKey,worldMode);
             sessionStorage.setItem(key, requestId);
             const result = await SessionAdmission.call('create', { joinMode: el('gm-join-mode').value, requestId });
             if (!result.code) throw new Error(result.status === 'limited' ? 'Слишком много попыток. Попробуй позже.' : 'Не удалось создать сессию.');
             const code = result.code;
+            // Compatible with a deployed older admission callable: the
+            // authenticated owner initializes the opt-in before exposing code.
+            if(worldMode==='individual'){
+                const ref=db.collection('sessions').doc(code);
+                await db.runTransaction(async tx=>{const doc=await tx.get(ref),d=doc.data();if(!d||d.gmUid!==currentUser.uid||d.status!=='active')throw Error('Сессия недоступна.');if(d.worldMode!=='individual'){if(Object.keys(d.participants||{}).length)throw Error('Нельзя менять режим уже начатой сессии.');tx.update(ref,{worldMode:'individual',cityAssignments:{}});}});
+            }
             localStorage.setItem(GM_SESSION_KEY, code);
-            sessionStorage.removeItem(key);
+            sessionStorage.removeItem(key);sessionStorage.removeItem(modeKey);
             if (inherited.refs.length) {
                 const batch = db.batch();
                 batch.update(db.collection('sessions').doc(code), { partyGold: inherited.gold, partyStash: inherited.stash });

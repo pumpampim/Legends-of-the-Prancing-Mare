@@ -1,0 +1,409 @@
+{
+  "baseline": "8.2, tree c3fad3b7018d7377cf386dfc4186eb08e8e4870a",
+  "reason": "Source-adapted room and outdoor geometry; no identity, placement scene, visual or role changes.",
+  "changes": [
+    {
+      "id": "npc-4037d5f8a005",
+      "sceneId": "raven-rock-morvayn",
+      "version": "8.5",
+      "from": {
+        "x": 4,
+        "y": 3
+      },
+      "to": {
+        "x": 10,
+        "y": 7
+      }
+    },
+    {
+      "id": "npc-da3f677fb0e7",
+      "sceneId": "raven-rock-morvayn",
+      "version": "8.5",
+      "from": {
+        "x": 5,
+        "y": 3
+      },
+      "to": {
+        "x": 11,
+        "y": 7
+      }
+    },
+    {
+      "id": "npc-1530c65b0557",
+      "sceneId": "raven-rock-morvayn",
+      "version": "8.5",
+      "from": {
+        "x": 4,
+        "y": 4
+      },
+      "to": {
+        "x": 10,
+        "y": 8
+      }
+    },
+    {
+      "id": "npc-718b43412945",
+      "sceneId": "raven-rock-severin",
+      "version": "8.5",
+      "from": {
+        "x": 4,
+        "y": 3
+      },
+      "to": {
+        "x": 11,
+        "y": 8
+      }
+    },
+    {
+      "id": "npc-0a0518c87543",
+      "sceneId": "raven-rock-severin",
+      "version": "8.5",
+      "from": {
+        "x": 5,
+        "y": 3
+      },
+      "to": {
+        "x": 12,
+        "y": 9
+      }
+    },
+    {
+      "id": "npc-d1e20a1577b5",
+      "sceneId": "raven-rock-severin",
+      "version": "8.5",
+      "from": {
+        "x": 4,
+        "y": 4
+      },
+      "to": {
+        "x": 11,
+        "y": 9
+      }
+    },
+    {
+      "id": "npc-51582a478f57",
+      "sceneId": "raven-rock-retching-netch",
+      "version": "8.5",
+      "from": {
+        "x": 3,
+        "y": 4
+      },
+      "to": {
+        "x": 6,
+        "y": 4
+      }
+    },
+    {
+      "id": "npc-8c83c26d9332",
+      "sceneId": "raven-rock-retching-netch",
+      "version": "8.5",
+      "from": {
+        "x": 7,
+        "y": 5
+      },
+      "to": {
+        "x": 7,
+        "y": 7
+      }
+    },
+    {
+      "id": "npc-6ed9223e3481",
+      "sceneId": "raven-rock-retching-netch",
+      "version": "8.5",
+      "from": {
+        "x": 7,
+        "y": 4
+      },
+      "to": {
+        "x": 7,
+        "y": 6
+      }
+    },
+    {
+      "id": "npc-b12d039347df",
+      "sceneId": "raven-rock-retching-netch",
+      "version": "8.5",
+      "from": {
+        "x": 8,
+        "y": 4
+      },
+      "to": {
+        "x": 7,
+        "y": 5
+      }
+    },
+    {
+      "id": "npc-b863067cb49f",
+      "sceneId": "raven-rock-ienth",
+      "version": "8.6",
+      "from": {
+        "x": 5,
+        "y": 3
+      },
+      "to": {
+        "x": 13,
+        "y": 5
+      }
+    },
+    {
+      "id": "npc-dd1a6786b2cd",
+      "sceneId": "raven-rock-ienth",
+      "version": "8.6",
+      "from": {
+        "x": 4,
+        "y": 3
+      },
+      "to": {
+        "x": 13,
+        "y": 4
+      }
+    },
+    {
+      "id": "npc-092fff42fa6a",
+      "sceneId": "raven-rock-temple",
+      "version": "8.5",
+      "from": {
+        "x": 8,
+        "y": 5
+      },
+      "to": {
+        "x": 12,
+        "y": 4
+      }
+    },
+    {
+      "id": "npc-74c971bea08d",
+      "sceneId": "raven-rock-temple",
+      "version": "8.5",
+      "from": {
+        "x": 8,
+        "y": 3
+      },
+      "to": {
+        "x": 11,
+        "y": 5
+      }
+    },
+    {
+      "id": "npc-c85dc49928e9",
+      "sceneId": "raven-rock-bulwark",
+      "version": "8.6",
+      "from": {
+        "x": 11,
+        "y": 11
+      },
+      "to": {
+        "x": 13,
+        "y": 12
+      }
+    },
+    {
+      "id": "npc-bb4ba93a1295",
+      "sceneId": "raven-rock-alor",
+      "version": "8.6",
+      "from": {
+        "x": 4,
+        "y": 4
+      },
+      "to": {
+        "x": 8,
+        "y": 6
+      }
+    },
+    {
+      "id": "npc-2622b4470b5b",
+      "sceneId": "raven-rock-alor",
+      "version": "8.6",
+      "from": {
+        "x": 5,
+        "y": 3
+      },
+      "to": {
+        "x": 9,
+        "y": 6
+      }
+    },
+    {
+      "id": "npc-6ae33213e13c",
+      "sceneId": "raven-rock-glover",
+      "version": "8.6",
+      "from": {
+        "x": 5,
+        "y": 4
+      },
+      "to": {
+        "x": 9,
+        "y": 6
+      }
+    },
+    {
+      "id": "npc-4d3091e1033c",
+      "sceneId": "raven-rock-caerellius",
+      "version": "8.6",
+      "from": {
+        "x": 5,
+        "y": 3
+      },
+      "to": {
+        "x": 7,
+        "y": 5
+      }
+    },
+    {
+      "id": "npc-a74b6f4b877b",
+      "sceneId": "raven-rock-caerellius",
+      "version": "8.6",
+      "from": {
+        "x": 4,
+        "y": 3
+      },
+      "to": {
+        "x": 8,
+        "y": 6
+      }
+    },
+    {
+      "id": "npc-4032743447c2",
+      "sceneId": "raven-rock-abandoned",
+      "version": "8.6",
+      "from": {
+        "x": 4,
+        "y": 4
+      },
+      "to": {
+        "x": 5,
+        "y": 5
+      }
+    },
+    {
+      "id": "npc-86f90e4912bb",
+      "sceneId": "raven-rock-abandoned",
+      "version": "8.6",
+      "from": {
+        "x": 4,
+        "y": 3
+      },
+      "to": {
+        "x": 5,
+        "y": 6
+      }
+    },
+    {
+      "id": "npc-4fc29dc19893",
+      "sceneId": "dawnstar-city",
+      "version": "10.2",
+      "from": {
+        "x": 21,
+        "y": 12
+      },
+      "to": {
+        "x": 10,
+        "y": 14
+      }
+    },
+    {
+      "id": "npc-52a65b7e1d4a",
+      "sceneId": "dawnstar-city",
+      "version": "10.2",
+      "from": {
+        "x": 23,
+        "y": 11
+      },
+      "to": {
+        "x": 11,
+        "y": 14
+      }
+    },
+    {
+      "id": "npc-bf82fefcadbb",
+      "sceneId": "dawnstar-city",
+      "version": "10.2",
+      "from": {
+        "x": 22,
+        "y": 10
+      },
+      "to": {
+        "x": 12,
+        "y": 14
+      }
+    },
+    {
+      "id": "npc-9a66b29c3f86",
+      "sceneId": "dawnstar-city",
+      "version": "10.2",
+      "from": {
+        "x": 27,
+        "y": 9
+      },
+      "to": {
+        "x": 11,
+        "y": 16
+      }
+    },
+    {
+      "id": "npc-897d6d16f824",
+      "sceneId": "solitude-city",
+      "version": "10.5",
+      "from": {
+        "x": 32,
+        "y": 26
+      },
+      "to": {
+        "x": 10,
+        "y": 30
+      }
+    },
+    {
+      "id": "npc-1c88505a589d",
+      "sceneId": "solitude-city",
+      "version": "10.5",
+      "from": {
+        "x": 31,
+        "y": 26
+      },
+      "to": {
+        "x": 19,
+        "y": 26
+      }
+    },
+    {
+      "id": "npc-aa699c664579",
+      "sceneId": "riverwood-city",
+      "version": "10.8",
+      "from": {
+        "x": 31,
+        "y": 18
+      },
+      "to": {
+        "x": 23,
+        "y": 15
+      }
+    },
+    {
+      "id": "npc-c2667993e92a",
+      "sceneId": "riverwood-city",
+      "version": "10.8",
+      "from": {
+        "x": 32,
+        "y": 16
+      },
+      "to": {
+        "x": 21,
+        "y": 16
+      }
+    },
+    {
+      "id": "npc-3357096ddfce",
+      "sceneId": "riverwood-city",
+      "version": "10.8",
+      "from": {
+        "x": 32,
+        "y": 17
+      },
+      "to": {
+        "x": 20,
+        "y": 17
+      }
+    }
+  ]
+}

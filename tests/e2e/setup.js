@@ -13,7 +13,7 @@ async function until(label, condition, timeout = 20000) {
 async function setupSession(opts = {}) {
   await H.launch();
   const gm = await H.openPage('gm.html', { uid: 'gm1', email: 'gm@x', displayName: 'Мастер' }, { ...opts.screen, tag: 'GM' });
-  await gm.evaluate(() => window.createSession());
+  await gm.evaluate(mode => {if(mode)document.getElementById('gm-world-mode').value=mode;window.createSession();},opts.worldMode||null);
   await gm.waitForFunction(() => !!localStorage.getItem('ttrpg_gm_session_code'));
   const code = await gm.evaluate(() => localStorage.getItem('ttrpg_gm_session_code'));
   const players = [];

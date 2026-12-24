@@ -1,0 +1,1637 @@
+{
+  "version": 1,
+  "stage": "7.3",
+  "changes": [
+    {
+      "id": "npc-bjorlam",
+      "name": "Бьорлам",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "https://wiki.biligame.com/skyrim/布乔莱姆 (男, Nord)"
+        },
+        "race": {
+          "from": "",
+          "to": "nord",
+          "source": "https://skyrim-db.elderscrolls.top/people/carriagedriverwhiterun/"
+        }
+      }
+    },
+    {
+      "id": "npc-49e7e8ad9a25",
+      "name": "Ярл Корир",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-685410c9f9cb",
+      "name": "Кай Взмыленная Лука",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        },
+        "race": {
+          "from": "",
+          "to": "nord",
+          "source": "https://skyrim-db.elderscrolls.top/people/cwfieldcosonswinterhold/"
+        }
+      }
+    },
+    {
+      "id": "npc-966d06650bb5",
+      "name": "Мейлур Селот",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-10ffd903096d",
+      "name": "Ранмир",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-2908ca72ee6f",
+      "name": "Кралдар",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        },
+        "race": {
+          "from": "",
+          "to": "nord",
+          "source": "https://wiki.eso-ui.com/index.php/Skyrim:Kraldar"
+        }
+      }
+    },
+    {
+      "id": "npc-37c92911cbbf",
+      "name": "Тоньольф",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-719d13d35597",
+      "name": "Дагур",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-5d8e159697e9",
+      "name": "Неласар",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-c2d362207e50",
+      "name": "Хемминг Чёрный Вереск",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-1983e2d89a62",
+      "name": "Болунд",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-0a4f13c7b35e",
+      "name": "Матьес",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-363e8a7ea8fa",
+      "name": "Денгейр Стунский",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-8b9edd97fc30",
+      "name": "Фолк Огнебород",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-b85e0a735674",
+      "name": "Болгейр Медвежий Коготь",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-44028e7c71ce",
+      "name": "Одар",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-5eb532a80908",
+      "name": "Виармо",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-828c95fcfaa5",
+      "name": "Жиро Жиман",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-f07f057e77ee",
+      "name": "Йорн",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-ad25d78228e1",
+      "name": "Атаф",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-77797afa0779",
+      "name": "Корпул Виний",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-ee0f0ae2ff50",
+      "name": "Сорекс Виний",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-68a3cd1fb9ad",
+      "name": "Йольф",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-2f53f63f1d20",
+      "name": "Зандер",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-5e92978e76de",
+      "name": "Капитан Метиллий",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        },
+        "race": {
+          "from": "",
+          "to": "imperial",
+          "source": "holds-data: имперский солдат"
+        }
+      }
+    },
+    {
+      "id": "npc-06a09662a515",
+      "name": "Ирнскар Железная Рука",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-2b1da5758c36",
+      "name": "Меларан",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        },
+        "race": {
+          "from": "",
+          "to": "altmer",
+          "source": "holds-data: Высший эльф"
+        }
+      }
+    },
+    {
+      "id": "npc-ee66bfb1c57b",
+      "name": "Октав Сан",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-b29a067d4bd7",
+      "name": "Геймунд",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-3301301f8526",
+      "name": "Тир",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-9eb2e88005d4",
+      "name": "Блез",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-8d0c7cde0665",
+      "name": "Командир Марон",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-de4c57521fa7",
+      "name": "Гай Марон",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-1b05f01a57eb",
+      "name": "Варний Юний",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-878a0a5561e7",
+      "name": "Аззада Лилвив",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-2f42311a158e",
+      "name": "Хоргейр",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-09529172baeb",
+      "name": "Лодвар",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-cbc06045d410",
+      "name": "Альсфур",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-56d59ecb3992",
+      "name": "Горм",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-29fcbc878a8e",
+      "name": "Легат Таурин Дулий",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-ee9f20b9eb7d",
+      "name": "Йорген",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-e2f823b721ba",
+      "name": "Фалион",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-6013a2e812b1",
+      "name": "Хроггар",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-84987ec96a48",
+      "name": "Вунферт Неживой",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        },
+        "race": {
+          "from": "",
+          "to": "nord",
+          "source": "https://wiki.eso-ui.com/index.php/Skyrim:Wuunferth_the_Unliving"
+        }
+      }
+    },
+    {
+      "id": "npc-b08685affbb2",
+      "name": "Ревин Сандри",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-2d209f5f3388",
+      "name": "Белин Хлаалу",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-e02cd3b760c6",
+      "name": "Амбарис Рендар",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-1a67b82e2bac",
+      "name": "Малтир Эленил",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-021f8027ce97",
+      "name": "Адонато Леотелли",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-e93a089a738c",
+      "name": "Рольф Каменный Кулак",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-dfd6e14cb08d",
+      "name": "Авал Атерон",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        },
+        "race": {
+          "from": "",
+          "to": "dunmer",
+          "source": "holds-data: Тёмный эльф"
+        }
+      }
+    },
+    {
+      "id": "npc-b794a1075db0",
+      "name": "Фарил Атерон",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        },
+        "race": {
+          "from": "",
+          "to": "dunmer",
+          "source": "holds-data: Тёмный эльф"
+        }
+      }
+    },
+    {
+      "id": "npc-60654e51ef42",
+      "name": "Гримвар жестокое море",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-17992bdd5bdd",
+      "name": "Торстен Жестокое Море",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-dc680e4f3a1e",
+      "name": "Горт",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-9577b3f43ad8",
+      "name": "Орт Эндарио",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-2ba683e3da61",
+      "name": "Далан Меркад",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-e3244a14dc2f",
+      "name": "Кьяр",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-5d8e90a315d2",
+      "name": "Гьялунд Пуд Соли",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-ac7a7c0f77c4",
+      "name": "Фрокмар Порванный Стяг",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-13a52dcd65cd",
+      "name": "Сил Весул",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-0975caa1b7a8",
+      "name": "Торинг",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-df4352130c22",
+      "name": "Лейгельф",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-2c0d67509cdc",
+      "name": "Рустлейф",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-4fc29dc19893",
+      "name": "Капитан Чёрный Шторм",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-52a65b7e1d4a",
+      "name": "Гутрум",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-bf82fefcadbb",
+      "name": "Равам Верети",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-9a66b29c3f86",
+      "name": "Харлог",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-bc4c17572f88",
+      "name": "Боргни",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-031cf2e5c40a",
+      "name": "Коснах",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-f5d4b70fea58",
+      "name": "Дегейн",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-92c15094afbf",
+      "name": "Друстон",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-277767f2b387",
+      "name": "Элтрис",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-4a94754920db",
+      "name": "Гарви",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-db7357fa6132",
+      "name": "Хатрасил",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        },
+        "race": {
+          "from": "orc",
+          "to": "breton",
+          "source": "holds-data: начало биографии Бретонец; орк Мулуш — другое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-2ddf7a29d489",
+      "name": "Омлаг",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-8bc4bb7c7469",
+      "name": "Вейлин",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-b51d19948d40",
+      "name": "Имеднейн",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-002e27583fd8",
+      "name": "Тацит Саллустий",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-d1ada4c40847",
+      "name": "Брат Верелий",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-236cf60cb8a9",
+      "name": "Боркул Зверь",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-084b55aa53ba",
+      "name": "Брейг",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-d0388faedf63",
+      "name": "Дуах",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-a7b74285d210",
+      "name": "Грисвар Невезучий",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-f9e3c279283d",
+      "name": "Маданах",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        },
+        "race": {
+          "from": "orc",
+          "to": "breton",
+          "source": "holds-data: начало биографии Бретонец-колдун-клинок"
+        }
+      }
+    },
+    {
+      "id": "npc-09b12cb3f054",
+      "name": "Одван",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-d105528a8201",
+      "name": "Урацен",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-b04b925b47e6",
+      "name": "Уэйл",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-638d0e1beefd",
+      "name": "Эндон",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-eea708d7f18a",
+      "name": "Огмунд",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-f1834058901d",
+      "name": "Мулуш гро-Шугурз",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-7354fe622f7f",
+      "name": "Ребур Квинтилий",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-27e53abb39e6",
+      "name": "Тонар Серебряная Кровь",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-6921dfb9109c",
+      "name": "Морвен",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-d72881fee171",
+      "name": "Беннинг",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-2f40d2d223e6",
+      "name": "Кибелл",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-056acfa63a38",
+      "name": "Гат гро-Шаргак",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-f1789de4f7f1",
+      "name": "Павон Аттий",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-eb3b69cce465",
+      "name": "Рагат Салвий",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        },
+        "race": {
+          "from": "",
+          "to": "elder",
+          "source": "https://wiki.eso-ui.com/index.php/Skyrim:Rogatus_Salvius"
+        }
+      }
+    },
+    {
+      "id": "npc-e9a468b7b305",
+      "name": "Эннок",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-857524d96238",
+      "name": "Виллем",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-237b808a29a5",
+      "name": "Скагги Меченый",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-c148b1695c4e",
+      "name": "Энитах",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-0ff3db3b8e55",
+      "name": "Рагнар",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-3c8224bdddfb",
+      "name": "Белхимах",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-33daab868ffb",
+      "name": "Энмон",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-fca080991f60",
+      "name": "Торкильд",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        },
+        "race": {
+          "from": "",
+          "to": "nord",
+          "source": "holds-data: брат Вульфа из скаалов"
+        }
+      }
+    },
+    {
+      "id": "npc-c2758c090905",
+      "name": "Бирна",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "female",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        },
+        "race": {
+          "from": "",
+          "to": "nord",
+          "source": "https://wiki.eso-ui.com/index.php/Skyrim:Birna"
+        }
+      }
+    },
+    {
+      "id": "npc-d8915ed4389f",
+      "name": "Брюлин",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "female",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-7c8216ab74b5",
+      "name": "Кера",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "female",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-86f5eb75bf06",
+      "name": "Вигдис Салвия",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "female",
+          "source": "holds-data: биография, роль или явное грамматическое лицо"
+        },
+        "race": {
+          "from": "",
+          "to": "elder",
+          "source": "https://www.elderscrollsportal.de/almanach/Skyrim:Vigdis_Salvius"
+        }
+      }
+    },
+    {
+      "id": "npc-4517aba7c8ed",
+      "name": "Нарис Мавани",
+      "changes": {
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "https://www.elderscrollsportal.de/almanach/Skyrim:Naris_Mavani (Männlich; исходная формулировка ошибочно женского рода)"
+        },
+        "race": {
+          "from": "",
+          "to": "dunmer",
+          "source": "https://skyrim-db.elderscrolls.top/people/dlc2rrminernaris/"
+        }
+      }
+    },
+    {
+      "id": "npc-bcf8f844a59f",
+      "name": "Ванрит Гатариан",
+      "changes": {
+        "race": {
+          "from": "",
+          "to": "dunmer",
+          "source": "https://tamrielsaga.com/characters/vanryth-gatharian/"
+        }
+      }
+    },
+    {
+      "id": "npc-b82623948935",
+      "name": "Элгрим",
+      "changes": {
+        "race": {
+          "from": "",
+          "to": "elder",
+          "source": "holds-data: раса Старец"
+        }
+      }
+    },
+    {
+      "id": "npc-af44f141efbf",
+      "name": "Хафьорг",
+      "changes": {
+        "race": {
+          "from": "",
+          "to": "elder",
+          "source": "holds-data: раса Старец"
+        }
+      }
+    },
+    {
+      "id": "npc-ad120ee02b1d",
+      "name": "Инге Шесть Пальцев",
+      "changes": {
+        "race": {
+          "from": "",
+          "to": "elder",
+          "source": "https://skyrim-db.elderscrolls.top/people/ingesixfingers/"
+        }
+      }
+    },
+    {
+      "id": "npc-8f7af720dcfd",
+      "name": "Бендт",
+      "changes": {
+        "race": {
+          "from": "",
+          "to": "elder",
+          "source": "https://skyrim-db.elderscrolls.top/people/bendt/"
+        }
+      }
+    },
+    {
+      "id": "npc-33248366b55d",
+      "name": "Стирр",
+      "changes": {
+        "race": {
+          "from": "",
+          "to": "elder",
+          "source": "https://skyrim-db.elderscrolls.top/people/styrr/"
+        }
+      }
+    },
+    {
+      "id": "npc-bbfae198d83b",
+      "name": "Хелгрид",
+      "changes": {
+        "race": {
+          "from": "",
+          "to": "elder",
+          "source": "https://skyrim-db.elderscrolls.top/people/helgird/"
+        }
+      }
+    },
+    {
+      "id": "npc-7db281bde9f9",
+      "name": "Нильс",
+      "changes": {
+        "race": {
+          "from": "",
+          "to": "elder",
+          "source": "https://www.elderscrollsportal.de/almanach/Skyrim:Nils"
+        }
+      }
+    },
+    {
+      "id": "npc-2339a010210b",
+      "name": "Рерик",
+      "changes": {
+        "race": {
+          "from": "",
+          "to": "elder",
+          "source": "https://skyrim-db.elderscrolls.top/people/raerek/"
+        }
+      }
+    },
+    {
+      "id": "npc-683058514d2b",
+      "name": "Доннел",
+      "changes": {
+        "race": {
+          "from": "",
+          "to": "elder",
+          "source": "https://skyrim-db.elderscrolls.top/people/donnel/"
+        }
+      }
+    },
+    {
+      "id": "npc-d1abd5df6063",
+      "name": "Меден Марен",
+      "changes": {
+        "race": {
+          "from": "",
+          "to": "dunmer",
+          "source": "holds-data: Мужчина-тёмный эльф"
+        }
+      }
+    },
+    {
+      "id": "npc-7a739da14ccd",
+      "name": "Толнос Оморен",
+      "changes": {
+        "race": {
+          "from": "",
+          "to": "dunmer",
+          "source": "holds-data: Мужчина-тёмный эльф"
+        }
+      }
+    },
+    {
+      "id": "npc-57e42198161a",
+      "name": "Эвул Селот",
+      "changes": {
+        "race": {
+          "from": "",
+          "to": "dunmer",
+          "source": "holds-data: Мужчина-тёмный эльф"
+        }
+      }
+    },
+    {
+      "id": "npc-f54ed7dd7161",
+      "name": "Вульф Дикая Кровь",
+      "changes": {
+        "race": {
+          "from": "",
+          "to": "nord",
+          "source": "holds-data: Мужчина-скаал"
+        }
+      }
+    },
+    {
+      "id": "npc-42dfb97bb00c",
+      "name": "Сторн Горный Странник",
+      "changes": {
+        "race": {
+          "from": "",
+          "to": "nord",
+          "source": "holds-data: Мужчина-скаал"
+        }
+      }
+    },
+    {
+      "id": "npc-3b88d508b682",
+      "name": "Нелот",
+      "changes": {
+        "race": {
+          "from": "",
+          "to": "dunmer",
+          "source": "holds-data: Мужчина-тёмный эльф"
+        }
+      }
+    },
+    {
+      "id": "npc-b5a091ec83af",
+      "name": "Талвас Фатрион",
+      "changes": {
+        "race": {
+          "from": "",
+          "to": "dunmer",
+          "source": "holds-data: Мужчина-тёмный эльф"
+        }
+      }
+    },
+    {
+      "id": "npc-be2aa7c1b71d",
+      "name": "Элинея Мотрен",
+      "changes": {
+        "race": {
+          "from": "",
+          "to": "dunmer",
+          "source": "holds-data: Женщина-тёмный эльф"
+        }
+      }
+    },
+    {
+      "id": "npc-c6bb8dead2ec",
+      "name": "Варона Нелас",
+      "changes": {
+        "race": {
+          "from": "",
+          "to": "dunmer",
+          "source": "holds-data: Женщина-тёмный эльф"
+        }
+      }
+    },
+    {
+      "id": "npc-9e607eb19147",
+      "name": "Улвес Роморан",
+      "changes": {
+        "race": {
+          "from": "",
+          "to": "dunmer",
+          "source": "holds-data: Мужчина-тёмный эльф"
+        }
+      }
+    },
+    {
+      "id": "npc-777976c8b7e5",
+      "name": "Авюльстейн Серая Грива",
+      "changes": {
+        "race": {
+          "from": "imperial",
+          "to": "nord",
+          "source": "holds-data: Норд, мужчина, воин; имперцы в тексте — другое лицо"
+        }
+      }
+    },
+    {
+      "id": "npc-20d866014051",
+      "name": "Аддвильд",
+      "changes": {
+        "race": {
+          "from": "",
+          "to": "nord",
+          "source": "https://skyrim-db.elderscrolls.top/people/addvild/"
+        },
+        "gender": {
+          "from": "",
+          "to": "male",
+          "source": "https://skyrimcodex.com/npc (Addvild; Nord, male)"
+        }
+      }
+    },
+    {
+      "id": "npc-d5cc1b9fddee",
+      "name": "Сифнар Железный Котел",
+      "changes": {
+        "race": {
+          "from": "",
+          "to": "elder",
+          "source": "https://www.elderscrollsportal.de/almanach/Skyrim:Sifnar_Eisenkessel"
+        }
+      }
+    },
+    {
+      "id": "npc-7a0178920351",
+      "name": "Исграмор",
+      "changes": {
+        "race": {
+          "from": "",
+          "to": "dog",
+          "source": "holds-data: собака (вид, не раса персонажа)"
+        }
+      }
+    },
+    {
+      "id": "npc-8f88bd317fd9",
+      "name": "Непус Носатый",
+      "changes": {
+        "race": {
+          "from": "",
+          "to": "elder",
+          "source": "https://skyrim-db.elderscrolls.top/people/nepos/"
+        }
+      }
+    },
+    {
+      "id": "npc-1ffece3d26d4",
+      "name": "Старый Хролдан",
+      "changes": {
+        "race": {
+          "from": "",
+          "to": "nord",
+          "source": "https://www.elderscrollsportal.de/almanach/Skyrim:Geist_von_Alt-Hrol%27dan"
+        }
+      }
+    },
+    {
+      "id": "npc-df75d5ab456d",
+      "name": "Тором (собака)",
+      "changes": {
+        "race": {
+          "from": "",
+          "to": "dog",
+          "source": "holds-data: собака (вид, не раса персонажа)"
+        }
+      }
+    },
+    {
+      "id": "npc-718b43412945",
+      "name": "Вендил Северин",
+      "changes": {
+        "race": {
+          "from": "",
+          "to": "dunmer",
+          "source": "https://skyrim-db.elderscrolls.top/people/dlc2rrvendilseverin/"
+        }
+      }
+    },
+    {
+      "id": "npc-481c8b24337a",
+      "name": "Тарстан",
+      "changes": {
+        "race": {
+          "from": "",
+          "to": "elder",
+          "source": "https://wiki.eso-ui.com/index.php/Skyrim:Tharstan"
+        }
+      }
+    }
+  ]
+}

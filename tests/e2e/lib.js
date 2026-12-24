@@ -112,7 +112,7 @@ function serve(port) {
       const f = path.join(SITE, p);
       if (!f.startsWith(SITE) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { resp.writeHead(404); resp.end(); return; }
       const ext = path.extname(f);
-      const ct = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png' }[ext] || 'application/octet-stream';
+      const ct = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml' }[ext] || 'application/octet-stream';
       resp.writeHead(200, { 'content-type': ct }); fs.createReadStream(f).pipe(resp);
     }).listen(port, () => {
       process.env.PORT = String(server.address().port);

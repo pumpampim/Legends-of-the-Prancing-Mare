@@ -1,0 +1,153 @@
+{
+  "scenes": [
+    {
+      "id": "darkwater-city",
+      "before": [
+        "darkwater-city",
+        [
+          "oooooooooooooooooooooooooooooo",
+          "oggggggggggggggggggggggggggggo",
+          "oggWgggggpgggggggpppgpggpggWgo",
+          "ogWWWWggpggggpggggggpppWWWWWWo",
+          "oWWWWWWggggpgpgggggWWWWWWWWWWW",
+          "ogWWWWWWWWWWWWWWWWWWWWWWWWWWWo",
+          "oggWWWWWWWWWWWWWWWWWWWWWWWWWgo",
+          "oggggWWWWWWWWWWWWWWWWHHHHHdddo",
+          "ogpgggWWWWWWWWWWWWWggHHHHHdddo",
+          "ogpgggggWWWWWWWggggggHHHHHdddo",
+          "ogggpgggggggggggggggdHHHHHdggo",
+          "ogggggggggggggggggddddd.dggggo",
+          "oggggggggggggggddddddddgggppgo",
+          "ogggggggggHHHHHHdddddggggggpgo",
+          "oggpggggddHHHHHHdddggggggggggo",
+          "ogggpgddddHHHHHHgggggggggpgggo",
+          "ogpgpdddddHHHHHHgggggggggpgpgo",
+          "oggddddddgggg.gggggggggggggpgo",
+          "oddddddgggggggggggggggggggppgo",
+          "odddddggpgpppgpgggpgpgpgpgpggo",
+          "odddpggpggpggggfffffffffgggggo",
+          "oggppgpggggggggfffffffffppgggo",
+          "oggggggggggggggggggggggggggggo",
+          "oooooooooooooooooooooooooooooo"
+        ],
+        [
+          {
+            "id": "entry",
+            "name": "Дорога в поселение",
+            "x": 2,
+            "y": 19,
+            "labelX": 2,
+            "labelY": 18.6
+          },
+          {
+            "id": "goldenrock",
+            "name": "Шахта Золотая Скала · вход",
+            "x": 23,
+            "y": 11,
+            "labelX": 23,
+            "labelY": 8.5
+          },
+          {
+            "id": "verner",
+            "name": "Дом Вернера и Аннеке",
+            "x": 13,
+            "y": 17,
+            "labelX": 12.5,
+            "labelY": 14.5
+          }
+        ],
+        [
+          {
+            "id": "door-verner",
+            "label": "Войти: Дом Вернера и Аннеке",
+            "x": 13,
+            "y": 17,
+            "toScene": "darkwater-verner",
+            "toPortal": "exit"
+          }
+        ],
+        null,
+        null,
+        "img/scenes/darkwater-city-v2.webp"
+      ],
+      "beforeSha": "e2374b6d30a781ab1c0b3e35c3a0ee0ba8815598ff8aff57c3d4afedec2e68e2",
+      "afterSha": "355071fded27fca9b9360b04e560a74fefed13717f6f4404d5a1e9dd7ba72a42"
+    },
+    {
+      "id": "kynesgrove-city",
+      "before": [
+        "kynesgrove-city",
+        [
+          "oooooooooooooooooooooooooooooooo",
+          "oggggggggggggggggggggggggggggggo",
+          "oggggggggpgggggggpppgpggpggpgggo",
+          "ogggpgggpggggpggggggpppgppgccggo",
+          "oggpggpggggpgpgggggggggggggccggo",
+          "oggppggggggggggggggggggggggccpgo",
+          "oggggggggggggggggggggggggggggggo",
+          "oggggggggggggggggggggggHHHHHdddo",
+          "ogpggggggggggggggggggggHHHHHdddo",
+          "ogpggggggggggggggggggggHHHHHdddo",
+          "ogggpgggggHHHHHHHggggggHHHHHdggo",
+          "ogggggggggHHHHHHHggggdddd.dggggo",
+          "ogggggggggHHHHHHHgggddddddgpgggo",
+          "ogggggggggHHHHHHHgddddddgggpgggo",
+          "oggpggggggHHHHHHHdddddggggggppgo",
+          "ogggpggggggdd.ddddddgggggggggpgo",
+          "ogpgpgggdddddddddddggggggggpgpgo",
+          "ogggggddddddddddgggggggggggpgggo",
+          "ogggpdddddddgggggggggggggggpgggo",
+          "oggddddddggggggggggggggggggggpgo",
+          "oddddddggggggggggggggggggggggpgo",
+          "odddddpggggggggpgpggggppppggpggo",
+          "odddgpggggggggggggggpggggpgggggo",
+          "oggpgggpgpgppppggggggggggpgppggo",
+          "oggggggggggggggggggggggggggggggo",
+          "oooooooooooooooooooooooooooooooo"
+        ],
+        [
+          {
+            "id": "entry",
+            "name": "Дорога в поселение",
+            "x": 2,
+            "y": 21,
+            "labelX": 2,
+            "labelY": 20.6
+          },
+          {
+            "id": "braidwood",
+            "name": "Таверна «Деревянное кружево»",
+            "x": 13,
+            "y": 15,
+            "labelX": 13,
+            "labelY": 12
+          },
+          {
+            "id": "steamscorch",
+            "name": "Шахта Горячий Пар · вход",
+            "x": 25,
+            "y": 11,
+            "labelX": 25,
+            "labelY": 8.5
+          }
+        ],
+        [
+          {
+            "id": "door-braidwood",
+            "label": "Войти: Таверна «Деревянное кружево»",
+            "x": 13,
+            "y": 15,
+            "toScene": "kynesgrove-braidwood",
+            "toPortal": "exit"
+          }
+        ],
+        null,
+        null,
+        "img/scenes/kynesgrove-city-v2.webp"
+      ],
+      "beforeSha": "4593d5430fb1e1951fdcbc92590069651d5a1c5fd36ea1bc24612c9f42d02042",
+      "afterSha": "143219741cba8b7b96ef296eab84c1adb34f1cc9d77d006e98194beeee2a1009"
+    }
+  ],
+  "otherSha": "3105af98f68815f3d2bde7867001a2e3601b032a0390848adf1a81f262e2a05c"
+}

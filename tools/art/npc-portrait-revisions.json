@@ -1,0 +1,97 @@
+{
+  "baseline": "8.2, 65 integrated source-checked portraits",
+  "additions": [
+    {
+      "id": "npc-f07f057e77ee",
+      "name": "Йорн",
+      "version": "9.0",
+      "from": false,
+      "to": true,
+      "reference": "https://en.uesp.net/wiki/Skyrim:Jorn",
+      "referenceImage": "https://images.uesp.net/e/e7/SR-npc-Jorn.jpg",
+      "comparison": "Vanilla image inspected before and after generation: light shoulder-length braided hair, smooth young adult Nord face, green lace-up tunic and leather bracers preserved; original portrait painting."
+    },
+    {
+      "id": "npc-aac345c48604",
+      "name": "Гулум-Ай",
+      "version": "9.0",
+      "from": false,
+      "to": true,
+      "reference": "https://en.uesp.net/wiki/Skyrim:Gulum-Ei",
+      "referenceImage": "https://images.uesp.net/f/f9/SR-npc-Gulum-Ei.jpg",
+      "comparison": "Vanilla image inspected before and after. First portrait had excess long crown spikes; revised to short paired outward horns, narrow dark Argonian features and ochre throat, amber eyes, red tunic with dark trim. Stylized original portrait, not copied screenshot."
+    },
+    {
+      "id": "npc-cb1c09041c43",
+      "name": "Дориан",
+      "version": "10.16",
+      "from": false,
+      "to": true,
+      "referenceImage": "https://tamrielsaga.com/wp-content/uploads/2026/10/dorian-skyrim.webp",
+      "comparison": "Vanilla render reviewed before and after original painting: Red-blond swept hair, muttonchops and mustache, blue-grey face paint and tiered iron armor."
+    },
+    {
+      "id": "npc-16be6e106d60",
+      "name": "Диджа",
+      "version": "10.16",
+      "from": false,
+      "to": true,
+      "referenceImage": "https://tamrielsaga.com/wp-content/uploads/2026/10/deeja-skyrim.webp",
+      "comparison": "Vanilla render reviewed before and after original painting: Dark olive reptilian scales, light crown horns, yellow eyes and asymmetrical leather shoulder."
+    },
+    {
+      "id": "npc-5d568b8c7bf7",
+      "name": "Эрис",
+      "version": "10.16",
+      "from": false,
+      "to": true,
+      "referenceImage": "https://tamrielsaga.com/wp-content/uploads/2026/10/eris-skyrim.webp",
+      "comparison": "Vanilla render reviewed before and after original painting: Short blond swept hair, charcoal face paint, roughspun diagonal-seam tunic."
+    },
+    {
+      "id": "npc-3cef6e929b1d",
+      "name": "Сабина Нитт",
+      "version": "10.16",
+      "from": false,
+      "to": true,
+      "referenceImage": "https://tamrielsaga.com/wp-content/uploads/2026/10/sabine-nytte-skyrim.webp",
+      "comparison": "Vanilla render reviewed before and after original painting: Brown mohawk, shaved sides and engraved steel plate."
+    },
+    {
+      "id": "npc-1ee92fece5af",
+      "name": "Рорлунд",
+      "version": "10.19",
+      "from": false,
+      "to": true,
+      "reference": "https://tamrielsaga.com/characters/rorlund/",
+      "comparison": "Pre-existing, individually reviewed original portrait, checked against vanilla appearance before and after generation; converted to 320px WebP without visual redesign."
+    },
+    {
+      "id": "npc-90f2cc50a5f7",
+      "name": "Сафия",
+      "version": "10.19",
+      "from": false,
+      "to": true,
+      "reference": "https://tamrielsaga.com/characters/safia/",
+      "comparison": "Pre-existing, individually reviewed original portrait, checked against vanilla appearance before and after generation; converted to 320px WebP without visual redesign."
+    },
+    {
+      "id": "npc-7aa07cf210d6",
+      "name": "Силана Петрия",
+      "version": "10.19",
+      "from": false,
+      "to": true,
+      "reference": "https://tamrielsaga.com/characters/silana-petreia/",
+      "comparison": "Pre-existing, individually reviewed original portrait, checked against vanilla appearance before and after generation; converted to 320px WebP without visual redesign."
+    },
+    {
+      "id": "npc-2f53f63f1d20",
+      "name": "Зандер",
+      "version": "10.19",
+      "from": false,
+      "to": true,
+      "reference": "https://tamrielsaga.com/characters/xander/",
+      "comparison": "Pre-existing, individually reviewed original portrait, checked against vanilla appearance before and after generation; converted to 320px WebP without visual redesign."
+    }
+  ]
+}

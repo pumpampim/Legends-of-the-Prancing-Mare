@@ -1,0 +1,708 @@
+{
+  "scenes": [
+    {
+      "id": "riften-city",
+      "before": [
+        "riften-city",
+        [
+          "WWWWWWWWWWWWWWWWWWWgggggggggggggggdddggggggggggggggg",
+          "WWWWWWWWWWWWWWWWWWWWggggggggggggggdddggggggggggggggg",
+          "WWWWWWWWWWWWWWWWWWWWWgggggggg#####ddd####ggggggggggg",
+          "WWWWWWWWWWWWWWWWWWWWWWgg######....ddd...#####ggggggg",
+          "WWWWWWWWWWWWWWWWWWWWWW##....HHHHHHddd...HHHHHHgggggg",
+          "WWWWWWWWWWWWWWWWWkkHHHHH....HHHHHH......HHHHHHgggggg",
+          "WWWWWWWWWWWWWWWWWkkHHHHH....HHHHHH......HHHHHH.ggggg",
+          "WWWWWWWWWWWWWWWWWkkHHHHHWkkkWWW.........HHHHHH.ggggg",
+          "WWWWWWWWWWWWWWWWWWWWWWWWWkkkWWWWkkkkkkk.HHHHHH#.gggg",
+          "WWWWWWWWWWWWWWWWWWWWWWWWWkkkWWWWkkkkkkk.HHHHHH##gggg",
+          "WWWWWWWWWWWWWWWWWWWgggkHHHkkkkWWWWWW....HHHHHH.#.ggg",
+          "WWWWWWWWWWWWWWWWWWgggg.HHH.HHHHHWWWWW...HHHHHH..#ggg",
+          "WWWWWkkkkkkkkkHHHHHHHkkHHH.HHHHHkWWWW............#gg",
+          "WWWWWkHHHHHkkkHHHHHHHkk....HHHHH.kWWWW...........#gg",
+          "WWWkkkHHHHHkkkHHHHHHH.k..........kWWWW..HHHH......#g",
+          "WWWkkkHHHHH.kkHHHHHHHkk....m...m..kWWW..HHHH.HHHHH#g",
+          "WWWWWkHHHHHkkkkkkkkkkkk...........kkkkk.HHHH.HHHHH##",
+          "WWWWWkkkkkkkkkWWWWggggHHH.........kkkkk.HHHH.HHHHH.#",
+          "WWWWWWWWWWWWkWWWWWggggHHH.........kWWW.......HHHHH.#",
+          "WWWWWWWWWWWWkWWWWWWgggHHH..m...m..kWWW........HHHHg#",
+          "WWWWWWWWWWkkkkkkkkkkkkkk........kkWWWWHHHHHH..HHHHg#",
+          "WWWWWWWWWWkkkkkkkkkkkkkkkk....kkkkkkWWHHHHHH..HHHH##",
+          "WWWWWWWWWWkk.kkkWkkkkkkkWWkkkkkkkkkkW.HHHHHH......#g",
+          "WWWWWWWWWWHHHHHkWWWWWWWWWWWWWWWWWWWW..............#g",
+          "WWWWWWWWWWHHHHHkWWWWWWWHHHHHWWWWWW...............g#g",
+          "WWWWWWWWWWHHHHHkWWWWgg#HHHHHWWWW................gggg",
+          "WWWWWWWWWWWWWWWWWWWggggHHHHH...................#gggg",
+          "WWWWWWWWWWWWWWWWWWgggggg.##.g................##ggggg",
+          "WWWWWWWWWWWWWWWgggggggggg..####ggg.ggg..##.###gggggg",
+          "WWWWWWWgggggggggggggggggggggggHHHHHHHHHgHHHHHggggggg",
+          "ggggggggggggggggggggggggggggggHHHHHHHHHgHHHHHggggggg",
+          "ggggggggggggggggggggggggggggggHHHHHHHHHgHHHHHggggggg",
+          "ggggggggggggggggggggggggggggggHHHHHHHHHgHHHHHggggggg",
+          "gggggggggggggggggggggggggggggggggggggggggggggggggggg"
+        ],
+        [
+          {
+            "id": "entry",
+            "name": "Северные ворота",
+            "x": 35,
+            "y": 3,
+            "labelX": 35,
+            "labelY": 2.6
+          },
+          {
+            "id": "market",
+            "name": "Круглый рынок",
+            "x": 29,
+            "y": 17,
+            "labelX": 29,
+            "labelY": 16.6
+          },
+          {
+            "id": "talos",
+            "name": "Святилище Талоса",
+            "x": 48,
+            "y": 25,
+            "labelX": 48,
+            "labelY": 24.6
+          },
+          {
+            "id": "beggars",
+            "name": "Район нищих · спуск к каналу",
+            "x": 32,
+            "y": 12,
+            "labelX": 32,
+            "labelY": 11.6
+          },
+          {
+            "id": "dock-gate",
+            "name": "Ворота причалов",
+            "x": 21,
+            "y": 16,
+            "labelX": 21,
+            "labelY": 15.6
+          },
+          {
+            "id": "bee-barb",
+            "name": "Таверна (Пчела и Жало)",
+            "x": 29,
+            "y": 14,
+            "labelX": 29,
+            "labelY": 12
+          },
+          {
+            "id": "pawned-prawn",
+            "name": "Заложенная креветка",
+            "x": 26,
+            "y": 12,
+            "labelX": 24,
+            "labelY": 11
+          },
+          {
+            "id": "meadery",
+            "name": "Медоварня «Чёрный Вереск»",
+            "x": 21,
+            "y": 14,
+            "labelX": 17,
+            "labelY": 13.5
+          },
+          {
+            "id": "scorched-hammer",
+            "name": "Обожжённый молот",
+            "x": 25,
+            "y": 18,
+            "labelX": 23,
+            "labelY": 18
+          },
+          {
+            "id": "orphanage",
+            "name": "Благородный сиротский приют",
+            "x": 28,
+            "y": 26,
+            "labelX": 25,
+            "labelY": 25
+          },
+          {
+            "id": "mara",
+            "name": "Храм Мары",
+            "x": 44,
+            "y": 17,
+            "labelX": 47,
+            "labelY": 16.5
+          },
+          {
+            "id": "mistveil",
+            "name": "Крепость Миствейл",
+            "x": 34,
+            "y": 28,
+            "labelX": 34,
+            "labelY": 30.5
+          },
+          {
+            "id": "jail",
+            "name": "Рифтен — Тюрьма",
+            "x": 42,
+            "y": 28,
+            "labelX": 42,
+            "labelY": 30.5
+          },
+          {
+            "id": "black-briar",
+            "name": "Поместье «Чёрный Вереск»",
+            "x": 40,
+            "y": 19,
+            "labelX": 40.5,
+            "labelY": 21
+          },
+          {
+            "id": "snow-shod",
+            "name": "Поместье Снегоходов",
+            "x": 39,
+            "y": 10,
+            "labelX": 42.5,
+            "labelY": 10
+          },
+          {
+            "id": "haelga",
+            "name": "Ночлежка Хельги",
+            "x": 31,
+            "y": 7,
+            "labelX": 30.5,
+            "labelY": 5
+          },
+          {
+            "id": "aerin",
+            "name": "Дом Эйрина",
+            "x": 39,
+            "y": 7,
+            "labelX": 42.5,
+            "labelY": 7.5
+          },
+          {
+            "id": "bolli",
+            "name": "Дом Болли",
+            "x": 39,
+            "y": 5,
+            "labelX": 42.5,
+            "labelY": 5
+          },
+          {
+            "id": "hall-dead",
+            "name": "Зал мёртвых",
+            "x": 45,
+            "y": 20,
+            "labelX": 47.5,
+            "labelY": 20
+          },
+          {
+            "id": "riftweald",
+            "name": "Усадьба Рифтвельд",
+            "x": 39,
+            "y": 16,
+            "labelX": 41.5,
+            "labelY": 15.5
+          },
+          {
+            "id": "honeyside",
+            "name": "Медовик",
+            "x": 24,
+            "y": 6,
+            "labelX": 21,
+            "labelY": 6
+          },
+          {
+            "id": "fishery-pier",
+            "name": "Рыбный склад Рифтена",
+            "x": 11,
+            "y": 15,
+            "labelX": 8,
+            "labelY": 14.5
+          },
+          {
+            "id": "riften-warehouse",
+            "name": "Склад Рифтена",
+            "x": 12,
+            "y": 22,
+            "labelX": 12,
+            "labelY": 24
+          },
+          {
+            "id": "canal-stairs",
+            "name": "Лестница к нижним улицам",
+            "x": 33,
+            "y": 21,
+            "labelX": 33,
+            "labelY": 20.6
+          }
+        ],
+        [
+          {
+            "id": "door-bee-barb",
+            "label": "Войти: Таверна (Пчела и Жало)",
+            "x": 29,
+            "y": 14,
+            "toScene": "riften-bee-barb",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-pawned-prawn",
+            "label": "Войти: Заложенная креветка",
+            "x": 26,
+            "y": 12,
+            "toScene": "riften-pawned-prawn",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-meadery",
+            "label": "Войти: Медоварня «Чёрный Вереск»",
+            "x": 21,
+            "y": 14,
+            "toScene": "riften-meadery",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-scorched-hammer",
+            "label": "Войти: Обожжённый молот",
+            "x": 25,
+            "y": 18,
+            "toScene": "riften-scorched-hammer",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-orphanage",
+            "label": "Войти: Благородный сиротский приют",
+            "x": 28,
+            "y": 26,
+            "toScene": "riften-orphanage",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-mara",
+            "label": "Войти: Храм Мары",
+            "x": 44,
+            "y": 17,
+            "toScene": "riften-mara",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-mistveil",
+            "label": "Войти: Крепость Миствейл",
+            "x": 34,
+            "y": 28,
+            "toScene": "riften-mistveil",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-black-briar",
+            "label": "Войти: Поместье «Чёрный Вереск»",
+            "x": 40,
+            "y": 19,
+            "toScene": "riften-black-briar",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-snow-shod",
+            "label": "Войти: Поместье Снегоходов",
+            "x": 39,
+            "y": 10,
+            "toScene": "riften-snow-shod",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-haelga",
+            "label": "Войти: Ночлежка Хельги",
+            "x": 31,
+            "y": 7,
+            "toScene": "riften-haelga",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-aerin",
+            "label": "Войти: Дом Эйрина",
+            "x": 39,
+            "y": 7,
+            "toScene": "riften-aerin",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-bolli",
+            "label": "Войти: Дом Болли",
+            "x": 39,
+            "y": 5,
+            "toScene": "riften-bolli",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-hall-dead",
+            "label": "Войти: Зал мёртвых",
+            "x": 45,
+            "y": 20,
+            "toScene": "riften-hall-dead",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-riftweald",
+            "label": "Войти: Усадьба Рифтвельд",
+            "x": 39,
+            "y": 16,
+            "toScene": "riften-riftweald",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-honeyside",
+            "label": "Войти: Медовик",
+            "x": 24,
+            "y": 6,
+            "toScene": "riften-honeyside",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-riften-warehouse",
+            "label": "Войти: Склад Рифтена",
+            "x": 12,
+            "y": 22,
+            "toScene": "riften-riften-warehouse",
+            "toPortal": "exit"
+          },
+          {
+            "id": "down-canal",
+            "label": "Спуститься к каналу",
+            "x": 33,
+            "y": 21,
+            "toScene": "riften-canal",
+            "toPortal": "up-city"
+          },
+          {
+            "id": "shore-gate",
+            "label": "В порт и к фермам",
+            "x": 35,
+            "y": 3,
+            "toScene": "riften-shore",
+            "toPortal": "city-gate"
+          },
+          {
+            "id": "dock-shore",
+            "label": "К причалам озера Хонрик",
+            "x": 21,
+            "y": 16,
+            "toScene": "riften-shore",
+            "toPortal": "dock-city"
+          },
+          {
+            "id": "door-fishery-pier",
+            "label": "Войти: Рыбный склад Рифтена",
+            "x": 11,
+            "y": 15,
+            "toScene": "riften-fishery",
+            "toPortal": "city-pier-exit"
+          }
+        ],
+        null,
+        2,
+        "img/scenes/riften-city-v2.webp"
+      ],
+      "beforeSha": "b47eed9dac16b58ca50a8e39ae65e93a9ef7fa0e8af2e41495b25db6ad3653b4",
+      "afterSha": "0e7519dc48687fbf2af18d0552bf0b0109a4eca5b46312703ff6625b8b98fe76"
+    },
+    {
+      "id": "riften-canal",
+      "before": [
+        "riften-canal",
+        [
+          "#####WWWWWWWWW####################",
+          "#....WWWWWWWWWWWWWWW.............#",
+          "#....WWWWWWWWWWWWWWWW............#",
+          "#....WWWWWWWWWWWWWWWWWW..........#",
+          "#...kkkkkkkkkkkkkkkkkkkkk........#",
+          "#.......kkkkWWWWWWWWWWWWW.HHHHH..#",
+          "#...........kkkkkWWWWWWWW.HHHHH..#",
+          "#...............kkWWWWWWWWHHHHH..#",
+          "#.................kWWWWWWW.......#",
+          "#.HHHHH...........kkWWWWWWW......#",
+          "#.HHHHH............kkWWWWWWHHHH..#",
+          "#.HHHHH.............kkkkkkkHHHH..#",
+          "#.HHHHH.............kkkkkkkHHHH..#",
+          "#.HHHHH.............kkWWWWW......#",
+          "#..................WkWWWWWW......#",
+          "#................WkkWWWWWWW......#",
+          "#.......kkkkkkkkkkWWWWWWWW.......#",
+          "#...WWWWWWkkkkkkkkkkkkkkWW.......#",
+          "#...WWWWWWkkkkkkkkkkkkkkW........#",
+          "#...WWWWWWk.kkkWWWWWWWWW.........#",
+          "#...WWWWWHHHHHWWWWWWWW...........#",
+          "#...WWWWWHHHHHWWWWW..............#",
+          "##################################"
+        ],
+        [
+          {
+            "id": "entry",
+            "name": "Лестница наверх",
+            "x": 4,
+            "y": 3,
+            "labelX": 4,
+            "labelY": 2.6
+          },
+          {
+            "id": "ratway",
+            "name": "Вход в Крысиную нору · вход в данж",
+            "x": 27,
+            "y": 17,
+            "labelX": 27,
+            "labelY": 16.6
+          },
+          {
+            "id": "flagon",
+            "name": "Путь к Буйной фляге · вход в данж",
+            "x": 28,
+            "y": 19,
+            "labelX": 28,
+            "labelY": 18.6
+          },
+          {
+            "id": "elgrim",
+            "name": "Эликсиры Элгрима",
+            "x": 5,
+            "y": 8,
+            "labelX": 4,
+            "labelY": 11
+          },
+          {
+            "id": "marise",
+            "name": "Дом Марисы Аравел",
+            "x": 27,
+            "y": 8,
+            "labelX": 28,
+            "labelY": 6
+          },
+          {
+            "id": "valindor",
+            "name": "Дом Валиндора",
+            "x": 27,
+            "y": 9,
+            "labelX": 28.5,
+            "labelY": 11
+          },
+          {
+            "id": "romlyn",
+            "name": "Дом Ромлина Дрета",
+            "x": 11,
+            "y": 19,
+            "labelX": 11,
+            "labelY": 20.5
+          }
+        ],
+        [
+          {
+            "id": "door-elgrim",
+            "label": "Войти: Эликсиры Элгрима",
+            "x": 5,
+            "y": 8,
+            "toScene": "riften-elgrim",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-marise",
+            "label": "Войти: Дом Марисы Аравел",
+            "x": 27,
+            "y": 8,
+            "toScene": "riften-marise",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-valindor",
+            "label": "Войти: Дом Валиндора",
+            "x": 27,
+            "y": 9,
+            "toScene": "riften-valindor",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-romlyn",
+            "label": "Войти: Дом Ромлина Дрета",
+            "x": 11,
+            "y": 19,
+            "toScene": "riften-romlyn",
+            "toPortal": "exit"
+          },
+          {
+            "id": "up-city",
+            "label": "Подняться в город",
+            "x": 4,
+            "y": 3,
+            "toScene": "riften-city",
+            "toPortal": "down-canal"
+          }
+        ],
+        null,
+        2,
+        "img/scenes/riften-canal-v2.webp"
+      ],
+      "beforeSha": "05338e9c38d64b4cd7a3bcff2876737b3aa34379954d60f2956c734f500582dc",
+      "afterSha": "d500eb5b1bf1a5923b42cc8534aeb6caaaacfcab52b3804872e5ea8220828c47"
+    },
+    {
+      "id": "riften-shore",
+      "before": [
+        "riften-shore",
+        [
+          "oooooooooooooooooooooooooooooooooooooooooooooooo",
+          "oWWWWWWWWWWWWWWWgggggggggggggggggggggggggggggggo",
+          "oWWWWWWWWWWWWWWWgggggggggggggggggggggggggggggggo",
+          "oWWWWWWWWWWWWWWWddddddddddddddddddddddddddddddgo",
+          "oWWWWWWWWWWWWWWWddddddddddddddddddddddddddddddgo",
+          "oWWWWWWWWWWWWWWWddddddddddddddddddddddddddddddgo",
+          "oWWWWWWWWWkkkkkkkkkdddggggHHHHHHHggggHHHHHHHgggo",
+          "oWWWWWWWWWkkkkkkkkkdddggggHHHHHHHggggHHHHHHHgggo",
+          "oWWWWWWWWWkkkkkkkkkdddggggHHHHHHHggggHHHHHHHgggo",
+          "oWWWWWWWWWkkkkkkkkkdddggggHHHHHHHggggHHHHHHHgggo",
+          "oWWWWWWWWWWWWWWWgggd.dggggggg.gggggggggg.ggggggo",
+          "oWWWWWWWWWWWWWWWgHHHHHHggggggggggggggggggggggggo",
+          "oWWWWWWWWWWWWWWWgHHHHHHgggggggffffffggHHHHHHHggo",
+          "oWWWWWWWWWWWWWWWgHHHHHHgggggggffffffggHHHHHHHggo",
+          "oWWWWWWWWWWWWWWWgHHHHHHgggggggffffffggHHHHHHHggo",
+          "oWWWWWWWWWWWkkkkkkkdddkkggggggffffffggHHHHHHHggo",
+          "oWWWWWWWWWWWkkkkkkkdddkkggggggffffffggggg.gggggo",
+          "oWWWWWWWWWWWkkkkkkkdddkkggggggffffffgggggggggggo",
+          "oWWWWWWWWWWWWWWWgggdddggggggHHHHHHgggggggggggggo",
+          "oWWWWWWWWWWWWWWWgggdddggggggHHHHHHgggggggggggggo",
+          "oWWWWWWWWWWWWWWWgggdddggggg.HHHHHHgggggggggggggo",
+          "oWWWWWWWWWWWWWWWgggdddggggggHHHHHHggggfffffffggo",
+          "oWWWWWWWWWWWWWWWgggdddggggggggggggggggfffffffggo",
+          "oWWWWWWWWWWWWWWWgggdddggggggggggggggggfffffffggo",
+          "oWWWWWWWWWWWWWWWgggdddggggggggggggggggfffffffggo",
+          "oWWWWWWWWWWWWWWWgggggggggggggggggggggggggggggggo",
+          "oooooooooooooooooooooooooooooooooooooooooooooooo"
+        ],
+        [
+          {
+            "id": "entry",
+            "name": "Дорога к воротам",
+            "x": 22,
+            "y": 3,
+            "labelX": 22,
+            "labelY": 2.6
+          },
+          {
+            "id": "port",
+            "name": "Рыночный порт",
+            "x": 17,
+            "y": 8,
+            "labelX": 17,
+            "labelY": 7.6
+          },
+          {
+            "id": "pier",
+            "name": "Причал",
+            "x": 17,
+            "y": 16,
+            "labelX": 17,
+            "labelY": 15.6
+          },
+          {
+            "id": "stables",
+            "name": "Рифтен — Конюшни",
+            "x": 29,
+            "y": 10,
+            "labelX": 29,
+            "labelY": 7.5
+          },
+          {
+            "id": "fishery",
+            "name": "Рыбный склад Рифтена",
+            "x": 20,
+            "y": 10,
+            "labelX": 19.5,
+            "labelY": 12.5
+          },
+          {
+            "id": "merry-farm",
+            "name": "Весёлая ферма",
+            "x": 27,
+            "y": 20,
+            "labelX": 30.5,
+            "labelY": 19.5
+          },
+          {
+            "id": "sarethi-farm",
+            "name": "Ферма Сарети",
+            "x": 41,
+            "y": 16,
+            "labelX": 41,
+            "labelY": 13.5
+          },
+          {
+            "id": "snow-shod-farm",
+            "name": "Ферма Снегоходов",
+            "x": 40,
+            "y": 10,
+            "labelX": 40,
+            "labelY": 7.5
+          }
+        ],
+        [
+          {
+            "id": "door-stables",
+            "label": "Войти: Рифтен — Конюшни",
+            "x": 29,
+            "y": 10,
+            "toScene": "riften-stables",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-fishery",
+            "label": "Войти: Рыбный склад Рифтена",
+            "x": 20,
+            "y": 10,
+            "toScene": "riften-fishery",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-merry-farm",
+            "label": "Войти: Весёлая ферма",
+            "x": 27,
+            "y": 20,
+            "toScene": "riften-merry-farm",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-sarethi-farm",
+            "label": "Войти: Ферма Сарети",
+            "x": 41,
+            "y": 16,
+            "toScene": "riften-sarethi-farm",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-snow-shod-farm",
+            "label": "Войти: Ферма Снегоходов",
+            "x": 40,
+            "y": 10,
+            "toScene": "riften-snow-shod-farm",
+            "toPortal": "exit"
+          },
+          {
+            "id": "city-gate",
+            "label": "Войти в Рифтен",
+            "x": 22,
+            "y": 3,
+            "toScene": "riften-city",
+            "toPortal": "shore-gate"
+          },
+          {
+            "id": "dock-city",
+            "label": "К городским воротам причалов",
+            "x": 17,
+            "y": 8,
+            "toScene": "riften-city",
+            "toPortal": "dock-shore"
+          }
+        ],
+        null,
+        null,
+        "img/scenes/riften-shore-v2.webp"
+      ],
+      "beforeSha": "2a08e5e1245e8463a78fc4be2d4428ba3995552560353b2f1e1d566dcfe9c672",
+      "afterSha": "e6a574a063d8e25b17e7f661be19a5afb0089fece9148c653af26e1ccb3a5635"
+    }
+  ],
+  "otherSha": "81ec99bea20e812acbd40d6dd0162168003fc5a075ef099ee62026b8e7e4704d"
+}

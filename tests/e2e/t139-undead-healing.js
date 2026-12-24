@@ -14,9 +14,20 @@ const S = require('./setup');
         await S.until('ХП цели',()=>Number(H.store['characters/p2'].doc.vitals[0])===10);
         await gm.evaluate(code=>firebase.firestore().doc('sessions/'+code).update({enemies:[{id:'e1',name:'Бандит',curHp:100,maxHp:100,weaponDmg:10}]}),code);
         await mage.waitForFunction(()=>inCombatNow());
+        const grantMana=async mp=>{
+            // Do not change the synthetic resource while a previous cast's
+            // delayed sheet save is still in flight. Otherwise that snapshot
+            // can win over this test-only numeric input before the grant.
+            await mage.waitForFunction(()=>document.querySelector('#st-save-badge.st-save-saved'));
+            const previous=await mage.evaluate(()=>Number(document.getElementById('cur-mp').value));
+            await S.until('предыдущая мана подтверждена',()=>Number(H.store['characters/p1'].doc.vitals[1])===previous);
+            await mage.evaluate(mp=>{const el=document.getElementById('cur-mp');el.value=mp;el.dispatchEvent(new Event('change',{bubbles:true}));saveLocalStorage(true);},mp);
+            await S.until('исходная мана '+mp+' сохранена',()=>Number(H.store['characters/p1'].doc.vitals[1])===mp);
+            await mage.waitForFunction(mp=>Number(document.getElementById('cur-mp').value)===mp&&document.querySelector('#st-save-badge.st-save-saved'),mp);
+        };
+        await grantMana(100);
         const result=await mage.evaluate(async id=>{
             const sel=document.querySelector('#card-'+id+' .spell-target-select');populateSpellTargetSelect(sel);sel.value='ally:p2';
-            document.getElementById('cur-mp').value=100;
             const state=()=>({mp:Number(document.getElementById('cur-mp').value),action:combatMarks.attack,progress:skillProgress[skillNames.indexOf('Восстановление')]||0});
             const before=state();await castCustomSpell(id,false);return {before,after:state()};
         },ids['Некромантское лечение']);
@@ -28,13 +39,18 @@ const S = require('./setup');
             await living.waitForFunction(n=>gameTurn===n,t.turn);
         };
         async function cast(name,target,mp=200,enhanced=false){
-            return mage.evaluate(async ([id,target,mp,enhanced])=>{
+            // A raw local test-only grant can be replaced by a pending cloud
+            // snapshot, falsely reporting a rejected spell spent mana.
+            await grantMana(mp);
+            const result=await mage.evaluate(async ([id,target,mp,enhanced])=>{
                 const sel=document.querySelector('#card-'+id+' .spell-target-select');
                 populateSpellTargetSelect(sel);sel.value=target;
-                document.getElementById('cur-mp').value=mp;
                 const state=()=>({mp:Number(document.getElementById('cur-mp').value),action:combatMarks.attack,progress:skillProgress[skillNames.indexOf('Восстановление')]||0});
                 const before=state();await castCustomSpell(id,enhanced);return {before,after:state()};
             },[ids[name],target,mp,enhanced]);
+            await S.until('результат каста сохранён',()=>Number(H.store['characters/p1'].doc.vitals[1])===result.after.mp);
+            await mage.waitForFunction(mp=>Number(document.getElementById('cur-mp').value)===mp&&document.querySelector('#st-save-badge.st-save-saved'),result.after.mp);
+            return result;
         }
         let refused=await cast('Лечение нежити','self');
         assert.deepEqual(refused.after,refused.before,'Живой заклинатель не может лечить себя');

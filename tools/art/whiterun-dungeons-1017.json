@@ -1,0 +1,73 @@
+{
+  "ids": [
+    "local-whiterun-city-underforge",
+    "local-whiterun-city-dungeon",
+    "auto-c5g162",
+    "auto-9whrmd",
+    "auto-q3isp4",
+    "auto-129p8i",
+    "auto-avisp"
+  ],
+  "beforeSha": "1ce908817fae9216e043dd40cc8ec25d37a4f797ecf42acb3476afa3fa9f4ba2",
+  "otherSha": "298aed0f9a410de90559add604f36de466573e9333376393a3e20b8b65c77b97",
+  "after": [
+    {
+      "id": "dungeon-local-whiterun-city-underforge",
+      "sha": "afe8c57707e52ae0301d5f046c90248627f56f3583dc992bc29d3f23d32d6141"
+    },
+    {
+      "id": "dungeon-local-whiterun-city-dungeon",
+      "sha": "cb399156df499b18788bcb089cc8e82002546cf36da498c667e0d678485d73b7"
+    },
+    {
+      "id": "dungeon-auto-c5g162",
+      "sha": "24bb1f90f1aef6338936e530189175955bc44dd4ce2ae1f915cc2f30a5e7f924"
+    },
+    {
+      "id": "dungeon-auto-9whrmd",
+      "sha": "0c56b55296052fab1c635369ea5d06203110920d8c0ba2c030d134292f1af112"
+    },
+    {
+      "id": "dungeon-auto-q3isp4",
+      "sha": "ab8dad7a95fcf0bfd12c7f9dac603aeebd069d1166fdb085db10fb4c37a3212d"
+    },
+    {
+      "id": "dungeon-auto-129p8i",
+      "sha": "72dedfc94dddfd3062a3c544cac5a2e6b54af0f1f6130a2f16a564c3a9cade00"
+    },
+    {
+      "id": "dungeon-auto-avisp",
+      "sha": "500de7e7bdbbea4e86fe8e5e4c9247fbda631a910d7f5b4f27e581aa85cf0ce0"
+    }
+  ],
+  "sources": [
+    [
+      "local-whiterun-city-underforge",
+      "https://primagames.com/eguides/elder-scrolls-v-skyrim-special-edition-eguide/the-atlas/hold-6-whiterun-hold/hold-capital-whiterun"
+    ],
+    [
+      "local-whiterun-city-dungeon",
+      "https://primagames.com/eguides/elder-scrolls-v-skyrim-special-edition-eguide/the-atlas/hold-6-whiterun-hold/hold-capital-whiterun"
+    ],
+    [
+      "auto-c5g162",
+      "https://primagames.com/eguides/elder-scrolls-v-skyrim-special-edition-eguide/the-atlas/hold-6-whiterun-hold/626-white-river-watch"
+    ],
+    [
+      "auto-9whrmd",
+      "https://primagames.com/eguides/elder-scrolls-v-skyrim-special-edition-eguide/the-atlas/hold-6-whiterun-hold/628-shimmermist-cave"
+    ],
+    [
+      "auto-q3isp4",
+      "https://primagames.com/eguides/elder-scrolls-v-skyrim-special-edition-eguide/the-atlas/hold-6-whiterun-hold/605-swindlers-den"
+    ],
+    [
+      "auto-129p8i",
+      "https://primagames.com/eguides/elder-scrolls-v-skyrim-special-edition-eguide/the-atlas/hold-6-whiterun-hold/614-redorans-retreat"
+    ],
+    [
+      "auto-avisp",
+      "https://primagames.com/eguides/elder-scrolls-v-skyrim-special-edition-eguide/the-atlas/hold-6-whiterun-hold/630-graywinter-watch"
+    ]
+  ]
+}

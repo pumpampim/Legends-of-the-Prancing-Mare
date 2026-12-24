@@ -1,0 +1,1293 @@
+{
+  "id": "skaal-city",
+  "before": [
+    "skaal-city",
+    [
+      "ccccccccccccccccccccccccccccccccccccco",
+      "cccccccccccccccccccccccccnnnnnccccccco",
+      "cccccccnnncccccnnnnnccccnnRnnnnnnnnnno",
+      "ccccccnnnnnnnnnnnnnnnnnnnpnnHHHHHnnnno",
+      "cccnnnnnpnnnpnnHHHHHHHHHnnnnHHHHHnnnno",
+      "cnnnnpnRnnnnnnnHHHHHHHHHnnnnHHHHHnnnno",
+      "onnnnnnnnnnnnnnHHHHHHHHHRnnnHHHHHnnpno",
+      "cccnpnnnnpnnnnnHHHHHHHHHnRddd.nnnnnnno",
+      "cccRnnnnnnnnpnnHHHHHHHHHdRdddnnnnRnnco",
+      "ccnnnpnnnnnnnnnnndd.dddddHHHHHnnpnncco",
+      "ccnnnnnHHHHHnnnddddnnnRQQHHHHHnnnnncco",
+      "ccnnnRnHHHHHnndddnnnnnnnnHHHHHnnnnnnco",
+      "cccnpnnHHHHHndQQHHHHHndRdHHHHHnnnnRnco",
+      "ccccnnnHHHHHndQQHHHHHdddddd.dnnnnnncco",
+      "cccnnnnnd.dddddnHHHHHdddddddddnnnnccco",
+      "ccnnnnnnQdQdFdQQHHHHHdnnnnnddddnnnccco",
+      "cnnnnpnndQQQddddndd.dnnnnnnndddnnnncco",
+      "cnnnnnnd.dQnnnddddddnnnnnddddd.dnnncco",
+      "onnnRnHHHHHnnnnddddnnnnndddnHHHHHnnnco",
+      "onpnnnHHHHHnnnnnd.dddddddnnnHHHHHnpnco",
+      "onnnndHHHHHnnnnHHHHHddddnnnnHHHHHnnnco",
+      "onnnndHHHHHnnnQHHHHHnnnnnnnnHHHHHnRcco",
+      "onnddddnnnnnnQnHHHHHnnpnnnnQnnnnnQccco",
+      "onddddnnnnnnnnnHHHHHnnnnnnnQnfffnQccco",
+      "oddddnnnnnnRnnnnnnnnnnnRnnnQnfffnQpcco",
+      "ondnnnnnnnnnnnnnnnnnnnnnnpnQQnnnnQnnco",
+      "onnnnpnnpnnnpnnnnnnnnpnnnnnQQQnQQQnnco",
+      "onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+      "oooooooooooooooooooooooooooooooooooooo"
+    ],
+    [
+      {
+        "id": "entry",
+        "name": "Дорога в поселение",
+        "x": 2,
+        "y": 24,
+        "labelX": 2,
+        "labelY": 23.6
+      },
+      {
+        "id": "forge",
+        "name": "Кузница",
+        "x": 13,
+        "y": 15,
+        "labelX": 13,
+        "labelY": 14.6
+      },
+      {
+        "id": "workshop",
+        "name": "Кузнечный двор Бальдора",
+        "x": 13,
+        "y": 16,
+        "labelX": 13,
+        "labelY": 15.6
+      },
+      {
+        "id": "well",
+        "name": "Колодец Скаалов",
+        "x": 22,
+        "y": 12,
+        "labelX": 22,
+        "labelY": 11.6
+      },
+      {
+        "id": "focal-stones",
+        "name": "Камни собраний",
+        "x": 24,
+        "y": 9,
+        "labelX": 24,
+        "labelY": 8.6
+      },
+      {
+        "id": "wood",
+        "name": "Дрова Деора",
+        "x": 14,
+        "y": 20,
+        "labelX": 14,
+        "labelY": 19.6
+      },
+      {
+        "id": "garden",
+        "name": "Двор Ослафа",
+        "x": 30,
+        "y": 25,
+        "labelX": 30,
+        "labelY": 24.6
+      },
+      {
+        "id": "great-hall",
+        "name": "Большой зал",
+        "x": 19,
+        "y": 9,
+        "labelX": 19,
+        "labelY": 6
+      },
+      {
+        "id": "baldor",
+        "name": "Дом Бальдора Железный крой",
+        "x": 9,
+        "y": 14,
+        "labelX": 9,
+        "labelY": 11.5
+      },
+      {
+        "id": "morwen",
+        "name": "Дом Морузн",
+        "x": 27,
+        "y": 13,
+        "labelX": 27,
+        "labelY": 10.5
+      },
+      {
+        "id": "wulf",
+        "name": "Дом Вульфа Дикая Кровь",
+        "x": 8,
+        "y": 17,
+        "labelX": 8,
+        "labelY": 19.5
+      },
+      {
+        "id": "deor",
+        "name": "Дом Деора Дровосека",
+        "x": 17,
+        "y": 19,
+        "labelX": 17,
+        "labelY": 21.5
+      },
+      {
+        "id": "oslaf",
+        "name": "Дом Ослафа",
+        "x": 30,
+        "y": 17,
+        "labelX": 30,
+        "labelY": 19.5
+      },
+      {
+        "id": "shaman",
+        "name": "Хижина шамана",
+        "x": 29,
+        "y": 7,
+        "labelX": 30,
+        "labelY": 4.5
+      },
+      {
+        "id": "edla",
+        "name": "Дом Эдлы",
+        "x": 19,
+        "y": 16,
+        "labelX": 18,
+        "labelY": 13.5
+      }
+    ],
+    [
+      {
+        "id": "door-great-hall",
+        "label": "Войти: Большой зал",
+        "x": 19,
+        "y": 9,
+        "toScene": "skaal-great-hall",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-baldor",
+        "label": "Войти: Дом Бальдора Железный крой",
+        "x": 9,
+        "y": 14,
+        "toScene": "skaal-baldor",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-morwen",
+        "label": "Войти: Дом Морузн",
+        "x": 27,
+        "y": 13,
+        "toScene": "skaal-morwen",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-wulf",
+        "label": "Войти: Дом Вульфа Дикая Кровь",
+        "x": 8,
+        "y": 17,
+        "toScene": "skaal-wulf",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-deor",
+        "label": "Войти: Дом Деора Дровосека",
+        "x": 17,
+        "y": 19,
+        "toScene": "skaal-deor",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-oslaf",
+        "label": "Войти: Дом Ослафа",
+        "x": 30,
+        "y": 17,
+        "toScene": "skaal-oslaf",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-shaman",
+        "label": "Войти: Хижина шамана",
+        "x": 29,
+        "y": 7,
+        "toScene": "skaal-shaman",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-edla",
+        "label": "Войти: Дом Эдлы",
+        "x": 19,
+        "y": 16,
+        "toScene": "skaal-edla",
+        "toPortal": "exit"
+      }
+    ],
+    [
+      {
+        "type": "smelter",
+        "x": 10,
+        "y": 15,
+        "w": 1,
+        "h": 1,
+        "char": "Q",
+        "cells": [
+          {
+            "x": 10,
+            "y": 15
+          }
+        ]
+      },
+      {
+        "type": "grindstone",
+        "x": 8,
+        "y": 15,
+        "w": 1,
+        "h": 1,
+        "char": "Q",
+        "cells": [
+          {
+            "x": 8,
+            "y": 15
+          }
+        ]
+      },
+      {
+        "type": "anvil",
+        "x": 14,
+        "y": 15,
+        "w": 1,
+        "h": 1,
+        "char": "Q",
+        "cells": [
+          {
+            "x": 14,
+            "y": 15
+          }
+        ]
+      },
+      {
+        "type": "workbench",
+        "x": 10,
+        "y": 16,
+        "w": 2,
+        "h": 1,
+        "char": "Q",
+        "cells": [
+          {
+            "x": 10,
+            "y": 16
+          },
+          {
+            "x": 11,
+            "y": 16
+          }
+        ]
+      },
+      {
+        "type": "workbench",
+        "x": 14,
+        "y": 12,
+        "w": 2,
+        "h": 1,
+        "char": "Q",
+        "cells": [
+          {
+            "x": 14,
+            "y": 12
+          },
+          {
+            "x": 15,
+            "y": 12
+          }
+        ]
+      },
+      {
+        "type": "tanning",
+        "x": 14,
+        "y": 13,
+        "w": 2,
+        "h": 1,
+        "char": "Q",
+        "cells": [
+          {
+            "x": 14,
+            "y": 13
+          },
+          {
+            "x": 15,
+            "y": 13
+          }
+        ]
+      },
+      {
+        "type": "tanning",
+        "x": 23,
+        "y": 10,
+        "w": 2,
+        "h": 1,
+        "char": "Q",
+        "cells": [
+          {
+            "x": 23,
+            "y": 10
+          },
+          {
+            "x": 24,
+            "y": 10
+          }
+        ]
+      },
+      {
+        "type": "crates",
+        "x": 9,
+        "y": 16,
+        "w": 1,
+        "h": 1,
+        "char": "Q",
+        "cells": [
+          {
+            "x": 9,
+            "y": 16
+          }
+        ]
+      },
+      {
+        "type": "sacks",
+        "x": 10,
+        "y": 17,
+        "w": 1,
+        "h": 1,
+        "char": "Q",
+        "cells": [
+          {
+            "x": 10,
+            "y": 17
+          }
+        ]
+      },
+      {
+        "type": "barrel",
+        "x": 15,
+        "y": 15,
+        "w": 1,
+        "h": 1,
+        "char": "Q",
+        "cells": [
+          {
+            "x": 15,
+            "y": 15
+          }
+        ]
+      },
+      {
+        "type": "well",
+        "x": 23,
+        "y": 12,
+        "w": 1,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 23,
+            "y": 12
+          }
+        ]
+      },
+      {
+        "type": "rocks-snow",
+        "x": 22,
+        "y": 10,
+        "w": 1,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 22,
+            "y": 10
+          }
+        ]
+      },
+      {
+        "type": "rocks-snow",
+        "x": 25,
+        "y": 7,
+        "w": 1,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 25,
+            "y": 7
+          }
+        ]
+      },
+      {
+        "type": "rocks-snow",
+        "x": 25,
+        "y": 8,
+        "w": 1,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 25,
+            "y": 8
+          }
+        ]
+      },
+      {
+        "type": "rocks-snow",
+        "x": 24,
+        "y": 6,
+        "w": 1,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 24,
+            "y": 6
+          }
+        ]
+      },
+      {
+        "type": "chopping-block",
+        "x": 14,
+        "y": 21,
+        "w": 1,
+        "h": 1,
+        "char": "Q",
+        "cells": [
+          {
+            "x": 14,
+            "y": 21
+          }
+        ]
+      },
+      {
+        "type": "crates",
+        "x": 13,
+        "y": 22,
+        "w": 1,
+        "h": 1,
+        "char": "Q",
+        "cells": [
+          {
+            "x": 13,
+            "y": 22
+          }
+        ]
+      },
+      {
+        "type": "fence-wood",
+        "x": 27,
+        "y": 22,
+        "w": 1,
+        "h": 4,
+        "char": "Q",
+        "cells": [
+          {
+            "x": 27,
+            "y": 22
+          },
+          {
+            "x": 27,
+            "y": 23
+          },
+          {
+            "x": 27,
+            "y": 24
+          },
+          {
+            "x": 27,
+            "y": 25
+          }
+        ],
+        "stretch": true
+      },
+      {
+        "type": "fence-wood",
+        "x": 33,
+        "y": 22,
+        "w": 1,
+        "h": 4,
+        "char": "Q",
+        "cells": [
+          {
+            "x": 33,
+            "y": 22
+          },
+          {
+            "x": 33,
+            "y": 23
+          },
+          {
+            "x": 33,
+            "y": 24
+          },
+          {
+            "x": 33,
+            "y": 25
+          }
+        ],
+        "stretch": true
+      },
+      {
+        "type": "fence-wood",
+        "x": 27,
+        "y": 26,
+        "w": 3,
+        "h": 1,
+        "char": "Q",
+        "cells": [
+          {
+            "x": 27,
+            "y": 26
+          },
+          {
+            "x": 28,
+            "y": 26
+          },
+          {
+            "x": 29,
+            "y": 26
+          }
+        ],
+        "stretch": true
+      },
+      {
+        "type": "fence-wood",
+        "x": 31,
+        "y": 26,
+        "w": 3,
+        "h": 1,
+        "char": "Q",
+        "cells": [
+          {
+            "x": 31,
+            "y": 26
+          },
+          {
+            "x": 32,
+            "y": 26
+          },
+          {
+            "x": 33,
+            "y": 26
+          }
+        ],
+        "stretch": true
+      },
+      {
+        "type": "hay",
+        "x": 28,
+        "y": 25,
+        "w": 1,
+        "h": 1,
+        "char": "Q",
+        "cells": [
+          {
+            "x": 28,
+            "y": 25
+          }
+        ]
+      },
+      {
+        "type": "pine-snow",
+        "x": 4,
+        "y": 7,
+        "w": 1,
+        "h": 1,
+        "char": "p",
+        "cells": [
+          {
+            "x": 4,
+            "y": 7
+          }
+        ]
+      },
+      {
+        "type": "pine-snow",
+        "x": 5,
+        "y": 9,
+        "w": 1,
+        "h": 1,
+        "char": "p",
+        "cells": [
+          {
+            "x": 5,
+            "y": 9
+          }
+        ]
+      },
+      {
+        "type": "pine-snow",
+        "x": 4,
+        "y": 12,
+        "w": 1,
+        "h": 1,
+        "char": "p",
+        "cells": [
+          {
+            "x": 4,
+            "y": 12
+          }
+        ]
+      },
+      {
+        "type": "pine-snow",
+        "x": 5,
+        "y": 16,
+        "w": 1,
+        "h": 1,
+        "char": "p",
+        "cells": [
+          {
+            "x": 5,
+            "y": 16
+          }
+        ]
+      },
+      {
+        "type": "pine-snow",
+        "x": 2,
+        "y": 19,
+        "w": 1,
+        "h": 1,
+        "char": "p",
+        "cells": [
+          {
+            "x": 2,
+            "y": 19
+          }
+        ]
+      },
+      {
+        "type": "pine-snow",
+        "x": 5,
+        "y": 26,
+        "w": 1,
+        "h": 1,
+        "char": "p",
+        "cells": [
+          {
+            "x": 5,
+            "y": 26
+          }
+        ]
+      },
+      {
+        "type": "pine-snow",
+        "x": 8,
+        "y": 26,
+        "w": 1,
+        "h": 1,
+        "char": "p",
+        "cells": [
+          {
+            "x": 8,
+            "y": 26
+          }
+        ]
+      },
+      {
+        "type": "pine-snow",
+        "x": 12,
+        "y": 26,
+        "w": 1,
+        "h": 1,
+        "char": "p",
+        "cells": [
+          {
+            "x": 12,
+            "y": 26
+          }
+        ]
+      },
+      {
+        "type": "pine-snow",
+        "x": 21,
+        "y": 26,
+        "w": 1,
+        "h": 1,
+        "char": "p",
+        "cells": [
+          {
+            "x": 21,
+            "y": 26
+          }
+        ]
+      },
+      {
+        "type": "pine-snow",
+        "x": 25,
+        "y": 25,
+        "w": 1,
+        "h": 1,
+        "char": "p",
+        "cells": [
+          {
+            "x": 25,
+            "y": 25
+          }
+        ]
+      },
+      {
+        "type": "pine-snow",
+        "x": 34,
+        "y": 24,
+        "w": 1,
+        "h": 1,
+        "char": "p",
+        "cells": [
+          {
+            "x": 34,
+            "y": 24
+          }
+        ]
+      },
+      {
+        "type": "pine-snow",
+        "x": 34,
+        "y": 19,
+        "w": 1,
+        "h": 1,
+        "char": "p",
+        "cells": [
+          {
+            "x": 34,
+            "y": 19
+          }
+        ]
+      },
+      {
+        "type": "pine-snow",
+        "x": 35,
+        "y": 6,
+        "w": 1,
+        "h": 1,
+        "char": "p",
+        "cells": [
+          {
+            "x": 35,
+            "y": 6
+          }
+        ]
+      },
+      {
+        "type": "pine-snow",
+        "x": 32,
+        "y": 9,
+        "w": 1,
+        "h": 1,
+        "char": "p",
+        "cells": [
+          {
+            "x": 32,
+            "y": 9
+          }
+        ]
+      },
+      {
+        "type": "pine-snow",
+        "x": 25,
+        "y": 3,
+        "w": 1,
+        "h": 1,
+        "char": "p",
+        "cells": [
+          {
+            "x": 25,
+            "y": 3
+          }
+        ]
+      },
+      {
+        "type": "pine-snow",
+        "x": 12,
+        "y": 4,
+        "w": 1,
+        "h": 1,
+        "char": "p",
+        "cells": [
+          {
+            "x": 12,
+            "y": 4
+          }
+        ]
+      },
+      {
+        "type": "pine-snow",
+        "x": 8,
+        "y": 4,
+        "w": 1,
+        "h": 1,
+        "char": "p",
+        "cells": [
+          {
+            "x": 8,
+            "y": 4
+          }
+        ]
+      },
+      {
+        "type": "pine-snow",
+        "x": 5,
+        "y": 5,
+        "w": 1,
+        "h": 1,
+        "char": "p",
+        "cells": [
+          {
+            "x": 5,
+            "y": 5
+          }
+        ]
+      },
+      {
+        "type": "pine-snow",
+        "x": 9,
+        "y": 7,
+        "w": 1,
+        "h": 1,
+        "char": "p",
+        "cells": [
+          {
+            "x": 9,
+            "y": 7
+          }
+        ]
+      },
+      {
+        "type": "pine-snow",
+        "x": 12,
+        "y": 8,
+        "w": 1,
+        "h": 1,
+        "char": "p",
+        "cells": [
+          {
+            "x": 12,
+            "y": 8
+          }
+        ]
+      },
+      {
+        "type": "pine-snow",
+        "x": 22,
+        "y": 22,
+        "w": 1,
+        "h": 1,
+        "char": "p",
+        "cells": [
+          {
+            "x": 22,
+            "y": 22
+          }
+        ]
+      },
+      {
+        "type": "rocks-snow",
+        "x": 3,
+        "y": 8,
+        "w": 1,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 3,
+            "y": 8
+          }
+        ]
+      },
+      {
+        "type": "rocks-snow",
+        "x": 5,
+        "y": 11,
+        "w": 1,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 5,
+            "y": 11
+          }
+        ]
+      },
+      {
+        "type": "rocks-snow",
+        "x": 4,
+        "y": 18,
+        "w": 1,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 4,
+            "y": 18
+          }
+        ]
+      },
+      {
+        "type": "rocks-snow",
+        "x": 11,
+        "y": 24,
+        "w": 1,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 11,
+            "y": 24
+          }
+        ]
+      },
+      {
+        "type": "rocks-snow",
+        "x": 23,
+        "y": 24,
+        "w": 1,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 23,
+            "y": 24
+          }
+        ]
+      },
+      {
+        "type": "rocks-snow",
+        "x": 34,
+        "y": 21,
+        "w": 1,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 34,
+            "y": 21
+          }
+        ]
+      },
+      {
+        "type": "rocks-snow",
+        "x": 34,
+        "y": 12,
+        "w": 1,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 34,
+            "y": 12
+          }
+        ]
+      },
+      {
+        "type": "rocks-snow",
+        "x": 33,
+        "y": 8,
+        "w": 1,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 33,
+            "y": 8
+          }
+        ]
+      },
+      {
+        "type": "rocks-snow",
+        "x": 26,
+        "y": 2,
+        "w": 1,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 26,
+            "y": 2
+          }
+        ]
+      },
+      {
+        "type": "rocks-snow",
+        "x": 7,
+        "y": 5,
+        "w": 1,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 7,
+            "y": 5
+          }
+        ]
+      },
+      {
+        "type": "tundra-grass",
+        "x": 7,
+        "y": 8,
+        "w": 1,
+        "h": 1,
+        "char": "n",
+        "cells": [
+          {
+            "x": 7,
+            "y": 8
+          }
+        ],
+        "decor": true,
+        "scale": 0.58
+      },
+      {
+        "type": "tundra-grass",
+        "x": 10,
+        "y": 9,
+        "w": 1,
+        "h": 1,
+        "char": "n",
+        "cells": [
+          {
+            "x": 10,
+            "y": 9
+          }
+        ],
+        "decor": true,
+        "scale": 0.58
+      },
+      {
+        "type": "tundra-grass",
+        "x": 13,
+        "y": 5,
+        "w": 1,
+        "h": 1,
+        "char": "n",
+        "cells": [
+          {
+            "x": 13,
+            "y": 5
+          }
+        ],
+        "decor": true,
+        "scale": 0.58
+      },
+      {
+        "type": "tundra-grass",
+        "x": 15,
+        "y": 11,
+        "w": 1,
+        "h": 1,
+        "char": "d",
+        "cells": [
+          {
+            "x": 15,
+            "y": 11
+          }
+        ],
+        "decor": true,
+        "scale": 0.58
+      },
+      {
+        "type": "tundra-grass",
+        "x": 21,
+        "y": 18,
+        "w": 1,
+        "h": 1,
+        "char": "n",
+        "cells": [
+          {
+            "x": 21,
+            "y": 18
+          }
+        ],
+        "decor": true,
+        "scale": 0.58
+      },
+      {
+        "type": "tundra-grass",
+        "x": 23,
+        "y": 21,
+        "w": 1,
+        "h": 1,
+        "char": "n",
+        "cells": [
+          {
+            "x": 23,
+            "y": 21
+          }
+        ],
+        "decor": true,
+        "scale": 0.58
+      },
+      {
+        "type": "tundra-grass",
+        "x": 26,
+        "y": 16,
+        "w": 1,
+        "h": 1,
+        "char": "n",
+        "cells": [
+          {
+            "x": 26,
+            "y": 16
+          }
+        ],
+        "decor": true,
+        "scale": 0.58
+      },
+      {
+        "type": "tundra-grass",
+        "x": 32,
+        "y": 16,
+        "w": 1,
+        "h": 1,
+        "char": "n",
+        "cells": [
+          {
+            "x": 32,
+            "y": 16
+          }
+        ],
+        "decor": true,
+        "scale": 0.58
+      },
+      {
+        "type": "tundra-grass",
+        "x": 7,
+        "y": 24,
+        "w": 1,
+        "h": 1,
+        "char": "n",
+        "cells": [
+          {
+            "x": 7,
+            "y": 24
+          }
+        ],
+        "decor": true,
+        "scale": 0.58
+      },
+      {
+        "type": "tundra-grass",
+        "x": 20,
+        "y": 25,
+        "w": 1,
+        "h": 1,
+        "char": "n",
+        "cells": [
+          {
+            "x": 20,
+            "y": 25
+          }
+        ],
+        "decor": true,
+        "scale": 0.58
+      },
+      {
+        "type": "tundra-grass",
+        "x": 10,
+        "y": 25,
+        "w": 1,
+        "h": 1,
+        "char": "n",
+        "cells": [
+          {
+            "x": 10,
+            "y": 25
+          }
+        ],
+        "decor": true,
+        "scale": 0.58
+      },
+      {
+        "type": "tundra-grass",
+        "x": 32,
+        "y": 27,
+        "w": 1,
+        "h": 1,
+        "char": "n",
+        "cells": [
+          {
+            "x": 32,
+            "y": 27
+          }
+        ],
+        "decor": true,
+        "scale": 0.58
+      },
+      {
+        "type": "lantern",
+        "x": 20,
+        "y": 10,
+        "w": 1,
+        "h": 1,
+        "char": "n",
+        "cells": [
+          {
+            "x": 20,
+            "y": 10
+          }
+        ],
+        "decor": true,
+        "scale": 0.72
+      },
+      {
+        "type": "lantern",
+        "x": 29,
+        "y": 8,
+        "w": 1,
+        "h": 1,
+        "char": "n",
+        "cells": [
+          {
+            "x": 29,
+            "y": 8
+          }
+        ],
+        "decor": true,
+        "scale": 0.7
+      },
+      {
+        "type": "lantern",
+        "x": 26,
+        "y": 18,
+        "w": 1,
+        "h": 1,
+        "char": "d",
+        "cells": [
+          {
+            "x": 26,
+            "y": 18
+          }
+        ],
+        "decor": true,
+        "scale": 0.7
+      },
+      {
+        "type": "lantern",
+        "x": 17,
+        "y": 17,
+        "w": 1,
+        "h": 1,
+        "char": "d",
+        "cells": [
+          {
+            "x": 17,
+            "y": 17
+          }
+        ],
+        "decor": true,
+        "scale": 0.72
+      }
+    ],
+    2,
+    "img/scenes/skaal-city-v3.webp"
+  ],
+  "beforeSha": "89c0073b98ca73d809b1b6194e0c7b49db027be0ba16de80e4bbb5030946fe08",
+  "afterSha": "918f6f4fb9b446941673450fc3bec16f8d7c70f18ad297598dbe4de9c2b5c9c2",
+  "otherSha": "bc3569c4a6d9f9db412ad3e2adc159916aa6690b213dedf17b716687905a0a32",
+  "oldVersion": 2,
+  "newVersion": 3,
+  "source": "https://wiki.eso-ui.com/index.php/Skyrim:Skaal_Village"
+}

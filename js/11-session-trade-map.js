@@ -282,7 +282,7 @@
         else if (c.what === 'named' || c.what === 'weapon') { const db0 = (window.allItems || []).find(i => i.name.toLowerCase() === pickName.toLowerCase()); price = db0 ? (db0.price || 0) : ({ trinket: 10, valuable: 50, precious: 150, weapon: 100 }[c.tierKey] || 0); }
         const fine = Math.round((THEFT_FINE_BASE + price / 2) * ((c.victim && c.victim.fineMult) || 1));
         const sess = window.CloudSync && window.CloudSync.getSessionData ? window.CloudSync.getSessionData() : null;
-        const hold = (sess && (sess.currentHold || (sess.partyPos && sess.partyPos.hold))) || '';
+        const hold = (sess && (sess.worldMode==='individual'?window.CloudSync?.heroLocation?.()?.hold:(sess.currentHold || (sess.partyPos && sess.partyPos.hold)))) || '';
         const whatLabel = c.what === 'named' || c.what === 'weapon' ? `${c.tier.name}: ${pickName}` : c.tier.name;
         say(html + `<span style="color:#e74c3c;">🚨 Пойман(а) с поличным! Предложенный штраф — ${fine} септимов${hold ? ' (' + escHtml(hold) + ')' : ''}. Решает мастер.</span>`);
         if (window.CloudSync && window.CloudSync.reportTheftCaught && window.CloudSync.isInSession && window.CloudSync.isInSession()) {
@@ -1499,7 +1499,7 @@
     };
     // маршрут и расстояние от партии до точки (по дорогам между поселениями); '' — если партия не отмечена
     function playerDistText(session, target) {
-        const party = window.HoldsMap && window.HoldsMap.partyFromSession(session);
+        const party = session?.worldMode==='individual'?window.CloudSync?.heroLocation?.():window.HoldsMap && window.HoldsMap.partyFromSession(session);
         if (!party || !target || typeof target.x !== 'number') return '';
         const N = window.HoldsMap.NODES, nm = n => (n && N[n]) ? n : '';
         const r = window.HoldsMap.planRoute(Object.assign({}, party, { name: nm(party.name) }), Object.assign({}, target, { name: nm(target.name) }), session && session.mapCfg, session && session.mapSettle);
@@ -1650,12 +1650,13 @@
         const box = document.getElementById('player-map');
         if (!box || !window.HoldsMap) return;
         const session = window.CloudSync ? window.CloudSync.getSessionData() : null;
-        const party = window.HoldsMap.partyFromSession(session);
-        const hl = (session && session.currentHold) || (party && party.hold) || null;
+        const personal=session?.worldMode==='individual',loc=personal?window.CloudSync?.heroLocation?.():null;
+        const party = personal?(typeof loc?.x==='number'?loc:null):window.HoldsMap.partyFromSession(session);
+        const hl = personal?loc?.hold||null:(session && session.currentHold) || (party && party.hold) || null;
         const places = playerVisible(session && session.openPlaces);
         const marks = playerVisible(session && session.mapMarks);
         const fog = window.HoldsMap.fogFromSession(session, false, playerUid());
-        const troute = session && session.travelRoute && Array.isArray(session.travelRoute.pts) && session.travelRoute.pts.length > 1 ? session.travelRoute : null;
+        const troute = !personal && session && session.travelRoute && Array.isArray(session.travelRoute.pts) && session.travelRoute.pts.length > 1 ? session.travelRoute : null;
         const fp = playerFindPlace(session, _playerPlaceSel);
         const focus = fp && typeof fp.x === 'number' ? { x: fp.x, y: fp.y, u: fp.u, v: fp.v, hold: fp.hold || undefined, name: fp.name } : null;
         const sig = JSON.stringify([playerMapHold, party, hl, places, marks, _playerPlaceSel, _playerMapNote, session && session.mapFog, troute && troute.ts, session && session.mapCfg, session && session.mapSettle, _playerSel, playerMapNotes, playerUid()]);
@@ -1704,7 +1705,7 @@
         renderPlayerNotes();
         if (typeof window.renderHoldWildlife === 'function') window.renderHoldWildlife();
         const st = document.getElementById('player-map-status');
-        if (st) st.innerHTML = party ? `⚑ Партия сейчас: <strong>${escHtml(party.name || 'на карте')}</strong>${party.hold ? ' · ' + escHtml(party.hold) : ''}` : (hl ? `⚑ Партия во владении: <strong>${escHtml(hl)}</strong>` : 'Мастер ещё не отметил положение партии.');
+        if (st) st.innerHTML = party ? `⚑ ${personal?'Ваш герой сейчас':'Партия сейчас'}: <strong>${escHtml(party.name || 'на карте')}</strong>${party.hold ? ' · ' + escHtml(party.hold) : ''}` : (hl ? `⚑ ${personal?'Ваш герой во владении':'Партия во владении'}: <strong>${escHtml(hl)}</strong>` : 'Мастер ещё не отметил положение партии.');
         if (st && troute) {
             const d = troute.days || {}, F = window.HoldsMap.fmtDays;
             st.innerHTML += `<div style="margin-top:4px;">🧭 Маршрут от мастера: <strong>${escHtml(troute.from || '')} → ${escHtml(troute.to || '')}</strong> — ≈ ${troute.km} км (по прямой ${troute.direct} км). Пешком ${F(d.foot || 0)}, верхом ${F(d.horse || 0)}, на повозке ${F(d.cart || 0)}.</div>`;

@@ -1,0 +1,32 @@
+'use strict';
+const assert=require('node:assert/strict');const {opener,run}=require('./site.cjs');
+async function scenario(browser){
+ const errors=[],open=opener(browser,errors),gm=await open('gm.html');await gm.waitForSelector('#no-session-block');await gm.evaluate(()=>{document.getElementById('gm-world-mode').value='individual';createSession();});
+ await gm.waitForFunction(()=>localStorage.getItem('ttrpg_gm_session_code'));const code=await gm.evaluate(()=>localStorage.getItem('ttrpg_gm_session_code')),path='sessions/'+code;
+ const read=p=>gm.evaluate(async p=>(await firebase.firestore().doc(p).get({source:'server'})).data(),p);
+ const a=await open('index.html'),b=await open('index.html');
+ const join=async(q,name)=>{await q.waitForFunction(()=>CloudSync.isDataReady());await q.evaluate(name=>{document.getElementById('char-name').value=name;finishCreation();updateAll();saveLocalStorage(true);},name);await q.waitForFunction(()=>document.querySelector('#st-save-badge.st-save-saved'));await q.evaluate(code=>{document.getElementById('session-code-input').value=code;joinSession();},code);await q.waitForFunction(()=>CloudSync.isDataReady()&&CloudSync.getSessionData()?.status==='active');return q.evaluate(()=>firebase.auth().currentUser.uid)};
+ const uidA=await join(a,'Искатель'),uidB=await join(b,'Второй');
+ await gm.evaluate(()=>{document.getElementById('gg-city-select').value='whiterun';return GmGrid.openCity();});
+ const id='npc-4bfef109ad68',offer='opt-story-real-accept',active='opt-story-real-active',review='opt-story-real-review',done='opt-story-real-done',abandoned='opt-story-real-abandoned';
+ const condition=state=>({quest:{optionId:offer,state}});
+ const base={version:1,rev:1,greeting:'История',choices:[{id:offer,label:'Поручение',reply:'Помоги',delta:0,quest:{title:'Сюжет',desc:'Проверка',requirement:'Разыграть с мастером',reward:'Определит мастер',kind:'story'},when:condition('absent')},...[[active,'active',0],[review,'review',0],[done,'done',2],[abandoned,'abandoned',0]].map(([id,state,delta])=>({id,label:state,reply:state,delta,quest:null,when:condition(state)}))]};
+ await gm.evaluate(([path,id,base])=>firebase.firestore().doc(path+'/npcDialogues/'+id).set(MareNpcDialogue.sanitize(base)),[path,id,base]);assert.equal((await read(path+'/npcDialogues/'+id)).choices[0].quest.kind,'story');
+ const positions=await gm.evaluate(id=>{const n=MareNpcSchedule.effective(MareNpcCatalog.get(id),720),g=MareCityMaps.grid(n.sceneId),G=GridCore,used=new Set(MareNpcSchedule.forScene(n.sceneId,720).map(n=>G.key(n.x,n.y))),out=[];for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++)if(G.passable(g,x,y)&&!used.has(G.key(x,y))&&G.feet({x,y},n)===5&&G.losFigures(g,{x,y},n))out.push({sceneId:n.sceneId,mapVersion:MareCityMaps.sceneVersion(n.sceneId),x,y,rev:1});return out;},id);assert(positions.length>=2);
+ await gm.evaluate(([path,uidA,uidB,positions])=>firebase.firestore().doc(path).update({['cityScenes.whiterun.positions.'+uidA]:positions[0],['cityScenes.whiterun.positions.'+uidB]:positions[1],clockMinute:720,timePeriod:'День'}),[path,uidA,uidB,positions]);for(const q of [a,b])await q.waitForFunction(()=>CloudSync.sceneSnapshot()?.positionRev===1);
+ const talk=(q,choiceId)=>q.evaluate(([id,code,choiceId])=>{const v=CloudSync.sceneSnapshot();return CloudSync.npcDialogue({npcId:id,sessionKey:code,id:v.id,rev:v.rev,positionRev:v.positionRev,sceneId:v.sceneId,...(choiceId?{choiceId,dialogueRev:1,choicePath:[]}:{})},!!choiceId);},[id,code,choiceId]);
+ const keys=async q=>(await talk(q)).dialogue.choices.map(c=>c.id),sheet=uid=>read('characters/'+uid),quest=async uid=>(await sheet(uid)).playerQuests.find(q=>q.kind==='story'),rep=async uid=>(await sheet(uid)).reputationByRegion?.Вайтран||0;
+ const old=await rep(uidA),oldB=await rep(uidB),gold=(await sheet(uidA)).gold;
+ assert.deepEqual(await keys(a),[offer]);await assert.rejects(talk(b,done),/Условия разговора/);
+ await talk(a,offer);await talk(b,offer);const qa=await quest(uidA),qb=await quest(uidB);assert.equal(qa.storySessionKey,code);assert.deepEqual(await keys(a),[active]);
+ await assert.rejects(a.evaluate(id=>CloudSync.requestQuestClaim({questId:id,title:'Обход'}),qa.id),/специальную заявку/);
+ await a.evaluate(id=>Promise.all([CloudSync.requestWorkQuestClaim(id),CloudSync.requestWorkQuestClaim(id)]),qa.id);assert.deepEqual(await keys(a),[review]);assert.equal((await read(path)).questClaims.length,1);await assert.rejects(talk(a,done),/Условия разговора/);
+ await gm.evaluate(id=>resolveQuestClaim(id,false),(await read(path)).questClaims[0].id);await a.waitForFunction(()=>playerQuests.some(q=>q.kind==='story'&&q.status==='active'));assert.deepEqual(await keys(a),[active]);
+ await a.evaluate(id=>CloudSync.requestWorkQuestClaim(id),qa.id);await gm.evaluate(id=>resolveQuestClaim(id,true),(await read(path)).questClaims[0].id);await a.waitForFunction(()=>playerQuests.some(q=>q.kind==='story'&&q.status==='done'));assert.deepEqual(await keys(a),[done]);assert.equal(await rep(uidA),old);
+ await talk(a,done);await talk(a,done);assert.equal(await rep(uidA),old+2);assert.equal((await sheet(uidA)).gold,gold);
+ await b.waitForFunction(()=>playerQuests.some(q=>q.kind==='story'&&q.status==='active'));await b.evaluate(id=>{window.confirm=()=>true;abandonQuest(id);window.stForceSave();},qb.id);await b.waitForFunction(()=>document.querySelector('#st-save-badge.st-save-saved'));assert.deepEqual(await keys(b),[abandoned]);await talk(b,abandoned);assert.equal(await rep(uidB),oldB);
+ const denied=await b.evaluate(async ([path,id])=>{try{await firebase.firestore().doc(path+'/npcDialogues/'+id).update({rev:2});return false;}catch(e){return e.code==='permission-denied';}},[path,id]);assert(denied);
+ await a.reload();await a.waitForFunction(()=>CloudSync.isDataReady()&&playerQuests.some(q=>q.kind==='story'&&q.status==='done'));await a.waitForFunction(()=>CloudSync.sceneSnapshot()?.positionRev===1);await talk(a,done);assert.equal(await rep(uidA),old+2);assert.deepEqual(errors,[]);
+ console.log('OK real story quest, master-only publication, two characters, atomic review, denial/reapproval, abandonment, exact-once reputation after approval, reload');
+}
+run(scenario).catch(e=>{console.error(e);process.exitCode=1;});

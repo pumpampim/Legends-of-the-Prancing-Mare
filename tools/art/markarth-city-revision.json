@@ -1,0 +1,332 @@
+{
+  "id": "markarth-city",
+  "before": [
+    "markarth-city",
+    [
+      "cccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "cccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "cccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "cccccccccc#############################ccccccccccc",
+      "cccccccccc#............HHHHHHHHH......#ccccccccccc",
+      "cccccccccc#.HHHHHHH....HHHHHHHHH..HHHH#ccccccccccc",
+      "cccccccccc#.HHHHHHH....HHHHHHHHH..HHHH#ccccccccccc",
+      "cccccccccc#.HHHHHHH....HHHHHHHHH..HHHH#ccccccccccc",
+      "cc########..HHHHHHH....HHHHHHHHH..HHHH.########ccc",
+      "cc#..................sss......................#ccc",
+      "cc#...........WW.....sss.......HHHHH..........#ccc",
+      "cc#...........WW.....sss.WWW...HHHHH..........#ccc",
+      "cc#HHHHHHHHHHHWW.........WWW...HHHHH..........#ccc",
+      "cc#HHHHHHHHHHHWW..HHHHH..WWW..................#ccc",
+      "cc#HHHHHHHHHHHWW..HHHHH.sssss.................#ccc",
+      "cc#HHHHHHHHHHHWW..HHHHH.sssss........HHHHHHH..#ccc",
+      "cc#HHHHHHHHHHH.ss.HHHHH..WWW...HHHHH.HHHHHHH..#ccc",
+      "cc#HHHHHHHHHHH.ss........WWW...HHHHH.HHHHHHH..#ccc",
+      "cc#HHHHHHHHHHH...........WWW...HHHHH.HHHHHHH..#ccc",
+      "cc#...............HHHHH..WWW..................#ccc",
+      "cc#...............HHHHH..WWW..................#ccc",
+      "cc#.HHHHH...HHHHH.HHHHH.sssss...........m..m......",
+      "cc#.HHHHH...HHHHH.......sssss..HHHHH..............",
+      "cc#.HHHHH...HHHHH........WWW...HHHHH..............",
+      "cc#...............HHHHH..WWW...HHHHH..........#ccc",
+      "cc#...............HHHHH..WWW..................#ccc",
+      "cc#....HHHHHH.....HHHHH..WWW..HHHHHHF.........#ccc",
+      "cc#....HHHHHH.....HHHHH..WWW..HHHHHH..........#ccc",
+      "cc#....HHHHHH...........sssss.HHHHHH..........#ccc",
+      "cc#....HHHHHH...........sssss.HHHHHH..........#ccc",
+      "cc#...........................................#ccc",
+      "cc#############################################ccc",
+      "cccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "cccccccccccccccccccccccccccccccccccccccccccccccccc"
+    ],
+    [
+      {
+        "id": "entry",
+        "name": "Двемерские ворота",
+        "x": 47,
+        "y": 22,
+        "labelX": 47,
+        "labelY": 21.6
+      },
+      {
+        "id": "market",
+        "name": "Рынок",
+        "x": 42,
+        "y": 22,
+        "labelX": 42,
+        "labelY": 21.6
+      },
+      {
+        "id": "highside",
+        "name": "Верхние террасы",
+        "x": 20,
+        "y": 10,
+        "labelX": 20,
+        "labelY": 9.6
+      },
+      {
+        "id": "waterfall",
+        "name": "Каменный водопад",
+        "x": 16,
+        "y": 13,
+        "labelX": 16,
+        "labelY": 12.6
+      },
+      {
+        "id": "understone",
+        "name": "Администрация · Подкаменная крепость",
+        "x": 14,
+        "y": 16,
+        "labelX": 8,
+        "labelY": 15
+      },
+      {
+        "id": "silver-blood",
+        "name": "Таверна «Серебряная Кровь»",
+        "x": 40,
+        "y": 19,
+        "labelX": 40,
+        "labelY": 16.5
+      },
+      {
+        "id": "arneleif",
+        "name": "Торговая компания «Арнлейф и сыновья»",
+        "x": 33,
+        "y": 19,
+        "labelX": 33,
+        "labelY": 17
+      },
+      {
+        "id": "witch-cure",
+        "name": "Ведьмина настойка",
+        "x": 33,
+        "y": 21,
+        "labelX": 33,
+        "labelY": 23
+      },
+      {
+        "id": "smith",
+        "name": "Кузница Маркарта",
+        "x": 33,
+        "y": 25,
+        "labelX": 32.5,
+        "labelY": 27.5
+      },
+      {
+        "id": "warrens",
+        "name": "Муравейник",
+        "x": 20,
+        "y": 23,
+        "labelX": 20,
+        "labelY": 25.5
+      },
+      {
+        "id": "cidna",
+        "name": "Шахта Сидна · вход в данж",
+        "x": 10,
+        "y": 25,
+        "labelX": 9.5,
+        "labelY": 27.5
+      },
+      {
+        "id": "treasury",
+        "name": "Сокровищница",
+        "x": 15,
+        "y": 9,
+        "labelX": 15,
+        "labelY": 6.5
+      },
+      {
+        "id": "dibella",
+        "name": "Храм Дибеллы",
+        "x": 27,
+        "y": 9,
+        "labelX": 27,
+        "labelY": 6
+      },
+      {
+        "id": "hall-dead",
+        "name": "Зал мёртвых",
+        "x": 7,
+        "y": 20,
+        "labelX": 6,
+        "labelY": 22
+      },
+      {
+        "id": "endon",
+        "name": "Дом Эндона",
+        "x": 20,
+        "y": 17,
+        "labelX": 20,
+        "labelY": 14.5
+      },
+      {
+        "id": "ogmund",
+        "name": "Дом Огмунда",
+        "x": 20,
+        "y": 22,
+        "labelX": 20,
+        "labelY": 20
+      },
+      {
+        "id": "smelter-home",
+        "name": "Дом смотрителя плавильни",
+        "x": 14,
+        "y": 24,
+        "labelX": 14,
+        "labelY": 22
+      },
+      {
+        "id": "nepos",
+        "name": "Дом Непуса",
+        "x": 36,
+        "y": 9,
+        "labelX": 35.5,
+        "labelY": 6.5
+      },
+      {
+        "id": "pavon",
+        "name": "Дом Павона",
+        "x": 33,
+        "y": 13,
+        "labelX": 33,
+        "labelY": 11
+      },
+      {
+        "id": "smelter",
+        "name": "Плавильня",
+        "x": 37,
+        "y": 27,
+        "labelX": 37,
+        "labelY": 26.6
+      }
+    ],
+    [
+      {
+        "id": "door-understone",
+        "label": "Войти: Администрация · Подкаменная крепость",
+        "x": 14,
+        "y": 16,
+        "toScene": "markarth-understone",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-silver-blood",
+        "label": "Войти: Таверна «Серебряная Кровь»",
+        "x": 40,
+        "y": 19,
+        "toScene": "markarth-silver-blood",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-arneleif",
+        "label": "Войти: Торговая компания «Арнлейф и сыновья»",
+        "x": 33,
+        "y": 19,
+        "toScene": "markarth-arneleif",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-witch-cure",
+        "label": "Войти: Ведьмина настойка",
+        "x": 33,
+        "y": 21,
+        "toScene": "markarth-witch-cure",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-smith",
+        "label": "Войти: Кузница Маркарта",
+        "x": 33,
+        "y": 25,
+        "toScene": "markarth-smith",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-warrens",
+        "label": "Войти: Муравейник",
+        "x": 20,
+        "y": 23,
+        "toScene": "markarth-warrens",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-treasury",
+        "label": "Войти: Сокровищница",
+        "x": 15,
+        "y": 9,
+        "toScene": "markarth-treasury",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-dibella",
+        "label": "Войти: Храм Дибеллы",
+        "x": 27,
+        "y": 9,
+        "toScene": "markarth-dibella",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-hall-dead",
+        "label": "Войти: Зал мёртвых",
+        "x": 7,
+        "y": 20,
+        "toScene": "markarth-hall-dead",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-endon",
+        "label": "Войти: Дом Эндона",
+        "x": 20,
+        "y": 17,
+        "toScene": "markarth-endon",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-ogmund",
+        "label": "Войти: Дом Огмунда",
+        "x": 20,
+        "y": 22,
+        "toScene": "markarth-ogmund",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-smelter-home",
+        "label": "Войти: Дом смотрителя плавильни",
+        "x": 14,
+        "y": 24,
+        "toScene": "markarth-smelter-home",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-nepos",
+        "label": "Войти: Дом Непуса",
+        "x": 36,
+        "y": 9,
+        "toScene": "markarth-nepos",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-pavon",
+        "label": "Войти: Дом Павона",
+        "x": 33,
+        "y": 13,
+        "toScene": "markarth-pavon",
+        "toPortal": "exit"
+      },
+      {
+        "id": "east-gate",
+        "label": "К конюшням и ферме",
+        "x": 48,
+        "y": 22,
+        "toScene": "markarth-approach",
+        "toPortal": "city-gate"
+      }
+    ],
+    null,
+    null,
+    "img/scenes/markarth-city-v2.webp"
+  ],
+  "beforeSha": "7f0e70ebb9e398d6baf289661fb336c621390d8738a2e3c1bacd988a728d7b1c",
+  "afterSha": "a464076a20ebda6c4a27757968e9ea6674e2a86c6a41d2d52f5b4fc090b33aeb",
+  "otherSha": "717fda3e2715fbecfdd819687b4dec0b845466df75cbfa0eed48c0922e256c9d"
+}

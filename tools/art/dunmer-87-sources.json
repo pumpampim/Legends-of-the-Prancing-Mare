@@ -1,0 +1,12 @@
+{
+  "method": "Original transparent game-prop atlas generated with built-in image generation; split into 6 lossless 256x256 WebP assets preserving alpha. No extracted game resources, no exact copied emblems.",
+  "reference": "Raven Rock Temple in Skyrim: Dragonborn has three ochre tablets on circular dark stone altars with candles and offerings. The original symbols here are deliberately distinct stylizations rather than a texture rip.",
+  "sources": [
+    "https://primagames.com/eguides/elder-scrolls-v-skyrim-special-edition-eguide/the-atlas/solstheim-southern-ash-lands/raven-rock",
+    "https://elderscrolls.fandom.com/wiki/Shrine_of_Boethiah",
+    "https://skyrim.annathepiper.org/2022/08/07/in-which-shenner-invades-fort-frostmoth-and-reopens-raven-rock-mine/",
+    "https://www.fandomspot.com/best-skyrim-shrine-temple-blessings/"
+  ],
+  "files": ["shrine-azura.webp", "shrine-boethiah.webp", "shrine-mephala.webp", "dunmer-lantern.webp", "dunmer-urn.webp", "redoran-banner.webp"],
+  "constraints": "No new blessings, loot, enforcements or quests; the lamps and shrine candles only participate in existing visual lighting. Decorative small objects do not alter passability."
+}

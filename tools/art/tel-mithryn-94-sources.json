@@ -1,0 +1,7 @@
+{
+  "atlas": "https://primagames.com/eguides/elder-scrolls-v-skyrim-special-edition-eguide/the-atlas/solstheim-southern-ash-lands/tel-mithryn",
+  "staffReference": "https://api-cdn.wemod.com/game_map_pin/1412118/750.webp",
+  "assets": ["exterior/telvanni-apothecary.webp", "exterior/telvanni-kitchen.webp", "telvanni-staff-table.webp"],
+  "method": "Original transparent top-down imagegen, checked against vanilla dwelling and station references. Source attributes: separate organic bulbs, root-crafted circular staff workstation, teal stones and red crystal. No game textures or extracted models.",
+  "staffTable": "Scenic only; the original game's key-controlled staff room is not implemented as an automatic quest. Existing ordinary enchanting is accessible at two explicitly authored ordinary enchanters; no extra crafting mechanics."
+}

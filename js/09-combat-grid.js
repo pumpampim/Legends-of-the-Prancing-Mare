@@ -488,7 +488,7 @@
                 const en = (sess.enemies || []).find(x => x.id === t.ref); if (!en || (en.curHp || 0) <= 0) return;
                 hits.push(en.name);
                 const dmg = pa.area.novaDamage ? novaDamageForTarget(pa.area.novaDamage, en) : pa.dmg;
-                window.CloudSync.applyDamageToEnemy(t.ref, dmg, myName, `💥 «${pa.area.spell}» (${myName}) задевает «${en.name}»: урон ${dmg}`, pa.dmgType, 0, null, { novaPenalty: pa.novaPenalty }).catch(() => { });
+                window.CloudSync.applyDamageToEnemy(t.ref, dmg, myName, `💥 «${pa.area.spell}» (${myName}) задевает «${en.name}»: урон ${dmg}`, pa.dmgType, 0, null, { novaPenalty: pa.novaPenalty, fxWeapon:'area' }).catch(() => { });
             } else if (t.kind === 'p') {
                 if (t.ref === me) { if (pa.area.center === 'self') return; gridAoeHit({ dmg: baseDmg, dmgType: pa.dmgType, from: pa.area.spell }); hits.push('ты сам(а)'); return; }
                 const pn = ((sess.participants || {})[t.ref] || {}).name || 'союзник'; hits.push(pn);

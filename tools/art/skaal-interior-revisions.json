@@ -1,0 +1,927 @@
+{
+  "scenes": [
+    {
+      "id": "skaal-great-hall",
+      "before": [
+        "skaal-great-hall",
+        [
+          "####################",
+          "#Q..............QQQ#",
+          "#Q.......QQ.......Q#",
+          "#........QQ........#",
+          "#..................#",
+          "#..QQQQ......QQQQ..#",
+          "#..QQQQ..FF..QQQQ..#",
+          "#..QQQQ..FF..QQQQ..#",
+          "#........FF........#",
+          "#..................#",
+          "#.QQ...............#",
+          "#.QQ...............#",
+          "#..................#",
+          "####################"
+        ],
+        [
+          {
+            "id": "throne",
+            "name": "Трон / место главы",
+            "x": 10,
+            "y": 4,
+            "labelX": 10,
+            "labelY": 3.6
+          },
+          {
+            "id": "entry",
+            "name": "Выход",
+            "x": 10,
+            "y": 12,
+            "labelX": 10,
+            "labelY": 11.6
+          }
+        ],
+        [
+          {
+            "id": "exit",
+            "label": "Выйти на улицу",
+            "x": 10,
+            "y": 12,
+            "toScene": "skaal-city",
+            "toPortal": "door-great-hall"
+          }
+        ],
+        [
+          {
+            "type": "throne",
+            "x": 9,
+            "y": 2,
+            "w": 2,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 9,
+                "y": 2
+              },
+              {
+                "x": 10,
+                "y": 2
+              },
+              {
+                "x": 9,
+                "y": 3
+              },
+              {
+                "x": 10,
+                "y": 3
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "hearth",
+            "x": 9,
+            "y": 6,
+            "w": 2,
+            "h": 3,
+            "char": "F",
+            "cells": [
+              {
+                "x": 9,
+                "y": 6
+              },
+              {
+                "x": 10,
+                "y": 6
+              },
+              {
+                "x": 9,
+                "y": 7
+              },
+              {
+                "x": 10,
+                "y": 7
+              },
+              {
+                "x": 9,
+                "y": 8
+              },
+              {
+                "x": 10,
+                "y": 8
+              }
+            ],
+            "stretch": true
+          },
+          {
+            "type": "table-long",
+            "x": 3,
+            "y": 5,
+            "w": 4,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 3,
+                "y": 5
+              },
+              {
+                "x": 4,
+                "y": 5
+              },
+              {
+                "x": 5,
+                "y": 5
+              },
+              {
+                "x": 6,
+                "y": 5
+              },
+              {
+                "x": 3,
+                "y": 6
+              },
+              {
+                "x": 4,
+                "y": 6
+              },
+              {
+                "x": 5,
+                "y": 6
+              },
+              {
+                "x": 6,
+                "y": 6
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "bench",
+            "x": 3,
+            "y": 7,
+            "w": 4,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 3,
+                "y": 7
+              },
+              {
+                "x": 4,
+                "y": 7
+              },
+              {
+                "x": 5,
+                "y": 7
+              },
+              {
+                "x": 6,
+                "y": 7
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "table-long",
+            "x": 13,
+            "y": 5,
+            "w": 4,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 13,
+                "y": 5
+              },
+              {
+                "x": 14,
+                "y": 5
+              },
+              {
+                "x": 15,
+                "y": 5
+              },
+              {
+                "x": 16,
+                "y": 5
+              },
+              {
+                "x": 13,
+                "y": 6
+              },
+              {
+                "x": 14,
+                "y": 6
+              },
+              {
+                "x": 15,
+                "y": 6
+              },
+              {
+                "x": 16,
+                "y": 6
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "bench",
+            "x": 13,
+            "y": 7,
+            "w": 4,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 13,
+                "y": 7
+              },
+              {
+                "x": 14,
+                "y": 7
+              },
+              {
+                "x": 15,
+                "y": 7
+              },
+              {
+                "x": 16,
+                "y": 7
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "wardrobe",
+            "x": 1,
+            "y": 1,
+            "w": 1,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 1,
+                "y": 1
+              },
+              {
+                "x": 1,
+                "y": 2
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "chest",
+            "x": 18,
+            "y": 2,
+            "w": 1,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 18,
+                "y": 2
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "bed-single",
+            "x": 2,
+            "y": 10,
+            "w": 2,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 2,
+                "y": 10
+              },
+              {
+                "x": 3,
+                "y": 10
+              },
+              {
+                "x": 2,
+                "y": 11
+              },
+              {
+                "x": 3,
+                "y": 11
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "bookshelf",
+            "x": 16,
+            "y": 1,
+            "w": 3,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 16,
+                "y": 1
+              },
+              {
+                "x": 17,
+                "y": 1
+              },
+              {
+                "x": 18,
+                "y": 1
+              }
+            ],
+            "stretch": false
+          }
+        ],
+        3,
+        "img/scenes/skaal-great-hall-v2.webp"
+      ],
+      "beforeSha": "09bc55ec46970fe4453422f1c899f22eeaa3f2ebd0d31a2c0c11d8e3891cd78e",
+      "oldVersion": 3,
+      "afterSha": "89de71cde28bc8a434490c4949efdc157bd2dd7fdc9366f2e5e077aa2d222009",
+      "version": 4
+    },
+    {
+      "id": "skaal-baldor",
+      "before": [
+        "skaal-baldor",
+        [
+          "############",
+          "#.QQQQQ...Q#",
+          "#.QQQQ..QQQ#",
+          "#..........#",
+          "#Q.......Q.#",
+          "#QQ.....Q..#",
+          "#QQ......FF#",
+          "#...Q......#",
+          "############"
+        ],
+        [
+          {
+            "id": "counter",
+            "name": "Прилавок кузнеца",
+            "x": 4,
+            "y": 3,
+            "labelX": 4,
+            "labelY": 2.6
+          },
+          {
+            "id": "forge",
+            "name": "Кузница",
+            "x": 8,
+            "y": 6,
+            "labelX": 8,
+            "labelY": 5.6
+          },
+          {
+            "id": "entry",
+            "name": "Выход",
+            "x": 6,
+            "y": 7,
+            "labelX": 6,
+            "labelY": 6.6
+          },
+          {
+            "id": "interior-centre",
+            "name": "Внутри",
+            "x": 6,
+            "y": 4,
+            "labelX": 6,
+            "labelY": 3.6
+          }
+        ],
+        [
+          {
+            "id": "exit",
+            "label": "Выйти на улицу",
+            "x": 6,
+            "y": 7,
+            "toScene": "skaal-city",
+            "toPortal": "door-baldor"
+          }
+        ],
+        [
+          {
+            "type": "counter",
+            "x": 2,
+            "y": 2,
+            "w": 4,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 2,
+                "y": 2
+              },
+              {
+                "x": 3,
+                "y": 2
+              },
+              {
+                "x": 4,
+                "y": 2
+              },
+              {
+                "x": 5,
+                "y": 2
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "bookshelf",
+            "x": 2,
+            "y": 1,
+            "w": 5,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 2,
+                "y": 1
+              },
+              {
+                "x": 3,
+                "y": 1
+              },
+              {
+                "x": 4,
+                "y": 1
+              },
+              {
+                "x": 5,
+                "y": 1
+              },
+              {
+                "x": 6,
+                "y": 1
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "wardrobe",
+            "x": 10,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 10,
+                "y": 1
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "workbench",
+            "x": 8,
+            "y": 2,
+            "w": 3,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 8,
+                "y": 2
+              },
+              {
+                "x": 9,
+                "y": 2
+              },
+              {
+                "x": 10,
+                "y": 2
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "grindstone",
+            "x": 9,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 9,
+                "y": 4
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "forge",
+            "x": 9,
+            "y": 6,
+            "w": 2,
+            "h": 1,
+            "char": "F",
+            "cells": [
+              {
+                "x": 9,
+                "y": 6
+              },
+              {
+                "x": 10,
+                "y": 6
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "anvil",
+            "x": 8,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 8,
+                "y": 5
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "tanning",
+            "x": 1,
+            "y": 5,
+            "w": 2,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 1,
+                "y": 5
+              },
+              {
+                "x": 2,
+                "y": 5
+              },
+              {
+                "x": 1,
+                "y": 6
+              },
+              {
+                "x": 2,
+                "y": 6
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "crates",
+            "x": 4,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 4,
+                "y": 7
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "barrel",
+            "x": 1,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 1,
+                "y": 4
+              }
+            ],
+            "stretch": false
+          }
+        ],
+        3,
+        "img/scenes/skaal-baldor-v2.webp"
+      ],
+      "beforeSha": "d5261608238a9375a70edcb82328b60ee3f5264fc011ab1629276fc7fb3e16b8",
+      "oldVersion": 3,
+      "afterSha": "f2a5bea89846e19dc1ba5737f7fecbee85c726835bc1eb06e49cdb95fb6b57fc",
+      "version": 4
+    },
+    {
+      "id": "skaal-morwen",
+      "before": [
+        "skaal-morwen",
+        [
+          "##########",
+          "#........#",
+          "#.QQ...QQ#",
+          "#.QQ...QQ#",
+          "#........#",
+          "#.......F#",
+          "#.QQ.....#",
+          "##########"
+        ],
+        [
+          {
+            "id": "entry",
+            "name": "Выход",
+            "x": 5,
+            "y": 6,
+            "labelX": 5,
+            "labelY": 5.6
+          },
+          {
+            "id": "interior-centre",
+            "name": "Внутри",
+            "x": 5,
+            "y": 4,
+            "labelX": 5,
+            "labelY": 3.6
+          }
+        ],
+        [
+          {
+            "id": "exit",
+            "label": "Выйти на улицу",
+            "x": 5,
+            "y": 6,
+            "toScene": "skaal-city",
+            "toPortal": "door-morwen"
+          }
+        ],
+        null,
+        null,
+        "img/scenes/skaal-morwen-v2.webp"
+      ],
+      "beforeSha": "766f142b4e9dd09d4ed4ff01d43374f877c8d7ff5538df545d1d77592dbcc78d",
+      "oldVersion": 1,
+      "afterSha": "080cf8002db41b11f841374f816f2d7f48bedf07433bb86c7e1eb0a603ac150d",
+      "version": 3
+    },
+    {
+      "id": "skaal-wulf",
+      "before": [
+        "skaal-wulf",
+        [
+          "##########",
+          "#........#",
+          "#.QQ...QQ#",
+          "#.QQ...QQ#",
+          "#........#",
+          "#.......F#",
+          "#.QQ.....#",
+          "##########"
+        ],
+        [
+          {
+            "id": "entry",
+            "name": "Выход",
+            "x": 5,
+            "y": 6,
+            "labelX": 5,
+            "labelY": 5.6
+          },
+          {
+            "id": "interior-centre",
+            "name": "Внутри",
+            "x": 5,
+            "y": 4,
+            "labelX": 5,
+            "labelY": 3.6
+          }
+        ],
+        [
+          {
+            "id": "exit",
+            "label": "Выйти на улицу",
+            "x": 5,
+            "y": 6,
+            "toScene": "skaal-city",
+            "toPortal": "door-wulf"
+          }
+        ],
+        null,
+        null,
+        "img/scenes/skaal-wulf-v2.webp"
+      ],
+      "beforeSha": "a5cc8beb3de64ba008984434adc0ecdd141f9d322693ddab5d47964782e361d8",
+      "oldVersion": 1,
+      "afterSha": "451f76d26a1d294e1cea07a6abcae085149b672c433bb16028ab9f57ffbc7482",
+      "version": 3
+    },
+    {
+      "id": "skaal-deor",
+      "before": [
+        "skaal-deor",
+        [
+          "##########",
+          "#........#",
+          "#.QQ...QQ#",
+          "#.QQ...QQ#",
+          "#........#",
+          "#.......F#",
+          "#.QQ.....#",
+          "##########"
+        ],
+        [
+          {
+            "id": "entry",
+            "name": "Выход",
+            "x": 5,
+            "y": 6,
+            "labelX": 5,
+            "labelY": 5.6
+          },
+          {
+            "id": "interior-centre",
+            "name": "Внутри",
+            "x": 5,
+            "y": 4,
+            "labelX": 5,
+            "labelY": 3.6
+          }
+        ],
+        [
+          {
+            "id": "exit",
+            "label": "Выйти на улицу",
+            "x": 5,
+            "y": 6,
+            "toScene": "skaal-city",
+            "toPortal": "door-deor"
+          }
+        ],
+        null,
+        null,
+        "img/scenes/skaal-deor-v2.webp"
+      ],
+      "beforeSha": "95751459fca734adea915cd1f24f6aa5b8525432af744c0581eb96626b1764a2",
+      "oldVersion": 1,
+      "afterSha": "84cd7bb336a59dca4484db46f015176d1e54045e01acb7fd1778852d34513177",
+      "version": 3
+    },
+    {
+      "id": "skaal-oslaf",
+      "before": [
+        "skaal-oslaf",
+        [
+          "##########",
+          "#........#",
+          "#.QQ...QQ#",
+          "#.QQ...QQ#",
+          "#........#",
+          "#.......F#",
+          "#.QQ.....#",
+          "##########"
+        ],
+        [
+          {
+            "id": "entry",
+            "name": "Выход",
+            "x": 5,
+            "y": 6,
+            "labelX": 5,
+            "labelY": 5.6
+          },
+          {
+            "id": "interior-centre",
+            "name": "Внутри",
+            "x": 5,
+            "y": 4,
+            "labelX": 5,
+            "labelY": 3.6
+          }
+        ],
+        [
+          {
+            "id": "exit",
+            "label": "Выйти на улицу",
+            "x": 5,
+            "y": 6,
+            "toScene": "skaal-city",
+            "toPortal": "door-oslaf"
+          }
+        ],
+        null,
+        null,
+        "img/scenes/skaal-oslaf-v2.webp"
+      ],
+      "beforeSha": "397e7a05943d391a1913ca763842b00dadfb82c2906337b44b795bc7fb0b6e81",
+      "oldVersion": 1,
+      "afterSha": "98a32f30da0698f1876104802dc7212646030dc31b43e026148ccdcc6804e771",
+      "version": 3
+    },
+    {
+      "id": "skaal-shaman",
+      "before": [
+        "skaal-shaman",
+        [
+          "##########",
+          "#........#",
+          "#.QQ...QQ#",
+          "#.QQ...QQ#",
+          "#........#",
+          "#.......F#",
+          "#.QQ.....#",
+          "##########"
+        ],
+        [
+          {
+            "id": "entry",
+            "name": "Выход",
+            "x": 5,
+            "y": 6,
+            "labelX": 5,
+            "labelY": 5.6
+          },
+          {
+            "id": "interior-centre",
+            "name": "Внутри",
+            "x": 5,
+            "y": 4,
+            "labelX": 5,
+            "labelY": 3.6
+          }
+        ],
+        [
+          {
+            "id": "exit",
+            "label": "Выйти на улицу",
+            "x": 5,
+            "y": 6,
+            "toScene": "skaal-city",
+            "toPortal": "door-shaman"
+          }
+        ],
+        null,
+        null,
+        "img/scenes/skaal-shaman-v2.webp"
+      ],
+      "beforeSha": "318213ce65a274ec0c4ac19e6d2d8f9ccfed9fbd67c4233184031a6ac1ac4879",
+      "oldVersion": 1,
+      "afterSha": "add76fa4d1392331d6be5a04d12ab8e49222c46fa0514e388b5a419534b6fcd0",
+      "version": 3
+    },
+    {
+      "id": "skaal-edla",
+      "before": [
+        "skaal-edla",
+        [
+          "##########",
+          "#........#",
+          "#.QQ...QQ#",
+          "#.QQ...QQ#",
+          "#........#",
+          "#.......F#",
+          "#.QQ.....#",
+          "##########"
+        ],
+        [
+          {
+            "id": "entry",
+            "name": "Выход",
+            "x": 5,
+            "y": 6,
+            "labelX": 5,
+            "labelY": 5.6
+          },
+          {
+            "id": "interior-centre",
+            "name": "Внутри",
+            "x": 5,
+            "y": 4,
+            "labelX": 5,
+            "labelY": 3.6
+          }
+        ],
+        [
+          {
+            "id": "exit",
+            "label": "Выйти на улицу",
+            "x": 5,
+            "y": 6,
+            "toScene": "skaal-city",
+            "toPortal": "door-edla"
+          }
+        ],
+        null,
+        null,
+        "img/scenes/skaal-edla-v2.webp"
+      ],
+      "beforeSha": "d4ccb6760e378392cfa3eeff4446b74c574e883d74054c59466042eb628c4f2a",
+      "oldVersion": 1,
+      "afterSha": "5154dfc72294a6344b34daf91e1d270efcd53befae76fbb2a5ba5066e9cac637",
+      "version": 3
+    }
+  ],
+  "otherSha": "d7c9b0798647f0f57f53988db506acd1e138e7bd7c218382102877d39444d296",
+  "stationCount": 152
+}

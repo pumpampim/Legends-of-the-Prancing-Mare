@@ -1,0 +1,299 @@
+{
+  "scenes": [
+    {
+      "id": "winterhold-city",
+      "before": [
+        "winterhold-city",
+        [
+          "cccccccccccccccccccccccccccccccccccc",
+          "cccccccccccccccssssscccccccccccccccc",
+          "cccccccccccccccssssscccccccccccccccc",
+          "cccccccccccccccssssscccccccccccccccc",
+          "cccccccccccccccssssscccccccccccccccc",
+          "cccccccccccccccssssscccccccccccccccc",
+          "cccccccccccccccssssscccccccccccccccc",
+          "cccccccccccccccssssscccccccccccccccc",
+          "cccccccccccccccssssscccccccccccccccc",
+          "cccccccccccccccssssscccccccccccccccc",
+          "ccccccnqqqqqnnnsdddsnnqqqqqqnncccccc",
+          "ccccccnqqqqqnnnsdddsnnqqqqqqnncccccc",
+          "ccccccnqqqqqnnnsdddsnnqqqqqqnncccccc",
+          "ccccccnqqqqqnnnndddnnnqqqqqqnncccccc",
+          "ccccccnnnnnnnnnndddnnnnnnnnnnncccccc",
+          "ccccccnnnnnnnnnndddnnnnnnnnnnncccccc",
+          "ccccccnHHHHHHHnndddnnHHHHHHnnncccccc",
+          "ccccccnHHHHHHHnndddnnHHHHHHnnncccccc",
+          "ccccccnHHHHHHH.ndddn.HHHHHHnnncccccc",
+          "ccccccnHHHHHHHnndddnnHHHHHHnnncccccc",
+          "ccccccnnnnnnnnnndddnnnnnnnnnnncccccc",
+          "ccccccnnnnHHHHHndddnnnnnnnnnnncccccc",
+          "ccccccnnnnHHHHHndddnnHHHHHHHnncccccc",
+          "ccccccnqqqHHHHH.dddn.HHHHHHHnncccccc",
+          "ccccccnqqqqnnnnndddnnHHHHHHHnncccccc",
+          "ccccccnqqqqnnnnndddnnHHHHHHHnncccccc",
+          "ccccccnnnnnnnnnndddnnnnnnnnnnncccccc",
+          "ccccccnnnnnnnnnndddnnnnnnnnnnncccccc",
+          "ccccccccccccccccnnnncccccccccccccccc"
+        ],
+        [
+          {
+            "id": "entry",
+            "name": "Южная дорога",
+            "x": 17,
+            "y": 27,
+            "labelX": 17,
+            "labelY": 26.6
+          },
+          {
+            "id": "bridge",
+            "name": "Мост к Коллегии",
+            "x": 17,
+            "y": 2,
+            "labelX": 17,
+            "labelY": 1.6
+          },
+          {
+            "id": "ruins-east",
+            "name": "Руины после обвала",
+            "x": 22,
+            "y": 14,
+            "labelX": 22,
+            "labelY": 13.6
+          },
+          {
+            "id": "ruins-west",
+            "name": "Разрушенные дома",
+            "x": 12,
+            "y": 12,
+            "labelX": 12,
+            "labelY": 11.6
+          },
+          {
+            "id": "longhouse",
+            "name": "Длинный дом ярла",
+            "x": 14,
+            "y": 18,
+            "labelX": 10,
+            "labelY": 17.5
+          },
+          {
+            "id": "birna",
+            "name": "Товары Бирны",
+            "x": 20,
+            "y": 18,
+            "labelX": 23.5,
+            "labelY": 17.5
+          },
+          {
+            "id": "kraldar",
+            "name": "Дом Кралдара",
+            "x": 15,
+            "y": 23,
+            "labelX": 12,
+            "labelY": 22
+          },
+          {
+            "id": "frozen-hearth",
+            "name": "Таверна «Замёрзший очаг»",
+            "x": 20,
+            "y": 23,
+            "labelX": 24,
+            "labelY": 23.5
+          }
+        ],
+        [
+          {
+            "id": "door-longhouse",
+            "label": "Войти: Длинный дом ярла",
+            "x": 14,
+            "y": 18,
+            "toScene": "winterhold-longhouse",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-birna",
+            "label": "Войти: Товары Бирны",
+            "x": 20,
+            "y": 18,
+            "toScene": "winterhold-birna",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-kraldar",
+            "label": "Войти: Дом Кралдара",
+            "x": 15,
+            "y": 23,
+            "toScene": "winterhold-kraldar",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-frozen-hearth",
+            "label": "Войти: Таверна «Замёрзший очаг»",
+            "x": 20,
+            "y": 23,
+            "toScene": "winterhold-frozen-hearth",
+            "toPortal": "exit"
+          },
+          {
+            "id": "college-bridge",
+            "label": "Перейти мост к Коллегии",
+            "x": 17,
+            "y": 2,
+            "toScene": "winterhold-college",
+            "toPortal": "town-bridge"
+          }
+        ],
+        null,
+        null,
+        "img/scenes/winterhold-city-v2.webp"
+      ],
+      "beforeSha": "2b61430dc239e5f4a8fbbcc9ec74facae6a1cafb1cb84a11f044de66939cde74",
+      "oldVersion": 1,
+      "afterSha": "6533fda2e4c814bd4bfb56d19ef5380d8c6adb7bcaeeb877af518fbcb1ae9e1f",
+      "version": 2
+    },
+    {
+      "id": "winterhold-college",
+      "before": [
+        "winterhold-college",
+        [
+          "cccccccccccccccccccccccccccccccc",
+          "cccccccccccccccccccccccccccccccc",
+          "cccccccccccccccccccccccccccccccc",
+          "cccc########################cccc",
+          "cccc#......................#cccc",
+          "cccc#......HHHHHHHHHH......#cccc",
+          "cccc#......HHHHHHHHHH......#cccc",
+          "cccc#......HHHHHHHHHH......#cccc",
+          "cccc#......HHHHHHHHHH......#cccc",
+          "cccc#......HHHHHHHHHH......#cccc",
+          "cccc#......HHHHHHHHHH......#cccc",
+          "cccc#......................#cccc",
+          "cccc#HHHHHHH........HHHHHHH#cccc",
+          "cccc#HHHHHHH........HHHHHHH#cccc",
+          "cccc#HHHHHHH........HHHHHHH#cccc",
+          "cccc#HHHHHHH........HHHHHHH#cccc",
+          "cccc#HHHHHHH........HHHHHHH#cccc",
+          "cccc#HHHHHHH........HHHHHHH#cccc",
+          "cccc#HHHHHHHHHHHHHH.HHHHHHH#cccc",
+          "cccc#.......HHHHHHH........#cccc",
+          "cccc#.......HHHHHHH........#cccc",
+          "cccc#......................#cccc",
+          "cccc#......................#cccc",
+          "cccc##########ssss##########cccc",
+          "ccccccccccccccsssscccccccccccccc",
+          "ccccccccccccccsssscccccccccccccc",
+          "ccccccccccccccsssscccccccccccccc"
+        ],
+        [
+          {
+            "id": "entry",
+            "name": "Мост в город",
+            "x": 15,
+            "y": 25,
+            "labelX": 15,
+            "labelY": 24.6
+          },
+          {
+            "id": "court",
+            "name": "Двор Коллегии",
+            "x": 15,
+            "y": 15,
+            "labelX": 15,
+            "labelY": 14.6
+          },
+          {
+            "id": "midden",
+            "name": "Вход в Мидден · вход в данж",
+            "x": 19,
+            "y": 21,
+            "labelX": 19,
+            "labelY": 20.6
+          },
+          {
+            "id": "elements",
+            "name": "Зал стихий",
+            "x": 15,
+            "y": 11,
+            "labelX": 15.5,
+            "labelY": 7.5
+          },
+          {
+            "id": "attainment",
+            "name": "Зал достижений",
+            "x": 12,
+            "y": 15,
+            "labelX": 8,
+            "labelY": 15
+          },
+          {
+            "id": "countenance",
+            "name": "Зал поддержки",
+            "x": 19,
+            "y": 15,
+            "labelX": 23,
+            "labelY": 15
+          },
+          {
+            "id": "archmage",
+            "name": "Покои архимага и Арканеум",
+            "x": 15,
+            "y": 21,
+            "labelX": 15,
+            "labelY": 19
+          }
+        ],
+        [
+          {
+            "id": "door-elements",
+            "label": "Войти: Зал стихий",
+            "x": 15,
+            "y": 11,
+            "toScene": "winterhold-elements",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-attainment",
+            "label": "Войти: Зал достижений",
+            "x": 12,
+            "y": 15,
+            "toScene": "winterhold-attainment",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-countenance",
+            "label": "Войти: Зал поддержки",
+            "x": 19,
+            "y": 15,
+            "toScene": "winterhold-countenance",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-archmage",
+            "label": "Войти: Покои архимага и Арканеум",
+            "x": 15,
+            "y": 21,
+            "toScene": "winterhold-archmage",
+            "toPortal": "exit"
+          },
+          {
+            "id": "town-bridge",
+            "label": "Вернуться в Винтерхолд",
+            "x": 15,
+            "y": 25,
+            "toScene": "winterhold-city",
+            "toPortal": "college-bridge"
+          }
+        ],
+        null,
+        null,
+        "img/scenes/winterhold-college-v2.webp"
+      ],
+      "beforeSha": "f2cbc333baf434bb0a373cd0593918481a947d0d9d81ace59c921a3867089197",
+      "oldVersion": 1,
+      "afterSha": "7a7e88ca742ea0a78946160d0745e670dfee148ef7312e26406a8b37b62e0fa1",
+      "version": 2
+    }
+  ],
+  "otherSha": "000159a507ba68ce1da5ea1272ed76008be0805da95d971c1e5ef512f7294071"
+}

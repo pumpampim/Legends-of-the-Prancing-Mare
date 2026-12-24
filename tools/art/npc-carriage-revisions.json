@@ -1,0 +1,96 @@
+{
+  "version": "10.19",
+  "reason": "Carriage drivers are located at the outdoor stops, not indoors in the stable building. Stable identifiers, original role and portraits retained. New Thaer is source-backed.",
+  "moves": [
+    {
+      "id": "npc-bjorlam",
+      "from": {
+        "sceneId": "whiterun-stables",
+        "x": 5,
+        "y": 3,
+        "placement": "exact"
+      },
+      "to": {
+        "sceneId": "whiterun-approach",
+        "x": 17,
+        "y": 19,
+        "placement": "authored"
+      }
+    },
+    {
+      "id": "npc-12f6f117f718",
+      "from": {
+        "sceneId": "riften-stables",
+        "x": 6,
+        "y": 4,
+        "placement": "exact"
+      },
+      "to": {
+        "sceneId": "riften-shore",
+        "x": 30,
+        "y": 10,
+        "placement": "authored"
+      }
+    },
+    {
+      "id": "npc-d355e8b5fe6a",
+      "from": {
+        "sceneId": "windhelm-stables",
+        "x": 6,
+        "y": 6,
+        "placement": "exact"
+      },
+      "to": {
+        "sceneId": "windhelm-docks",
+        "x": 9,
+        "y": 21,
+        "placement": "authored"
+      }
+    },
+    {
+      "id": "npc-2f40d2d223e6",
+      "from": {
+        "sceneId": "markarth-stables",
+        "x": 6,
+        "y": 4,
+        "placement": "exact"
+      },
+      "to": {
+        "sceneId": "markarth-approach",
+        "x": 11,
+        "y": 10,
+        "placement": "authored"
+      }
+    }
+  ],
+  "additions": [
+    {
+      "id": "npc-thaer",
+      "record": {
+        "id": "npc-thaer",
+        "name": "Тэер",
+        "role": "Возница",
+        "race": "nord",
+        "outfit": "cloth",
+        "child": false,
+        "locations": [
+          {
+            "hold": "Солитьюд (Хаафингар)",
+            "settlement": "Солитьюд",
+            "place": "Солитьюд — Конюшни"
+          }
+        ],
+        "gender": "male",
+        "sceneId": "solitude-harbor",
+        "x": 16,
+        "y": 12,
+        "placement": "authored",
+        "hasPortrait": false
+      },
+      "sources": [
+        "https://primagames.com/eguides/elder-scrolls-v-skyrim-special-edition-eguide/the-atlas/hold-1-haafingar/hold-capital-solitude",
+        "https://skyrim-db.elderscrolls.top/people/carriagedriversolitude/"
+      ]
+    }
+  ]
+}

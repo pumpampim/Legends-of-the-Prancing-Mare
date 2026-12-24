@@ -66,14 +66,29 @@ async function scenario(browser){
   return q;
  },[action,extra]);
  for(const p of [a,b])await p.evaluate(c=>CloudSync.actCityScene(c),await cityCmd(p,'enter'));
- await a.waitForFunction(()=>CloudSync.sceneSnapshot()?.pos?.x===4);
+ await a.waitForFunction(()=>{const v=CloudSync.sceneSnapshot();return v?.sceneId==='solitude-city'&&v.pos;});
  await b.waitForFunction(()=>CloudSync.sceneSnapshot()?.pos);
  for(let i=0;i<20;i++){
-  const step=await a.evaluate(()=>{const v=CloudSync.sceneSnapshot(),target={x:10,y:27};if(v.pos.x===target.x&&v.pos.y===target.y)return null;const route=GridCore.pathRoute(v.grid,v.pos,target,(x,y)=>v.tokens.some(t=>!t.own&&!t.dead&&t.x===x&&t.y===y));return route[Math.min(route.length-1,Math.floor(v.speed/5))];});
+  const step=await a.evaluate(()=>{
+   const v=CloudSync.sceneSnapshot(),s=MareCityMaps.get(v.sceneId),portal=s.portals.find(q=>q.id==='door-winking-skeever');
+   if(!portal)throw Error('На актуальной карте нет входа в таверну');
+   if(v.portals.some(q=>q.id===portal.id))return null;
+   const occupied=(x,y)=>v.tokens.some(t=>!t.own&&!t.dead&&t.x===x&&t.y===y);
+   const routes=[];
+   for(let y=portal.y-1;y<=portal.y+1;y++)for(let x=portal.x-1;x<=portal.x+1;x++){
+     const target={x,y};if(GridCore.feet(target,portal)>5||!GridCore.passable(v.grid,x,y)||occupied(x,y)||!GridCore.losFigures(v.grid,target,portal))continue;
+     const route=GridCore.pathRoute(v.grid,v.pos,target,occupied);
+     if(route?.length)routes.push(route);
+   }
+   routes.sort((a,b)=>a.length-b.length);
+   if(!routes.length)throw Error('На актуальной карте нет маршрута к входу в таверну');
+   const route=routes[0];return route[Math.min(route.length-1,Math.floor(v.speed/5))];
+  });
   if(!step)break;
   await a.evaluate(c=>CloudSync.actCityScene(c),await cityCmd(a,'move',step));
   await a.waitForFunction(t=>CloudSync.sceneSnapshot()?.pos?.x===t.x&&CloudSync.sceneSnapshot()?.pos?.y===t.y,step);
  }
+ await a.waitForFunction(()=>CloudSync.sceneSnapshot()?.portals?.some(q=>q.id==='door-winking-skeever'));
  const door=await cityCmd(a,'portal',{portalId:'door-winking-skeever'});
  await a.evaluate(c=>CloudSync.actCityScene(c),door);
  await a.waitForFunction(()=>CloudSync.sceneSnapshot()?.sceneId==='solitude-winking-skeever');

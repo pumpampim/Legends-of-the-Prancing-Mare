@@ -1,0 +1,32 @@
+'use strict';
+const assert=require('node:assert/strict');const {opener,run}=require('./site.cjs');
+async function scenario(browser){
+ const errors=[],open=opener(browser,errors),gm=await open('gm.html');await gm.waitForSelector('#no-session-block');await gm.evaluate(()=>{document.getElementById('gm-world-mode').value='individual';createSession();});
+ await gm.waitForFunction(()=>localStorage.getItem('ttrpg_gm_session_code'));const code=await gm.evaluate(()=>localStorage.getItem('ttrpg_gm_session_code')),path='sessions/'+code;
+ const read=p=>gm.evaluate(async p=>(await firebase.firestore().doc(p).get({source:'server'})).data(),p),wait=async(label,check)=>{const end=Date.now()+60000;for(;;){if(await check())return;if(Date.now()>end)assert.fail(label);await new Promise(r=>setTimeout(r,200));}};
+ const a=await open('index.html'),b=await open('index.html'),recipe='Морковный пирог с глазурью',variant={ingredients:[{name:'Морковь',qty:2}],effect:'Старая вариация',finalEffect:'Сохранить'};
+ const join=async(q,name,old)=>{await q.waitForFunction(()=>CloudSync.isDataReady());await q.evaluate(([name,recipe,old])=>{document.getElementById('char-name').value=name;finishCreation();if(old)knownCookRecipes[recipe]=old;updateAll();saveLocalStorage(true);},[name,recipe,old]);await q.waitForFunction(()=>document.querySelector('#st-save-badge.st-save-saved'));await q.evaluate(code=>{document.getElementById('session-code-input').value=code;joinSession();},code);await q.waitForFunction(()=>CloudSync.isDataReady()&&CloudSync.getSessionData()?.status==='active');return q.evaluate(()=>firebase.auth().currentUser.uid)};
+ const uidA=await join(a,'Опытный',variant),uidB=await join(b,'Ученик',null),qa=async uid=>(await read('characters/'+uid)).playerQuests?.find(x=>x.kind==='apprenticeship');
+ await gm.evaluate(()=>{document.getElementById('gg-city-select').value='whiterun';return GmGrid.openCity();});
+ const id='npc-047cb309dcea',offer='opt-test-cook-apprentice',reward='opt-test-cook-reward';
+ const base={version:1,rev:1,greeting:'Помощь на кухне',choices:[{id:offer,label:'Поработать',reply:'Помоги на кухне',delta:0,quest:{title:'Смена у повара',desc:'Помощь без оплаты',requirement:'Поработать',reward:'Рецепт',kind:'apprenticeship',workMinutes:60},when:{quest:{optionId:offer,state:'absent'}}},{id:reward,label:'Научишь рецепту?',reply:'Запомни',delta:0,quest:null,when:{quest:{optionId:offer,state:'done'}},teachRecipe:recipe}]};
+ await gm.evaluate(([path,id,base])=>firebase.firestore().doc(path+'/npcDialogues/'+id).set(MareNpcDialogue.sanitize(base)),[path,id,base]);
+ await gm.evaluate(()=>{document.getElementById('clock-start').value='12:00';return gmStartClock();});await wait('clock',async()=>(await read(path)).clockMinute===720);
+ const positions=await gm.evaluate(id=>{const n=MareNpcSchedule.effective(MareNpcCatalog.get(id),720),g=MareCityMaps.grid(n.sceneId),G=GridCore,used=new Set(MareNpcSchedule.forScene(n.sceneId,720).map(n=>G.key(n.x,n.y))),out=[];for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++)if(G.passable(g,x,y)&&!used.has(G.key(x,y))&&G.feet({x,y},n)===5&&G.losFigures(g,{x,y},n))out.push({sceneId:n.sceneId,mapVersion:MareCityMaps.sceneVersion(n.sceneId),x,y,rev:1});return out;},id);assert(positions.length>=2);
+ await gm.evaluate(([path,uidA,uidB,positions])=>firebase.firestore().doc(path).update({['cityScenes.whiterun.positions.'+uidA]:positions[0],['cityScenes.whiterun.positions.'+uidB]:positions[1]}),[path,uidA,uidB,positions]);for(const q of [a,b])await q.waitForFunction(()=>CloudSync.sceneSnapshot()?.positionRev===1);
+ const talk=(q,choiceId)=>q.evaluate(([id,code,choiceId])=>{const v=CloudSync.sceneSnapshot();return CloudSync.npcDialogue({npcId:id,sessionKey:code,id:v.id,rev:v.rev,positionRev:v.positionRev,sceneId:v.sceneId,...(choiceId?{choiceId,dialogueRev:1,choicePath:[]}:{})},!!choiceId);},[id,code,choiceId]);
+ const initial={};for(const uid of [uidA,uidB]){const s=await read('characters/'+uid);initial[uid]=JSON.stringify({gold:s.gold,inventory:s.inventory,skills:s.skills,progress:s.skillProgress,guilds:s.guildsData,rep:s.reputationByRegion});}
+ await assert.rejects(talk(b,reward),/Условия разговора/);await talk(a,offer);await talk(b,offer);await wait('accepted',async()=>!!await qa(uidA)&&!!await qa(uidB));const idA=(await qa(uidA)).id,idB=(await qa(uidB)).id;
+ await assert.rejects(b.evaluate(id=>CloudSync.requestWorkQuestClaim(id),idB),/Смена ещё не закончилась/);
+ await gm.evaluate(()=>gmAdvanceClock(60));await wait('time advanced',async()=>(await read(path)).clockMinute===780);
+ await a.evaluate(id=>CloudSync.requestWorkQuestClaim(id),idA);await b.evaluate(id=>Promise.all([CloudSync.requestWorkQuestClaim(id),CloudSync.requestWorkQuestClaim(id)]),idB);await wait('two claims',async()=>(await read(path)).questClaims?.length===2);
+ const claims=(await read(path)).questClaims;await gm.evaluate(id=>resolveQuestClaim(id,false),claims.find(c=>c.uid===uidA).id);await wait('refused',async()=>(await qa(uidA)).status==='active');await gm.evaluate(id=>resolveQuestClaim(id,true),claims.find(c=>c.uid===uidB).id);await wait('approved',async()=>(await qa(uidB)).status==='done');
+ assert.equal((await read('characters/'+uidB)).taughtCookRecipes?.length||0,0);
+ await a.evaluate(id=>CloudSync.requestWorkQuestClaim(id),idA);await wait('retry',async()=>(await read(path)).questClaims?.some(c=>c.uid===uidA));await gm.evaluate(id=>resolveQuestClaim(id,true),(await read(path)).questClaims.find(c=>c.uid===uidA).id);await wait('approved after retry',async()=>(await qa(uidA)).status==='done');
+ assert.deepEqual((await talk(b,reward)).recipeKnowledge,{name:recipe,added:true});assert.equal((await talk(b,reward)).repeat,true);assert.equal((await talk(a,reward)).recipeKnowledge.added,false);
+ assert.deepEqual((await read('characters/'+uidA)).knownCookRecipes[recipe],variant);assert.deepEqual((await read('characters/'+uidB)).taughtCookRecipes,[recipe]);
+ for(const uid of [uidA,uidB]){const s=await read('characters/'+uid);assert.equal(JSON.stringify({gold:s.gold,inventory:s.inventory,skills:s.skills,progress:s.skillProgress,guilds:s.guildsData,rep:s.reputationByRegion}),initial[uid]);}
+ await b.reload();await b.waitForFunction(name=>taughtCookRecipes.includes(name),recipe);assert.deepEqual(errors,[]);
+ console.log('OK real apprenticeship: shared clock minimum, atomic duplicate claim, refusal and approval, existing recipe variation, one knowledge receipt and reload');
+}
+run(scenario).catch(e=>{console.error(e);process.exitCode=1;});

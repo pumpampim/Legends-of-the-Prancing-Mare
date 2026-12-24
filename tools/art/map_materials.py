@@ -13,7 +13,7 @@ SOURCE=Path(__file__).with_name('material-sources')
 
 # Width in authoring pixels (48px = 5 feet); small stones and planks are
 # distinguishable even when the scene is scaled down for a phone.
-PERIOD={'wood':(216,104),'paving':144,'stone':126,'cave':184,'snow':192,
+PERIOD={'stair-stone':180,'stair-wood':(216,104),'weathered-road':190,'wood':(216,104),'paving':144,'stone':126,'cave':184,'snow':192,
         'dirt':192,'slate':128,'redroof':138,'forest':208,
         'autumn':208,'basalt':157,'withered':208,'thatch':144}
 

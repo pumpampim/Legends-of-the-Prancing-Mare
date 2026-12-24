@@ -422,6 +422,7 @@
         if (!b) return;
         const p = gmMapParty();
         let t = p ? `Сейчас у игроков: <strong>${escapeHtml(p.name || 'своя точка')}</strong>${p.hold ? ' (' + escapeHtml(p.hold) + ')' : ''}. ` : 'Метка партии не стоит. ';
+        if(p?.name==='Окрестности Данстара'&&p?.hold==='Белый берег (Данстар)')t+='Старая общая метка: выбери одну из трёх новых локаций вручную. ';
         t += gmMapSel ? `Выбрано: <strong>${escapeHtml(gmMapSel.name || 'точка на карте')}</strong>${gmMapSel.hold ? ' (' + escapeHtml(gmMapSel.hold) + ')' : ''}.` : 'Выбери город или точку на карте.';
         b.innerHTML = t;
     }

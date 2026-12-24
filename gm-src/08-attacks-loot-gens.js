@@ -405,9 +405,11 @@
     }
     function gmApplyAttackToCompanion() {
         const pa = pendingGmAttack;
-        const cd = gmCompanionDamage(pa);
+        const cd = gmCompanionDamage(pa), visualScene=lastData;
         const done = logExtra => {
-            gmPostLogEntryText(pa.logTextBase + logExtra + '.');
+            const F=window.MareCombatFX,G=window.GridCore,kind=pa.hit?(pa.dmg?F?.kind(pa.dmgType,pa.isRangedAtk?'ranged':'melee'):null):'miss';
+            const visual=kind&&F?F.log(visualScene,G.tokenKey('e',pa.enemyId),G.tokenKey('s',pa.compId,pa.targetUid),kind):{};
+            gmPostLogEntryText(pa.logTextBase + logExtra + '.',visual);
             alert('Применено.');
             pendingGmAttack = null;
             el('gm-attack-roll-result').style.display = 'none';
@@ -477,11 +479,13 @@
           if (atk) gmConsumeOwnActionPenalty(atk.id, pendingGmAttack.actionPenaltyIds,
               (atk.statusEffects || []).some(x => x && x.name === 'Невидимость')).catch(e => console.error(e)); }
         if (pendingGmAttack.targetKind && pendingGmAttack.targetKind !== 'player') { gmApplyAttackToCompanion(); return; }
-        const { targetUid, dmg, dmgType, statusKey, logTextBase, targetName } = pendingGmAttack; // раньше targetName здесь не доставался — ниже, в ветке заражения болезнью, был ReferenceError
+        const { targetUid, dmg, dmgType, statusKey, logTextBase, targetName } = pendingGmAttack;
+        const visualAttack={...pendingGmAttack}, visualScene=lastData, F=window.MareCombatFX, G=window.GridCore;
+        const paint=(kind,amount)=>F?.log(visualScene,G.tokenKey('e',visualAttack.enemyId),G.tokenKey('p',targetUid),kind,amount)||{}; // раньше targetName здесь не доставался — ниже, в ветке заражения болезнью, был ReferenceError
         gmVerminaFearCheck(targetUid, pendingGmAttack.enemyId, pendingGmAttack.enemyName);
         gmApplyBlockEffects(pendingGmAttack);
         if (!dmg && !statusKey) {
-            gmPostLogEntryText(logTextBase + '.');
+            gmPostLogEntryText(logTextBase + '.',visualAttack.hit?{}:paint('miss'));
             pendingGmAttack = null;
             el('gm-attack-roll-result').style.display = 'none';
             return;
@@ -575,11 +579,11 @@
             const chores = [];
             // Оберег поглощает заклинания. Сначала фиксируем расход запаса
             // и возврат маны по актуальному листу, затем считаем остаток удара.
-            let wardMpAfter;
+            let wardMpAfter, wardAbsorbed=0;
             if (finalDmg > 0 && pendingGmAttack.isSpell) {
                 const wardResult = await gmAbsorbWard(targetUid, finalDmg);
                 if (wardResult) {
-                    finalDmg -= wardResult.absorbed;
+                    finalDmg -= wardResult.absorbed;wardAbsorbed=wardResult.absorbed;
                     data.vitals = wardResult.vitals;
                     data.activeTimedEffects = wardResult.effects;
                     wardMpAfter = Number(wardResult.vitals[1]) || 0;
@@ -758,8 +762,12 @@
                 chores.push(db.collection('sessions').doc(currentCode).update(patch));
                 logExtra += `, статус «${statusDef.name}» (${statusDef.turns} х.)${statusKey === 'paralyze' || statusKey === 'fear' ? ' — игрок бросает спасбросок (СЛ 13)' : ''}`;
             }
-            return Promise.all(chores).then(() => ({ newHp, newMp, logExtra }));
-        }).then(({ newHp, newMp, logExtra }) => {
+            const fxEvents=[];const from=G.tokenKey('e',visualAttack.enemyId),to=G.tokenKey('p',targetUid);
+            if(wardAbsorbed>0)fxEvents.push({from,to,kind:'ward'});
+            if(dmg&&(!wardAbsorbed||finalDmg>0))fxEvents.push({from,to,kind:F?.kind(dmgType,visualAttack.isRangedAtk?'ranged':'melee')||'melee'});
+            const visual=F?.list(visualScene,fxEvents)||{};
+            return Promise.all(chores).then(() => ({ newHp, newMp, logExtra, visual }));
+        }).then(({ newHp, newMp, logExtra, visual }) => {
             const mirror = {};
             if (newHp !== undefined) mirror['participants.' + targetUid + '.curHp'] = newHp;
             if (newMp !== undefined) mirror['participants.' + targetUid + '.curMp'] = newMp;
@@ -775,9 +783,9 @@
                     if (newMp !== undefined) mirror['participants.' + targetUid + '.curMp'] = Number(sheet.vitals[1]) || 0;
                     tx.update(session, mirror);
                 }) : session.update(mirror);
-            return chain.then(() => logExtra);
-        }).then(logExtra => {
-            gmPostLogEntryText(logTextBase + logExtra + '.');
+            return chain.then(() => ({logExtra,visual}));
+        }).then(({logExtra,visual}) => {
+            gmPostLogEntryText(logTextBase + logExtra + '.',visual);
             alert('Применено.');
             pendingGmAttack = null;
             el('gm-attack-roll-result').style.display = 'none';

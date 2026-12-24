@@ -1,0 +1,139 @@
+{
+  "ids": [
+    "auto-aa5hv1",
+    "auto-15bn73g",
+    "auto-1pchlt3",
+    "auto-13156bd",
+    "auto-gbppl7",
+    "auto-1vlearo",
+    "auto-1cp93xb",
+    "auto-xnnkix",
+    "auto-boohb",
+    "auto-8h2hv1",
+    "auto-p4pmkl",
+    "auto-7u3z11",
+    "auto-2ldhqv",
+    "auto-sdtr4d",
+    "auto-1nu52sv",
+    "auto-lxma8r",
+    "auto-1p30y0a",
+    "auto-wg8onk",
+    "auto-pbh9tz",
+    "auto-nb33cd",
+    "auto-yjsad1",
+    "auto-13igsfw",
+    "auto-1pcwm1o",
+    "auto-1vlwrrd",
+    "local-dawnstar-city-quicksilver",
+    "local-dawnstar-city-iron-breaker"
+  ],
+  "beforeSha": "b4827c7bd41ddc6b3d544d139a432b0f08d476dcd07889dcd837fa681170ee1e",
+  "actualSha": "39470be253e741870e011b6edc45c6682b38ead772160f45d7b122a7cd04d3d0",
+  "otherSha": "2cc669551dfe1c20dd40ea455c9c72b5b09fecb48776f3036a264930baeabde5",
+  "after": [
+    {
+      "id": "dungeon-auto-aa5hv1",
+      "sha": "9c3b7e0f18ae52e35360f51dda7ca32412a9726e390578404f05e0aacc365657"
+    },
+    {
+      "id": "dungeon-auto-15bn73g",
+      "sha": "5d207a574ebb1824b2c7ad113461e0d171ddc6f19ec7889a4fd0a75f68f0aeb1"
+    },
+    {
+      "id": "dungeon-auto-1pchlt3",
+      "sha": "df95c60b9a74ae92bd94f52c6f9ff59747c4e97b0aa4b45fb7c5522254525c73"
+    },
+    {
+      "id": "dungeon-auto-13156bd",
+      "sha": "b38219dd7bcc3b2b18507b77e61c65ba8b31a5a08e6927c67ae148014c740fba"
+    },
+    {
+      "id": "dungeon-auto-gbppl7",
+      "sha": "b3df843bce73fcfb52391993699936a03f75a54a241e2adba67fcecb7049095c"
+    },
+    {
+      "id": "dungeon-auto-1vlearo",
+      "sha": "f35ef13d7c9ee4094d547e3579f3ed7f65a389963e4731347ab1acf4d49e8f22"
+    },
+    {
+      "id": "dungeon-auto-1cp93xb",
+      "sha": "807451ffe16f15bfbf258bab40b09a88667ef81c1114b0fd88a443ff8c915fce"
+    },
+    {
+      "id": "dungeon-auto-xnnkix",
+      "sha": "09e70127e860e6f69a197555c3d4389156526efb8bf42e40682aa0887f45d312"
+    },
+    {
+      "id": "dungeon-auto-boohb",
+      "sha": "31f110f2d8cede18e91015a58eb862005006208393a0e339fad853f6f5c227f0"
+    },
+    {
+      "id": "dungeon-auto-8h2hv1",
+      "sha": "217e5677c33e1deba700b93eece44b39d5fa1ac6923c316c7d7ae4764f48c709"
+    },
+    {
+      "id": "dungeon-auto-p4pmkl",
+      "sha": "1683d84f3a829f667b46759d69049f09d359e5bb2cded688466d62a0b681836a"
+    },
+    {
+      "id": "dungeon-auto-7u3z11",
+      "sha": "9ad6bad8299aa059ef1a8086784586c0ce67a41a368e99b85dcc195ab5a0b6bc"
+    },
+    {
+      "id": "dungeon-auto-2ldhqv",
+      "sha": "36c1b906c3e878232f5c9386ce44ecb78dae50e938384f97c279adc87c52e429"
+    },
+    {
+      "id": "dungeon-auto-sdtr4d",
+      "sha": "123a1755cc46bab7d0e0f57669a8806e549df10609b960b8f864ca76f096e348"
+    },
+    {
+      "id": "dungeon-auto-1nu52sv",
+      "sha": "4bf5b6e0230683232455d965067923035fdf8a110b6a1700219e65aa1679fb83"
+    },
+    {
+      "id": "dungeon-auto-lxma8r",
+      "sha": "fa4a92db0e98b8abb614b190e6a5f6c74a974c978de811b26d135bf4efd9b67e"
+    },
+    {
+      "id": "dungeon-auto-1p30y0a",
+      "sha": "14b736c468ff3dadbf12d0af9d12a9171872be1277ea61aec42e0ee34ea31ef5"
+    },
+    {
+      "id": "dungeon-auto-wg8onk",
+      "sha": "d93ddcefea034691774daaacdb4bc0101a773662bc21eecbd4484fce6e787dea"
+    },
+    {
+      "id": "dungeon-auto-pbh9tz",
+      "sha": "1fb705d512ece5bb85fa0ef0cc495a2daaef09cd3eab97c10a17d2640e2737b4"
+    },
+    {
+      "id": "dungeon-auto-nb33cd",
+      "sha": "891e0060779464df6ab7f3b767755c6762661b7ff28a17335ad5f9d0e1e61e97"
+    },
+    {
+      "id": "dungeon-auto-yjsad1",
+      "sha": "822f9867fa60275bb00df1155c2e70b6f93003b32b790adc133275e1ade5a6bf"
+    },
+    {
+      "id": "dungeon-auto-13igsfw",
+      "sha": "d60f887c42a361a49fb1a17a1e63114df8ce0243b7699ebcdaf1e94cd9969e16"
+    },
+    {
+      "id": "dungeon-auto-1pcwm1o",
+      "sha": "e134513da21b1b68d01847cee6d8e3ba1017c879e046c2c2df5ed3b24b7db742"
+    },
+    {
+      "id": "dungeon-auto-1vlwrrd",
+      "sha": "da8e6d239106b30ae96cf4562e4a0a091c72c262370f7bfa4141d66e8abe93c2"
+    },
+    {
+      "id": "dungeon-local-dawnstar-city-quicksilver",
+      "sha": "c878078bf429d0569ad86dbb5e665686db6adbc9e4a68727bc5d92ab410c781e"
+    },
+    {
+      "id": "dungeon-local-dawnstar-city-iron-breaker",
+      "sha": "622d5f75a7602bd7eefa16c92a3e1befe10051ebbd527d5651364853473289d5"
+    }
+  ]
+}

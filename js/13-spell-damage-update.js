@@ -310,7 +310,7 @@ function renderCrimeStatusPlayer() {
     const list = window.StCrime ? window.StCrime.list(c) : (c.fineAmount > 0 ? [{ hold: c.fineHold, amount: c.fineAmount, reason: c.fineReason }] : []);
     if (list.length) {
         const sess = window.CloudSync && window.CloudSync.getSessionData && window.CloudSync.getSessionData();
-        const here = sess && ((sess.partyPos && sess.partyPos.hold) || sess.currentHold);
+        const here = sess && (sess.worldMode==='individual'?window.CloudSync?.heroLocation?.()?.hold:((sess.partyPos && sess.partyPos.hold) || sess.currentHold));
         el.innerHTML += `<div style="color:#e74c3c;">⚖️ Розыск: ` + list.map(b => {
             const isHere = here && window.StCrime && window.StCrime.sameHold(b.hold, here);
             return `<span${isHere ? ' style="font-weight:bold; text-decoration:underline;" title="Вы сейчас в этом владении"' : ''}>${escHtml(b.hold || '?')} ${b.amount}${b.head ? ' 💀' : ''}</span>`;
@@ -414,8 +414,10 @@ window.deployCampSite = function (useMagic) {
         }
     }
     const myName = document.getElementById('char-name').value || 'Игрок';
+    const campView=session.worldMode==='individual'?window.CloudSync.sceneSnapshot?.():null;
+    const campLocation=campView?.mode==='city'&&campView.pos?{cityId:campView.cityId,sceneId:campView.sceneId,x:campView.pos.x,y:campView.pos.y}:null;
     window.CloudSync.setCampState({
-        nightId: crypto.randomUUID(), active: true, hasTent: !useMagic, isMagicallySafe: isMagicallySafe, deployedBy: myName, deployedByUid: myUidG() || null, ambushResolved: false
+        ...(campLocation?{location:campLocation}:{}),nightId: crypto.randomUUID(), active: true, hasTent: !useMagic, isMagicallySafe: isMagicallySafe, deployedBy: myName, deployedByUid: myUidG() || null, ambushResolved: false
     }).then(() => {
         // Набор для костра и полено тратит тот, кто разбил лагерь (раньше списывались у того, кто сворачивал).
         if (!useMagic) { removeFromInventoryByName('Набор для костра', 1); removeFromInventoryByName('Полено', 1); renderInventoryList(); saveLocalStorage(); }
@@ -431,6 +433,7 @@ window.teardownCampSite = function () {
 };
 
 window.nextDay = function () {
+    if(window.CloudSync?.getSessionData?.()?.worldMode==='individual'){alert('В индивидуальном режиме длительный отдых и общий календарь подтверждает мастер.');return;}
     // Защита от «прокрутки» дней: каждое «Следующий день» сбрасывает ману, дневные способности, бесплатные касты и лимиты занятий.
     // В сессии — не больше лимита мастера (по умолчанию 20) переходов в реальный час (путешествие на неделю укладывается), и мастер видит это в журнале.
     if (window.CloudSync && window.CloudSync.isInSession && window.CloudSync.isInSession()) {
@@ -619,6 +622,7 @@ function updateHungerPenalty() {
     };
 
     window.rollPlayerAttack = function () {
+        if(pendingPlayerAttack?.applying){alert('Дождись завершения предыдущего удара.');return;}
         if (isPowerFlagActive('mist')) { alert('В туманной форме нельзя ни наносить, ни получать урон — атаковать нельзя.'); return; }
         if (isPowerFlagActive('petrify')) { alert('Ты окаменел: этот круг нельзя ни атаковать, ни колдовать.'); return; }
         if (iAmPlayingBallad()) { alert('Ты играешь «Бардовскую балладу» и не можешь атаковать. Закончи песню во вкладке «Заклинания» → «Особые способности».'); return; }
@@ -1373,7 +1377,7 @@ function updateHungerPenalty() {
         resultBox.style.display = 'block';
         if (!hit && window.CloudSync) {
             const myName = document.getElementById('char-name').value;
-            window.CloudSync.postCombatLog(`⚔️ ${myName} атакует «${target.name}» ${actionLabel}: ${playerTotal} vs ${gmRoll} — промах.`, myName);
+            window.CloudSync.postCombatLog(`⚔️ ${myName} атакует «${target.name}» ${actionLabel}: ${playerTotal} vs ${gmRoll} — промах.`, myName, targetId);
         }
     };
 
@@ -1421,6 +1425,10 @@ function updateHungerPenalty() {
 
     window.applyPlayerAttackDamage = function () {
         if (!pendingPlayerAttack || !window.CloudSync) return;
+        const attack=pendingPlayerAttack;
+        if(attack.applying)return;
+        attack.applying=true;
+        const releaseError=e=>{attack.applying=false;alert('Ошибка: '+e.message);};
         const playerName = document.getElementById('char-name') ? document.getElementById('char-name').value : 'Игрок';
         if (pendingPlayerAttack.zoneDot && window.CloudSync.applyStatusToEnemy) {
             const zd = pendingPlayerAttack.zoneDot;
@@ -1430,18 +1438,14 @@ function updateHungerPenalty() {
         if (pendingPlayerAttack.controlStatus) {
             const cs = pendingPlayerAttack.controlStatus;
             if (cs.absorbMp) {
-                window.CloudSync.modifyEnemyVitals(pendingPlayerAttack.targetId, 0, -cs.absorbMp, playerName, `🌀 ${playerName} поглощает магию у цели (до ${cs.absorbMp} маны)`)
+                const receipt=attack.controlReceipt||(attack.controlReceipt='absorb-'+(crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)));
+                window.CloudSync.absorbEnemyMana(attack.targetId,cs.absorbMp,receipt,playerName)
                     .then(res => {
-                        const got = Math.max(0, -res.appliedMp);
-                        const mpEl = document.getElementById('cur-mp'), maxMp = parseInt(document.getElementById('max-mp').value) || 0;
-                        mpEl.value = Math.max(parseInt(mpEl.value) || 0, Math.min(maxMp, (parseInt(mpEl.value) || 0) + got));
-                        updateVitalBars(); saveLocalStorage();
-                        alert(got ? `Поглощено ${got} маны у «${res.enemyName}» — она твоя.` : `У «${res.enemyName}» нет маны — поглощать нечего.`);
-                        pendingPlayerAttack = null;
-                        document.getElementById('attack-roll-result').style.display = 'none';
+                        alert(res.drained ? 'Поглощено '+res.drained+' маны у «'+res.enemyName+'», получено '+res.gained+' МП.' : 'У «'+res.enemyName+'» нет маны — поглощать нечего.');
+                        if(pendingPlayerAttack===attack)pendingPlayerAttack=null;
+                        document.getElementById('attack-roll-result').style.display='none';
                         window.renderAttackTargetSelect();
-                    })
-                    .catch(e => alert('Ошибка: ' + e.message));
+                    }).catch(releaseError);
                 return;
             }
             if (cs.banish) {
@@ -1452,21 +1456,22 @@ function updateHungerPenalty() {
                         document.getElementById('attack-roll-result').style.display = 'none';
                         window.renderAttackTargetSelect();
                     })
-                    .catch(e => alert('Ошибка: ' + e.message));
+                    .catch(releaseError);
                 return;
             }
             const csTarget = pendingPlayerAttack.targetId;
             const preDmg = cs.damage
                 ? window.CloudSync.applyDamageToEnemy(csTarget, cs.damage, playerName, `🌀 ${playerName}: заклинание не изгоняет цель, но наносит урон ${cs.damage}`, cs.damageType || 'magic', 0)
                 : Promise.resolve();
-            preDmg.then(() => window.CloudSync.applyStatusToEnemy(csTarget, cs.status, cs.desc, cs.turns, playerName, cs.extra))
+            let preApplied=false;
+            preDmg.then(() => {preApplied=!!cs.damage;return window.CloudSync.applyStatusToEnemy(csTarget, cs.status, cs.desc, cs.turns, playerName, cs.extra);})
                 .then(res => {
                     alert(`Статус применён! «${res.enemyName}»: ${cs.status} (${cs.turns} х.) — ${cs.desc}`);
                     pendingPlayerAttack = null;
                     document.getElementById('attack-roll-result').style.display = 'none';
                     window.renderAttackTargetSelect();
                 })
-                .catch(e => alert('Ошибка: ' + e.message));
+                .catch(e=>{if(preApplied)alert('Часть атаки применена. Не повторяй удар; сообщи мастеру: '+e.message);else releaseError(e);});
             return;
         }
         const healFlatNow = pendingPlayerAttack.healFlat || 0, devourIdNow = pendingPlayerAttack.devourSummonId || null;
@@ -1474,15 +1479,12 @@ function updateHungerPenalty() {
         const attackWeaponSlot = pendingPlayerAttack.weaponSlot || null;
         const attackTargetId = pendingPlayerAttack.targetId;
         const elemNow = pendingPlayerAttack.extraElem || null;
-        const attack = pendingPlayerAttack;
-        if (attack.applying) return;
-        attack.applying = true;
         let mainHit = attack.chainLightning
             ? window.CloudSync.applyChainLightning(attack.targetId, attack.dmg, attack.chainLightning.drain, playerName || 'Игрок', attack.logText, attack.penetrationPct)
             : attack.shadowGrasp ? window.CloudSync.applyShadowGrasp(attack.targetId, attack.dmg, attack.dmgType, attack.shadowGrasp.armor, playerName || 'Игрок', attack.logText, attack.penetrationPct)
             : attack.curseHorror ? window.CloudSync.applyCurseOfHorror(attack.targetId, attack.dmg, attack.dmgType, attack.curseHorror.enhanced, playerName || 'Игрок', attack.logText, attack.penetrationPct)
             : window.CloudSync.applyDamageToEnemy(attack.targetId, attack.dmg, playerName || 'Игрок',
-                attack.logText, attack.dmgType, attack.penetrationPct, attack.intrinsicHit, { weaponSlows: attack.weaponSlows, novaPenalty: attack.novaPenalty, weaponWave: attack.weaponWave });
+                attack.logText, attack.dmgType, attack.penetrationPct, attack.intrinsicHit, { weaponSlows: attack.weaponSlows, novaPenalty: attack.novaPenalty, weaponWave: attack.weaponWave, fxWeapon: attack.weaponSlot||(attack.area?'area':'spell') });
         mainHit = mainHit.catch(error => {
             attack.applying = false;
             throw error;
@@ -1758,11 +1760,9 @@ function updateHungerPenalty() {
     function restoreManaForRest() {
         const maxMp = parseInt(document.getElementById('max-mp').value) || 0;
         const curMp = parseInt(document.getElementById('cur-mp').value) || 0;
-        const spent = Math.max(0, maxMp - curMp);
-        const atronach = document.getElementById('char-sign').value === 'atronach';
-        const gain = atronach ? (spent > 0 ? Math.max(1, Math.ceil(spent / 2)) : 0) : spent;
-        document.getElementById('cur-mp').value = Math.max(curMp, Math.min(maxMp, curMp + gain));
-        return { gain, spent, atronach, maxMp };
+        const r=window.MareRest.mana(maxMp,curMp,document.getElementById('char-sign').value);
+        document.getElementById('cur-mp').value=r.value;
+        return r;
     }
 
     // Короткий отдых: восстанавливается только мана (для Атронаха — половина израсходованной).

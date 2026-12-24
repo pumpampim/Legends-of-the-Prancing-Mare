@@ -1,0 +1,13 @@
+{
+  "sources":[
+    "https://wiki.eso-ui.com/index.php/Skyrim:Nightgate_Inn",
+    "https://en.uesp.net/wiki/Skyrim:A_False_Front_(Imperial)",
+    "https://primagames.com/eguides/elder-scrolls-v-skyrim-special-edition-eguide/the-atlas/hold-3-the-pale/316-loreius-farm",
+    "https://tamrielsaga.com/locations/loreius-farm/",
+    "https://primagames.com/eguides/elder-scrolls-v-skyrim-special-edition-eguide/the-atlas/hold-3-the-pale/334-angas-mill",
+    "https://tamrielsaga.com/locations/angas-mill/"
+  ],
+  "originalAssets":["exterior/nightgate-inn.webp","exterior/loreius-farmhouse.webp","exterior/anga-sawmill.webp"],
+  "method":"Original isolated illustrated assets on actual tactical footprints; source relative geographic distinctions only. No original protected textures or 3D models. No automatic story actions or extraction.",
+  "knownMissingResidents":["Балагог гро-Нолоб (сюжетный гость)","Аэри","Кодрир","Лейфур"]
+}

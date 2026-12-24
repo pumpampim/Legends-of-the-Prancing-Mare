@@ -1,0 +1,518 @@
+{
+  "id": "solitude-city",
+  "before": [
+    "solitude-city",
+    [
+      "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "ccccccccccccccc####ccccccccccccccccccccccccccccccccccccccccccccc",
+      "cccccccccccc###gggg#####cccccccccccccccccccccccccccccccccccccccc",
+      "ccccccccc###gggggHHHHHgg###ccccccccccccccccccccccccccccccccccccc",
+      "cccccccc#ggggggggHHHHHggggg#cccccccccccccccccccccccccccccccccccc",
+      "cccccccHHHHHHHHHgHHHHHggggg#cccccccccccccccccccccccccccccccccccc",
+      "cccccccHHHHHHHHHgHHHHH.gHHHHHccccccccccccccccccccccccccccccccccc",
+      "cccccc#HHHHHHHHH.HHHHH..HHHHH#cccccccccccccccccccccccccccccccccc",
+      "ccccc#gHHHHHHHHH........HHHHH#cccccccccccccccccccccccccccccccccc",
+      "ccccc#gHHHHHHHHH..gg....HHHHHg#ccccccccccccccccccccccccccccccccc",
+      "cccc#ggHHHHHHHHHggg.g...HHHHHg#ccccccccccccccccccccccccccccccccc",
+      "cccc#ggHHHHHHHHHHHHHH...HHHHHg#ccccccccccccccccccccccccccccccccc",
+      "ccc#ggggggg....gHHHHHg..HHHHHg#ccccccccccccccccccccccccccccccccc",
+      "ccc#gggggggg...gHHHHHg......gg#ccccccccccccccccccccccccccccccccc",
+      "ccc#gggggggg....HHHHHg......ggg#ccccc###cccccccccccccccccccccccc",
+      "ccc#g#######.HHHH#ggggssss...gg#ccc##ggg#####ccccccccccccccccccc",
+      "ccc#gggggggg.HHHH#####ssss...#g#c##gggggggggg###cccccccccccccccc",
+      "ccc#gggggggg.HHHHgggggssss...ggg#ggHHHHHgggggggg###ccccccccccccc",
+      "ccc#gggggHHHHH.HHHHggg.....ggggggggHHHHHggHHHHHgggg########ccccc",
+      "ccc#gggggHHHHH.HHHHggg.....ggHHHHHgHHHHH..HHHHHggggggHHHHHg#cccc",
+      "ccc#ggggFHHHHH.HHHHggg....gggHHHHHgHHHHH..HHHHH.HHHHgHHHHHgg#ccc",
+      "ccc#gggggHHHHH.HHHHgHHHH..gggHHHHHgHHHHH..HHHHHgHHHHgHHHHHgg#ccc",
+      "ccc#gHHHHHg.ggggg.ggHHHH.ggggHHHHHg....ggggg.gggHHHHgHHHHHggg#cc",
+      "ccc#gHHHHHggggggg...HHHHggggg.............ggggggHHHHgHHHHHgggg#c",
+      "ccc#gHHHHHgggmg...m.HHHH.....................gggg.gggHHHHHgggg#c",
+      "ccc#gHHHHH.gg...............................................gg#c",
+      "ccc#gHHHHHg.....R.........HHHHHH.............................g#c",
+      "ccc#gggg.......m..........HHHHHHggggHHHHH.....................#c",
+      "ccc#gg.Q........ggg...g.ggHHHHHHggggHHHHHggg.................g#c",
+      "ccc#g.........gg.ggg...ggvHHHHHHgvggHHHHHgHHHHgg.......HHHHHHH#c",
+      "ccc#.......gggHHHHHg...ggggvgg#####gHHHHHgHHHHgHHHHggggHHHHHHH#c",
+      "ccc.....HHHHHgHHHHHgg...ggg###ccccc##gggggHHHHgHHHHggggHHHHHHH#c",
+      "ccc....gHHHHHgHHHHHgg...gg#cccccccccc###ggHHHHgHHHHggggHHHHHHH#c",
+      "ccc...ggHHHHHgHHHHHgg...g#cccccccccccccc##gggggHHHHggggHHHHHHHcc",
+      "cccc#gggHHHHHgggggHHH...g#cccccccccccccccc###ggggggggggHHHHHHHcc",
+      "ccccc##gggggggggggHHH...#cccccccccccccccccccc###gggggggHHHHHHHcc",
+      "ccccccc####gggggggHHHg.g#ccccccccccccccccccccccc######gggg#ccccc",
+      "ccccccccccc#############cccccccccccccccccccccccccccccc####cccccc",
+      "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    ],
+    [
+      {
+        "id": "entry",
+        "name": "Главные ворота",
+        "x": 4,
+        "y": 34,
+        "labelX": 4,
+        "labelY": 33.6
+      },
+      {
+        "id": "execution",
+        "name": "Площадь казней",
+        "x": 8,
+        "y": 30,
+        "labelX": 8,
+        "labelY": 29.6
+      },
+      {
+        "id": "market",
+        "name": "Рынок",
+        "x": 15,
+        "y": 27,
+        "labelX": 15,
+        "labelY": 26.6
+      },
+      {
+        "id": "castle-court",
+        "name": "Двор Мрачного замка",
+        "x": 18,
+        "y": 12,
+        "labelX": 18,
+        "labelY": 11.6
+      },
+      {
+        "id": "avenues",
+        "name": "Жилые улицы",
+        "x": 38,
+        "y": 27,
+        "labelX": 38,
+        "labelY": 26.6
+      },
+      {
+        "id": "homeless",
+        "name": "Городская улица",
+        "x": 32,
+        "y": 27,
+        "labelX": 32,
+        "labelY": 26.6
+      },
+      {
+        "id": "port-gate",
+        "name": "Путь к докам и конюшням",
+        "x": 4,
+        "y": 35,
+        "labelX": 4,
+        "labelY": 34.6
+      },
+      {
+        "id": "south-gate",
+        "name": "Южные ворота / мельница",
+        "x": 22,
+        "y": 37,
+        "labelX": 22,
+        "labelY": 36.6
+      },
+      {
+        "id": "castle-dour",
+        "name": "Мрачный замок",
+        "x": 16,
+        "y": 11,
+        "labelX": 11,
+        "labelY": 10
+      },
+      {
+        "id": "emperor-tower",
+        "name": "Императорская башня",
+        "x": 19,
+        "y": 10,
+        "labelX": 19,
+        "labelY": 7
+      },
+      {
+        "id": "temple",
+        "name": "Храм Богов",
+        "x": 26,
+        "y": 15,
+        "labelX": 26,
+        "labelY": 11
+      },
+      {
+        "id": "thalmor",
+        "name": "Штаб Талмора",
+        "x": 19,
+        "y": 12,
+        "labelX": 18,
+        "labelY": 14.5
+      },
+      {
+        "id": "blacksmith",
+        "name": "Кузница",
+        "x": 11,
+        "y": 24,
+        "labelX": 11,
+        "labelY": 21.5
+      },
+      {
+        "id": "fletcher",
+        "name": "Мастер по изготовлению луков",
+        "x": 17,
+        "y": 24,
+        "labelX": 16.5,
+        "labelY": 21.5
+      },
+      {
+        "id": "winking-skeever",
+        "name": "Таверна Смеющаяся крыса",
+        "x": 10,
+        "y": 27,
+        "labelX": 7,
+        "labelY": 26
+      },
+      {
+        "id": "radiant-raiment",
+        "name": "Сияющие одежды",
+        "x": 10,
+        "y": 32,
+        "labelX": 10,
+        "labelY": 34.5
+      },
+      {
+        "id": "angeline",
+        "name": "Ароматы Анжелины",
+        "x": 16,
+        "y": 31,
+        "labelX": 16,
+        "labelY": 33.5
+      },
+      {
+        "id": "bits-pieces",
+        "name": "Всякая всячина",
+        "x": 20,
+        "y": 27,
+        "labelX": 21.5,
+        "labelY": 24.5
+      },
+      {
+        "id": "jaree-ra",
+        "name": "Дом Джари-Ра",
+        "x": 15,
+        "y": 16,
+        "labelX": 14.5,
+        "labelY": 18
+      },
+      {
+        "id": "hall-dead",
+        "name": "Зал мёртвых",
+        "x": 29,
+        "y": 27,
+        "labelX": 28.5,
+        "labelY": 29.5
+      },
+      {
+        "id": "vittoria",
+        "name": "Дом Виттории Вичи",
+        "x": 31,
+        "y": 25,
+        "labelX": 31,
+        "labelY": 22.5
+      },
+      {
+        "id": "proudspire",
+        "name": "Высокий шпиль",
+        "x": 37,
+        "y": 24,
+        "labelX": 37,
+        "labelY": 21
+      },
+      {
+        "id": "bryling",
+        "name": "Дом Брюлин",
+        "x": 38,
+        "y": 28,
+        "labelX": 38,
+        "labelY": 30.5
+      },
+      {
+        "id": "erikur",
+        "name": "Дом Эрикура",
+        "x": 44,
+        "y": 24,
+        "labelX": 44,
+        "labelY": 21.5
+      },
+      {
+        "id": "addvar",
+        "name": "Дом Аддвара",
+        "x": 44,
+        "y": 30,
+        "labelX": 43.5,
+        "labelY": 32.5
+      },
+      {
+        "id": "evette",
+        "name": "Дом Иветты Сан",
+        "x": 49,
+        "y": 26,
+        "labelX": 49.5,
+        "labelY": 23.5
+      },
+      {
+        "id": "jeyla",
+        "name": "Дом Джейлы",
+        "x": 49,
+        "y": 31,
+        "labelX": 48.5,
+        "labelY": 33.5
+      },
+      {
+        "id": "bards",
+        "name": "Коллегия бардов",
+        "x": 55,
+        "y": 27,
+        "labelX": 55,
+        "labelY": 23.5
+      },
+      {
+        "id": "blue-palace",
+        "name": "Синий дворец",
+        "x": 58,
+        "y": 30,
+        "labelX": 58,
+        "labelY": 34
+      },
+      {
+        "id": "windmill",
+        "name": "Мельница у южных ворот",
+        "x": 21,
+        "y": 37,
+        "labelX": 19,
+        "labelY": 37
+      },
+      {
+        "id": "forge",
+        "name": "Кузница Бейранда",
+        "x": 8,
+        "y": 23,
+        "labelX": 8,
+        "labelY": 22.6
+      },
+      {
+        "id": "catacombs",
+        "name": "Катакомбы · вход в данж",
+        "x": 32,
+        "y": 29,
+        "labelX": 32,
+        "labelY": 28.6
+      },
+      {
+        "id": "temple-court",
+        "name": "Двор храма",
+        "x": 27,
+        "y": 16,
+        "labelX": 27,
+        "labelY": 15.6
+      },
+      {
+        "id": "palace-court",
+        "name": "Двор Синего дворца",
+        "x": 59,
+        "y": 29,
+        "labelX": 59,
+        "labelY": 28.6
+      }
+    ],
+    [
+      {
+        "id": "door-castle-dour",
+        "label": "Войти: Мрачный замок",
+        "x": 16,
+        "y": 11,
+        "toScene": "solitude-castle-dour",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-emperor-tower",
+        "label": "Войти: Императорская башня",
+        "x": 19,
+        "y": 10,
+        "toScene": "solitude-emperor-tower",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-temple",
+        "label": "Войти: Храм Богов",
+        "x": 26,
+        "y": 15,
+        "toScene": "solitude-temple",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-thalmor",
+        "label": "Войти: Штаб Талмора",
+        "x": 19,
+        "y": 12,
+        "toScene": "solitude-thalmor",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-blacksmith",
+        "label": "Войти: Кузница",
+        "x": 11,
+        "y": 24,
+        "toScene": "solitude-blacksmith",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-fletcher",
+        "label": "Войти: Мастер по изготовлению луков",
+        "x": 17,
+        "y": 24,
+        "toScene": "solitude-fletcher",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-winking-skeever",
+        "label": "Войти: Таверна Смеющаяся крыса",
+        "x": 10,
+        "y": 27,
+        "toScene": "solitude-winking-skeever",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-radiant-raiment",
+        "label": "Войти: Сияющие одежды",
+        "x": 10,
+        "y": 32,
+        "toScene": "solitude-radiant-raiment",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-angeline",
+        "label": "Войти: Ароматы Анжелины",
+        "x": 16,
+        "y": 31,
+        "toScene": "solitude-angeline",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-bits-pieces",
+        "label": "Войти: Всякая всячина",
+        "x": 20,
+        "y": 27,
+        "toScene": "solitude-bits-pieces",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-jaree-ra",
+        "label": "Войти: Дом Джари-Ра",
+        "x": 15,
+        "y": 16,
+        "toScene": "solitude-jaree-ra",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-hall-dead",
+        "label": "Войти: Зал мёртвых",
+        "x": 29,
+        "y": 27,
+        "toScene": "solitude-hall-dead",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-vittoria",
+        "label": "Войти: Дом Виттории Вичи",
+        "x": 31,
+        "y": 25,
+        "toScene": "solitude-vittoria",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-proudspire",
+        "label": "Войти: Высокий шпиль",
+        "x": 37,
+        "y": 24,
+        "toScene": "solitude-proudspire",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-bryling",
+        "label": "Войти: Дом Брюлин",
+        "x": 38,
+        "y": 28,
+        "toScene": "solitude-bryling",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-erikur",
+        "label": "Войти: Дом Эрикура",
+        "x": 44,
+        "y": 24,
+        "toScene": "solitude-erikur",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-addvar",
+        "label": "Войти: Дом Аддвара",
+        "x": 44,
+        "y": 30,
+        "toScene": "solitude-addvar",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-evette",
+        "label": "Войти: Дом Иветты Сан",
+        "x": 49,
+        "y": 26,
+        "toScene": "solitude-evette",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-jeyla",
+        "label": "Войти: Дом Джейлы",
+        "x": 49,
+        "y": 31,
+        "toScene": "solitude-jeyla",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-bards",
+        "label": "Войти: Коллегия бардов",
+        "x": 55,
+        "y": 27,
+        "toScene": "solitude-bards",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-blue-palace",
+        "label": "Войти: Синий дворец",
+        "x": 58,
+        "y": 30,
+        "toScene": "solitude-blue-palace",
+        "toPortal": "exit"
+      },
+      {
+        "id": "city-road",
+        "label": "Выйти к дороге и докам",
+        "x": 4,
+        "y": 35,
+        "toScene": "solitude-harbor",
+        "toPortal": "city-gate"
+      },
+      {
+        "id": "south-road",
+        "label": "Спуститься по лестнице в порт",
+        "x": 22,
+        "y": 37,
+        "toScene": "solitude-harbor",
+        "toPortal": "south-gate"
+      }
+    ],
+    null,
+    null,
+    "img/scenes/solitude-city-v16.webp"
+  ],
+  "beforeSha": "add2f90a7e90d402ac05a35781ad7bfef299b3514c44234609f352b903fcfcd3",
+  "afterSha": "6518468b09605333bd14acece3b0970bd3b3c0f2363a014c768bb02a80335f51",
+  "otherSha": "311e8847eaff7d914a657e00f1446659c97556424bb58f5a9cd8b383b33efb6e"
+}

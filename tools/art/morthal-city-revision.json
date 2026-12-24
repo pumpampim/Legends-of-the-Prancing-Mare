@@ -1,0 +1,192 @@
+{
+  "id": "morthal-city",
+  "before": [
+    "morthal-city",
+    [
+      "oooooooooooooooooooooooooooooooooo",
+      "oWWWWWggWWWWWggggggggggWWWWWgggggo",
+      "oWWWWWggWWWWWgdddddggggWWWWWgggggo",
+      "oWWWWWgqqqqqWkkkkkkkkkkkkWWWWWWWWo",
+      "oWWWWWgqqqqqgkkkkkkkkkkkkWWWWWWWWo",
+      "oWWWWWgggggggkkkkkkkkkkkkgggWWWWWo",
+      "oWWWWWpgHHHHHgdddddgggggggggWWWWWo",
+      "oWWWWWggHHHHHgdddddgHHHHHHggWWWWWo",
+      "oWWWWWggHHHHHgdddddgHHHHHHgpWWWWWo",
+      "oWWWWWpgHHHHH.ddddd.HHHHHHggWWWWWo",
+      "oWWWWWggggggggdddddgHHHHHHggWWWWWo",
+      "oWWWWWddddddddddddddddddddddWWWWWo",
+      "oWWWWWddddddddddddddddddddddWWWWWo",
+      "oWWWWWggHHHHHHdddddHHHHHHgggWWWWWo",
+      "oWWWWWggHHHHHHdddddHHHHHHgggWWWWWo",
+      "oWWWWWggHHHHHH.ddd.HHHHHHgggWWWWWo",
+      "oWWWWWggHHHHHHdddddHHHHHHgggWWWWWo",
+      "oWWWWWpgggggggdddddgggggggggWWWWWo",
+      "oWWWWWHHHHHgggdddddgggggggggWWWWWo",
+      "oWWWWWHHHHH.ggdddddggHHHHHHgWWWWWo",
+      "oWWWWWHHHHHgggdd.ddg.HHHHHHgWWWWWo",
+      "oWWWWWgggggHHHHHHHHHHHHHHHHgWWWWWo",
+      "oWWWWWgggggHHHHHHHHHHHHHHHHgWWWWWo",
+      "oWWWWWgggggHHHHHHHHHHggggggggggggo",
+      "oWWWWWgpgggHHHHHHHHHHggggggggggggo",
+      "oWWWWWgggggHHHHHHHHHHgggggpggggggo",
+      "ogggggggggggggdddddggggggggpgggggo",
+      "oooooooooooooooooooooooooooooooooo"
+    ],
+    [
+      {
+        "id": "entry",
+        "name": "Южная дорога",
+        "x": 16,
+        "y": 26,
+        "labelX": 16,
+        "labelY": 25.6
+      },
+      {
+        "id": "mill",
+        "name": "Лесопилка",
+        "x": 21,
+        "y": 4,
+        "labelX": 21,
+        "labelY": 3.6
+      },
+      {
+        "id": "marsh",
+        "name": "Болотистый берег",
+        "x": 26,
+        "y": 5,
+        "labelX": 26,
+        "labelY": 4.6
+      },
+      {
+        "id": "highmoon",
+        "name": "Зал высокой Луны",
+        "x": 16,
+        "y": 20,
+        "labelX": 15.5,
+        "labelY": 23
+      },
+      {
+        "id": "moorside",
+        "name": "Таверна «Верески»",
+        "x": 14,
+        "y": 15,
+        "labelX": 10.5,
+        "labelY": 14.5
+      },
+      {
+        "id": "thaumaturgist",
+        "name": "Хижина Тауматурга",
+        "x": 18,
+        "y": 15,
+        "labelX": 21.5,
+        "labelY": 14.5
+      },
+      {
+        "id": "falion",
+        "name": "Дом Фалиона",
+        "x": 19,
+        "y": 9,
+        "labelX": 22.5,
+        "labelY": 8.5
+      },
+      {
+        "id": "alva",
+        "name": "Дом Алвы",
+        "x": 13,
+        "y": 9,
+        "labelX": 10,
+        "labelY": 7.5
+      },
+      {
+        "id": "jorgen-lami",
+        "name": "Дом Йоргена и Лами",
+        "x": 11,
+        "y": 19,
+        "labelX": 8,
+        "labelY": 19
+      },
+      {
+        "id": "thonnir",
+        "name": "Дом Тоннира",
+        "x": 20,
+        "y": 20,
+        "labelX": 23.5,
+        "labelY": 20.5
+      },
+      {
+        "id": "burned-house",
+        "name": "Сгоревший дом",
+        "x": 12,
+        "y": 5,
+        "labelX": 12,
+        "labelY": 4.6
+      }
+    ],
+    [
+      {
+        "id": "door-highmoon",
+        "label": "Войти: Зал высокой Луны",
+        "x": 16,
+        "y": 20,
+        "toScene": "morthal-highmoon",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-moorside",
+        "label": "Войти: Таверна «Верески»",
+        "x": 14,
+        "y": 15,
+        "toScene": "morthal-moorside",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-thaumaturgist",
+        "label": "Войти: Хижина Тауматурга",
+        "x": 18,
+        "y": 15,
+        "toScene": "morthal-thaumaturgist",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-falion",
+        "label": "Войти: Дом Фалиона",
+        "x": 19,
+        "y": 9,
+        "toScene": "morthal-falion",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-alva",
+        "label": "Войти: Дом Алвы",
+        "x": 13,
+        "y": 9,
+        "toScene": "morthal-alva",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-jorgen-lami",
+        "label": "Войти: Дом Йоргена и Лами",
+        "x": 11,
+        "y": 19,
+        "toScene": "morthal-jorgen-lami",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-thonnir",
+        "label": "Войти: Дом Тоннира",
+        "x": 20,
+        "y": 20,
+        "toScene": "morthal-thonnir",
+        "toPortal": "exit"
+      }
+    ],
+    null,
+    null,
+    "img/scenes/morthal-city-v2.webp"
+  ],
+  "beforeSha": "f4effdb40f8719edaee42f81b0bee1055e3a5c6fc7c8fbb143aa8edd777028f5",
+  "otherSha": "93391dde7ae7929587289a567ca4da54e2d9f5aa202db1462b201fd2bbf15781",
+  "oldVersion": 1,
+  "afterSha": "6aaba6c75e631cdcd9638bb768ae48b2b5a85ecf1c835d358e47dba39f71bdc9",
+  "version": 2
+}

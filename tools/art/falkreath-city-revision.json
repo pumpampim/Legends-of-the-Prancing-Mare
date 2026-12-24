@@ -1,0 +1,279 @@
+{
+  "id": "falkreath-city",
+  "before": [
+    "falkreath-city",
+    [
+      "ooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+      "ogggggggggggggggggggggggggggggggggggggggggggggggggggo",
+      "oggpgggggpgggggggpppgppgpggpggggppppggpppgpgpgggpgpgo",
+      "ogpgpgggpggggpggggggpppHHHHHHHHHHHppgpppgpggggggggpgo",
+      "oggpggpggggpppgpgpgggggHHHHHHHHHHHggggpgpggggpgpppggo",
+      "oggppgpggpgpgpgggpgggggHHHHHHHHHHHggggggpgggggggggggo",
+      "ogggggppgpgpgpggppgppggHHHHHHHHHHHpHHHHHHpgggggpggggo",
+      "ogpgggggppggggpgpggppggHHHHHHHHHHHgHHHHHHgggggppg#ggo",
+      "ogpggggggggggggggggpgggHHHHHHHHHHHgHHHHHHggggpggp#ggo",
+      "ogpggggHHHHHHHgggggggggdddgg.ggggggHHHHHHgggggggg#ggo",
+      "ogpgppgHHHHHHHggggggggdddggggggggggHHHHHHggggggggpggo",
+      "oggggggHHHHHHHgggggggdddggggggggggggg.gggggggggg.....",
+      "ogggppgHHHHHHHggggggdddggggggggggggggggggggg.........",
+      "ogggpggggg.dHHHHHHgdddggggggggHHHHHgHHHHHgg..........",
+      "oggpgggggdddHHHHHHdddHHHHHHgggHHHHHgHHHHH........#ggo",
+      "ogpppgggdddgHHHHHHdddHHHHHHgggHHHHHgHHHHH....gggg#pgo",
+      "ogpgppgdddggHHHHHHddgHHHHHHgggHHHHHgg..ddd.ggggpp#ggo",
+      "ogpgpggdddgggggg.gddgHHHHHH....g.g......ddggggggg#pgo",
+      "ogggppgdddggggggggdd..........d..F......ddgggggggpggo",
+      "oggp#pgdddgggggggddd.........ddd.....gggdddgggggggggo",
+      "oggg#ggdddgggg...ddd.....ggggddd...ggggggddgggggpppgo",
+      "oggp#ggddd........d.ggggggggggddgggggggggddgggggpgggo",
+      "ogpgg..ddd.......ggg.gggggggggddgggggggggdddggggpgggo",
+      "o......ddd....ggHHHHHHHHggggggddgggggggg.gdddggpgpggo",
+      "o.......d.ggggggHHHHHHHHggggggdddggHHHHHHgdddggpggggo",
+      "o...#.ggggggggggHHHHHHHHggggggdddggHHHHHHggdddgpgppgo",
+      "oggg#pgppppgggpgHHHHHHHHgggggdddvggHHHHHHgggdddppgggo",
+      "ogpg#ggpgppgpggpHHHHHHHHgggggdddgggHHHHHHggffffffpggo",
+      "ogpg#gggpggpgggggggvgvgggg.gdddgvggggggggggffffffgggo",
+      "ogppggpppggggggpgggggggHHHHHHdggggggfffffffffffffdpgo",
+      "oggggggpppgppggggggggggHHHHHHgggggggfffffffffffffgggo",
+      "oggppppppggpppgggggvgvgHHHHHHgvgvgggfffffffffffffgggo",
+      "oggpppgpgppggggggggggggHHHHHHgggggggfffffffffffffpggo",
+      "oggpggggpgggggpppgpvgvgpdppgggvgvppgfffffffppggggppgo",
+      "oggggpgggggpgggpgpggpppgpgppggggggppggpggpggpgggggggo",
+      "ogggggggggggggggggggggggggggggggggggggggggggggggggggo",
+      "ooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+    ],
+    [
+      {
+        "id": "entry",
+        "name": "Западная дорога",
+        "x": 2,
+        "y": 24,
+        "labelX": 2,
+        "labelY": 23.6
+      },
+      {
+        "id": "east-road",
+        "name": "Восточная дорога",
+        "x": 51,
+        "y": 12,
+        "labelX": 51,
+        "labelY": 11.6
+      },
+      {
+        "id": "longhouse",
+        "name": "Длинный дом ярла",
+        "x": 28,
+        "y": 9,
+        "labelX": 28,
+        "labelY": 5.5
+      },
+      {
+        "id": "barracks",
+        "name": "Казармы Фолкрита",
+        "x": 37,
+        "y": 11,
+        "labelX": 37.5,
+        "labelY": 8
+      },
+      {
+        "id": "grave-concoctions",
+        "name": "Мертвым припарки",
+        "x": 38,
+        "y": 16,
+        "labelX": 38,
+        "labelY": 14
+      },
+      {
+        "id": "lod",
+        "name": "Дом Лода",
+        "x": 32,
+        "y": 17,
+        "labelX": 32,
+        "labelY": 14.5
+      },
+      {
+        "id": "gray-pine",
+        "name": "Товарный склад «Серые сосны»",
+        "x": 24,
+        "y": 18,
+        "labelX": 23.5,
+        "labelY": 15.5
+      },
+      {
+        "id": "dead-mans-drink",
+        "name": "Мертвецкий мёд",
+        "x": 20,
+        "y": 22,
+        "labelX": 19.5,
+        "labelY": 25
+      },
+      {
+        "id": "corpselight",
+        "name": "Ферма «Свеча покойника»",
+        "x": 40,
+        "y": 23,
+        "labelX": 37.5,
+        "labelY": 25.5
+      },
+      {
+        "id": "dengeir",
+        "name": "Дом Денгейра",
+        "x": 16,
+        "y": 17,
+        "labelX": 14.5,
+        "labelY": 14.5
+      },
+      {
+        "id": "hall-dead",
+        "name": "Зал мёртвых",
+        "x": 26,
+        "y": 28,
+        "labelX": 25.5,
+        "labelY": 30.5
+      },
+      {
+        "id": "deadwood",
+        "name": "Лесопилка «Сухостой»",
+        "x": 10,
+        "y": 13,
+        "labelX": 10,
+        "labelY": 10.5
+      },
+      {
+        "id": "forge",
+        "name": "Кузница Лода",
+        "x": 32,
+        "y": 18,
+        "labelX": 32,
+        "labelY": 17.6
+      },
+      {
+        "id": "fields",
+        "name": "Фермерские поля",
+        "x": 39,
+        "y": 30,
+        "labelX": 39,
+        "labelY": 29.6
+      },
+      {
+        "id": "cemetery",
+        "name": "Кладбище",
+        "x": 30,
+        "y": 30,
+        "labelX": 30,
+        "labelY": 29.6
+      },
+      {
+        "id": "catacombs",
+        "name": "Катакомбы · вход в данж",
+        "x": 24,
+        "y": 28,
+        "labelX": 24,
+        "labelY": 27.6
+      }
+    ],
+    [
+      {
+        "id": "door-longhouse",
+        "label": "Войти: Длинный дом ярла",
+        "x": 28,
+        "y": 9,
+        "toScene": "falkreath-longhouse",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-barracks",
+        "label": "Войти: Казармы Фолкрита",
+        "x": 37,
+        "y": 11,
+        "toScene": "falkreath-barracks",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-grave-concoctions",
+        "label": "Войти: Мертвым припарки",
+        "x": 38,
+        "y": 16,
+        "toScene": "falkreath-grave-concoctions",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-lod",
+        "label": "Войти: Дом Лода",
+        "x": 32,
+        "y": 17,
+        "toScene": "falkreath-lod",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-gray-pine",
+        "label": "Войти: Товарный склад «Серые сосны»",
+        "x": 24,
+        "y": 18,
+        "toScene": "falkreath-gray-pine",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-dead-mans-drink",
+        "label": "Войти: Мертвецкий мёд",
+        "x": 20,
+        "y": 22,
+        "toScene": "falkreath-dead-mans-drink",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-corpselight",
+        "label": "Войти: Ферма «Свеча покойника»",
+        "x": 40,
+        "y": 23,
+        "toScene": "falkreath-corpselight",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-dengeir",
+        "label": "Войти: Дом Денгейра",
+        "x": 16,
+        "y": 17,
+        "toScene": "falkreath-dengeir",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-hall-dead",
+        "label": "Войти: Зал мёртвых",
+        "x": 26,
+        "y": 28,
+        "toScene": "falkreath-hall-dead",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-deadwood",
+        "label": "Войти: Лесопилка «Сухостой»",
+        "x": 10,
+        "y": 13,
+        "toScene": "falkreath-deadwood",
+        "toPortal": "exit"
+      }
+    ],
+    null,
+    null,
+    "img/scenes/falkreath-city-v17.webp"
+  ],
+  "beforeSha": "339f63c00a9319f47b71f4ba5d6cbece655aa717640f72eb4f506cbbef125d9b",
+  "otherSha": "b50f02171570d82a75e3b1ac91c50167178b61f0bd70a848c122521911bd13b8",
+  "oldVersion": 2,
+  "oldStations": [
+    {
+      "id": "outside:forge",
+      "type": "forge",
+      "label": "Кузница Лода",
+      "profession": "smithing",
+      "cells": [
+        {
+          "x": 33,
+          "y": 18
+        }
+      ]
+    }
+  ],
+  "afterSha": "5f9361eee37507c03a5521569316299098b53d49a1c686e0cdc7c7b32bb30bf5",
+  "version": 3
+}

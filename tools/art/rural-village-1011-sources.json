@@ -1,0 +1,14 @@
+{
+  "rorikstead": {
+    "atlas":"https://primagames.com/eguides/elder-scrolls-v-skyrim-special-edition-eguide/the-atlas/hold-6-whiterun-hold/602-rorikstead",
+    "layout":"https://wiki.eso-ui.com/index.php/Skyrim:Frostfruit_Inn",
+    "supplementalFanPlan":"https://www.deviantart.com/mirhayasu/art/Skyrim-Rorikstead-Map-882065352",
+    "facts":"Northwest manor, Frostfruit Inn between Rorik's manor and Cowflop, Lemkil's farm opposite the main diagonal road, farming fields on both sides. One exterior tanning rack from atlas, exact position approximate. Existing interiors retained, no crop harvesting or ownership changes. The manor is represented as two connected roof volumes."
+  },
+  "shors-stone": {
+    "atlas":"https://primagames.com/eguides/elder-scrolls-v-skyrim-special-edition-eguide/the-atlas/hold-9-the-rift/925-shors-stone",
+    "layout":"https://wiki.eso-ui.com/index.php/Skyrim:Shor%27s_Stone",
+    "view":"https://huiji-public.huijistatic.com/tes/uploads/3/33/Shor%27s_Stone.png",
+    "facts":"Filnjar first house from south, Odfel second, Sylgja third. Most important correction: Redbelly mine west of Filnjar, smelter at mine and forge beside his house. Five exterior stations, actual placements approximated from source views. No new dungeon portal, no mining or reopening mechanic; campfire only scenic."
+  }
+}

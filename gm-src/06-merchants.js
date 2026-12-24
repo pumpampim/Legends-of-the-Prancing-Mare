@@ -10,6 +10,7 @@
         // "Торговец одеждой" (clothier) убран из списка по прямой просьбе — объединён с придворным
         // колдуном (магические одеяния теперь в его ассортименте). Тип вернётся отдельно, когда
         // появится база ПРОСТОЙ (не магической) одежды — пока такого файла нет.
+        clothier: { label: 'Лавка одежды', gold: 1500, categories: ['Магические одеяния'] },
         fletcher: { label: 'Торговец луками и стрелами', gold: 1500, categories: ['Луки (лут)'] },
         jeweler: { label: 'Ювелир', gold: 1500, categories: ['Ювелирное изделие (лут)', 'Ювелирные изделия', 'Драгоценные камни'] },
         foodVendor: { label: 'Рыночный торговец', gold: 750, categories: ['Сырые продукты'] },
@@ -98,6 +99,8 @@
     }
 
     function getMerchantItemPool(typeKey) {
+        const profile=lastData?.worldMode==='individual'?MareNpcServices.profiles().find(p=>p.key===typeKey&&p.hold===hold):null;
+        if(profile)return publishIndividual(profile,true).then(r=>{el('merchant-gen-result').textContent=(r.migrated?'Сохранена прежняя витрина: ':'Обновлена витрина: ')+r.label+' · '+r.count+' позиций, '+r.gold+' зол.';renderMerchantStaleness();}).catch(e=>alert('Ошибка: '+e.message));
         const def = LIVING_MERCHANT_TYPES[typeKey];
         if (!def) return [];
         let pool = (gmAllItems || []).filter(i => def.categories.includes(i.category) && typeof i.price === 'number' && i.price > 0 && !isMerchantExcluded(i));
@@ -301,7 +304,7 @@
                 pet: { id: t.id || '', icon: t.icon || '🐾', name: t.name, kind: t.kind || t.name, hp, loot: Array.isArray(t.loot) ? t.loot : [], rideable: !!t.rideable } };
         });
     }
-    function buildMerchantItems(typeKey, hold) {
+    function buildMerchantItems(typeKey, hold, profile=null) {
         if (LIVING_MERCHANT_TYPES[typeKey] && LIVING_MERCHANT_TYPES[typeKey].pets) return buildPetMerchantItems(typeKey, hold);
         const C = merchantCatalogue(), out = [], used = new Set();
         const ALL = ((window.allItems && window.allItems.length ? window.allItems : gmAllItems) || []).filter(i => !gmIsSustainScroll(i));
@@ -370,6 +373,7 @@
                 take(itemsOf(['Луки (лут)']), 0, 1);
                 break;
             case 'alchemist2':
+                if(profile?.special==='flowers'){take(itemsOf(['Ингредиенты для алхимии'],i=>/^(Колокольчик смерти|Язык дракона|Лаванда|Пасл[её]н)$/.test(i.name)),3,4);break;}
                 always('Лечебная припарка', 3, 8);
                 take(itemsOf(['Ингредиенты для алхимии']), 14, 20);
                 break;
@@ -381,6 +385,9 @@
                 take(itemsOf(['Ножны и колчаны'], i => i.sheathArmor), 1, 2);
                 take(itemsOf(['Походное снаряжение']), 2, 4);
                 take(itemsOf(['Шкуры']), 1, 2);
+                break;
+            case 'clothier':
+                take(itemsOf(['Магические одеяния']), 7, 12);
                 break;
             case 'courtWizard':
                 always('Пергамент', 3, 8); always('Чернила', 2, 6);
@@ -397,11 +404,15 @@
                 take(itemsOf(['Кузнечные ингредиенты'], i => /^(Золотая|Серебряная) руда$/.test(i.name)), 0, 2, { qty: [2, 5] });
                 break;
             case 'innkeeper':
+                if(profile?.special==='drinks'){take(itemsOf(['Напитки']), 8, 12);break;}
+                if(profile?.special==='foodOnly'){take(itemsOf(['Готовые продукты']),5,9);break;}
                 take(itemsOf(['Готовые продукты']), 5, 9); take(itemsOf(['Напитки']), 4, 7);
                 take((window.recipes || []).map(r=>({name:r.name,category:'Блюдо (кулинария)',weight:r.weight,price:r.price,effect:r.effect})), 3, 5);
                 break;
             case 'foodVendor':
-                take(itemsOf(['Сырые продукты'], i => i.name !== 'Соль'), 8, 12);
+                {const fish=/лосос|устриц|моллюск/i,produce=/капуст|морков|тыкв|яблок|лук-порей|картоф|помидор|батат|мёд/i;
+                take(itemsOf(['Сырые продукты'], i=>i.name!=='Соль'&&(!profile?.special||(profile.special==='fish'?fish.test(i.name):profile.special==='produce'?produce.test(i.name):profile.special==='produceFish'?produce.test(i.name)||fish.test(i.name):!produce.test(i.name)&&!fish.test(i.name)))),8,12);}
+
                 break;
             case 'khajiitCaravan':
                 // скума и лунный сахар — эксклюзив каравана (у остальных исключены), здесь лежат всегда
@@ -447,6 +458,9 @@
             hold,
             disposition: old.disposition || 0
         };
+        const identity = merchantIdentity(typeKey, hold);
+        const npc = identity && window.MareNpcServices?.identity(identity.name, hold, identity.settlement, identity.place);
+        if (npc) stock.npcId = npc.id;
         if (investors.length) stock.investors = investors;
         if (LIVING_MERCHANT_TYPES[typeKey].pets || old.pets) stock.pets = true;
         return stock;
@@ -454,18 +468,98 @@
 
     function confirmedMerchantTypes(hold) {
         return Object.keys(LIVING_MERCHANT_TYPES).filter(type => {
-            if (type === 'grocer') return false; // Старый ключ этой общей лавки учитываем при выставлении.
+            if (type === 'grocer'||type==='clothier') return false; // Старый ключ этой общей лавки учитываем при выставлении.
             const pet = window.PET_MERCHANTS?.[type];
             if (pet) return !pet.custom && window.petsForMerchant(type, hold).length > 0;
             return Boolean(merchantIdentity(type, hold));
         });
     }
 
+    function individualLabel(p) {
+        const label=LIVING_MERCHANT_TYPES[p.type].label;
+        return [label+': '+p.name,p.place,p.settlement].filter(Boolean).join(' · ');
+    }
+    function individualStock(p,items,session,old={}){
+        const stock=merchantStock(p.type,p.hold,items,session,old);
+        return {...stock,npcId:p.npcId,type:p.type,key:p.key,label:individualLabel(p),cityId:p.cityId||''};
+    }
+    async function publishIndividual(p,replace=false){
+        const code=currentCode,ref=db.collection('sessions').doc(code),stockRef=ref.collection('npcMerchantStocks').doc(p.npcId);
+        return db.runTransaction(async tx=>{
+            const partyDoc=await tx.get(ref),doc=await tx.get(stockRef),party=partyDoc.data();
+            if(currentCode!==code||party?.worldMode!=='individual'||party.status!=='active'||party.gmUid!==firebase.auth().currentUser?.uid)throw Error('Нет прав мастера индивидуальной сессии.');
+            if(doc.exists&&!replace)return {skipped:true,label:individualLabel(p)};
+            let old=doc.data()||{},migrateKey=null;
+            // One existing legacy vitrine can be transferred without any
+            // regeneration, loss or second copy. Ambiguous duplicates are
+            // preserved for explicit GM resolution instead of guessing.
+            if(!doc.exists){
+                const matches=Object.entries(party.merchantStocks||{}).filter(([,s])=>!s.pets&&MareNpcServices.owner(s)?.id===p.npcId);
+                if(matches.length>1)throw Error('У жителя несколько прежних витрин. Сначала уточни, какую сохранить.');
+                if(matches.length){[migrateKey,old]=matches[0];}
+            }
+            let stock;
+            if(migrateKey){stock={...old,npcId:p.npcId,type:p.type,key:p.key,cityId:p.cityId||'',label:old.label||individualLabel(p)};}
+            else{const items=buildMerchantItems(p.type,p.hold,p);if(!items.length)throw Error('Нет подходящих товаров в базе.');stock=individualStock(p,items,party,old);}
+            stock.publishedAtMinute=GameClock.now(party)??(Number(party.gameDayCounter)||0)*1440;
+            tx.set(stockRef,stripUndefinedDeep(stock));
+            const patch={['merchantDirectory.'+p.key]:MareNpcServices.directoryStock(stock)};
+            if(migrateKey)patch['merchantStocks.'+migrateKey]=firebase.firestore.FieldValue.delete();
+            tx.update(ref,patch);return {label:stock.label,gold:stock.gold,count:stock.items.length,migrated:!!migrateKey};
+        });
+    }
+    async function publishIndividualPets(hold,refresh=false){
+        const code=currentCode,ref=db.collection('sessions').doc(code);
+        return db.runTransaction(async tx=>{
+            const party=(await tx.get(ref)).data(),patch={};let count=0;
+            if(currentCode!==code||party?.worldMode!=='individual'||party.gmUid!==firebase.auth().currentUser?.uid)throw Error('Нет прав мастера.');
+            const types=refresh?Object.entries(party.merchantStocks||{}).filter(([,s])=>s.pets&&s.hold===hold).map(([k])=>k.split('@')[0]):confirmedMerchantTypes(hold).filter(t=>LIVING_MERCHANT_TYPES[t]?.pets);
+            for(const type of types){
+                const key=type+'@'+hold,old=party.merchantStocks?.[key];if(old&&!refresh)continue;
+                const items=buildMerchantItems(type,hold);if(!items.length)continue;
+                patch['merchantStocks.'+key]=merchantStock(type,hold,items,party,old||{});count++;
+            }
+            if(count)tx.update(ref,patch);return count;
+        });
+    }
+    async function openIndividualHold(hold){
+        const result=el('merchant-gen-result'),button=el('merchant-open-hold'),code=currentCode;
+        if(button.disabled)return;button.disabled=true;
+        const ps=MareNpcServices.profiles().filter(p=>p.hold===hold&&!p.conditional&&p.cityId);
+        let added=0,skipped=0,failed=[];
+        try{for(const p of ps){
+            if(currentCode!==code)break;
+            try{const r=await publishIndividual(p);if(r.skipped)skipped++;else added++;}catch(e){failed.push(p.name+': '+e.message);}
+            result.textContent='Выставляем индивидуальные лавки '+(added+skipped+failed.length)+' / '+ps.length+'…';
+        }
+        const pets=await publishIndividualPets(hold);result.textContent='Добавлено: '+added+'; торговцев животными: '+pets+'; сохранено без изменений: '+skipped+(failed.length?' · Пропущено: '+failed.join('; '):'')+'. Сюжетные и закрытые лавки выставляются вручную.';
+        }finally{button.disabled=false;}
+    }
+
+    // One world bootstrap for the master. Already published shops, custom
+    // prices and closed guild/story vendors are never replaced or exposed.
+    window.openWorldMerchants = async function () {
+        const code=currentCode,button=el('gm-world-merchants-init'),message=el('gm-world-merchants-status');
+        if(!code||lastData?.worldMode!=='individual'||button.disabled)return;
+        const profiles=MareNpcServices.profiles().filter(p=>p.cityId&&!p.conditional);
+        button.disabled=true;let added=0,skipped=0,failed=[];
+        try{
+            for(const p of profiles){
+                if(currentCode!==code)break;
+                try{const r=await publishIndividual(p);if(r.skipped)skipped++;else added++;}catch(e){failed.push(p.name+': '+e.message);}
+                message.textContent='Подготовлено '+(added+skipped+failed.length)+' из '+profiles.length+' лавок…';
+            }
+            if(currentCode===code)message.textContent='Добавлено: '+added+'; сохранено: '+skipped+(failed.length?' · Пропущено: '+failed.join('; '):'')+'. Закрытые и сюжетные лавки не затронуты.';
+        }finally{button.disabled=false;}
+    };
+
     window.openHoldMerchants = async function () {
         const code = currentCode;
         if (!code) { alert('Нет сессии.'); return; }
+        if(!lastData){alert('Дождись загрузки сессии.');return;}
         const hold = el('merchant-hold-select').value;
         if (!REPUTATION_HOLDS.includes(hold)) { alert('Выбери владение.'); return; }
+        if(lastData?.worldMode==='individual')return openIndividualHold(hold);
         const button = el('merchant-open-hold');
         if (button.disabled) return;
         const ref = db.collection('sessions').doc(code);
@@ -478,6 +572,7 @@
                 const doc = await tx.get(ref);
                 if (!doc.exists) throw new Error('Сессия не найдена.');
                 const session = doc.data();
+                if(session.worldMode==='individual')throw Error('Режим сессии изменился. Дождись синхронизации и повтори.');
                 const stocks = session.merchantStocks || {};
                 const added = [], skipped = [];
                 const patch = {};
@@ -561,6 +656,12 @@
     // Обновить ассортимент сразу всех работающих торговцев (то же, что кнопка у одного, но по всем в списке).
     window.refreshAllMerchantStocks = function () {
         if (!currentCode) { alert('Нет сессии.'); return; }
+        if(lastData?.worldMode==='individual'){
+            const ps=MareNpcServices.profiles().filter(p=>lastData.merchantDirectory?.[p.key]);
+            const petHolds=[...new Set(Object.values(lastData.merchantStocks||{}).filter(s=>s.pets).map(s=>s.hold))];if(!ps.length&&!petHolds.length){alert('Работающих торговцев ещё нет.');return;}
+            if(!confirm('Обновить '+ps.length+' индивидуальных лавок? Вклады и отношение сохраняются.'))return;
+            return (async()=>{let n=0,failed=[];for(const p of ps)try{await publishIndividual(p,true);n++;}catch(e){failed.push(p.name);}for(const h of petHolds)try{n+=await publishIndividualPets(h,true);}catch(e){failed.push(h+' (животные)');}el('merchant-gen-result').textContent='Обновлено: '+n+(failed.length?' · Не удалось: '+failed.join(', '):'');renderMerchantStaleness();})();
+        }
         const cur = (lastData && lastData.merchantStocks) || {};
         const keys = Object.keys(cur);
         if (!keys.length) { alert('Работающих торговцев ещё нет.'); return; }
@@ -595,7 +696,7 @@
     function renderMerchantStaleness() {
         const box = el('merchant-staleness-list');
         if (!box) return;
-        const stocks = lastData.merchantStocks || {};
+        const stocks = lastData.worldMode==='individual'?MareNpcServices.stockIndex(lastData):lastData.merchantStocks||{};
         renderMerchantTypeSelect();
         const keys = Object.keys(stocks);
         const currentDay = lastData.gameDayCounter || 0;
@@ -604,7 +705,7 @@
         box.innerHTML = keys.map(k => {
             const s = stocks[k];
             const type = k.split('@')[0];
-            const label = LIVING_MERCHANT_TYPES[type] ? merchantLabel(type, s.hold) : s.label;
+            const label = s.npcId&&MareNpcServices.stockKey(k)?s.label:LIVING_MERCHANT_TYPES[type] ? merchantLabel(type, s.hold) : s.label;
             const daysAgo = currentDay - (s.generatedOnDay || 0);
             const stale = daysAgo >= 7;
             const disp = s.disposition || 0;
@@ -622,6 +723,10 @@
     // торговец ПРОДАЁТ свои вещи игроку (buyFromMerchant, index.html; цену скупки не меняет) и может полностью заблокировать
     // торговлю при -2. Меняется отдельно от ассортимента, без нужды его перегенерировать.
     window.setMerchantDisposition = function (key, value) {
+        if(lastData?.worldMode==='individual'&&MareNpcServices.stockKey(key)){
+            const ref=db.collection('sessions').doc(currentCode),stock=ref.collection('npcMerchantStocks').doc(MareNpcServices.stockKey(key)),disposition=Math.max(-2,Math.min(2,parseInt(value)||0)),batch=db.batch();
+            batch.update(stock,{disposition});batch.update(ref,{['merchantDirectory.'+key+'.disposition']:disposition});return batch.commit().catch(e=>alert('Ошибка: '+e.message));
+        }
         db.collection('sessions').doc(currentCode).update({ ['merchantStocks.' + key + '.disposition']: parseInt(value) || 0 })
             .catch(e => alert('Ошибка: ' + e.message));
     };
@@ -630,6 +735,9 @@
     // было вообще, только сброс товара у уже существующего.
     window.removeMerchant = function (key) {
         if (!confirm('Убрать этого торговца из сессии? Игроки перестанут видеть его в списке для покупки.')) return;
+        if(lastData?.worldMode==='individual'&&MareNpcServices.stockKey(key)){
+            const ref=db.collection('sessions').doc(currentCode),batch=db.batch();batch.delete(ref.collection('npcMerchantStocks').doc(MareNpcServices.stockKey(key)));batch.update(ref,{['merchantDirectory.'+key]:firebase.firestore.FieldValue.delete()});return batch.commit().catch(e=>alert('Ошибка: '+e.message));
+        }
         db.collection('sessions').doc(currentCode).update({ ['merchantStocks.' + key]: firebase.firestore.FieldValue.delete() })
             .catch(e => alert('Ошибка: ' + e.message));
     };
@@ -890,7 +998,7 @@
     function renderQuestClaims() {
         const box = el('quest-claims'); if (!box) return;
         const list = Array.isArray(lastData.questClaims) ? lastData.questClaims : [];
-        box.innerHTML = list.length ? '<div style="margin-bottom:8px;"><strong>📜 Квесты гильдий и помощь жителям — ждут подтверждения</strong>' + list.map(c =>
+        box.innerHTML = list.length ? '<div style="margin-bottom:8px;"><strong>📜 Квесты, помощь жителям, подработка и ученичество — ждут подтверждения</strong>' + list.map(c =>
             `<div class="party-row" style="display:flex; gap:6px; align-items:center; justify-content:space-between;"><span>${escapeHtml(c.name || '?')}: «${escapeHtml(c.title || '?')}» <span style="opacity:.7;">(${escapeHtml(c.guild || '')})</span></span><span style="display:flex; gap:4px;">` +
             `<button style="width:auto; padding:2px 8px;" onclick="resolveQuestClaim('${jsq(c.id)}', true)">Подтвердить</button>` +
             `<button class="btn-danger" style="width:auto; padding:2px 8px;" onclick="resolveQuestClaim('${jsq(c.id)}', false)">Не выполнен</button></span></div>`).join('') + '</div>' : '';

@@ -1,0 +1,84 @@
+{
+  "ids": [
+    "auto-lks1kf",
+    "auto-a3pdi6",
+    "auto-7kgidi",
+    "auto-vnr1ok",
+    "auto-50a6u3",
+    "auto-pn2qrd",
+    "auto-fu6udm",
+    "auto-dqkim6",
+    "auto-1bzs2ab",
+    "auto-15fxh3x",
+    "auto-1cnxvyi",
+    "auto-yfnkf7",
+    "auto-1htwrwy",
+    "auto-18f7oxg",
+    "auto-15qctv4"
+  ],
+  "beforeSha": "55da6ee76f50d74a652dd248d66deed3ed705cf191b8fa1818dfe7a9c3e9c4b3",
+  "actualSha": "1fb7286aea3783f5d31a5fe26ecee08d15aa9e58dea5b3ec1c7225c039772f8d",
+  "otherSha": "200501f145be61f02d507ad54741d56501ab4ab4f91a9a49c370fbb06de20db1",
+  "after": [
+    {
+      "id": "dungeon-auto-lks1kf",
+      "sha": "7c9ce8fb1f15c1b3b8a8d15403165dca82b4a33a704ed3d97f45dffd94b53419"
+    },
+    {
+      "id": "dungeon-auto-a3pdi6",
+      "sha": "446796bcdf6c67cd0c514206015124507391262369de344bc80a3e0b9004e0ba"
+    },
+    {
+      "id": "dungeon-auto-7kgidi",
+      "sha": "396514f49f9ae35e377f2c0559cd4182e60d664eebcfc262604153988073600a"
+    },
+    {
+      "id": "dungeon-auto-vnr1ok",
+      "sha": "8eb1bccc3e10eed263424e597458e92c44dd453271127e02795e885749a97216"
+    },
+    {
+      "id": "dungeon-auto-50a6u3",
+      "sha": "c5f73e70eff6342ad31e0c036383aff7fdbd5404e819013f48267c62bcf81870"
+    },
+    {
+      "id": "dungeon-auto-pn2qrd",
+      "sha": "a97f21444a17aed74f3a4a3e519aa95aeb536e3411438b72510cfaca0dcd02be"
+    },
+    {
+      "id": "dungeon-auto-fu6udm",
+      "sha": "7560e9621443e773763b5f38ef2e3ddfa66e5f849c1c37cf5361e624e9fc2cbd"
+    },
+    {
+      "id": "dungeon-auto-dqkim6",
+      "sha": "035c239bf0b8d526bf57fcb71b6211fc7abfac8765c630d0f1336e3a4531235e"
+    },
+    {
+      "id": "dungeon-auto-1bzs2ab",
+      "sha": "d0cd276f95f2a15564b41d9cacbab5dcbacbd784dfa6cf86fe0f9357095d04fe"
+    },
+    {
+      "id": "dungeon-auto-15fxh3x",
+      "sha": "b10ff17c828ac05f90de1c950e3c1e82326ad6d1e7230ec93b05a4bb4eefe0e4"
+    },
+    {
+      "id": "dungeon-auto-1cnxvyi",
+      "sha": "485d60ca13d27b22128867567901e642fafb035950b2b560374f118e32994ffc"
+    },
+    {
+      "id": "dungeon-auto-yfnkf7",
+      "sha": "096085d663704ccd745b7e924d951920bbaa0b31684e33604de8fa4315edebb8"
+    },
+    {
+      "id": "dungeon-auto-1htwrwy",
+      "sha": "f05d2472810007eb6788809ba32fbf705476654f1729da842588d6d5d488296b"
+    },
+    {
+      "id": "dungeon-auto-18f7oxg",
+      "sha": "ea031437b05db7a3a2e0b06dba515896bb9e818b5eac0fcaf80ea3e70dc6c318"
+    },
+    {
+      "id": "dungeon-auto-15qctv4",
+      "sha": "a71a409802732df1aa9c363e0c0fd4c20a51c908904084bc96858bfc42403d5a"
+    }
+  ]
+}

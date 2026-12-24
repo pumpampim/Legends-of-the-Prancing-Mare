@@ -1,0 +1,656 @@
+{
+  "scenes": [
+    {
+      "id": "karthwasten-city",
+      "before": [
+        "karthwasten-city",
+        [
+          "oooooooooooooooooooooooooooooooooooooo",
+          "occcccccccccccccccccccccccccccccccccgo",
+          "occcccccccccccccccccccccccccccccccccgo",
+          "occcccccggcccccccccgggcccccccccgggccgo",
+          "occcHHHHHggggcccgggggggggcccggHHHHHggo",
+          "ocggHHHHHgggggggggggggggggggggHHHHHggo",
+          "ogggHHHHHgggggggggggggggggggggHHHHHggo",
+          "ogggHHHHHgggggggggggggggggggggHHHHHggo",
+          "ogggggd.dddgggggggggggggggggggdd.dgggo",
+          "oggggggdddddddgHHHHHHHHggggggddddggggo",
+          "ogggggggggdddddHHHHHHHHgggggddddgggggo",
+          "ogggggggggggdddHHHHHHHHgggdddddggggggo",
+          "oggggggggggggggHHHHHHHHggddddggggggggo",
+          "oggggggggggggggHHHHHHHHdddddgggggggggo",
+          "ogggggggggggggggddd.gddddddggggggggggo",
+          "ogggggggggggggggQddddddddggggggggggggo",
+          "ogggggggggg.ggdddddddddgggg.gQgggggggo",
+          "ogggggggHHHHHHdddddddggggHHHHHHHgggggo",
+          "ogggggggHHHHHHddgggggggggHHHHHHHgggggo",
+          "ogggggggHHHHHHgggggggggggHHHHHHHgggggo",
+          "ogggggggHHHHHHgggggggggggHHHHHHHgggggo",
+          "ogggggddddddgggggggggggggggggggggggggo",
+          "ogggddddddgggggggggggggggggggggggggggo",
+          "ogddddddgggggggggggggggggggggggggggggo",
+          "odddddgggggggggggggggggggggggggggggggo",
+          "ogdggggggggggggggggggggggggggggggggggo",
+          "oggggggggggggggggggggggggggggggggggggo",
+          "oggggggggggggggggggggggggggggggggggggo",
+          "oooooooooooooooooooooooooooooooooooooo"
+        ],
+        [
+          {
+            "id": "entry",
+            "name": "Дорога в поселение",
+            "x": 2,
+            "y": 24,
+            "labelX": 2,
+            "labelY": 23.6
+          },
+          {
+            "id": "residents",
+            "name": "Двор шахтёров",
+            "x": 19,
+            "y": 17,
+            "labelX": 19,
+            "labelY": 16.6
+          },
+          {
+            "id": "tanner",
+            "name": "Дубильный станок",
+            "x": 16,
+            "y": 16,
+            "labelX": 16,
+            "labelY": 15.6
+          },
+          {
+            "id": "grindstone",
+            "name": "Точильный камень",
+            "x": 28,
+            "y": 16,
+            "labelX": 28,
+            "labelY": 15.6
+          },
+          {
+            "id": "fenn-gulch",
+            "name": "Шахта Фенс-Галч · вход",
+            "x": 7,
+            "y": 8,
+            "labelX": 6,
+            "labelY": 5.5
+          },
+          {
+            "id": "hall",
+            "name": "Картвастен-холл",
+            "x": 19,
+            "y": 14,
+            "labelX": 18.5,
+            "labelY": 11
+          },
+          {
+            "id": "sanuarach",
+            "name": "Шахта Сануарах · вход",
+            "x": 32,
+            "y": 8,
+            "labelX": 32,
+            "labelY": 5.5
+          },
+          {
+            "id": "miners-two",
+            "name": "Бараки шахтёров",
+            "x": 27,
+            "y": 16,
+            "labelX": 28,
+            "labelY": 18.5
+          },
+          {
+            "id": "enmon",
+            "name": "Дом Энмона",
+            "x": 11,
+            "y": 16,
+            "labelX": 10.5,
+            "labelY": 18.5
+          }
+        ],
+        [
+          {
+            "id": "door-hall",
+            "label": "Войти: Картвастен-холл",
+            "x": 19,
+            "y": 14,
+            "toScene": "karthwasten-hall",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-miners-two",
+            "label": "Войти: Бараки шахтёров",
+            "x": 27,
+            "y": 16,
+            "toScene": "karthwasten-miners-two",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-enmon",
+            "label": "Войти: Дом Энмона",
+            "x": 11,
+            "y": 16,
+            "toScene": "karthwasten-enmon",
+            "toPortal": "exit"
+          }
+        ],
+        [
+          {
+            "type": "tanning",
+            "char": "Q",
+            "x": 16,
+            "y": 15,
+            "w": 1,
+            "h": 1,
+            "cells": [
+              {
+                "x": 16,
+                "y": 15
+              }
+            ]
+          },
+          {
+            "type": "grindstone",
+            "char": "Q",
+            "x": 29,
+            "y": 16,
+            "w": 1,
+            "h": 1,
+            "cells": [
+              {
+                "x": 29,
+                "y": 16
+              }
+            ]
+          }
+        ],
+        2,
+        "img/scenes/karthwasten-city-v2.webp"
+      ],
+      "beforeSha": "adc95cf4a31f2547759d1b361b72f1d754609ddf3b47bf9604e1a527f391abba",
+      "afterSha": "768ed9b538a8818a9d56e84a59ace9bc7d49f75a16fe627c239eff4474882c97"
+    },
+    {
+      "id": "left-hand-mine-city",
+      "before": [
+        "left-hand-mine-city",
+        [
+          "oooooooooooooooooooooooooooooooooooooo",
+          "ogccccccccccccccccccccccccccccccccccgo",
+          "ogWWccccccccccccccccccccccccccccccccgo",
+          "ogWWWgcccgggggccccccccccgggcccccccccgo",
+          "oggWWWggggggggggggcccggggggHHHHHHcccgo",
+          "oggWWWgggggggggggggggggggggHHHHHHcccgo",
+          "ogggWWWggggggggggggggggggggHHHHHHcccgo",
+          "ogggWWWggggggggggggggggggggHHHHHHgccgo",
+          "ogggWWWgggggggggggggggggggggdd.dgggcgo",
+          "ogggWWgggooggggggggggggggggddddggggggo",
+          "ogggWWgggoogggggggggggggQQddddgggggggo",
+          "oggWWWggggggggggggggggggQQdddggggggggo",
+          "oggWWWggggHHHHHHHgggggggddddgggggggggo",
+          "oggWWWggggHHHHHHHggggggdddHHHHHHgggggo",
+          "ogWWWgggggHHHHHHHgggggdddgHHHHHHgggggo",
+          "ogWWWgggggHHHHHHHg.gddddg.HHHHHHgggggo",
+          "oWWWggggggHHHHHHHgdddddgggHHHHHHgggggo",
+          "oWWWggggggggggggdddddddggggggggggggggo",
+          "ogWgggdddddddddddddddddggggggggggggggo",
+          "oggggddddddddddddddgggddgggggggggggggo",
+          "oggddddddddddddddgggggddgggHHHHHHggggo",
+          "ogdddddgggggggggggggggdddddHHHHHHggggo",
+          "odddddgggggggggggggggggddd.HHHHHHggggo",
+          "odddggggggggggggggggggggggdHHHHHHggggo",
+          "oddggggggggggggggggggggggggggggggggggo",
+          "oggggggggggggggggggggggggggggggggggggo",
+          "oggggggggggggggggggggggggggggggggggggo",
+          "oooooooooooooooooooooooooooooooooooooo"
+        ],
+        [
+          {
+            "id": "entry",
+            "name": "Дорога в поселение",
+            "x": 2,
+            "y": 23,
+            "labelX": 2,
+            "labelY": 22.6
+          },
+          {
+            "id": "residents",
+            "name": "Двор шахтёров",
+            "x": 22,
+            "y": 15,
+            "labelX": 22,
+            "labelY": 14.6
+          },
+          {
+            "id": "smelter",
+            "name": "Плавильня",
+            "x": 24,
+            "y": 12,
+            "labelX": 24,
+            "labelY": 11.6
+          },
+          {
+            "id": "left-hand",
+            "name": "Шахта Левая Рука · вход",
+            "x": 30,
+            "y": 8,
+            "labelX": 29.5,
+            "labelY": 5.5
+          },
+          {
+            "id": "dae",
+            "name": "Дом Дэре",
+            "x": 25,
+            "y": 15,
+            "labelX": 28.5,
+            "labelY": 14.5
+          },
+          {
+            "id": "miners-one",
+            "name": "Бараки шахтёров",
+            "x": 18,
+            "y": 15,
+            "labelX": 13,
+            "labelY": 14
+          },
+          {
+            "id": "skaggi",
+            "name": "Дом Скагги",
+            "x": 26,
+            "y": 22,
+            "labelX": 29.5,
+            "labelY": 21.5
+          }
+        ],
+        [
+          {
+            "id": "door-dae",
+            "label": "Войти: Дом Дэре",
+            "x": 25,
+            "y": 15,
+            "toScene": "karthwasten-dae",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-miners-one",
+            "label": "Войти: Бараки шахтёров",
+            "x": 18,
+            "y": 15,
+            "toScene": "karthwasten-miners-one",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-skaggi",
+            "label": "Войти: Дом Скагги",
+            "x": 26,
+            "y": 22,
+            "toScene": "karthwasten-skaggi",
+            "toPortal": "exit"
+          }
+        ],
+        [
+          {
+            "type": "smelter",
+            "char": "Q",
+            "x": 24,
+            "y": 10,
+            "w": 2,
+            "h": 2,
+            "cells": [
+              {
+                "x": 24,
+                "y": 10
+              },
+              {
+                "x": 25,
+                "y": 10
+              },
+              {
+                "x": 24,
+                "y": 11
+              },
+              {
+                "x": 25,
+                "y": 11
+              }
+            ]
+          }
+        ],
+        null,
+        "img/scenes/left-hand-mine-city-v2.webp"
+      ],
+      "beforeSha": "6814c89416ae04a56fe3d3ff056d242e8dd2f3944ca8689bee058b7eb4b70f9d",
+      "afterSha": "9bde867d813a41d56930b0efd6337041d4784a5111b8b9a69b6fcd03e8d7c46b"
+    },
+    {
+      "id": "mor-khazgur-city",
+      "before": [
+        "mor-khazgur-city",
+        [
+          "oooooooooooooooooooooooooooooooooooooooooo",
+          "occcccccccccccccccccccccccccccccccccccccgo",
+          "occcccccccccccccccccccccccccccccccccccccgo",
+          "occccccccccccccccccccccggggggcccccccccccgo",
+          "occcccggggpcccccccgggggggggggggggggggcccgo",
+          "occccgggggggggg########gggggggggHHHHHHgggo",
+          "occgggggggg#####ggggggg#######ggHHHHHHgggo",
+          "ocggggggg###gggggggggggggggggg##HHHHHHgggo",
+          "oggggggg#ggggggggHHHHHHHHHHHggggHHHHHHgggo",
+          "ogggggg#gggggggggHHHHHHHHHHHggggdd.##ggggo",
+          "oggggg#ggggggggggHHHHHHHHHHHggdddddgg#gggo",
+          "oggggg#ggggggggggHHHHHHHHHHHgdddQQggg#gggo",
+          "ogpggg#ggggggggggHHHHHHHHHHHddddQQgggg#ggo",
+          "oggggg#ggggggggggHHHHHHHHHHHHHgggggggg#ggo",
+          "oggggg#ggggggggggHHHHHHHHHHHHHggggggggg#go",
+          "oggggg#ggggggggggggggd.dddgQ.gggggggggg#go",
+          "oggggg#gggggggQQQggggdddggggggggggggggg#go",
+          "oggggg#gggggggQQgggggdddgQggggggggggggg#go",
+          "oggggg#gfffffggggggggdddggggggggggggggg#go",
+          "oggggg#gfffffggggggggFddgggggggggggggg#ggo",
+          "oggggg#gfffffggggggggdddgggggggggggggg#ggo",
+          "ogggpg#gfffffggggggggdddgggggggggggggg#ggo",
+          "oggggg#ggggggggggggggdddgggggggggggggg#ggo",
+          "oggggg#ggggggggggggggdddgggggggggggggg#ggo",
+          "oggggg##gggggggg##ggdddg##gggggggggg##gggo",
+          "ogddgggg###ggggg##ggdddg##gggggggg##gggggo",
+          "odddddddggg#####ggdddddggggg######gggggggo",
+          "ogdddddddddddddd###dddd######gggggggggpggo",
+          "ogggggdddddddddddddddggggggggggggggggggggo",
+          "ogggggggggddddgggggggggggggggggggggggggggo",
+          "oooooooooooooooooooooooooooooooooooooooooo"
+        ],
+        [
+          {
+            "id": "entry",
+            "name": "Дорога в поселение",
+            "x": 2,
+            "y": 26,
+            "labelX": 2,
+            "labelY": 25.6
+          },
+          {
+            "id": "forge",
+            "name": "Кузница Шуфтарз",
+            "x": 16,
+            "y": 18,
+            "labelX": 16,
+            "labelY": 17.6
+          },
+          {
+            "id": "alchemy",
+            "name": "Алхимический стол Шарамф",
+            "x": 25,
+            "y": 18,
+            "labelX": 25,
+            "labelY": 17.6
+          },
+          {
+            "id": "smelter",
+            "name": "Плавильня у шахты",
+            "x": 33,
+            "y": 13,
+            "labelX": 33,
+            "labelY": 12.6
+          },
+          {
+            "id": "training",
+            "name": "Тренировочная площадка",
+            "x": 27,
+            "y": 16,
+            "labelX": 27,
+            "labelY": 15.6
+          },
+          {
+            "id": "gate",
+            "name": "Ворота крепости",
+            "x": 21,
+            "y": 26,
+            "labelX": 21,
+            "labelY": 25.6
+          },
+          {
+            "id": "longhouse",
+            "name": "Длинный дом Ларака",
+            "x": 22,
+            "y": 15,
+            "labelX": 22,
+            "labelY": 11
+          },
+          {
+            "id": "cellar",
+            "name": "Погреб Мор Казгура",
+            "x": 28,
+            "y": 15,
+            "labelX": 28.5,
+            "labelY": 13.5
+          },
+          {
+            "id": "mine",
+            "name": "Шахта Мор Казгура · вход",
+            "x": 34,
+            "y": 9,
+            "labelX": 34.5,
+            "labelY": 6.5
+          }
+        ],
+        [
+          {
+            "id": "door-longhouse",
+            "label": "Войти: Длинный дом Ларака",
+            "x": 22,
+            "y": 15,
+            "toScene": "mor-khazgur-longhouse",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-cellar",
+            "label": "Войти: Погреб Мор Казгура",
+            "x": 28,
+            "y": 15,
+            "toScene": "mor-khazgur-cellar",
+            "toPortal": "exit"
+          }
+        ],
+        [
+          {
+            "type": "forge",
+            "char": "Q",
+            "x": 14,
+            "y": 16,
+            "w": 2,
+            "h": 2,
+            "cells": [
+              {
+                "x": 14,
+                "y": 16
+              },
+              {
+                "x": 15,
+                "y": 16
+              },
+              {
+                "x": 14,
+                "y": 17
+              },
+              {
+                "x": 15,
+                "y": 17
+              }
+            ]
+          },
+          {
+            "type": "grindstone",
+            "char": "Q",
+            "x": 16,
+            "y": 16,
+            "w": 1,
+            "h": 1,
+            "cells": [
+              {
+                "x": 16,
+                "y": 16
+              }
+            ]
+          },
+          {
+            "type": "alchemy",
+            "char": "Q",
+            "x": 25,
+            "y": 17,
+            "w": 1,
+            "h": 1,
+            "cells": [
+              {
+                "x": 25,
+                "y": 17
+              }
+            ]
+          },
+          {
+            "type": "smelter",
+            "char": "Q",
+            "x": 32,
+            "y": 11,
+            "w": 2,
+            "h": 2,
+            "cells": [
+              {
+                "x": 32,
+                "y": 11
+              },
+              {
+                "x": 33,
+                "y": 11
+              },
+              {
+                "x": 32,
+                "y": 12
+              },
+              {
+                "x": 33,
+                "y": 12
+              }
+            ]
+          },
+          {
+            "type": "campfire",
+            "char": "F",
+            "x": 21,
+            "y": 19,
+            "w": 1,
+            "h": 1,
+            "cells": [
+              {
+                "x": 21,
+                "y": 19
+              }
+            ]
+          },
+          {
+            "type": "training-dummy",
+            "char": "Q",
+            "x": 27,
+            "y": 15,
+            "w": 1,
+            "h": 1,
+            "cells": [
+              {
+                "x": 27,
+                "y": 15
+              }
+            ]
+          }
+        ],
+        2,
+        "img/scenes/mor-khazgur-city-v2.webp"
+      ],
+      "beforeSha": "e77005607a82537cb90c44c7122f33c15665bcb6ef1e2fe63ab9b9e99e77c819",
+      "afterSha": "c148a733fb6a5c716209b43fc8916d3bcaf29b90f551d5f89ed3d4375afd2931"
+    },
+    {
+      "id": "old-hroldan-city",
+      "before": [
+        "old-hroldan-city",
+        [
+          "oooooooooooooooooooooooooooooooooo",
+          "ogggggggggccccccccccccccccccccccgo",
+          "ogggggggggccccccccccccccccccccccgo",
+          "ogggggggggccccgggcccccccccccccccgo",
+          "ogggggggggcggggggggggccccgggWcccgo",
+          "oggggggggggggggggggggggggpggWWWggo",
+          "oggpggggggggggggggggggggggggWWWggo",
+          "ogggggggggpggggggggggggggggdWWWggo",
+          "oggggggggggggggHHHHHHHHHHgddWWWWgo",
+          "oggggggggggggggHHHHHHHHHHgdddWWWgo",
+          "oggggggggggggggHHHHHHHHHHgddgWWWgo",
+          "oggggggggggggggHHHHHHHHHHgddgWWWWo",
+          "ogggggpggggggggHHHHHHHHHHgddggWWWo",
+          "oggggggggggggggHHHHHHHHHHdddgWWWWo",
+          "oggggggggggggggHHHHHHHHHHdddgWWWgo",
+          "ogggggggggggggggddd.dddddddggWWWgo",
+          "oggggpggggggggdddddddgggggggWWWWgo",
+          "oggggggggggggdddddggggggggggWWWggo",
+          "oggggggggggddddgggggggggggggWWWggo",
+          "ogggggggggddddgggggggggggggpWWWWgo",
+          "ogdddddddddddggggggggggggggggWWWgo",
+          "oddddddddddgggggggggggggpggggWWWgo",
+          "ogddddddddgggggggggggggggggggWWWWo",
+          "ogggggggggggggggggggggggggggggWWWo",
+          "ogggggggggpgggggggggggggggggggWWWo",
+          "oooooooooooooooooooooooooooooooooo"
+        ],
+        [
+          {
+            "id": "entry",
+            "name": "Дорога в поселение",
+            "x": 2,
+            "y": 21,
+            "labelX": 2,
+            "labelY": 20.6
+          },
+          {
+            "id": "road",
+            "name": "Дорога по Пределу",
+            "x": 11,
+            "y": 20,
+            "labelX": 11,
+            "labelY": 19.6
+          },
+          {
+            "id": "yard",
+            "name": "Двор таверны",
+            "x": 20,
+            "y": 18,
+            "labelX": 20,
+            "labelY": 17.6
+          },
+          {
+            "id": "inn",
+            "name": "Таверна «Старый Хролдан»",
+            "x": 19,
+            "y": 15,
+            "labelX": 19.5,
+            "labelY": 11
+          }
+        ],
+        [
+          {
+            "id": "door-inn",
+            "label": "Войти: Таверна «Старый Хролдан»",
+            "x": 19,
+            "y": 15,
+            "toScene": "old-hroldan-inn",
+            "toPortal": "exit"
+          }
+        ],
+        null,
+        2,
+        "img/scenes/old-hroldan-city-v2.webp"
+      ],
+      "beforeSha": "f546ff9b8858b1d0a66e6c22f61f35c6c91678dcdeba82f5a302499a7d279528",
+      "afterSha": "d0c757656a9cfcd94433d59161a99d09ade3d3f05e7b9eff7065e17e14170a9b"
+    }
+  ],
+  "otherSha": "6733b4ecb862ae919aa837990678a1a2d4a45206f7ef50e54e68f48356174451"
+}

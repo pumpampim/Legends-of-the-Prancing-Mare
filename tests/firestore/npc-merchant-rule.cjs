@@ -1,0 +1,24 @@
+'use strict';
+const {test,before,after}=require('node:test');
+const assert=require('node:assert/strict');
+const {initializeTestEnvironment}=require('@firebase/rules-unit-testing');
+const {doc,setDoc,getDocFromServer,updateDoc,writeBatch}=require('firebase/firestore');
+let env;const session='sessions/merchant-rule-test',npcId='npc-1ba4acbec69f',key='blacksmith2@Вайтран@'+npcId,p=session+'/npcMerchantStocks/'+npcId;
+const as=uid=>env.authenticatedContext(uid).firestore(),denied=q=>assert.rejects(q,{code:'permission-denied'});
+const item={name:'Меч',price:20,weight:1,category:'Оружие',qty:2},stock={npcId,type:'blacksmith2',key,cityId:'whiterun',hold:'Вайтран',gold:1500,items:[item],label:'Ульфберт',updatedAt:1,generatedOnDay:0,disposition:0};
+before(async()=>{const [host,port]=process.env.FIRESTORE_EMULATOR_HOST.split(':');env=await initializeTestEnvironment({projectId:'demo-mare-local',firestore:{host,port:Number(port)}});
+ await env.withSecurityRulesDisabled(async context=>{const db=context.firestore();await setDoc(doc(db,session),{gmUid:'master',status:'active',joinMode:'approval',worldMode:'individual',participants:{a:{name:'A'},b:{name:'B'}},cityAssignments:{a:{cityId:'whiterun',rev:1},b:{cityId:'falkreath',rev:1}},cityScenes:{whiterun:{positions:{a:{sceneId:'whiterun-warmaidens',mapVersion:1,x:5,y:5,rev:1}}}},merchantDirectory:{[key]:{npcId,hold:'Вайтран',cityId:'whiterun'}},sceneControl:{enabled:true,mode:'city'}});for(const uid of ['a','b'])await setDoc(doc(db,'characters/'+uid),{gold:1000,inventory:[],sessionCode:'merchant-rule-test'});});});
+after(async()=>{if(env)await env.cleanup();});
+test('individual stock GM publication, only local member atomically exchanges their own gold',async()=>{
+ const gm=as('master'),a=as('a'),b=as('b');
+ await denied(setDoc(doc(a,p),stock));await setDoc(doc(gm,p),stock);
+ await getDocFromServer(doc(a,p));await denied(getDocFromServer(doc(b,p)));await denied(getDocFromServer(doc(as('outside'),p)));
+ const purchased={itemId:'Меч',name:'Меч',count:1,price:20};
+ const t={uid:'a',delta:20,sceneId:'whiterun-warmaidens',positionRev:1,receipt:'cart-test-1'};
+ const trade=(patch={},charPatch={gold:980,inventory:[purchased]})=>{const batch=writeBatch(a);batch.update(doc(a,p),{items:[{...item,qty:1}],gold:1520,lastTrade:t,...patch});batch.update(doc(a,'characters/a'),charPatch);return batch.commit();};
+ await denied(updateDoc(doc(a,p),{items:[],gold:1520,lastTrade:t}));
+ await denied(trade({label:'fake'}));await denied(trade({worldOrders:[{item:'Меч',target:3,createdMinute:735}]}));await denied(trade({lastTrade:{...t,positionRev:2}}));await denied(trade({}, {gold:990,inventory:[purchased]}));await trade();
+ assert.equal((await getDocFromServer(doc(a,p))).data().gold,1520);await denied(trade());await denied(updateDoc(doc(a,session),{merchantDirectory:{}}));
+ const t2={uid:'a',delta:500,sceneId:'whiterun-warmaidens',positionRev:1,receipt:'invest-test-1'},batch=writeBatch(a);batch.update(doc(a,p),{gold:2020,investors:['a'],lastTrade:t2});batch.update(doc(a,'characters/a'),{gold:480});await batch.commit();
+ await updateDoc(doc(gm,p),{disposition:-2});assert.equal((await getDocFromServer(doc(a,p))).data().disposition,-2);
+});

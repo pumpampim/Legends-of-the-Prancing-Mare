@@ -1,0 +1,243 @@
+{
+  "scenes": [
+    {
+      "id": "rorikstead-city",
+      "before": [
+        "rorikstead-city",
+        [
+          "oooooooooooooooooooooooooooooooooooo",
+          "oggggggggggggggggggggggggggggggggggo",
+          "oggggggggggggggggggggggggggggggggggo",
+          "oggggggggggggggggggggggggggggggggggo",
+          "ogggggggggggggggggggggHHHHHHHHgggggo",
+          "ogggfffffgggggggggggggHHHHHHHHgggggo",
+          "ogggfffffgggggggggggggHHHHHHHHgggggo",
+          "ogggfffffgggggggggggggHHHHHHHHggdddo",
+          "ogggfffffgggggggggggggHHHHHHHHdddddo",
+          "ogggfffffHHHHHHHggggggggg.ggdddddddo",
+          "ogggfffffHHHHHHHggggggggggdddddddggo",
+          "ogggfffffHHHHHHHggggggggdddddddggggo",
+          "oggggggggHHHHHHHggggggdddddddggggggo",
+          "oggggggggHHHHHHHggggdddddddggggggggo",
+          "oggggggggggg.gggggdddddddg.ggggggggo",
+          "oggggggggggggggddddddddgHHHHHggggggo",
+          "oggggggggggddddddddddgggHHHHHggggggo",
+          "ogggggggdddddddddddgggggHHHHHggggggo",
+          "ogggggddddddd.ddgggggggggggggggggggo",
+          "oggggdddddHHHHHgggggffffffffffffgggo",
+          "oggddddddgHHHHHgggggffffffffffffgggo",
+          "oddddddgggHHHHHgggggffffffffffffgggo",
+          "odddddggggHHHHHgggggffffffffffffgggo",
+          "odddggggggggggggggggffffffffffffgggo",
+          "oggggggggggggggggggggggggggggggggggo",
+          "oggggggggggggggggggggggggggggggggggo",
+          "oooooooooooooooooooooooooooooooooooo"
+        ],
+        [
+          {
+            "id": "entry",
+            "name": "Дорога в поселение",
+            "x": 2,
+            "y": 22,
+            "labelX": 2,
+            "labelY": 21.6
+          },
+          {
+            "id": "fields",
+            "name": "Фермерские поля",
+            "x": 23,
+            "y": 20,
+            "labelX": 23,
+            "labelY": 19.6
+          },
+          {
+            "id": "frostfruit",
+            "name": "Таверна Мороженый фрукт",
+            "x": 12,
+            "y": 14,
+            "labelX": 12,
+            "labelY": 11
+          },
+          {
+            "id": "cowflop",
+            "name": "Ферма Коровья лепешка",
+            "x": 26,
+            "y": 14,
+            "labelX": 26,
+            "labelY": 16
+          },
+          {
+            "id": "rorik",
+            "name": "Поместье Рорика",
+            "x": 25,
+            "y": 9,
+            "labelX": 25.5,
+            "labelY": 6
+          },
+          {
+            "id": "lemkil",
+            "name": "Дом Лемкила",
+            "x": 13,
+            "y": 18,
+            "labelX": 12,
+            "labelY": 20.5
+          }
+        ],
+        [
+          {
+            "id": "door-frostfruit",
+            "label": "Войти: Таверна Мороженый фрукт",
+            "x": 12,
+            "y": 14,
+            "toScene": "rorikstead-frostfruit",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-cowflop",
+            "label": "Войти: Ферма Коровья лепешка",
+            "x": 26,
+            "y": 14,
+            "toScene": "rorikstead-cowflop",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-rorik",
+            "label": "Войти: Поместье Рорика",
+            "x": 25,
+            "y": 9,
+            "toScene": "rorikstead-rorik",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-lemkil",
+            "label": "Войти: Дом Лемкила",
+            "x": 13,
+            "y": 18,
+            "toScene": "rorikstead-lemkil",
+            "toPortal": "exit"
+          }
+        ],
+        null,
+        null,
+        "img/scenes/rorikstead-city-v2.webp"
+      ],
+      "beforeSha": "bdeb1fde0f17e825bd397e481b343c023f50dca171fcd9febaa635778d59d920",
+      "afterSha": "e1c24c90228325c26276ae478e76b04c305f51e5540cad6769abe96d491202a3"
+    },
+    {
+      "id": "shors-stone-city",
+      "before": [
+        "shors-stone-city",
+        [
+          "oooooooooooooooooooooooooooooooo",
+          "oggggggggggggggggggggggggggggggo",
+          "oggggggggpgggggggpppgpggpggpgggo",
+          "ogggpgggpggggpggggggpppgppggpggo",
+          "oggpggpggggpgpgggggggggggggggggo",
+          "oggppggggggggggggggggggggggpgpgo",
+          "oggggggggggggggggggggggggggggggo",
+          "oggggggggggggggggggHHHHHggggdddo",
+          "ogpgggggHHHHHggggggHHHHHggdddddo",
+          "ogpgggggHHHHHggggggHHHHHdddddddo",
+          "ogggpgggHHHHHFgggggHHHHHdddddggo",
+          "ogggggggHHHHHgggggggd.dddddggggo",
+          "oggggggggg.gggggggdddddddggpgggo",
+          "oggggggggggggggddddddddggggpgggo",
+          "oggpgggggggddddddddddggggHHHHpgo",
+          "ogggpgggdddddddddddggggggHHHHpgo",
+          "ogpgpgddddddddddg.gggggg.HHHHpgo",
+          "oggggdddddddgggHHHHHgggggHHHHggo",
+          "oggddddddggggggHHHHHgggggggpgggo",
+          "oddddddggggggggHHHHHgggggggggpgo",
+          "odddddgpggpggggHHHHHgggggggggpgo",
+          "odddpgpggggggggpgpggggppppggpggo",
+          "oggggpggggggggggggggpggggpgggggo",
+          "oggggggggggggggggggggggggggggggo",
+          "oooooooooooooooooooooooooooooooo"
+        ],
+        [
+          {
+            "id": "entry",
+            "name": "Дорога в поселение",
+            "x": 2,
+            "y": 20,
+            "labelX": 2,
+            "labelY": 19.6
+          },
+          {
+            "id": "forge",
+            "name": "Кузница Филньяра",
+            "x": 13,
+            "y": 12,
+            "labelX": 13,
+            "labelY": 11.6
+          },
+          {
+            "id": "filnjar",
+            "name": "Дом Филньяра",
+            "x": 10,
+            "y": 12,
+            "labelX": 10,
+            "labelY": 9.5
+          },
+          {
+            "id": "odfel",
+            "name": "Дом Одфела",
+            "x": 21,
+            "y": 11,
+            "labelX": 21,
+            "labelY": 8.5
+          },
+          {
+            "id": "sylgja",
+            "name": "Дом Сульги",
+            "x": 17,
+            "y": 16,
+            "labelX": 17,
+            "labelY": 18.5
+          },
+          {
+            "id": "redbelly",
+            "name": "Красная шахта · вход в данж",
+            "x": 24,
+            "y": 16,
+            "labelX": 26.5,
+            "labelY": 15.5
+          }
+        ],
+        [
+          {
+            "id": "door-filnjar",
+            "label": "Войти: Дом Филньяра",
+            "x": 10,
+            "y": 12,
+            "toScene": "shors-stone-filnjar",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-odfel",
+            "label": "Войти: Дом Одфела",
+            "x": 21,
+            "y": 11,
+            "toScene": "shors-stone-odfel",
+            "toPortal": "exit"
+          },
+          {
+            "id": "door-sylgja",
+            "label": "Войти: Дом Сульги",
+            "x": 17,
+            "y": 16,
+            "toScene": "shors-stone-sylgja",
+            "toPortal": "exit"
+          }
+        ],
+        null,
+        null,
+        "img/scenes/shors-stone-city-v2.webp"
+      ],
+      "beforeSha": "750e64539459e138048d4df05f454d9e28b8974ccc82a6099c9dacc6955923ac",
+      "afterSha": "eb2c43915f6f15e8750007eb56e2061fc5b65809636517527c1a0e02c78daf4a"
+    }
+  ],
+  "otherSha": "076a5bf8cb8df9dcd501d5715baf442c377482071feaad4c52001aff05b6d1b6"
+}

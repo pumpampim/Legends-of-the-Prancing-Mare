@@ -1,0 +1,532 @@
+{
+  "id": "whiterun-city",
+  "before": [
+    "whiterun-city",
+    [
+      "cccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "cccccccccccccccccccccccccccccccccccccccc#####ccccccc",
+      "ccccccccccccccccccccccccccccccccccc#####ggggg#cccccc",
+      "cccccccccccccccccccccccccccccccccc#ggggggggggg#ccccc",
+      "cccccccccccccccccccccccccccccccc##ggg........gg#cccc",
+      "ccccccccccccccccccccccccccccccc#gggg..........gg#ccc",
+      "cccccccccccccccccccccccccccccc#ggg.HHHHHHHHHHHgg#ccc",
+      "ccccccccccccccccccccccccccccc#ggg..HHHHHHHHHHH.gg#cc",
+      "ccccccccccccccccccccccccccccc#gg...HHHHHHHHHHH..g#cc",
+      "cccccccccccccccccccccccccccc#ggg..gHHHHHHHHHHH..g#cc",
+      "cccccccccccccccccccccccccccc#gg...gHHHHHHHHHHH...g#c",
+      "cccccccccccccccccccccccccccc#gg..ggHHHHHHHHHHH..gg#c",
+      "cccccccccccccccccccccccccccc#g...ggHHHHHHHHHHH..gg#c",
+      "cccccccccccccccccccccccccccc#g..gggHHHHHHHHHHH..g#cc",
+      "ccccccccccccccccccccccccccc#g...gg.....ggggggg..g#cc",
+      "ccccccccccccccccccccccccccc#gg.gg.....gggggggg..#ccc",
+      "cccccccccccccccccccccccccc#ggggg.....gggggggg...#ccc",
+      "cccccccccccccccccccccccc##ggggg.....gggggggg...g#ccc",
+      "ccccccccccccccccccccccc#gg##sss....gggggggg...g#cccc",
+      "cccccccccccccccccccc###g###gsss...gggggggg...g#ccccc",
+      "ccccccccccccccccc###g####gggsss##...........g#cccccc",
+      "ccccccc##########gg###gggg.....gg##........g#ccccccc",
+      "cccccc#ggggggggHHHHHWgggg.....ggggg#########cccccccc",
+      "ccccc#gggggggggHHHHHWggsss...gWWgggggggggggg#ccccccc",
+      "cccc#ggggggggggHHHHHWWgsss..gWWggggggggggggg#ccccccc",
+      "cccc#gWggHHHHH.HHHHHgWgsss.gWgggggggg.....gg#ccccccc",
+      "cccc#gWggHHHHH..g.gggWWsssgWWgggggg.....F..gg#cccccc",
+      "cccc#gWggHHHHH..HHHHHHWsssgWgggggg........ggg#cccccc",
+      "cccc#gWg.HHHHH..HHHHHHg...gggggg....ggggggggg#cccccc",
+      "cccc#gWg..ggggggHHHHHH....ggggg....gggggggggg#cccccc",
+      "cccc#gW...gggHHHHHHHHH....ggggg...gHHHHHHgggg#cccccc",
+      "cccc#gWg..gggHHHHHHHHH.....gggg...gHHHHHHggg#ccccccc",
+      "cccc#gWg...ggHHHggggg..YYY.gggg...gHHHHHHggg#ccccccc",
+      "cccc#gWgHHHH....ggggg..YYY..ggg....HHHHHHggg#ccccccc",
+      "ccc#ggWgHHHH.......gg..YYY..g......HHHHHHggg#ccccccc",
+      "ccc#ggWgHHHH.HHHH.HHHH.............HHHHHHggg#ccccccc",
+      "ccc#ggWgHHHHgHHHH.HHHH.....HHH..gggHHHHHHggg#ccccccc",
+      "ccc#ggWggggggHHHHgHHHH....gHHHgggggHHHHHHgg#cccccccc",
+      "ccc#ggggggggggggggHHHHg...gHHHggggg.gggggg#ccccccccc",
+      "ccc##W#######ggggggggggsssgggggggggHHHHgg#cccccccccc",
+      "ccc#gWggggggg##########sss###ggggggHHHHg#ccccccccccc",
+      "ccc#gWgggggggggggggggggsssggg######HHHH#cccccccccccc",
+      "ccc#gWgHHHgHHHHHggHHHHg...ggggggggggggg#cccccccccccc",
+      "ccc#gWgHHHgHHHHHggHHHHg...gggHHHHHggggg#cccccccccccc",
+      "ccc#gWgHHH.HHHHHggHHHHg...mggHHHHHgggg#ccccccccccccc",
+      "ccc...gHHHgHHHHHggHHHHm....ggHHHHHgggg#ccccccccccccc",
+      "ccc............ggggg.........HHHHHgggg#ccccccccccccc",
+      "ccc.....F...............R.m..HHHHHgggg#ccccccccccccc",
+      "ccc#gW.....................g.HHHHHggg#cccccccccccccc",
+      "ccc#gWgHHHHHgHHH......g...g.gg...gggg#cccccccccccccc",
+      "cccc#ggHHHHHgHHHgggHHHHHggHHHHH...ggg#cccccccccccccc",
+      "ccccc#gHHHHH.HHHgggHHHHHggHHHHH..ggg#ccccccccccccccc",
+      "cccccc##ggg.......gHHHHHggHHHHH..gg#cccccccccccccccc",
+      "cccccccc##gg..HHHH..ggggggggg...ggg#cccccccccccccccc",
+      "cccccccccc##ggHHHH....ggggg....ggg#ccccccccccccccccc",
+      "cccccccccccc##HHHH.......HHHH.ggg#cccccccccccccccccc",
+      "cccccccccccccc###ggg.....HHHHgg##ccccccccccccccccccc",
+      "ccccccccccccccccc###gggg.HHHH##ccccccccccccccccccccc",
+      "cccccccccccccccccccc####ggg##ccccccccccccccccccccccc",
+      "cccccccccccccccccccccccc###ccccccccccccccccccccccccc",
+      "cccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "cccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    ],
+    [
+      {
+        "id": "entry",
+        "name": "Главные ворота",
+        "x": 4,
+        "y": 46,
+        "labelX": 3,
+        "labelY": 44.8
+      },
+      {
+        "id": "market",
+        "name": "Рынок",
+        "x": 24,
+        "y": 46,
+        "labelX": 24,
+        "labelY": 44.7
+      },
+      {
+        "id": "residents",
+        "name": "Жилые улицы",
+        "x": 14,
+        "y": 33,
+        "labelX": 14,
+        "labelY": 32.6
+      },
+      {
+        "id": "well",
+        "name": "Колодец рынка",
+        "x": 23,
+        "y": 47,
+        "labelX": 23,
+        "labelY": 48
+      },
+      {
+        "id": "tree",
+        "name": "Златолист",
+        "x": 24,
+        "y": 35,
+        "labelX": 24,
+        "labelY": 31
+      },
+      {
+        "id": "talos",
+        "name": "Святилище Талоса",
+        "x": 28,
+        "y": 31,
+        "labelX": 28,
+        "labelY": 30
+      },
+      {
+        "id": "skyforge",
+        "name": "Небесная кузница",
+        "x": 40,
+        "y": 27,
+        "labelX": 40,
+        "labelY": 25.5
+      },
+      {
+        "id": "underforge",
+        "name": "Нижняя кузница · вход в данж",
+        "x": 38,
+        "y": 28,
+        "labelX": 39,
+        "labelY": 28.5
+      },
+      {
+        "id": "dragonsreach",
+        "name": "Драконий предел",
+        "x": 37,
+        "y": 14,
+        "labelX": 40,
+        "labelY": 9.5
+      },
+      {
+        "id": "kynareth",
+        "name": "Храм Кинарет",
+        "x": 21,
+        "y": 32,
+        "labelX": 18.5,
+        "labelY": 29
+      },
+      {
+        "id": "jorrvaskr",
+        "name": "Йоррваскр",
+        "x": 34,
+        "y": 34,
+        "labelX": 37.5,
+        "labelY": 33.5
+      },
+      {
+        "id": "hall-dead",
+        "name": "Зал мертвых",
+        "x": 17,
+        "y": 26,
+        "labelX": 17,
+        "labelY": 23.5
+      },
+      {
+        "id": "arcadia",
+        "name": "Котелок Аркадии",
+        "x": 27,
+        "y": 49,
+        "labelX": 28,
+        "labelY": 51
+      },
+      {
+        "id": "belethor",
+        "name": "Товары Белетора",
+        "x": 21,
+        "y": 49,
+        "labelX": 21,
+        "labelY": 51
+      },
+      {
+        "id": "bannered-mare",
+        "name": "Гарцующая кобыла",
+        "x": 28,
+        "y": 46,
+        "labelX": 31,
+        "labelY": 45.5
+      },
+      {
+        "id": "drunken-huntsman",
+        "name": "Пьяный охотник",
+        "x": 13,
+        "y": 46,
+        "labelX": 13,
+        "labelY": 43.5
+      },
+      {
+        "id": "warmaidens",
+        "name": "Дом воительницы",
+        "x": 9,
+        "y": 48,
+        "labelX": 9,
+        "labelY": 50
+      },
+      {
+        "id": "breezehome",
+        "name": "Дом тёплых ветров",
+        "x": 14,
+        "y": 48,
+        "labelX": 14,
+        "labelY": 50
+      },
+      {
+        "id": "gray-mane",
+        "name": "Дом Серой Гривы",
+        "x": 18,
+        "y": 34,
+        "labelX": 19.5,
+        "labelY": 36.5
+      },
+      {
+        "id": "battle-born",
+        "name": "Дом Сынов Битвы",
+        "x": 14,
+        "y": 28,
+        "labelX": 11,
+        "labelY": 26.5
+      },
+      {
+        "id": "pelagia",
+        "name": "Дом Северия Пелагия",
+        "x": 20,
+        "y": 46,
+        "labelX": 19.5,
+        "labelY": 43.5
+      },
+      {
+        "id": "ysolda",
+        "name": "Дом Изольды",
+        "x": 27,
+        "y": 54,
+        "labelX": 26.5,
+        "labelY": 56
+      },
+      {
+        "id": "olava",
+        "name": "Дом Олавы Немощной",
+        "x": 15,
+        "y": 52,
+        "labelX": 15.5,
+        "labelY": 54
+      },
+      {
+        "id": "heimskr",
+        "name": "Дом Хеймскара",
+        "x": 28,
+        "y": 35,
+        "labelX": 28,
+        "labelY": 37
+      },
+      {
+        "id": "uthgerd",
+        "name": "Дом Утгерд",
+        "x": 15,
+        "y": 34,
+        "labelX": 14.5,
+        "labelY": 36
+      },
+      {
+        "id": "amren",
+        "name": "Дом Амрена",
+        "x": 14,
+        "y": 33,
+        "labelX": 14,
+        "labelY": 31
+      },
+      {
+        "id": "carlotta",
+        "name": "Дом Карлотты Валентии",
+        "x": 12,
+        "y": 35,
+        "labelX": 9.5,
+        "labelY": 34.5
+      },
+      {
+        "id": "barracks-west",
+        "name": "Казармы стражи (запад)",
+        "x": 10,
+        "y": 44,
+        "labelX": 8,
+        "labelY": 43.5
+      },
+      {
+        "id": "barracks-east",
+        "name": "Казармы стражи (восток)",
+        "x": 35,
+        "y": 38,
+        "labelX": 36.5,
+        "labelY": 40
+      },
+      {
+        "id": "forge",
+        "name": "Кузница Адрианны",
+        "x": 9,
+        "y": 47,
+        "labelX": 9,
+        "labelY": 46.6
+      },
+      {
+        "id": "dungeon",
+        "name": "Тюрьма Драконьего предела · вход в данж",
+        "x": 36,
+        "y": 38,
+        "labelX": 36,
+        "labelY": 37.6
+      }
+    ],
+    [
+      {
+        "id": "door-dragonsreach",
+        "label": "Войти: Драконий предел",
+        "x": 37,
+        "y": 14,
+        "toScene": "whiterun-dragonsreach",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-kynareth",
+        "label": "Войти: Храм Кинарет",
+        "x": 21,
+        "y": 32,
+        "toScene": "whiterun-kynareth",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-jorrvaskr",
+        "label": "Войти: Йоррваскр",
+        "x": 34,
+        "y": 34,
+        "toScene": "whiterun-jorrvaskr",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-hall-dead",
+        "label": "Войти: Зал мертвых",
+        "x": 17,
+        "y": 26,
+        "toScene": "whiterun-hall-dead",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-arcadia",
+        "label": "Войти: Котелок Аркадии",
+        "x": 27,
+        "y": 49,
+        "toScene": "whiterun-arcadia",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-belethor",
+        "label": "Войти: Товары Белетора",
+        "x": 21,
+        "y": 49,
+        "toScene": "whiterun-belethor",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-bannered-mare",
+        "label": "Войти: Гарцующая кобыла",
+        "x": 28,
+        "y": 46,
+        "toScene": "whiterun-bannered-mare",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-drunken-huntsman",
+        "label": "Войти: Пьяный охотник",
+        "x": 13,
+        "y": 46,
+        "toScene": "whiterun-drunken-huntsman",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-warmaidens",
+        "label": "Войти: Дом воительницы",
+        "x": 9,
+        "y": 48,
+        "toScene": "whiterun-warmaidens",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-breezehome",
+        "label": "Войти: Дом тёплых ветров",
+        "x": 14,
+        "y": 48,
+        "toScene": "whiterun-breezehome",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-gray-mane",
+        "label": "Войти: Дом Серой Гривы",
+        "x": 18,
+        "y": 34,
+        "toScene": "whiterun-gray-mane",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-battle-born",
+        "label": "Войти: Дом Сынов Битвы",
+        "x": 14,
+        "y": 28,
+        "toScene": "whiterun-battle-born",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-pelagia",
+        "label": "Войти: Дом Северия Пелагия",
+        "x": 20,
+        "y": 46,
+        "toScene": "whiterun-pelagia",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-ysolda",
+        "label": "Войти: Дом Изольды",
+        "x": 27,
+        "y": 54,
+        "toScene": "whiterun-ysolda",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-olava",
+        "label": "Войти: Дом Олавы Немощной",
+        "x": 15,
+        "y": 52,
+        "toScene": "whiterun-olava",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-heimskr",
+        "label": "Войти: Дом Хеймскара",
+        "x": 28,
+        "y": 35,
+        "toScene": "whiterun-heimskr",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-uthgerd",
+        "label": "Войти: Дом Утгерд",
+        "x": 15,
+        "y": 34,
+        "toScene": "whiterun-uthgerd",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-amren",
+        "label": "Войти: Дом Амрена",
+        "x": 14,
+        "y": 33,
+        "toScene": "whiterun-amren",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-carlotta",
+        "label": "Войти: Дом Карлотты Валентии",
+        "x": 12,
+        "y": 35,
+        "toScene": "whiterun-carlotta",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-barracks-west",
+        "label": "Войти: Казармы стражи (запад)",
+        "x": 10,
+        "y": 44,
+        "toScene": "whiterun-barracks-west",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-barracks-east",
+        "label": "Войти: Казармы стражи (восток)",
+        "x": 35,
+        "y": 38,
+        "toScene": "whiterun-barracks-east",
+        "toPortal": "exit"
+      },
+      {
+        "id": "outer-gate",
+        "label": "К конюшням",
+        "x": 4,
+        "y": 46,
+        "toScene": "whiterun-approach",
+        "toPortal": "inner-gate"
+      }
+    ],
+    null,
+    null,
+    "img/scenes/whiterun-city-v151.webp"
+  ],
+  "beforeSha": "54469bcfe788497524b89962d6c1446815ab954a0b1d8e085b8730a6e7d7b0df",
+  "otherSha": "fd4afc4ca8937a548bd5eed6dcc41d813476f8bf0b3a4e156054d28e4ced5804",
+  "oldVersion": 1,
+  "oldStations": [
+    {
+      "id": "outside:skyforge",
+      "type": "forge",
+      "label": "Небесная кузница",
+      "profession": "smithing",
+      "cells": [
+        {
+          "x": 40,
+          "y": 26
+        }
+      ]
+    },
+    {
+      "id": "outside:forge",
+      "type": "forge",
+      "label": "Кузница Адрианны",
+      "profession": "smithing",
+      "cells": [
+        {
+          "x": 8,
+          "y": 47
+        }
+      ]
+    }
+  ],
+  "afterSha": "f305d7e3c156e7abad9b2545411afe3a2c0d0d7bc4f6e48fcba49d07a5c8aa4b",
+  "version": 2
+}

@@ -1,0 +1,119 @@
+{
+  "ids": [
+    "auto-3zk7s7",
+    "auto-yl1k3k",
+    "auto-17bmrnm",
+    "auto-1hnwp9g",
+    "auto-1cnhnk8",
+    "auto-r2ay5q",
+    "auto-59xttb",
+    "auto-c7bibt",
+    "auto-reoo28",
+    "auto-1tgcmi8",
+    "auto-4ek11j",
+    "auto-2p52js",
+    "auto-67tu7q",
+    "auto-iq1eag",
+    "auto-1yc1bp",
+    "auto-t0wmli",
+    "auto-onmoyx",
+    "auto-1qbjkzo",
+    "auto-1rfeieo",
+    "auto-str39w",
+    "auto-mb1swv",
+    "local-winterhold-college-midden"
+  ],
+  "beforeSha": "72f621e7495f2dc935dacebac08aef80d4b29d3adf73188423cc2b7bc137a251",
+  "actualSha": "020f0cdb01ffe425684b22e57ae168b7c97d3994213ac84271cbfa0bb92d4eed",
+  "otherSha": "94d3e1ab308f533385e06f2ba7a603d747280483a61effb98f84faff5b0ca953",
+  "after": [
+    {
+      "id": "dungeon-auto-3zk7s7",
+      "sha": "6c3bff55476c5c378647488a154c05434e3e507aaf1f477b3280eab3a4aa4f90"
+    },
+    {
+      "id": "dungeon-auto-yl1k3k",
+      "sha": "6514ee098cc5a2bf82b9364ba66035c44fa97b5e5203261af7b6c4c125cd91bf"
+    },
+    {
+      "id": "dungeon-auto-17bmrnm",
+      "sha": "5bfe29a3f70122d10aedb7ef57c0326c4fe74d7c771b8a63c1b09388bc0a3fdc"
+    },
+    {
+      "id": "dungeon-auto-1hnwp9g",
+      "sha": "bf233aadcd5cadd328443a234f55dcdf176cd112f0c9f6fc3178506713a5e653"
+    },
+    {
+      "id": "dungeon-auto-1cnhnk8",
+      "sha": "27862fb419fe23bb2f0ccd5ed72976e7e2b8cc9c2f6f9a22d887b27404b35941"
+    },
+    {
+      "id": "dungeon-auto-r2ay5q",
+      "sha": "ab72c12b7177455db59bb7a970de7644bb5f70e939a033271a07fe3d30e94ffc"
+    },
+    {
+      "id": "dungeon-auto-59xttb",
+      "sha": "24ae0bc0fe76303f88a80ef7242fed1695d2b979786d8e751ad20c8835fb8d2d"
+    },
+    {
+      "id": "dungeon-auto-c7bibt",
+      "sha": "91164271ed84bf2964f3876292fbaf51bfcbc7e9a7583d9e1acecbf9ac8627a2"
+    },
+    {
+      "id": "dungeon-auto-reoo28",
+      "sha": "5bc76f526bff012e26579479d173ce8af401df5b4a95ce8193401c733abb51cd"
+    },
+    {
+      "id": "dungeon-auto-1tgcmi8",
+      "sha": "f930601a6f0f791147ea09cd724aa10fb59c7a675cc668038516cc4571ca6e58"
+    },
+    {
+      "id": "dungeon-auto-4ek11j",
+      "sha": "97d4ca7d7702ab92df6e872be2b7240cd7cbd570ca9f08cb4bf234f7b9067fbb"
+    },
+    {
+      "id": "dungeon-auto-2p52js",
+      "sha": "abf987bf3d23b123a0e9a7547feb20bea36454ab330286b0af41970ecac277f3"
+    },
+    {
+      "id": "dungeon-auto-67tu7q",
+      "sha": "1317d7d9c452f42a79667365bf6efb37a5ff47ef3c829ade37bbe61601863604"
+    },
+    {
+      "id": "dungeon-auto-iq1eag",
+      "sha": "e06fe62d26fb815b7c542c194e1cd7e9d6e08eb1e2ba3ac6d4a8a7ff76f4331c"
+    },
+    {
+      "id": "dungeon-auto-1yc1bp",
+      "sha": "bf465044cf7f796dc8087967d854ad4a3bd1edc7ae75829d971ccef6aa9e5170"
+    },
+    {
+      "id": "dungeon-auto-t0wmli",
+      "sha": "d37538d66e45918ad9ba3ef9a2ea656da44345d2fbe1135cc5e2e8a396ddc680"
+    },
+    {
+      "id": "dungeon-auto-onmoyx",
+      "sha": "41a4a376e9bd7c3b7776a7d9d4c2e56bd9083df876f90ed0ab429cb21786a527"
+    },
+    {
+      "id": "dungeon-auto-1qbjkzo",
+      "sha": "75c7a8ccf9e369a5778b865ffb7605b33c5dbfe2ce23db9157da7c5f7ec4fd1e"
+    },
+    {
+      "id": "dungeon-auto-1rfeieo",
+      "sha": "5998eee6636e40b409ca8a2c0e0a7e7304afcc43e69ed87f1f3f198174ba0e62"
+    },
+    {
+      "id": "dungeon-auto-str39w",
+      "sha": "6e7b29f14817cd9e993901b5d4046393144229c896f820dd13f21d58db3cbecc"
+    },
+    {
+      "id": "dungeon-auto-mb1swv",
+      "sha": "35314252e87a4d159fbc74c20403874afe19a8964a30d3d8938b8a5d83827be1"
+    },
+    {
+      "id": "dungeon-local-winterhold-college-midden",
+      "sha": "2a9cd09aa3e8bade7b3f5fc35d985639cc8865c8c313b1c3cf4235b865f4881a"
+    }
+  ]
+}

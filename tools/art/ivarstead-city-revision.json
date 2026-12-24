@@ -1,0 +1,144 @@
+{
+  "id": "ivarstead-city",
+  "before": [
+    "ivarstead-city",
+    [
+      "oooooooooooooooooooooooooooooooooooooooo",
+      "oggggggggggggggggggggggggggggggggggggggo",
+      "oggggggggpgggggggpppgpggpggpggggppgpgggo",
+      "ogggpgggpggggpgggggkkkpgppggpgggggppgpgo",
+      "ogWWWWWWWWWWWWWWWWWkkkWWWWWWWWWWWWWggggo",
+      "oWWWWWWWWWWWWWWWWWWkkkWWWWWWWWWWWWWWgggo",
+      "WWWWWWWWWWWWWWWWWWWkkkWWWWWWWWWWWWWWWggo",
+      "oWWWWWWWWWWWWWWWWWWkkkWWWWWWWWWWWWWWdddo",
+      "ogWWWWWWWWWWWWWWWWWkkkWWWWWWWWWWWWdddddo",
+      "ogpggggggggggggggggkkkgggHHHHHHHgddddddo",
+      "ogggpgggggggHHHHHHHkkkgggHHHHHHHdddddpgo",
+      "ogggggggggggHHHHHHHggggggHHHHHHHdddWWggo",
+      "ogggggggggggHHHHHHHggggggHHHHHHHdWWWWggo",
+      "ogggggggggggHHHHHHHggggggddd.dddgWWWWggo",
+      "oggpggggggggHHHHHHHggggdddddddgggWWWWWgo",
+      "ogggpgggggggggg.ggggggddddddggggggWWWWgo",
+      "ogpgpgggggggggggggggddddddggggggggWWWWgo",
+      "ogggggggggggggggggddddddggggggggggWWWWgo",
+      "ogggpgggggg.gggdddddddgggggggggg.gWWWWgo",
+      "ogggggggHHHHHHdddddddg.ggggggggHHHHWWWgo",
+      "ogggpgggHHHHHHdddddgHHHHHggggggHHHHWWWgo",
+      "oggppgddHHHHHHddggggHHHHHggggggHHHHWWWgo",
+      "oggggdddHHHHHHggggggHHHHHgggggggggWWWWWo",
+      "oggddddddgggggggggggHHHHHggggggggggWWWgo",
+      "oddddddgggggggggggggggggggggggggggggWggo",
+      "odddddggggpppggggggggppgpggpgggggggggggo",
+      "odddpggppppgggpggggggggpppggpggpppgpgggo",
+      "oggggggggpgggggpppgggpgggppggggpppgggggo",
+      "oggggggggggggggggggggggggggggggggggggggo",
+      "oooooooooooooooooooooooooooooooooooooooo"
+    ],
+    [
+      {
+        "id": "entry",
+        "name": "Дорога в поселение",
+        "x": 2,
+        "y": 25,
+        "labelX": 2,
+        "labelY": 24.6
+      },
+      {
+        "id": "path-high",
+        "name": "Путь к Высокому Хротгару",
+        "x": 20,
+        "y": 3,
+        "labelX": 20,
+        "labelY": 2.6
+      },
+      {
+        "id": "vilemyr",
+        "name": "Таверна «Вайлмир»",
+        "x": 15,
+        "y": 15,
+        "labelX": 15,
+        "labelY": 12
+      },
+      {
+        "id": "mill",
+        "name": "Лесопилка Тембы Широкой Руки",
+        "x": 28,
+        "y": 13,
+        "labelX": 28,
+        "labelY": 10.5
+      },
+      {
+        "id": "fellstar",
+        "name": "Ферма «Звездопад»",
+        "x": 11,
+        "y": 18,
+        "labelX": 10.5,
+        "labelY": 20.5
+      },
+      {
+        "id": "narfi",
+        "name": "Разрушенный дом Нарфи",
+        "x": 32,
+        "y": 18,
+        "labelX": 32.5,
+        "labelY": 20
+      },
+      {
+        "id": "klimmek",
+        "name": "Дом Климмека",
+        "x": 22,
+        "y": 19,
+        "labelX": 22,
+        "labelY": 21.5
+      }
+    ],
+    [
+      {
+        "id": "door-vilemyr",
+        "label": "Войти: Таверна «Вайлмир»",
+        "x": 15,
+        "y": 15,
+        "toScene": "ivarstead-vilemyr",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-mill",
+        "label": "Войти: Лесопилка Тембы Широкой Руки",
+        "x": 28,
+        "y": 13,
+        "toScene": "ivarstead-mill",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-fellstar",
+        "label": "Войти: Ферма «Звездопад»",
+        "x": 11,
+        "y": 18,
+        "toScene": "ivarstead-fellstar",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-narfi",
+        "label": "Войти: Разрушенный дом Нарфи",
+        "x": 32,
+        "y": 18,
+        "toScene": "ivarstead-narfi",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-klimmek",
+        "label": "Войти: Дом Климмека",
+        "x": 22,
+        "y": 19,
+        "toScene": "ivarstead-klimmek",
+        "toPortal": "exit"
+      }
+    ],
+    null,
+    null,
+    "img/scenes/ivarstead-city-v2.webp"
+  ],
+  "beforeSha": "ec408e5b38bad09ddd7ed34c53a4dd79b17e93eb6cdc066b048a63a77859f06b",
+  "afterSha": "1deaffc79196ecb19b2110ee303c99c781bac41dcb02a62a46c8205fba498ad4",
+  "otherSha": "29e45c5d139a39aece063fdc6fba7da9760e6ace1bf12835678cfc35da437a5f"
+}

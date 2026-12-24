@@ -1,0 +1,368 @@
+{
+  "id": "windhelm-city",
+  "before": [
+    "windhelm-city",
+    [
+      "##################################################",
+      "#nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn#",
+      "#nnnnnnnnnnnnnnnHHHHHHHHHHHHHHHHHHnnnnnnnnnnnnnnn#",
+      "#nnnnnnnnnnnnnnnHHHHHHHHHHHHHHHHHHnnnnnnnnnnnnnnn#",
+      "#nnnnnnnnnnnnnnnHHHHHHHHHHHHHHHHHHnnnnnnHHHHHHHnn#",
+      "#nnnnnnnnnnnnnnnHHHHHHHHHHHHHHHHHHnnnnnnHHHHHHHnn#",
+      "#nnnnnnnnnnnnnnnHHHHHHHHHHHHHHHHHHnnnnnnHHHHHHHnn#",
+      "#nnnnnnnnnnnnnnnHHHHHHHHHHHHHHHHHHnnnnnnHHHHHHHnn#",
+      "#nnnnnHHHHHHHnnnnnnnnnn....nnnnnnnnnnnnnnnn.nnnnn#",
+      "#nnnnnHHHHHHHnnnnnnnnnn....nnnnnnnnnnnnnnnnnHHHHn#",
+      "#nnnnnHHHHHHHnHHHHHHHnn....nnnHHHHHnnnHHHHHnHHHHn#",
+      "#nnnnnHHHHHHHnHHHHHHHnn....nnnHHHHHnnnHHHHHnHHHHn#",
+      "#nnnnnHHHHHHHnHHHHHHHnn....nnnHHHHHnnnHHHHHnHHHHn#",
+      "#nnnnnnnn.nnnnHHHHHHHnn....nnnHHHHHnnnHHHHHnnn.nn#",
+      "#nnnnnnnnnnnnnnnn.nnnnn....nnnnn.nnnnnnn.nnnnnnnn#",
+      "#nnnnHHHHHHnnnHHHHHHHnn....nnnnnnnnnnnnnnnnnnnnnn#",
+      "#nnnnHHHHHHnnnHHHHHHHnn....n....................n#",
+      "#nnnnHHHHHHnnnHHHHHHHnn....n....................n#",
+      "#nnnnHHHHHHnnnHHHHHHHnn....n....................n#",
+      "#nnnnnnn.nnnnnnnn.nnnnn....nnnHHHHHHnnHHHHHHHHnnn#",
+      "#nnnnHHHHHHnnHHHHHHnnnn....nnnHHHHHHnnHHHHHHHHnnn#",
+      "#nnnnHHHHHHnnHHHHHHnnnn....nnnHHHHHHnnHHHHHHHHnnn#",
+      "#nnnnHHHHHHnnHHHHHHnnnn....nnnHHHHHHnnHHHHHHHHnnn#",
+      "#nnn..................n....nnnnnn.nnnnnnnn.nnnnnn#",
+      "#nnn..................n....nnnnnnnnnnnnnnnnnnnnnn#",
+      "#nnn.....m.....m......n....nnnHHHHHHnnHHHHHnnnnnn#",
+      "#nnn..................n....nnnHHHHHHnnHHHHHnnnnnn#",
+      "#nnn.............HHHHHH....nnnHHHHHHnnHHHHHnnnnnn#",
+      "#nnnnnnnnnnnnnnnnHHHHHH....nnnHHHHHHnnHHHHHnnnnnn#",
+      "#nnnnnnnnnnnnnnnnHHHHHH....nnnnnn.nnnnnn.nnnnnnnn#",
+      "#nnnnnnnnnnnnnnnnHHHHHH....nnnnnnnnnnnnnnnnnnnnnn#",
+      "#nnnnnnnnnnnnnnnnHHHHHH....nnnnnnnnnnnnnnnnnnnnnn#",
+      "#nnnnnnnnnnnnnnnnnnnnnn....nnnnnnnnnnnnnnnnnnnnnn#",
+      "#nnnnnnnnnnnnnnnnnnnnnn....nnnnnnnnnnnnnnnnnnnnnn#",
+      "#nnnnnnnnnnnnnnnnnnnnnnssssnnnnnnnnnnnnnnnnnnnnnn#",
+      "#######################ssss#######################"
+    ],
+    [
+      {
+        "id": "entry",
+        "name": "Главные ворота",
+        "x": 24,
+        "y": 34,
+        "labelX": 24,
+        "labelY": 33.6
+      },
+      {
+        "id": "stone-quarter",
+        "name": "Каменный квартал",
+        "x": 22,
+        "y": 23,
+        "labelX": 22,
+        "labelY": 22.6
+      },
+      {
+        "id": "gray-quarter",
+        "name": "Серый квартал",
+        "x": 37,
+        "y": 18,
+        "labelX": 37,
+        "labelY": 17.6
+      },
+      {
+        "id": "market",
+        "name": "Рынок",
+        "x": 12,
+        "y": 25,
+        "labelX": 12,
+        "labelY": 24.6
+      },
+      {
+        "id": "homeless",
+        "name": "Улицы города",
+        "x": 30,
+        "y": 30,
+        "labelX": 30,
+        "labelY": 29.6
+      },
+      {
+        "id": "palace",
+        "name": "Администрация (Королевский дворец)",
+        "x": 24,
+        "y": 8,
+        "labelX": 24.5,
+        "labelY": 4.5
+      },
+      {
+        "id": "candlehearth",
+        "name": "Таверна Очаг и свеча",
+        "x": 23,
+        "y": 29,
+        "labelX": 19.5,
+        "labelY": 29
+      },
+      {
+        "id": "smith",
+        "name": "Дом Кузнеца",
+        "x": 8,
+        "y": 23,
+        "labelX": 7.5,
+        "labelY": 21
+      },
+      {
+        "id": "white-phial",
+        "name": "Белый флакон",
+        "x": 16,
+        "y": 23,
+        "labelX": 15.5,
+        "labelY": 21
+      },
+      {
+        "id": "talos",
+        "name": "Храм Талоса",
+        "x": 9,
+        "y": 13,
+        "labelX": 9,
+        "labelY": 10
+      },
+      {
+        "id": "hall-dead",
+        "name": "Зал мертвых",
+        "x": 8,
+        "y": 19,
+        "labelX": 7.5,
+        "labelY": 16.5
+      },
+      {
+        "id": "cruel-sea",
+        "name": "Дом клана Жестокое Море",
+        "x": 17,
+        "y": 14,
+        "labelX": 17,
+        "labelY": 11.5
+      },
+      {
+        "id": "shatter-shield",
+        "name": "Дом клана Расколотый Щит",
+        "x": 17,
+        "y": 19,
+        "labelX": 17,
+        "labelY": 16.5
+      },
+      {
+        "id": "sadri",
+        "name": "Подержанные товары Сандри",
+        "x": 33,
+        "y": 23,
+        "labelX": 32.5,
+        "labelY": 20.5
+      },
+      {
+        "id": "gnisis",
+        "name": "Клуб (Новый Гнисис)",
+        "x": 42,
+        "y": 23,
+        "labelX": 41.5,
+        "labelY": 20.5
+      },
+      {
+        "id": "hlaalu",
+        "name": "Дом Белина Хлаалу",
+        "x": 32,
+        "y": 14,
+        "labelX": 32,
+        "labelY": 11.5
+      },
+      {
+        "id": "aretino",
+        "name": "Дом Аретино",
+        "x": 40,
+        "y": 14,
+        "labelX": 40,
+        "labelY": 11.5
+      },
+      {
+        "id": "brunwulf",
+        "name": "Дом Брунвульфа Зимний Простор",
+        "x": 33,
+        "y": 29,
+        "labelX": 32.5,
+        "labelY": 26.5
+      },
+      {
+        "id": "niranye",
+        "name": "Дом Нирании",
+        "x": 40,
+        "y": 29,
+        "labelX": 40,
+        "labelY": 26.5
+      },
+      {
+        "id": "atheron",
+        "name": "Дом Атерона",
+        "x": 46,
+        "y": 13,
+        "labelX": 45.5,
+        "labelY": 10.5
+      },
+      {
+        "id": "viola",
+        "name": "Дом Виолы Джордано",
+        "x": 43,
+        "y": 8,
+        "labelX": 43,
+        "labelY": 5.5
+      },
+      {
+        "id": "dock-gate",
+        "name": "Путь к причалам",
+        "x": 45,
+        "y": 30,
+        "labelX": 45,
+        "labelY": 29.6
+      }
+    ],
+    [
+      {
+        "id": "door-palace",
+        "label": "Войти: Администрация (Королевский дворец)",
+        "x": 24,
+        "y": 8,
+        "toScene": "windhelm-palace",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-candlehearth",
+        "label": "Войти: Таверна Очаг и свеча",
+        "x": 23,
+        "y": 29,
+        "toScene": "windhelm-candlehearth",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-smith",
+        "label": "Войти: Дом Кузнеца",
+        "x": 8,
+        "y": 23,
+        "toScene": "windhelm-smith",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-white-phial",
+        "label": "Войти: Белый флакон",
+        "x": 16,
+        "y": 23,
+        "toScene": "windhelm-white-phial",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-talos",
+        "label": "Войти: Храм Талоса",
+        "x": 9,
+        "y": 13,
+        "toScene": "windhelm-talos",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-hall-dead",
+        "label": "Войти: Зал мертвых",
+        "x": 8,
+        "y": 19,
+        "toScene": "windhelm-hall-dead",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-cruel-sea",
+        "label": "Войти: Дом клана Жестокое Море",
+        "x": 17,
+        "y": 14,
+        "toScene": "windhelm-cruel-sea",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-shatter-shield",
+        "label": "Войти: Дом клана Расколотый Щит",
+        "x": 17,
+        "y": 19,
+        "toScene": "windhelm-shatter-shield",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-sadri",
+        "label": "Войти: Подержанные товары Сандри",
+        "x": 33,
+        "y": 23,
+        "toScene": "windhelm-sadri",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-gnisis",
+        "label": "Войти: Клуб (Новый Гнисис)",
+        "x": 42,
+        "y": 23,
+        "toScene": "windhelm-gnisis",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-hlaalu",
+        "label": "Войти: Дом Белина Хлаалу",
+        "x": 32,
+        "y": 14,
+        "toScene": "windhelm-hlaalu",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-aretino",
+        "label": "Войти: Дом Аретино",
+        "x": 40,
+        "y": 14,
+        "toScene": "windhelm-aretino",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-brunwulf",
+        "label": "Войти: Дом Брунвульфа Зимний Простор",
+        "x": 33,
+        "y": 29,
+        "toScene": "windhelm-brunwulf",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-niranye",
+        "label": "Войти: Дом Нирании",
+        "x": 40,
+        "y": 29,
+        "toScene": "windhelm-niranye",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-atheron",
+        "label": "Войти: Дом Атерона",
+        "x": 46,
+        "y": 13,
+        "toScene": "windhelm-atheron",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-viola",
+        "label": "Войти: Дом Виолы Джордано",
+        "x": 43,
+        "y": 8,
+        "toScene": "windhelm-viola",
+        "toPortal": "exit"
+      },
+      {
+        "id": "docks-exit",
+        "label": "В порт и пригород",
+        "x": 45,
+        "y": 30,
+        "toScene": "windhelm-docks",
+        "toPortal": "city-bridge"
+      }
+    ],
+    null,
+    null,
+    "img/scenes/windhelm-city-v2.webp"
+  ],
+  "beforeSha": "0e1ca9c61cac8bc049415cc09ccb5aacd111e4ccdac3fa85ebcf8e5f14172ba6",
+  "otherSha": "7056a0dc82e035408874d8b728c563bcc4a0add4244ff64e0bb4cff864aa1809",
+  "oldVersion": 1,
+  "afterSha": "bb13ce394887305413c0c8f73cfa16242f96eb33f181eb56e2a5ee59f11e535f",
+  "version": 2
+}

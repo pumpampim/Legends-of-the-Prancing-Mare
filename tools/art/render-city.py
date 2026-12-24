@@ -11,6 +11,9 @@ from PIL import Image, ImageDraw, ImageFilter
 from map_materials import paint, patch, blend_terrain_edges, soften_natural_borders
 from map_objects import draw_props, stamp
 from map_lighting import bake_lighting
+from city_surfaces import floor_rows, masonry,palisade
+from interior_surfaces import interior_floor, interior_decor, interior_walls, interior_water
+from exterior_detail import nature_layers,boardwalks,draw_architecture,street_detail,outdoor_grade,fungal_groves,asset,alpha_image
 
 ROOT=Path(__file__).resolve().parents[2]
 S=48
@@ -20,7 +23,14 @@ def render(s):
     rng=random.Random(31014+sum(map(ord,s['id'])))
     rnd=np.random.default_rng(413+int.from_bytes(hashlib.sha256(s['id'].encode()).digest()[:4],'big'))
     rows=s['rows']; w,h=len(rows[0]),len(rows); W,H=w*S,h*S
-    terr=np.array([list(r) for r in rows])
+    terr=np.array([list(r) for r in rows]); floors=floor_rows(rows)
+    if not s['interior']:
+        out=[list(r) for r in floors]
+        for b in s['buildings']:
+            x,y=b['dx'],b['dy']
+            near=[rows[y+dy][x+dx] for dx,dy in ((1,0),(-1,0),(0,1),(0,-1)) if 0<=x+dx<w and 0<=y+dy<h]
+            if near.count('k')>=2:out[y][x]='k'
+        floors=[''.join(r) for r in out]
     indoor=s['interior']; stone=s['surface']=='stone'; theme=s['theme']; cold=theme in ('snow','dawnstar','windhelm','winterhold'); ash=theme=='ash'; dwemer=theme=='markarth'; swamp=theme=='morthal'; autumn=theme=='riften'; capital=theme=='solitude'; forest=theme=='falkreath'; harbor=s['id']=='solitude-harbor'; citycliff=s['id']=='solitude-city'
     ground=(82,79,61) if indoor else (104,101,65)
     palette={'g':(103,108,66),'d':(139,122,87),'.':(129,125,110) if not indoor or stone else (114,79,46),
@@ -33,10 +43,12 @@ def render(s):
         palette.update({'g':(81,94,58),'d':(119,103,71),'.':(124,119,100) if not indoor or stone else (106,74,46),'p':(73,95,53),'v':(94,90,66),'#':(96,84,66)})
     if cold:palette.update({'n':(177,190,195),'g':(162,174,178),'d':(134,137,133),'c':(96,110,117),'o':(168,181,186),'q':(154,167,173),'.':(144,148,149) if not indoor or stone else (104,83,60),'W':(61,95,111)})
     if ash:palette.update({'g':(109,102,92),'d':(120,107,94),'c':(83,78,78),'o':(92,88,84),'p':(106,97,82),'W':(61,77,87)})
+    if s['id']=='tel-mithryn-city':palette.update({'g':(115,102,87),'d':(137,115,93),'c':(73,66,61),'W':(46,68,81)})
+    if s['id']=='raven-rock-city':palette.update({'g':(100,91,82),'d':(139,118,92),'c':(73,67,61),'W':(43,74,85)})
     if swamp:palette.update({'g':(88,108,76),'W':(53,78,72),'d':(107,99,70)})
     if autumn:palette.update({'g':(120,119,61),'d':(143,118,78),'W':(49,83,92)})
     if dwemer:palette.update({'g':(116,109,91),'c':(108,105,98),'#':(132,125,108),'d':(127,122,103),'W':(50,93,105)})
-    base=np.array([[palette.get(ch,ground) for ch in r] for r in rows], dtype=np.float32)
+    base=np.array([[palette.get(ch,ground) for ch in r] for r in floors], dtype=np.float32)
     distance=np.full((h,w),100,dtype=int);distance[terr!='c']=0
     for _ in range(12):
         padded=np.pad(distance,1,constant_values=100)
@@ -73,6 +85,7 @@ def render(s):
     for y,row in enumerate(rows):
         for x,t in enumerate(row):
             a=x*S;b=y*S
+            if t in '#HQFRmYpTvs' or t=='.' and floors[y][x]=='k':t=floors[y][x]
             if t in ('Q','F','m','R','Y','p','T','v'):
                 if indoor:
                     if stone:stonework(a,b,S,S)
@@ -92,8 +105,13 @@ def render(s):
             elif t=='n':
                 paint(im,'snow',a,b,S,S,(185,198,207),strength=1.15)
             elif t=='q':
-                paint(im,'cave',a,b,S,S,(130,132,127),strength=1.24)
-                if rng.random()<.3:rock(a+24,b+24,rng.randrange(8,15),(143,143,134))
+                if s['id']=='winterhold-city':
+                    paint(im,'snow',a,b,S,S,(181,194,203),strength=1.15)
+                elif s['id']=='morthal-city':
+                    paint(im,'forest',a,b,S,S,(91,108,76),strength=1.10)
+                else:
+                    paint(im,'cave',a,b,S,S,(130,132,127),strength=1.24)
+                    if rng.random()<.3:rock(a+24,b+24,rng.randrange(8,15),(143,143,134))
             elif t=='c':
                 dist=distance[y,x]
                 if dist>3 and citycliff:
@@ -108,7 +126,9 @@ def render(s):
             elif t=='d':
                 paint(im,'dirt',a,b,S,S,(141,141,137) if cold else (119,108,91) if ash else (126,114,88),strength=1.2)
             elif t=='W':
-                for k in range(6):
+                from map_materials import _water_patch
+                im.paste(_water_patch(a,b,S,S,palette['W']),(a,b))
+                for k in range(2):
                     xx=a+rng.randrange(2,20);yy=b+rng.randrange(2,46)
                     line([(xx,yy),(xx+8,yy-1),(xx+15,yy)],rng.choice([(83,121,118),(62,103,103),(117,145,137)]))
             elif t=='s':
@@ -118,16 +138,26 @@ def render(s):
             elif t=='k':
                 planks(a,b,S,S,(133,97,57))
                 # Pier edges have dark timbers and mooring posts.
-                if x>0 and row[x-1]=='W':
+                if x>0 and rows[y][x-1]=='W':
                     rect((a,b,a+5,b+S-1),(77,57,38))
                     ellipse((a+2,b+20,a+11,b+29),(106,74,45),(42,35,27),2)
                 if y>0 and rows[y-1][x]=='W':
                     rect((a,b,a+S-1,b+5),(77,57,38))
                     ellipse((a+20,b+2,a+29,b+11),(106,74,45),(42,35,27),2)
+                if x+1<w and rows[y][x+1]=='W':
+                    rect((a+S-6,b,a+S-1,b+S-1),(77,57,38));ellipse((a+S-12,b+20,a+S-3,b+29),(106,74,45),(42,35,27),2)
+                if y+1<h and rows[y+1][x]=='W':
+                    rect((a,b+S-6,a+S-1,b+S-1),(77,57,38));ellipse((a+20,b+S-12,a+29,b+S-3),(106,74,45),(42,35,27),2)
             elif t=='f':
                 for k in range(5,48,9):
                     line([(a+k,b),(a+k,b+S-1)],(58,54,39),4)
-                    for j in range(5,48,9):foliage(a+k,b+j,3)
+                    for j in range(5,48,9):
+                        if s['id']=='raven-rock-city':
+                            # Small dark ash-yam leaves breaking through the furrows.
+                            cx=a+k;cy=b+j
+                            ellipse((cx-3,cy-1,cx+3,cy+2),(117,76,45),(66,52,36),1)
+                            poly([(cx,cy-5),(cx-4,cy-1),(cx,cy+1),(cx+4,cy-3)],(80,77,43),(48,49,32))
+                        else:foliage(a+k,b+j,3)
             elif t=='p':
                 if forest or cold:
                     # Layered needle canopy viewed from above, contained within its blocked cell.
@@ -177,17 +207,23 @@ def render(s):
         grasstone=(180,193,201) if cold else (106,100,95) if ash else (91,108,76) if forest or swamp else (127,111,73) if autumn else (111,114,80)
         pavetone=(137,144,148) if cold else (132,126,108) if dwemer else (114,109,106) if ash else (145,145,140) if capital else (119,116,104) if forest else (127,128,121)
         dirttone=(141,141,137) if cold else (119,108,91) if ash else (126,114,88)
+        if s['id']=='raven-rock-city':grasstone=(100,91,82);dirttone=(139,118,92);pavetone=(116,102,87)
+        if s['id']=='tel-mithryn-city':grassname='dirt';grasstone=(115,102,87);dirttone=(139,117,94);pavetone=(119,103,84)
         recipes={'.':('basalt' if ash else 'paving',pavetone,1.15),'g':(grassname,grasstone,1.1),'n':('snow',(185,198,207),1.15),'d':('dirt',dirttone,1.2)}
-        blend_terrain_edges(im,rows,S,recipes);soften_natural_borders(im,rows,S,recipes,palette['W'])
-    for y,row in enumerate(rows):
-        for x,t in enumerate(row):
-            if t!='#':continue
-            a=x*S;b=y*S;stonework(a,b,S,S,True)
-            for dx,dy,pts in [(0,-1,[(a,b),(a+S,b)]),(-1,0,[(a,b),(a,b+S)]),(0,1,[(a,b+S-1),(a+S,b+S-1)]),(1,0,[(a+S-1,b),(a+S-1,b+S)])]:
-                if not(0<=x+dx<w and 0<=y+dy<h and rows[y+dy][x+dx]=='#'):line(pts,(62,58,51),3)
+        blend_terrain_edges(im,floors,S,recipes);soften_natural_borders(im,floors,S,recipes,palette['W'])
+    if not indoor:
+        nature_layers(im,s,S);boardwalks(im,s,S)
+    if indoor:
+        interior_floor(im,s,S,rng)
+        interior_water(im,s,S)
+        interior_walls(im,s,S)
+    else:
+        if s['theme']=='orc-stronghold':palisade(im,rows,S)
+        else:masonry(im,rows,S,(112,123,128) if cold else (130,123,103) if dwemer else (106,101,98) if ash else (135,137,135) if capital else (111,106,94) if forest else (112,115,113),'basalt' if ash else 'stone')
     # Render each house as a Nordic timber building: foundations, fascia, planks,
     # ridged shingle roof, carved gables and chimney. Footprints match collisions.
     def roof(b):
+        if draw_architecture(im,s,b,S):return
         a,b0=b['x']*S,b['y']*S;ww,hh=b['w']*S,b['h']*S;kind=b['roof']; ident=b['id']
         if kind=='ship':
             rect((a,b0,a+ww-1,b0+hh-1),(46,83,99))
@@ -196,13 +232,14 @@ def render(s):
             stonework(a+3,b0+3,ww-7,hh-7,True)
         x0,y0,x1,y1=a+7,b0+6,a+ww-8,b0+hh-13
         color={'wood':(111,83,49),'hall':(123,97,54),'palace':(93,111,103),'red':(116,65,57),'blue':(58,91,125),'stone':(103,105,98),'fort':(110,110,106),'ship':(128,91,51)}.get(kind,(100,103,90))
+        if autumn and kind in ('wood','hall'):color=rng.choice([(93,83,60),(105,77,51),(84,77,62),(111,89,61)])
         if forest and kind in ('wood','hall'):color=(93,76,48)
         if cold or kind=='snow':color=(130,149,154) if kind!='fort' else (104,123,136)
         if kind=='dwemer':color=(151,132,88)
         if ident=='bannered-mare':color=(130,100,55)
         vertical=hh>ww
         def shingle(x0,y0,x1,y1,c,vert=False):
-            name='redroof' if kind=='red' else 'thatch' if kind in ('wood','hall') and not (capital or cold or dwemer or ash) else 'slate'
+            name='redroof' if kind=='red' else 'slate' if autumn else 'thatch' if kind in ('wood','hall') and not (capital or cold or dwemer or ash) else 'slate'
             if kind=='snow' or cold: name='slate'
             paint(im,name,x0,y0,x1-x0+1,y1-y0+1,c,turn=vert,strength=1.25)
         if s['id']=='tel-mithryn-city' and ident=='tower':
@@ -340,7 +377,151 @@ def render(s):
         # The market's timber platform and well plaza, ornamental palace court.
         cx,cy=16.5*S,28.5*S
         for rad in (31,40):d.arc((cx-rad,cy-rad,cx+rad,cy+rad),0,360,fill=(168,164,153),width=3)
+    if s['id']=='riften-city':
+        cx,cy=29.5*S,17.5*S;rad=3.45*S
+        mask=Image.new('L',(W,H));md=ImageDraw.Draw(mask);md.ellipse((cx-rad,cy-rad,cx+rad,cy+rad),fill=255)
+        land=Image.fromarray(np.uint8(np.isin(terr,list('.m')))*255).resize((W,H),Image.Resampling.NEAREST)
+        from PIL import ImageChops
+        mask=ImageChops.multiply(mask,land)
+        plaza=im.copy();pd=ImageDraw.Draw(plaza)
+        for r in (rad-10,rad-20,rad*.58,rad*.58-7):
+            pd.ellipse((cx-r,cy-r,cx+r,cy+r),outline=(155,142,113),width=5)
+        for angle in np.linspace(0,math.tau,24,endpoint=False):
+            pd.line([(cx+math.cos(angle)*rad*.58,cy+math.sin(angle)*rad*.58),(cx+math.cos(angle)*(rad-10),cy+math.sin(angle)*(rad-10))],fill=(84,79,65),width=2)
+        im.paste(plaza,(0,0),mask)
+        # Fishing skiffs moored beside the quays, drawn in the same palette
+        # and direction of light as the rest of the map (water stays blocked).
+        def boat(x,y,angle):
+            bw,bh=int(S*.75),int(S*2.15)
+            layer=Image.new('RGBA',(bw,bh));ld=ImageDraw.Draw(layer)
+            hull=[(bw//2,1),(bw-4,bh*.25),(bw-2,bh*.68),(bw*.72,bh*.91),(bw*.5,bh-2),(bw*.28,bh*.91),(3,bh*.68),(4,bh*.25)]
+            ld.polygon(hull,fill=(61,43,29,255),outline=(39,31,23,255))
+            interior=Image.new('L',(bw,bh));idd=ImageDraw.Draw(interior)
+            idd.polygon([(bw//2,8),(bw-9,bh*.27),(bw-8,bh*.64),(bw*.7,bh*.86),(bw*.5,bh-10),(bw*.3,bh*.86),(9,bh*.64),(9,bh*.27)],fill=255)
+            layer.paste(patch('wood',0,0,bw,bh,(119,86,52),strength=1.3).convert('RGBA'),(0,0),interior)
+            for yy in (int(bh*.28),int(bh*.5),int(bh*.72)):
+                ld.line([(7,yy),(bw-7,yy)],fill=(61,43,29,255),width=5)
+                ld.line([(7,yy-2),(bw-7,yy-2)],fill=(169,126,79,255),width=2)
+            layer=layer.rotate(angle,resample=Image.Resampling.BICUBIC,expand=True)
+            ax,ay=int((x+.5)*S-layer.width/2),int((y+.5)*S-layer.height/2)
+            im.paste((25,51,55),(ax+3,ay+5,ax+3+layer.width,ay+5+layer.height),layer.getchannel('A').filter(ImageFilter.GaussianBlur(3)).point(lambda v:int(v*.5)))
+            im.paste(layer,(ax,ay),layer)
+        for x,y,a in [(6,10,78),(2,15,4),(8,19,88),(16,24,12),(18,9,83),(15,11,90)]:
+            if rows[y][x]=='W':boat(x,y,a)
+        # Autumn birches are rooted outdoors, not on walkable paths; shadows
+        # are alpha silhouettes. No collision data is changed by the canopy.
+        for x,y in [(25,1),(29,1),(43,1),(48,4),(49,7),(50,10),(50,25),(47,27),(24,30),(19,29),(15,30),(8,31),(6,3),(18,1)]:
+            if rows[y][x]=='g':stamp(im,'birch',x*S-S*.68,y*S-S*.68,S*2.35,S*2.35,variant='exterior',contact_shadow=True)
+    if s['id']=='mor-khazgur-city':
+        # Two lookout silhouettes are directly on impassable tower blocks.
+        for tx,ty in ((16,4),(24,4)):
+            assert all(rows[yy][xx]=='#' for yy in range(ty,ty+2) for xx in range(tx,tx+2))
+            stamp(im,'orc-watchtower',tx*S,ty*S,2*S,2*S,variant='exterior',contact_shadow=True)
+        # Overhead gate arch is only visual; central passage remains open.
+        stamp(im,'orc-gate',19*S,3.15*S,4*S,2.4*S,variant='exterior',contact_shadow=True)
+    if s['id']=='dawnstar-city':
+        # The source record explicitly describes a moored ship, not a
+        # person. Render its hull on existing water beside the west pier.
+        assert all(rows[yy][xx]=='W' for yy in range(7,13) for xx in range(14,18))
+        stamp(im,'ship',14*S,7*S,4*S,6*S,variant='exterior',auto_rotate=True,contact_shadow=True)
+        tether=ImageDraw.Draw(im)
+        for land,boat in (((13.92,12.25),(15.32,11.46)),((13.92,13.55),(15.32,12.10))):
+            a=tuple(round(v*S) for v in land);b=tuple(round(v*S) for v in boat)
+            mid=((a[0]+b[0])//2,(a[1]+b[1])//2+2)
+            tether.line([a,mid,b],fill=(32,28,24),width=4)
+            tether.line([(a[0],a[1]-1),(mid[0],mid[1]-1),(b[0],b[1]-1)],fill=(143,119,78),width=2)
+            tether.ellipse((a[0]-3,a[1]-3,a[0]+3,a[1]+3),fill=(83,57,38),outline=(139,117,82),width=1)
+
+    if s['id']=='raven-rock-city':
+        # Northern Maiden berthed alongside the harbour. The hull stays on
+        # blocked water: it is scenery, not a fictional ship interior.
+        assert all(rows[yy][xx]=='W' for yy in range(32,35) for xx in range(36,43))
+        stamp(im,'ship',36*S,32*S,7*S,3*S,variant='exterior',auto_rotate=True,contact_shadow=True)
+        tether=ImageDraw.Draw(im)
+        for land,boat in (((43.05,32.35),(42.15,32.65)),((43.05,34.65),(41.75,34.12))):
+            a=tuple(round(v*S) for v in land);b=tuple(round(v*S) for v in boat)
+            tether.line([a,b],fill=(49,41,31),width=4)
+            tether.line([(a[0],a[1]-1),(b[0],b[1]-1)],fill=(144,113,67),width=2)
+
+    if s['id']=='skaal-city':
+        # Source-listed goats in Oslaf's yard: reuse the existing original
+        # overhead actor art as small scenic silhouettes, no token or loot.
+        goat=Image.open(ROOT/'img/scenes/actors/enemy-goat.webp').convert('RGBA')
+        for gx,gy,angle in [(6,24,25),(9,24,155)]:
+            assert rows[gy][gx]=='n'
+            g=goat.rotate(angle,expand=True,resample=Image.Resampling.BICUBIC)
+            g.thumbnail((round(S*.82),round(S*.82)),Image.Resampling.LANCZOS)
+            im.paste(g,(round((gx+.5)*S-g.width/2),round((gy+.5)*S-g.height/2)),g)
+
+    if indoor:interior_decor(im,s,S,rng)
+    else:street_detail(im,s,S)
     draw_props(im,s,S)
+    if s['id']=='skaal-city':
+        # The lean-to replaces the visible storage strip behind the real
+        # cooking pot without occupying new walkable cells. The pot remains
+        # fully visible and accessible (5ft) at 24,15.
+        canopy=asset('skaal-cook-shed').transpose(Image.Transpose.ROTATE_180)
+        canopy.thumbnail((round(S*2.15),round(S*1.35)),Image.Resampling.LANCZOS)
+        assert rows[16][24:26]=='QQ'
+        alpha_image(im,canopy,round(25*S-canopy.width/2),round(16.55*S-canopy.height/2),.48,S*.08,S*.10,S*.06)
+    if s['id']=='tel-mithryn-city':
+        # Organic ramps run onto the actual existing walkable door tiles;
+        # no new staircase movement cost, collision or levitation mechanic.
+        for r in s.get('fungalRamps',[]):
+            north=r['dir']=='north';dx,dy=r['x'],r['y'];length=r['length']
+            assert all(rows[dy-i if north else dy+i][dx] in '.dg' for i in range(length))
+            ramp=asset('telvanni-ramp')
+            if north:ramp=ramp.transpose(Image.Transpose.ROTATE_180)
+            ramp.thumbnail((round(S*1.12),round(S*1.78)),Image.Resampling.LANCZOS)
+            top=dy-(length-1) if north else dy
+            alpha_image(im,ramp,round((dx+.5)*S-ramp.width/2),round((top+length/2)*S-ramp.height/2),.34,2,3,2)
+    if s['id']=='nightgate-city':
+        # The sheltered pier is traversable; overhanging canopy is just art.
+        shelter=asset('skaal-cook-shed')
+        shelter.thumbnail((round(S*2.7),round(S*1.25)),Image.Resampling.LANCZOS)
+        assert all(rows[10][x]=='k' for x in range(25,28))
+        alpha_image(im,shelter,round(26.5*S-shelter.width/2),round(10.47*S-shelter.height/2),.42,3,4,3)
+        # Snowberry foliage from the reusable terrain shrub, with tiny red
+        # botanical accents. It remains decorative, never harvested by click.
+        for x,y in [(10,14),(12,17),(20,17),(10,8),(22,15),(24,16)]:
+            if rows[y][x] not in 'nd':continue
+            u,v=(x+.5)*S,(y+.5)*S
+            stamp(im,'shrub',u-S*.27,v-S*.27,S*.54,S*.54,contact_shadow=True)
+            d=ImageDraw.Draw(im)
+            for dx,dy in [(-5,-4),(5,-1),(-1,4),(2,-5),(7,4)]:
+                d.ellipse((u+dx-1.6,v+dy-1.6,u+dx+1.6,v+dy+1.6),fill=(153,51,43),outline=(93,40,33))
+    old_bridges={'darkwater-city':(10,11,10,3),'left-hand-mine-city':(5,14,9,3),'old-hroldan-city':(28,19,9,3),'angas-mill-city':(35,18,3,10)}
+    if s['id'] in old_bridges:
+        # The old stone bridge keeps its real tread geometry; weather the
+        # continuous masonry rather than stretching an image of a bridge.
+        bx,by,bw,bh=old_bridges[s['id']];X,Y,BW,BH=bx*S,by*S,bw*S,bh*S
+        assert all(rows[yy][xx]=='s' for yy in range(by,by+bh) for xx in range(bx,bx+bw))
+        deck=im.crop((X,Y,X+BW,Y+BH));texture=patch('stone',X,Y,BW,BH,(118,111,95),strength=1.35,size=round(S*4.4))
+        deck=Image.blend(deck,texture,.29);im.paste(deck,(X,Y))
+        yy,xx=np.ogrid[:BH,:BW];moss=np.clip(.18+.21*np.sin(xx*.026)+.14*np.sin(xx*.054-yy*.102),0,.42)
+        near=np.maximum(np.exp(-((yy-5)/(S*.18))**2),np.exp(-((yy-BH+6)/(S*.18))**2)) if BW>BH else np.maximum(np.exp(-((xx-5)/(S*.18))**2),np.exp(-((xx-BW+6)/(S*.18))**2))
+        edge_moss=patch('withered',X,Y,BW,BH,(86,92,55),strength=1.4,size=round(S*2.7))
+        im.paste(edge_moss,(X,Y),Image.fromarray(np.uint8(moss*near*255)))
+    if s['id']=='dragon-bridge-city':
+        # The arch is a high, open architectural silhouette over the
+        # actual stone deck. It doesn't consume a grid cell or obstruct LOS.
+        assert all(rows[yy][xx]=='s' for yy in range(23,32) for xx in range(18,23))
+        d=ImageDraw.Draw(im)
+        for sx in (18*S,round(22.72*S)):
+            ww=round(.28*S);yy=23*S;hh=9*S
+            rail=patch('stone',sx,yy,ww,hh,(113,110,101),strength=1.15)
+            im.paste(rail,(sx,yy))
+            d.line([(sx,yy),(sx,yy+hh)],fill=(53,51,47),width=2)
+            for py in range(yy+5,yy+hh,22):d.line([(sx,py),(sx+ww,py)],fill=(70,67,61),width=2)
+        stamp(im,'dragon-bridge-arch',18.10*S,25.9*S,4.8*S,2.4*S,variant='exterior',contact_shadow=True)
+    if not indoor:fungal_groves(im,s,S)
+    if s['id']=='tel-mithryn-city':
+        for idx,(x,y,scale,pick) in enumerate(s.get('heartStones',[])):
+            assert rows[y][x] in 'Rc'
+            ore=asset('heart-stone-pick' if pick else 'heart-stone-vein')
+            if not pick and idx%2:ore=ore.transpose(Image.Transpose.ROTATE_90)
+            ore.thumbnail((round(S*scale),round(S*scale)),Image.Resampling.LANCZOS)
+            alpha_image(im,ore,round((x+.5)*S-ore.width/2),round((y+.5)*S-ore.height/2),.45,S*.07,S*.10,S*.055)
     # Ambient shadow along terrain and object boundaries, but never changes collision.
     # Slight film grain restores texture after vector detail was drawn.
     # Continuous low-frequency lighting avoids a flat tiled look. Soft
@@ -353,11 +534,12 @@ def render(s):
     arr=np.array(im,dtype=np.float32)
     arr+=((macro-oc*23*walk)+rnd.normal(0,1.1,(H,W)))[:,:,None]
     im=Image.fromarray(np.uint8(np.clip(arr,0,255)))
-    im=bake_lighting(im,s,S)
+    im=bake_lighting(im,s,S) if indoor else outdoor_grade(im,s)
     target=ROOT/s['art'];target.parent.mkdir(parents=True,exist_ok=True)
-    if target.name.endswith('-v2.webp'):
+    if target.name.endswith('-v2.webp') and indoor:
         im=im.resize((w*36,h*36),Image.Resampling.LANCZOS);im.save(target,'WEBP',quality=67,method=5)
+    elif not indoor:im.save(target,'WEBP',quality=80,method=5)
     else:im.save(target,'WEBP',quality=78,method=5)
     print(target.relative_to(ROOT),im.size,target.stat().st_size)
 for s in scenes:
-    if len(sys.argv)==1 or s['cityId'] in sys.argv[1:] or 'new' in sys.argv[1:] and s['art'].endswith('-v2.webp') or 'new-exterior' in sys.argv[1:] and s['art'].endswith('-v2.webp') and not s['interior']:render(s)
+    if len(sys.argv)==1 or s['cityId'] in sys.argv[1:] or s['id'] in sys.argv[1:] or 'exteriors' in sys.argv[1:] and not s['interior'] or 'interiors' in sys.argv[1:] and s['interior'] or 'new' in sys.argv[1:] and s['art'].endswith('-v2.webp') or 'new-exterior' in sys.argv[1:] and s['art'].endswith('-v2.webp') and not s['interior']:render(s)

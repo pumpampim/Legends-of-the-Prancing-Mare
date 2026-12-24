@@ -1,0 +1,159 @@
+{
+  "ids": [
+    "auto-z1i62f",
+    "auto-1ol0hmr",
+    "auto-fncpfp",
+    "auto-1mhug6i",
+    "auto-tylmo6",
+    "auto-hcj1e7",
+    "auto-1fxcrxb",
+    "auto-1on62id",
+    "auto-138zctc",
+    "auto-hv3lz4",
+    "auto-kgr1x0",
+    "auto-m395yv",
+    "auto-1xqwffi",
+    "auto-1ghc423",
+    "auto-bxqz1q",
+    "auto-1uhvdix",
+    "auto-lgxz5n",
+    "auto-6fglwv",
+    "auto-vkmz77",
+    "auto-39dm1v",
+    "auto-17mn6v3",
+    "auto-rp39ng",
+    "auto-157tiak",
+    "auto-1v0susy",
+    "auto-jbi7lh",
+    "auto-coikof",
+    "auto-mkcq7g",
+    "auto-117mkto",
+    "local-riften-city-jail",
+    "local-shors-stone-city-redbelly"
+  ],
+  "beforeSha": "3a32db62d770cd816b03f9bcaf1450b19373eec5ad25dc93b2de63029edc10b8",
+  "actualSha": "38d35028d3812b1d598803cde4e4b6b6a4651242da54f57d01abe9a571121a73",
+  "otherSha": "64356249eaa311e7f40ef6253bca54506602dff39d1ccb80ff33dbb614a1673a",
+  "after": [
+    {
+      "id": "dungeon-auto-z1i62f",
+      "sha": "0e688b9325f4b48351c095964dcd8f9655bb181f74b6987d88ff84d7b133794c"
+    },
+    {
+      "id": "dungeon-auto-1ol0hmr",
+      "sha": "7ee27415e3f4d103a03db630d9e2c18fb9cfc2d79ec97a3dd704eeda91c098e6"
+    },
+    {
+      "id": "dungeon-auto-fncpfp",
+      "sha": "790514be5b35bd64f18eb29337b1e03afdc4f13316e3610e7aec6588e5ed1a7c"
+    },
+    {
+      "id": "dungeon-auto-1mhug6i",
+      "sha": "5f53968d01da4e5c1e068a97701d6e1fb6741d07f024453d7b434f9fda6175bd"
+    },
+    {
+      "id": "dungeon-auto-tylmo6",
+      "sha": "1c76602a8f293966dcb372c4aa672a7eee8e206aa6587af6d32e01b6f84fe563"
+    },
+    {
+      "id": "dungeon-auto-hcj1e7",
+      "sha": "8d038be59808ae79074a011d072ab32ac596053e36fc7036892aea03c7d41835"
+    },
+    {
+      "id": "dungeon-auto-1fxcrxb",
+      "sha": "9bf919bb389d4bdac4a239b7f51848810c4865f7ec0a8a9bfead837057c2ca1b"
+    },
+    {
+      "id": "dungeon-auto-1on62id",
+      "sha": "1882546bc621dd787cc79d4a55d4f8fe449b18dbde48c4ada031ae6e964db878"
+    },
+    {
+      "id": "dungeon-auto-138zctc",
+      "sha": "d5c566ac2f785b0c7e6f5e9e489a0c3cb8bba165ff69f0c656abce61dd7fd573"
+    },
+    {
+      "id": "dungeon-auto-hv3lz4",
+      "sha": "687bfe25ba9c5d6ee9084da2edc8c4044100217ead6a155b00eb92a52213f8fe"
+    },
+    {
+      "id": "dungeon-auto-kgr1x0",
+      "sha": "dc26586cc99795c4a0c2fe141b5c9a1d07914124699174a0505f3d4a9585004c"
+    },
+    {
+      "id": "dungeon-auto-m395yv",
+      "sha": "529a99c7ae81ef5f1363ed298ac62074fd57e8cb3396e84870a62adae57f4285"
+    },
+    {
+      "id": "dungeon-auto-1xqwffi",
+      "sha": "687f579492f86d2cc072293fc71deaf5f708f1ea88f55f16aa2c30c537253289"
+    },
+    {
+      "id": "dungeon-auto-1ghc423",
+      "sha": "ce24154a19d9cff67aeef43d2166b065ec3caf36a694a0935b801c08f2d7a10e"
+    },
+    {
+      "id": "dungeon-auto-bxqz1q",
+      "sha": "d59666cb3b33318488d1ea8ca7a378f73a398cfdf473dead9b6e573a61798fbd"
+    },
+    {
+      "id": "dungeon-auto-1uhvdix",
+      "sha": "8e32de47a2c859fddc3496a7a1a56d87a33579fdd2b242a04218c5bf80b6470b"
+    },
+    {
+      "id": "dungeon-auto-lgxz5n",
+      "sha": "55b4ed9cd370c2dfbc51393d561bad36deb20c9e53250af7d66884418c0d7d92"
+    },
+    {
+      "id": "dungeon-auto-6fglwv",
+      "sha": "e3afa7a5835781bc1adc9e4006adb92ebd88bf1e9ea4a6a2e3b7df41be899d7b"
+    },
+    {
+      "id": "dungeon-auto-vkmz77",
+      "sha": "2a0f852f5499fb15e88a50dc1c00e778d9336c6c49764387e41643ed6c0a0dc3"
+    },
+    {
+      "id": "dungeon-auto-39dm1v",
+      "sha": "e0a66963eca8019cad66276be27f836b503ca0aebb3b7eaf0eeb1dac58a81f00"
+    },
+    {
+      "id": "dungeon-auto-17mn6v3",
+      "sha": "448afa5eeafc65ac17da701e46940ae84de72cd2f4c4cd20b9de727cb3c2475f"
+    },
+    {
+      "id": "dungeon-auto-rp39ng",
+      "sha": "46755979ddad0176cca77a981d6e533f0be822ab91657b63b3bc52fd74024c4e"
+    },
+    {
+      "id": "dungeon-auto-157tiak",
+      "sha": "bd88bc0e2e3c84d40755016ff9e7b59cff7e08c3f514bbfa6f5dfc3a6d30b507"
+    },
+    {
+      "id": "dungeon-auto-1v0susy",
+      "sha": "a2e8c6a14a0febc3dc6acfcd4caabe69568cd87118134b2e8837a8e997ce3a24"
+    },
+    {
+      "id": "dungeon-auto-jbi7lh",
+      "sha": "e754ef770ba9fa7f43b08567d92f7ce9cd2e6a410b422f3eb95a54d12c5406e2"
+    },
+    {
+      "id": "dungeon-auto-coikof",
+      "sha": "de206ba1b990f437744a054e8ad495158bcd455f56aecc9a95fbf9c67e73a7cd"
+    },
+    {
+      "id": "dungeon-auto-mkcq7g",
+      "sha": "aec59daa5f927775540103f0c80c2c69df34b0b8497540666f6d8f3f13d3a5f8"
+    },
+    {
+      "id": "dungeon-auto-117mkto",
+      "sha": "e1f7b5862b1fb3a4039c31504e2086c29aa5761fd2de91d072c5e318a53f54fc"
+    },
+    {
+      "id": "dungeon-local-riften-city-jail",
+      "sha": "b7e28095d69f8ea6f246762f5092f54bca9d7658c3086bd4faed85b00c5b80aa"
+    },
+    {
+      "id": "dungeon-local-shors-stone-city-redbelly",
+      "sha": "414731cc1961d8b767ff2bdfe91e522429f3568a357b2a93b5cbb63add20312f"
+    }
+  ]
+}

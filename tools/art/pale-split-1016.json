@@ -1,0 +1,754 @@
+{
+  "beforeScenes": [
+    [
+      "dawnstar-outskirts-nightgate",
+      [
+        "################",
+        "#Q...QQQQQQ...Q#",
+        "#Q....QQQQQ...Q#",
+        "##QQQ.........Q#",
+        "#.QQQ......QQ###",
+        "#.QQQ..FF..QQQ.#",
+        "#.QQQ..FF......#",
+        "#..............#",
+        "#..........QQQ.#",
+        "#..............#",
+        "################"
+      ],
+      [
+        {
+          "id": "bar",
+          "name": "Стойка Хадринга",
+          "x": 8,
+          "y": 3,
+          "labelX": 8,
+          "labelY": 2.6
+        },
+        {
+          "id": "hearth",
+          "name": "Очаг",
+          "x": 8,
+          "y": 4,
+          "labelX": 8,
+          "labelY": 3.6
+        },
+        {
+          "id": "rooms",
+          "name": "Комнаты",
+          "x": 13,
+          "y": 2,
+          "labelX": 13,
+          "labelY": 1.6
+        },
+        {
+          "id": "entry",
+          "name": "Выход",
+          "x": 8,
+          "y": 9,
+          "labelX": 8,
+          "labelY": 8.6
+        }
+      ],
+      [
+        {
+          "id": "exit",
+          "label": "Выйти на улицу",
+          "x": 8,
+          "y": 9,
+          "toScene": "dawnstar-outskirts-city",
+          "toPortal": "door-nightgate"
+        }
+      ],
+      [
+        {
+          "type": "bar",
+          "x": 6,
+          "y": 2,
+          "w": 5,
+          "h": 1,
+          "char": "Q",
+          "cells": [
+            {
+              "x": 6,
+              "y": 2
+            },
+            {
+              "x": 7,
+              "y": 2
+            },
+            {
+              "x": 8,
+              "y": 2
+            },
+            {
+              "x": 9,
+              "y": 2
+            },
+            {
+              "x": 10,
+              "y": 2
+            }
+          ],
+          "stretch": false
+        },
+        {
+          "type": "bookshelf",
+          "x": 5,
+          "y": 1,
+          "w": 6,
+          "h": 1,
+          "char": "Q",
+          "cells": [
+            {
+              "x": 5,
+              "y": 1
+            },
+            {
+              "x": 6,
+              "y": 1
+            },
+            {
+              "x": 7,
+              "y": 1
+            },
+            {
+              "x": 8,
+              "y": 1
+            },
+            {
+              "x": 9,
+              "y": 1
+            },
+            {
+              "x": 10,
+              "y": 1
+            }
+          ],
+          "stretch": false
+        },
+        {
+          "type": "barrel",
+          "x": 14,
+          "y": 1,
+          "w": 1,
+          "h": 1,
+          "char": "Q",
+          "cells": [
+            {
+              "x": 14,
+              "y": 1
+            }
+          ],
+          "stretch": false
+        },
+        {
+          "type": "hearth",
+          "x": 7,
+          "y": 5,
+          "w": 2,
+          "h": 2,
+          "char": "F",
+          "cells": [
+            {
+              "x": 7,
+              "y": 5
+            },
+            {
+              "x": 8,
+              "y": 5
+            },
+            {
+              "x": 7,
+              "y": 6
+            },
+            {
+              "x": 8,
+              "y": 6
+            }
+          ],
+          "stretch": true
+        },
+        {
+          "type": "table-long",
+          "x": 2,
+          "y": 4,
+          "w": 3,
+          "h": 2,
+          "char": "Q",
+          "cells": [
+            {
+              "x": 2,
+              "y": 4
+            },
+            {
+              "x": 3,
+              "y": 4
+            },
+            {
+              "x": 4,
+              "y": 4
+            },
+            {
+              "x": 2,
+              "y": 5
+            },
+            {
+              "x": 3,
+              "y": 5
+            },
+            {
+              "x": 4,
+              "y": 5
+            }
+          ],
+          "stretch": false
+        },
+        {
+          "type": "bench",
+          "x": 2,
+          "y": 3,
+          "w": 3,
+          "h": 1,
+          "char": "Q",
+          "cells": [
+            {
+              "x": 2,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 3
+            },
+            {
+              "x": 4,
+              "y": 3
+            }
+          ],
+          "stretch": false
+        },
+        {
+          "type": "bench",
+          "x": 2,
+          "y": 6,
+          "w": 3,
+          "h": 1,
+          "char": "Q",
+          "cells": [
+            {
+              "x": 2,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 6
+            },
+            {
+              "x": 4,
+              "y": 6
+            }
+          ],
+          "stretch": false
+        },
+        {
+          "type": "table-round",
+          "x": 11,
+          "y": 4,
+          "w": 2,
+          "h": 2,
+          "char": "Q",
+          "cells": [
+            {
+              "x": 11,
+              "y": 4
+            },
+            {
+              "x": 12,
+              "y": 4
+            },
+            {
+              "x": 11,
+              "y": 5
+            },
+            {
+              "x": 12,
+              "y": 5
+            }
+          ],
+          "stretch": false
+        },
+        {
+          "type": "chair",
+          "x": 13,
+          "y": 5,
+          "w": 1,
+          "h": 1,
+          "char": "Q",
+          "cells": [
+            {
+              "x": 13,
+              "y": 5
+            }
+          ],
+          "stretch": false
+        },
+        {
+          "type": "table-long",
+          "x": 11,
+          "y": 8,
+          "w": 3,
+          "h": 1,
+          "char": "Q",
+          "cells": [
+            {
+              "x": 11,
+              "y": 8
+            },
+            {
+              "x": 12,
+              "y": 8
+            },
+            {
+              "x": 13,
+              "y": 8
+            }
+          ],
+          "stretch": false
+        },
+        {
+          "type": "bed-single",
+          "x": 1,
+          "y": 1,
+          "w": 1,
+          "h": 2,
+          "char": "Q",
+          "cells": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 1,
+              "y": 2
+            }
+          ],
+          "stretch": false
+        },
+        {
+          "type": "bed-single",
+          "x": 14,
+          "y": 2,
+          "w": 1,
+          "h": 2,
+          "char": "Q",
+          "cells": [
+            {
+              "x": 14,
+              "y": 2
+            },
+            {
+              "x": 14,
+              "y": 3
+            }
+          ],
+          "stretch": false
+        }
+      ],
+      3,
+      "img/scenes/dawnstar-outskirts-nightgate-v2.webp"
+    ],
+    [
+      "dawnstar-outskirts-loreius",
+      [
+        "###########",
+        "#.........#",
+        "#.QQQ..QQ.#",
+        "#......QQ.#",
+        "#.........#",
+        "#.......F.#",
+        "#.QQ......#",
+        "###########"
+      ],
+      [
+        {
+          "id": "entry",
+          "name": "Выход",
+          "x": 5,
+          "y": 6,
+          "labelX": 5,
+          "labelY": 5.6
+        },
+        {
+          "id": "interior-centre",
+          "name": "Внутри",
+          "x": 5,
+          "y": 4,
+          "labelX": 5,
+          "labelY": 3.6
+        }
+      ],
+      [
+        {
+          "id": "exit",
+          "label": "Выйти на улицу",
+          "x": 5,
+          "y": 6,
+          "toScene": "dawnstar-outskirts-city",
+          "toPortal": "door-loreius"
+        }
+      ],
+      null,
+      null,
+      "img/scenes/dawnstar-outskirts-loreius-v2.webp"
+    ],
+    [
+      "dawnstar-outskirts-anga",
+      [
+        "##########",
+        "#........#",
+        "#.QQ...QQ#",
+        "#.QQ...QQ#",
+        "#........#",
+        "#.......F#",
+        "#.QQ.....#",
+        "##########"
+      ],
+      [
+        {
+          "id": "entry",
+          "name": "Выход",
+          "x": 5,
+          "y": 6,
+          "labelX": 5,
+          "labelY": 5.6
+        },
+        {
+          "id": "interior-centre",
+          "name": "Внутри",
+          "x": 5,
+          "y": 4,
+          "labelX": 5,
+          "labelY": 3.6
+        }
+      ],
+      [
+        {
+          "id": "exit",
+          "label": "Выйти на улицу",
+          "x": 5,
+          "y": 6,
+          "toScene": "dawnstar-outskirts-city",
+          "toPortal": "door-anga"
+        }
+      ],
+      null,
+      null,
+      "img/scenes/dawnstar-outskirts-anga-v2.webp"
+    ],
+    [
+      "dawnstar-outskirts-city",
+      [
+        "oooooooooooooooooooooooooooooooooooooooooooo",
+        "onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+        "onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+        "onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+        "onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+        "onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+        "onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+        "onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnHHHHHHdddo",
+        "onnnnnnnHHHHHHHHnnnnnnnnnnnnnnnnnnHHHHHHdddo",
+        "onnnnnnnHHHHHHHHnnnnnnnnnnnnnnnnnnHHHHHHdddo",
+        "onnnnnnnHHHHHHHHnnnnnnnnnnnnnnnnnnHHHHHHdnno",
+        "onnnnnnnHHHHHHHHnnnnnnnnnnnnnnndddddd.dnnnno",
+        "onnnnnnnHHHHHHHHnnnnnnnnnnnnndddddddnnnnnnno",
+        "onnnnnnnnnnn.nnnnnnnnnnnHHHHHHHdddnnnnnnnnno",
+        "onnnnnnnnnnnnnnnnnnnnnnnHHHHHHHdnnnnnnnnnnno",
+        "onnnnnnnnnnnnnnnnnnnnnndHHHHHHHnnnnnnnnnnnno",
+        "onnnnnnnnnnnnnnnnnnnddddHHHHHHHnnnnnnnnnnnno",
+        "onnnnnnnnnnnnnnnnndddddddnn.nnnnnnnnnnnnnnno",
+        "onnnnnnnnnnnnnnddddddddffffffffffnnnnnnnnnno",
+        "onnnnnnnnnnddddddddddnnffffffffffnnnnnnnnnno",
+        "onnnnnnndddddddddddnnnnffffffffffnnnnnnnnnno",
+        "onnnnnddddddddddnnnnnnnffffffffffnnnnnnnnnno",
+        "onnnndddddddnnnnnnnnnnnffffffffffnnnnnnnnnno",
+        "onnddddddnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+        "oddddddnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+        "odddddnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+        "odddnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+        "onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+        "onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+        "oooooooooooooooooooooooooooooooooooooooooooo"
+      ],
+      [
+        {
+          "id": "entry",
+          "name": "Дорога в поселение",
+          "x": 2,
+          "y": 25,
+          "labelX": 2,
+          "labelY": 24.6
+        },
+        {
+          "id": "road",
+          "name": "Дорога по владению",
+          "x": 20,
+          "y": 19,
+          "labelX": 20,
+          "labelY": 18.6
+        },
+        {
+          "id": "nightgate",
+          "name": "Таверна Ночные Ворота",
+          "x": 12,
+          "y": 13,
+          "labelX": 11.5,
+          "labelY": 10
+        },
+        {
+          "id": "loreius",
+          "name": "Ферма Лорея",
+          "x": 27,
+          "y": 17,
+          "labelX": 27,
+          "labelY": 14.5
+        },
+        {
+          "id": "anga",
+          "name": "Деревня Анга",
+          "x": 37,
+          "y": 11,
+          "labelX": 36.5,
+          "labelY": 8.5
+        }
+      ],
+      [
+        {
+          "id": "door-nightgate",
+          "label": "Войти: Таверна Ночные Ворота",
+          "x": 12,
+          "y": 13,
+          "toScene": "dawnstar-outskirts-nightgate",
+          "toPortal": "exit"
+        },
+        {
+          "id": "door-loreius",
+          "label": "Войти: Ферма Лорея",
+          "x": 27,
+          "y": 17,
+          "toScene": "dawnstar-outskirts-loreius",
+          "toPortal": "exit"
+        },
+        {
+          "id": "door-anga",
+          "label": "Войти: Деревня Анга",
+          "x": 37,
+          "y": 11,
+          "toScene": "dawnstar-outskirts-anga",
+          "toPortal": "exit"
+        }
+      ],
+      null,
+      null,
+      "img/scenes/dawnstar-outskirts-city-v2.webp"
+    ]
+  ],
+  "beforeSha": "9ce6babeb5998d72a59348ca7517c43ada397df5454c634974b66b07ae3594fc",
+  "beforeExteriors": [
+    [
+      "dawnstar-outskirts-city",
+      [
+        "oooooooooooooooooooooooooooooooooooooooooooo",
+        "onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+        "onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+        "onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+        "onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+        "onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+        "onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+        "onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnHHHHHHdddo",
+        "onnnnnnnHHHHHHHHnnnnnnnnnnnnnnnnnnHHHHHHdddo",
+        "onnnnnnnHHHHHHHHnnnnnnnnnnnnnnnnnnHHHHHHdddo",
+        "onnnnnnnHHHHHHHHnnnnnnnnnnnnnnnnnnHHHHHHdnno",
+        "onnnnnnnHHHHHHHHnnnnnnnnnnnnnnndddddd.dnnnno",
+        "onnnnnnnHHHHHHHHnnnnnnnnnnnnndddddddnnnnnnno",
+        "onnnnnnnnnnn.nnnnnnnnnnnHHHHHHHdddnnnnnnnnno",
+        "onnnnnnnnnnnnnnnnnnnnnnnHHHHHHHdnnnnnnnnnnno",
+        "onnnnnnnnnnnnnnnnnnnnnndHHHHHHHnnnnnnnnnnnno",
+        "onnnnnnnnnnnnnnnnnnnddddHHHHHHHnnnnnnnnnnnno",
+        "onnnnnnnnnnnnnnnnndddddddnn.nnnnnnnnnnnnnnno",
+        "onnnnnnnnnnnnnnddddddddffffffffffnnnnnnnnnno",
+        "onnnnnnnnnnddddddddddnnffffffffffnnnnnnnnnno",
+        "onnnnnnndddddddddddnnnnffffffffffnnnnnnnnnno",
+        "onnnnnddddddddddnnnnnnnffffffffffnnnnnnnnnno",
+        "onnnndddddddnnnnnnnnnnnffffffffffnnnnnnnnnno",
+        "onnddddddnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+        "oddddddnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+        "odddddnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+        "odddnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+        "onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+        "onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+        "oooooooooooooooooooooooooooooooooooooooooooo"
+      ],
+      [
+        {
+          "id": "entry",
+          "name": "Дорога в поселение",
+          "x": 2,
+          "y": 25,
+          "labelX": 2,
+          "labelY": 24.6
+        },
+        {
+          "id": "road",
+          "name": "Дорога по владению",
+          "x": 20,
+          "y": 19,
+          "labelX": 20,
+          "labelY": 18.6
+        },
+        {
+          "id": "nightgate",
+          "name": "Таверна Ночные Ворота",
+          "x": 12,
+          "y": 13,
+          "labelX": 11.5,
+          "labelY": 10
+        },
+        {
+          "id": "loreius",
+          "name": "Ферма Лорея",
+          "x": 27,
+          "y": 17,
+          "labelX": 27,
+          "labelY": 14.5
+        },
+        {
+          "id": "anga",
+          "name": "Деревня Анга",
+          "x": 37,
+          "y": 11,
+          "labelX": 36.5,
+          "labelY": 8.5
+        }
+      ],
+      [
+        {
+          "id": "door-nightgate",
+          "label": "Войти: Таверна Ночные Ворота",
+          "x": 12,
+          "y": 13,
+          "toScene": "dawnstar-outskirts-nightgate",
+          "toPortal": "exit"
+        },
+        {
+          "id": "door-loreius",
+          "label": "Войти: Ферма Лорея",
+          "x": 27,
+          "y": 17,
+          "toScene": "dawnstar-outskirts-loreius",
+          "toPortal": "exit"
+        },
+        {
+          "id": "door-anga",
+          "label": "Войти: Деревня Анга",
+          "x": 37,
+          "y": 11,
+          "toScene": "dawnstar-outskirts-anga",
+          "toPortal": "exit"
+        }
+      ],
+      [
+        {
+          "id": "nightgate",
+          "name": "Таверна Ночные Ворота",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 5,
+          "roof": "snow",
+          "kind": "tavern",
+          "dx": 12,
+          "dy": 13
+        },
+        {
+          "id": "loreius",
+          "name": "Ферма Лорея",
+          "x": 24,
+          "y": 13,
+          "w": 7,
+          "h": 4,
+          "roof": "snow",
+          "kind": "farm",
+          "dx": 27,
+          "dy": 17
+        },
+        {
+          "id": "anga",
+          "name": "Деревня Анга",
+          "x": 34,
+          "y": 7,
+          "w": 6,
+          "h": 4,
+          "roof": "snow",
+          "kind": "house",
+          "dx": 37,
+          "dy": 11
+        }
+      ],
+      1
+    ]
+  ],
+  "beforeExteriorsSha": "1fe3b5b939ba3e2d08122bf8a8e5bc6663320412ac2b9672b75a45882ddecd4c",
+  "afterScenes": [
+    {
+      "id": "dawnstar-outskirts-nightgate",
+      "sha": "86d92404a863d81b08f8189ea4649b212f8e0e3c2f0eb641db81505d74b0134c"
+    },
+    {
+      "id": "nightgate-cellar",
+      "sha": "7a30efe6d9b4895ee4b85d2b8c4661affbe83347b699e7948824d4653eb8502f"
+    },
+    {
+      "id": "nightgate-city",
+      "sha": "28e4b9e45404627e69a80ac7afec7eb7cd909db6dcc7bf0da9e1071ec7b4fe89"
+    },
+    {
+      "id": "dawnstar-outskirts-loreius",
+      "sha": "0d6a219551d076bbda34b9c549d131cd750103586530ca45675f13309ef22857"
+    },
+    {
+      "id": "loreius-farm-city",
+      "sha": "bb631f41bf40f26810b7ddd27b8502c63d5ace009dd93bec1e0769ca252dc8ff"
+    },
+    {
+      "id": "dawnstar-outskirts-anga",
+      "sha": "a465dee0b0af76c091ce23e03d252cc9e6143430d71e083ed13e194077f0a723"
+    },
+    {
+      "id": "angas-mill-common",
+      "sha": "b6242a40da32cf974653f82f557e16f82ce950e26bb784909b86453a53e89c09"
+    },
+    {
+      "id": "angas-mill-city",
+      "sha": "891ffc9ad3a0012334195e02cfeb6506fd88bc7962a98b1579e058fe1b9652af"
+    }
+  ],
+  "afterExteriors": [
+    {
+      "id": "nightgate-city",
+      "sha": "ebb8b25e64084d7f0d60f49fbd7ad6572bd8b2301891c4e1773ed680caf75cbe"
+    },
+    {
+      "id": "loreius-farm-city",
+      "sha": "7e4b7fe63ee1d54430584b94773c33ae89e76c327668c631103928367c405b4c"
+    },
+    {
+      "id": "angas-mill-city",
+      "sha": "d4afbc6872df1dfc9bc014c5f9cbffd26ea164e53f0b8b46f38998cba4e4b624"
+    }
+  ],
+  "otherSha": "1291a00e319c47412686fc248ee4ce085a45b6c10c1670f9a8f507c7798cecc3",
+  "sources": [
+    "https://wiki.eso-ui.com/index.php/Skyrim:Nightgate_Inn",
+    "https://primagames.com/eguides/elder-scrolls-v-skyrim-special-edition-eguide/the-atlas/hold-3-the-pale/316-loreius-farm",
+    "https://primagames.com/eguides/elder-scrolls-v-skyrim-special-edition-eguide/the-atlas/hold-3-the-pale/334-angas-mill"
+  ]
+}

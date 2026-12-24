@@ -1,0 +1,23 @@
+{
+  "atlas": "https://primagames.com/eguides/elder-scrolls-v-skyrim-special-edition-eguide/the-atlas/solstheim-northern-mountains/skaal-village",
+  "features": [
+    "snow and firs",
+    "Greathall",
+    "village well and focusing stones",
+    "Baldor outdoor workshops",
+    "Oslaf fenced crops and goats",
+    "Deor woodcutting block"
+  ],
+  "visualReferences": [
+    "https://en.m.uesp.net/wiki/Skyrim:Greathall",
+    "https://skyrim.gamepedia.com/Skaal_Village"
+  ],
+  "originalAssets": [
+    "skaal-fur-pelt.webp",
+    "skaal-herb-tray.webp",
+    "exterior/skaal-greathall.webp",
+    "exterior/skaal-cottage-a.webp",
+    "exterior/skaal-cottage-b.webp"
+  ],
+  "note": "Original tactical adaptation, not exact 3D geometry. Goats are baked decorative silhouettes of the original project actor; no separate token, reward, marriage, blessing or quest trigger. Existing profession transactions only."
+}

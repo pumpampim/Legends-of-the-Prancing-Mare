@@ -1,0 +1,127 @@
+{
+  "id": "tel-mithryn-city",
+  "before": [
+    "tel-mithryn-city",
+    [
+      "ooooooooooooooooooooooooooooooooooooo",
+      "ogggggggggggggggggggggggggggggggggggo",
+      "ogccccccccccccccccccccccccccccccggggo",
+      "ogccccccccccccccccccccccccccccccggggo",
+      "ogggggggggggggggggggggggggggggggggggo",
+      "oggggggggggggggggggggggHHHHHHHHHggggo",
+      "oggggggggggggggggggggggHHHHHHHHHggggo",
+      "oggggggggggggggggggggggHHHHHHHHHgdddo",
+      "ogggggggHHHHHHgggggggggHHHHHHHHHddddo",
+      "ogggggggHHHHHHgggggggggHHHHHHHHHddddo",
+      "ogggggggHHHHHHgggggggggHHHHHHHHHddggo",
+      "ogggggggHHHHHHgggggggggHHHHHHHHHggggo",
+      "ogggggggHHHHHHgggggggggHHHHHHHHHggggo",
+      "ogggggggggg.ggggggggggddddd.ggggggggo",
+      "ogggggggggggggggggggddddddggggggggggo",
+      "ogggggggggggggggggddddddggggggggggggo",
+      "oggggggggggggggddd.ddddgggggggggggggo",
+      "oggggggggggdddddHHHHHggggggg.gggggggo",
+      "ogggggggddddddddHHHHHggggHHHHHHgggggo",
+      "ogggggddddddddddHHHHHggggHHHHHHgggggo",
+      "oggggdddddddggggHHHHHggggHHHHHHgggggo",
+      "oggddddddggggggggggggggggHHHHHHgggggo",
+      "oddddddgggggggggggggggggggggggggggggo",
+      "odddddggggggggggggggggggggggggggggggo",
+      "odddggggggggggggggggggggggggggggggggo",
+      "ogggggggggggggggggggggggggggggggggggo",
+      "ogggggggggggggggggggggggggggggggggggo",
+      "ooooooooooooooooooooooooooooooooooooo"
+    ],
+    [
+      {
+        "id": "entry",
+        "name": "Дорога в поселение",
+        "x": 2,
+        "y": 23,
+        "labelX": 2,
+        "labelY": 22.6
+      },
+      {
+        "id": "tower-path",
+        "name": "Подъём к башне",
+        "x": 27,
+        "y": 15,
+        "labelX": 27,
+        "labelY": 14.6
+      },
+      {
+        "id": "tower",
+        "name": "Тель-Митрин",
+        "x": 27,
+        "y": 13,
+        "labelX": 27,
+        "labelY": 8.5
+      },
+      {
+        "id": "apothecary",
+        "name": "Аптека Тель- Митрина",
+        "x": 11,
+        "y": 13,
+        "labelX": 10.5,
+        "labelY": 10
+      },
+      {
+        "id": "steward",
+        "name": "Дом Управителя",
+        "x": 18,
+        "y": 16,
+        "labelX": 18,
+        "labelY": 18.5
+      },
+      {
+        "id": "kitchen",
+        "name": "Кухня Тель-Митрина",
+        "x": 28,
+        "y": 17,
+        "labelX": 27.5,
+        "labelY": 19.5
+      }
+    ],
+    [
+      {
+        "id": "door-tower",
+        "label": "Войти: Тель-Митрин",
+        "x": 27,
+        "y": 13,
+        "toScene": "tel-mithryn-tower",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-apothecary",
+        "label": "Войти: Аптека Тель- Митрина",
+        "x": 11,
+        "y": 13,
+        "toScene": "tel-mithryn-apothecary",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-steward",
+        "label": "Войти: Дом Управителя",
+        "x": 18,
+        "y": 16,
+        "toScene": "tel-mithryn-steward",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-kitchen",
+        "label": "Войти: Кухня Тель-Митрина",
+        "x": 28,
+        "y": 17,
+        "toScene": "tel-mithryn-kitchen",
+        "toPortal": "exit"
+      }
+    ],
+    null,
+    null,
+    "img/scenes/tel-mithryn-city-v2.webp"
+  ],
+  "beforeSha": "dceee9ac1f1023ff628f2ceaea2991d66c9890d86b769ec3c67649a675ae463c",
+  "otherSha": "f0d338eb2705b785767797fa6a3e864b9c0fb76b3255da2ce748ea9dfaa05f44",
+  "oldVersion": 1,
+  "afterSha": "6f39a99d0d748449b6cfd9917bbee41c82d7c7a7e172413056e3cadf4feaf03f"
+}

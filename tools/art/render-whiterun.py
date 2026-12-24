@@ -3,13 +3,16 @@
 CC0 photo materials; no extracted Skyrim textures. Optional authoring dependencies: Pillow, NumPy.
 The browser only loads the WebP files; the grid remains authoritative.
 """
-import json, random, math, subprocess, hashlib
+import json, random, math, subprocess, hashlib, sys
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from map_materials import paint, patch, blend_terrain_edges, soften_natural_borders
 from map_objects import draw_props, stamp
 from map_lighting import bake_lighting
+from city_surfaces import floor_rows, masonry
+from interior_surfaces import interior_floor, interior_decor, interior_walls
+from exterior_detail import nature_layers,boardwalks,draw_architecture,street_detail,outdoor_grade
 
 ROOT=Path(__file__).resolve().parents[2]
 S=48
@@ -19,14 +22,14 @@ def render(s):
     rng=random.Random(31014+sum(map(ord,s['id'])))
     rnd=np.random.default_rng(413+int.from_bytes(hashlib.sha256(s['id'].encode()).digest()[:4],'big'))
     rows=s['rows']; w,h=len(rows[0]),len(rows); W,H=w*S,h*S
-    terr=np.array([list(r) for r in rows])
+    terr=np.array([list(r) for r in rows]); floors=floor_rows(rows)
     indoor=s['interior']; stone=s['surface']=='stone'
     ground=(82,79,61) if indoor else (104,101,65)
     palette={'g':(103,108,66),'d':(139,122,87),'.':(129,125,110) if not indoor or stone else (114,79,46),
              'c':(83,83,70),'o':(91,96,59),'#':(95,93,82),'H':(93,92,69),'s':(135,130,113),
              'W':(54,91,92),'k':(127,90,54),'f':(91,82,52),'R':ground,'m':ground,'Y':ground,'F':ground,
              'Q':(100,77,51) if not stone else (117,115,103),'p':(106,110,66)}
-    base=np.array([[palette.get(ch,ground) for ch in r] for r in rows], dtype=np.float32)
+    base=np.array([[palette.get(ch,ground) for ch in r] for r in floors], dtype=np.float32)
     distance=np.full((h,w),100,dtype=int);distance[terr!='c']=0
     for _ in range(12):
         padded=np.pad(distance,1,constant_values=100)
@@ -60,6 +63,7 @@ def render(s):
     for y,row in enumerate(rows):
         for x,t in enumerate(row):
             a=x*S;b=y*S
+            if t in '#HQFRmYpTvs':t=floors[y][x]
             if t in ('Q','F','m','R','Y','p','T','v'):
                 if indoor:
                     if stone:stonework(a,b,S,S)
@@ -100,19 +104,22 @@ def render(s):
     # continuous crenellated fortifications / masonry partition walls
     if not indoor:
         recipes={'.':('paving',(130,128,114),1.15),'g':('withered',(111,114,80),1.12),'d':('dirt',(126,114,88),1.2)}
-        blend_terrain_edges(im,rows,S,recipes);soften_natural_borders(im,rows,S,recipes,palette['W'])
-    for y,row in enumerate(rows):
-        for x,t in enumerate(row):
-            if t!='#':continue
-            a=x*S;b=y*S;stonework(a,b,S,S,True)
-            for dx,dy,pts in [(0,-1,[(a,b),(a+S,b)]),(-1,0,[(a,b),(a,b+S)]),(0,1,[(a,b+S-1),(a+S,b+S-1)]),(1,0,[(a+S-1,b),(a+S-1,b+S)])]:
-                if not(0<=x+dx<w and 0<=y+dy<h and rows[y+dy][x+dx]=='#'):line(pts,(62,58,51),3)
+        blend_terrain_edges(im,floors,S,recipes);soften_natural_borders(im,floors,S,recipes,palette['W'])
+    if not indoor:
+        nature_layers(im,s,S);boardwalks(im,s,S)
+    if indoor:
+        interior_floor(im,s,S,rng)
+        interior_walls(im,s,S)
+    else:
+        masonry(im,rows,S,(119,119,108))
     # Render each house as a Nordic timber building: foundations, fascia, planks,
     # ridged shingle roof, carved gables and chimney. Footprints match collisions.
     def roof(b):
+        if draw_architecture(im,s,b,S):return
         a,b0=b['x']*S,b['y']*S;ww,hh=b['w']*S,b['h']*S;kind=b['roof']; ident=b['id']
-        rect((a+4,b0+8,a+ww-1,b0+hh-1),(49,47,35))
-        stonework(a+3,b0+3,ww-7,hh-7,True)
+        if ident!='jorrvaskr':
+            rect((a+4,b0+8,a+ww-1,b0+hh-1),(49,47,35))
+            stonework(a+3,b0+3,ww-7,hh-7,True)
         x0,y0,x1,y1=a+7,b0+6,a+ww-8,b0+hh-13
         color=(116,87,50) if kind in ('hall','wood') else (93,111,103) if kind=='palace' else (100,103,90)
         if ident=='bannered-mare':color=(130,100,55)
@@ -123,6 +130,7 @@ def render(s):
         if ident=='jorrvaskr':
             cx=(x0+x1)//2;cy=(y0+y1)//2
             hull=[(cx,y0),(x1-9,y0+hh*.16),(x1,cy),(x1-9,y1-hh*.16),(cx,y1),(x0+9,y1-hh*.16),(x0,cy),(x0+9,y0+hh*.16)]
+            poly([(x+3,y+6) for x,y in hull],(55,51,38))
             poly(hull,(68,46,29),(38,30,22))
             for k in range(11):
                 dx=(k-5)*max(2,(x1-x0)//12);line([(cx+dx,y0+abs(dx)//2+5),(cx+dx,y1-abs(dx)//2-5)],shade(color,k*4-20),5)
@@ -182,6 +190,8 @@ def render(s):
             aa,bb=xx*S,yy*S
             ellipse((aa+13,bb+13,aa+35,bb+35),(121,117,99),(58,57,48),2)
             line([(aa+24,bb+9),(aa+24,bb+33)],(182,177,154),5)
+    if indoor:interior_decor(im,s,S,rng)
+    else:street_detail(im,s,S)
     draw_props(im,s,S)
     # Ambient shadow along terrain and object boundaries, but never changes collision.
     # Slight film grain restores texture after vector detail was drawn.
@@ -195,8 +205,9 @@ def render(s):
     arr=np.array(im,dtype=np.float32)
     arr+=((macro-oc*23*walk)+rnd.normal(0,1.1,(H,W)))[:,:,None]
     im=Image.fromarray(np.uint8(np.clip(arr,0,255)))
-    im=bake_lighting(im,s,S)
+    im=bake_lighting(im,s,S) if indoor else outdoor_grade(im,s)
     target=ROOT/s['art'];target.parent.mkdir(parents=True,exist_ok=True)
     im.save(target,'WEBP',quality=78,method=5)
     print(target.relative_to(ROOT),im.size,target.stat().st_size)
-for s in scenes:render(s)
+for s in scenes:
+    if len(sys.argv)==1 or s['id'] in sys.argv[1:] or 'exteriors' in sys.argv[1:] and not s['interior'] or 'interiors' in sys.argv[1:] and s['interior']:render(s)

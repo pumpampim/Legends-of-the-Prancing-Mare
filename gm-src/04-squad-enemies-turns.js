@@ -1268,19 +1268,19 @@
             ticks = Math.min(10, t - dn);
             const tickLog = [];
             let en = d.enemies || [];
-            let gridNow = d.grid || null; const zoneHits = [];
+            let gridNow = d.grid || null; const zoneHits = [], zoneFx=[];
             for (let i = 0; i < ticks; i++) {
                 en = gmEnemyTickOnce(en, parseInt(d.sessionTurnCounter) || 0, tickLog);
                 // длительные зоны на боевой сетке (плащи, ауры, стены, круги): бьют тех, кто внутри
                 if (gridNow && window.GmGrid && window.GmGrid.zoneTick && Object.keys(gridNow.zones || {}).length) {
                     const zt = window.GmGrid.zoneTick(Object.assign({}, d, { grid: gridNow }), en);
-                    en = zt.enemies; gridNow = zt.grid; tickLog.push(...zt.logs); zoneHits.push(...zt.hits);
+                    en = zt.enemies; gridNow = zt.grid; tickLog.push(...zt.logs); zoneHits.push(...zt.hits);zoneFx.push(...(zt.fxEvents||[]));
                 }
             }
             const patch = { enemies: stripUndefinedDeep(en), enemyTickDone: dn + ticks };
             if (gridNow && gridNow !== d.grid) patch.grid = stripUndefinedDeep(gridNow);
             if (zoneHits.length && window.GmGrid) Object.assign(patch, window.GmGrid.hitsPatch(zoneHits));
-            if (tickLog.length) patch.combatLog = firebase.firestore.FieldValue.arrayUnion(...tickLog.map((x, i) => ({ ts: Date.now() + i + 1, author: 'Мастер', text: x })));
+            if (tickLog.length) patch.combatLog = firebase.firestore.FieldValue.arrayUnion(...tickLog.map((x, i) => ({ ts: Date.now() + i + 1, author: 'Мастер', text: x, ...(i===tickLog.length-1?window.MareCombatFX?.list({...d,grid:gridNow},zoneFx)||{}:{}) })));
             tx.update(ref, patch);
         })).then(() => {
             const fired = [];
@@ -1388,10 +1388,10 @@
         enemyDmg: e => { try { return enemyWeaponDamage(e).total; } catch (x) { return e && e.weaponDmg || 0; } },
         strip: o => stripUndefinedDeep(o)
     };
-    function gmPostLogEntryText(text) {
+    function gmPostLogEntryText(text, visual={}) {
         if (!text || !currentCode) return;
         db.collection('sessions').doc(currentCode).update({
-            combatLog: firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: 'Мастер', text: text })
+            combatLog: firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: 'Мастер', text: text, ...visual })
         }).catch(e => console.error(e));
     }
 

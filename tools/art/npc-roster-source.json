@@ -1,0 +1,8657 @@
+[
+  {
+    "id": "npc-4bfef109ad68",
+    "name": "Аркадия",
+    "role": "Продавец Алхимик",
+    "race": "imperial",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Котелок Аркадии"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-5e1d99a6051b",
+    "name": "Белетор",
+    "role": "Продавец барахольщик",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Товары Белетора"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-047cb309dcea",
+    "name": "Хульда",
+    "role": "Тавернщик и владелица таверны",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Гарцующая кобыла"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-bjorlam",
+    "name": "Бьорлам",
+    "role": "возница",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Конюшни Вайтрана"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-f0682f06cb84",
+    "name": "Изольда",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Рынок и площадь"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-fa6434c5a44e",
+    "name": "Балгруф старший",
+    "role": "ярл",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Драконий предел"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-e257f357d4a6",
+    "name": "Фаренгар Тайный огонь",
+    "role": "придворный маг. Провадец колдун",
+    "race": "nord",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Драконий предел"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-75fccc139bdb",
+    "name": "Дагни",
+    "role": "дочь ярла",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Драконий предел"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-30b16a898bec-frothar",
+    "name": "Фротар",
+    "role": "Сын ярла",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Драконий предел"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-30b16a898bec-nelkir",
+    "name": "Нелкир",
+    "role": "Сын ярла",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Драконий предел"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-3c358343df6e",
+    "name": "Хронгар",
+    "role": "Младший брат ярла",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Драконий предел"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-b0479bfc8fc6",
+    "name": "Провентус Авенничи",
+    "role": "управляющий ярла",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Драконий предел"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-b68855807441",
+    "name": "Айлирет",
+    "role": "хускарл ярла",
+    "race": "dunmer",
+    "outfit": "heavy",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Драконий предел"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-95eb4d5fca98-fianna",
+    "name": "Фианна",
+    "role": "Служанка ярла",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Драконий предел"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-95eb4d5fca98-gerda",
+    "name": "Герда",
+    "role": "Служанка ярла",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Драконий предел"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-457dad51690e",
+    "name": "Командир Кай",
+    "role": "Начальник стражи",
+    "race": "imperial",
+    "outfit": "heavy",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Драконий предел"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-818fa4c8cd2d",
+    "name": "Даника Свет Весны",
+    "role": "Жрица",
+    "race": "nord",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Храм Кинарет"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-d4aab3ca1d31",
+    "name": "Аколит Йенссен",
+    "role": "Жрец",
+    "race": "nord",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Храм Кинарет"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-2c663c5e109a",
+    "name": "Олава Немощная",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Жители"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-85611d5e5de3",
+    "name": "Ольфина Серая Грива",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Жители"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-777976c8b7e5",
+    "name": "Авюльстейн Серая Грива",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Жители"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-1e5fa741777c",
+    "name": "Амрен",
+    "role": "",
+    "race": "redguard",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Жители"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-79d69fb64001",
+    "name": "Брейт",
+    "role": "",
+    "race": "redguard",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Жители"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-bd02e532aa3d",
+    "name": "Саффир",
+    "role": "",
+    "race": "redguard",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Жители"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-67dec82020c8",
+    "name": "Алфильд Дочь Битвы",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Жители"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-8242326359ad",
+    "name": "Бергитта Дочь Битвы",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Жители"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-bf28f950d655",
+    "name": "Идолаф Сын Битвы",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Жители"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-8ab3da9881a2",
+    "name": "Йон Сын Битвы",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Жители"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-e8276cd51d92",
+    "name": "Ларс Сын Битвы",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Жители"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-4289abb6c198",
+    "name": "Олфрид Сын Битвы",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Жители"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-4af55ef891d5",
+    "name": "Сигурд",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Товары Белетора"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-0bb5e975c1e7",
+    "name": "Адриана Авенничи",
+    "role": "Продавец Кузнец",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Дом воительницы"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-1ba4acbec69f",
+    "name": "Ульфберт Разъяренный медведь",
+    "role": "Продавец Кузнец",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Дом воительницы"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-e59c060a29fd",
+    "name": "Йорлунд Серая Грива",
+    "role": "норд-кузнец",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Небесная кузница"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-bd239ce2a2b4",
+    "name": "Алем",
+    "role": "",
+    "race": "redguard",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Пьяный охотник"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-3f07fc88fb0b",
+    "name": "Анориат",
+    "role": "",
+    "race": "bosmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Пьяный охотник"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-c0ae152823e4",
+    "name": "Элриндир",
+    "role": "Продавец лучник",
+    "race": "bosmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Пьяный охотник"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-77ad717cf3b0",
+    "name": "Назим",
+    "role": "",
+    "race": "redguard",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Пьяный охотник"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-c1a4bbf5dd57",
+    "name": "Микаэль",
+    "role": "Бард",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Гарцующая кобыла"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-a8f995b1d6ef",
+    "name": "Садия",
+    "role": "Оффициантка редгардка",
+    "race": "redguard",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Гарцующая кобыла"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-b70791f5c2f3",
+    "name": "Синмир",
+    "role": "Завсеглатай",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Гарцующая кобыла"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-15fdeeba9402",
+    "name": "Карлотта Валентии",
+    "role": "Продавец овощей и фруктов",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Рынок и площадь"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-64ed4d2f7db0",
+    "name": "Хеймскр",
+    "role": "Жрец талоса",
+    "race": "nord",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Рынок и площадь"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-cc5a713cb975",
+    "name": "Фрейлия Серая Грива",
+    "role": "Продавец Ювелир",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Рынок и площадь"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-fd48b7bdf883",
+    "name": "Бренуин",
+    "role": "Попрошайка пьяница",
+    "race": "redguard",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Рынок и площадь"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-ed2292e426f4",
+    "name": "Люсия",
+    "role": "Сирота попрошайка",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Рынок и площадь"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-c55e755d030e",
+    "name": "Скульвар Черная Рукоядь",
+    "role": "Конюх",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Конюшни"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-2e05828bcb8e",
+    "name": "Йервар",
+    "role": "Конюх",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Конюшни"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-fb38752cc3d9",
+    "name": "Андрус",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Вайтран",
+        "place": "Зал мертвых"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-56c03d88b7b9",
+    "name": "Огнар",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Ривервуд",
+        "place": "Таверна"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-aef4c4048f06",
+    "name": "Эмбри",
+    "role": "Тавернщик замещает Дельфину",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Ривервуд",
+        "place": "Таверна"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-4305c1613c24",
+    "name": "Гердур",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Ривервуд",
+        "place": "Лесопилка"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-7a72da15f381",
+    "name": "Ход",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Ривервуд",
+        "place": "Лесопилка"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-6c90071a1e01",
+    "name": "Фроднар",
+    "role": "ребенок",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Ривервуд",
+        "place": "Лесопилка"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-8c26ea6c6177",
+    "name": "Свен",
+    "role": "бард",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Ривервуд",
+        "place": "Жители"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-2608ba074451",
+    "name": "Хильде",
+    "role": "бабушка Свена",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Ривервуд",
+        "place": "Жители"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-bc07f74dace3",
+    "name": "Фендрал",
+    "role": "Работает на лесопилке и охотник",
+    "race": "bosmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Ривервуд",
+        "place": "Жители"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-c4e9b44deb2f",
+    "name": "Лукан Валерий",
+    "role": "Торговец барахольщик",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Ривервуд",
+        "place": "Ривервудский торговец"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-87b59015e4ab",
+    "name": "Камилла Валерия",
+    "role": "торговец барахольщик",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Ривервуд",
+        "place": "Ривервудский торговец"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-aa699c664579",
+    "name": "Алвор",
+    "role": "Кузнец и продавец Кузнец",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Ривервуд",
+        "place": "Кузница"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-c2667993e92a",
+    "name": "Дорти",
+    "role": "Ребенок дочь Алвора и Сигрид",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Ривервуд",
+        "place": "Кузница"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-3357096ddfce",
+    "name": "Сигрид",
+    "role": "Жена алвора",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Ривервуд",
+        "place": "Кузница"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-89e6c69f86eb",
+    "name": "Мралки",
+    "role": "Владелец торговец тавернщик",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Рорикстед",
+        "place": "Таверна Мороженый фрукт"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-87962a4ca158",
+    "name": "Эрик",
+    "role": "Сын Мралки мечтает о приключениях",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Рорикстед",
+        "place": "Таверна Мороженый фрукт"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-816150bac3b9",
+    "name": "Релдит",
+    "role": "Хозяйка фермы альтмер",
+    "race": "altmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Рорикстед",
+        "place": "Ферма Коровья лепешка"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-17eb21ff5949",
+    "name": "Эннис",
+    "role": "Работник фермы редгард сын Релдит",
+    "race": "redguard",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Рорикстед",
+        "place": "Ферма Коровья лепешка"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-d4cedd3b7cde",
+    "name": "Рорик",
+    "role": "Старый владелец Рорикстеда",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Рорикстед",
+        "place": "Поместье Рорика"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-b49189cd2f7f",
+    "name": "Жуан Манетт",
+    "role": "его помощник старый бретон маг",
+    "race": "breton",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Рорикстед",
+        "place": "Поместье Рорика"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-b347c3aa5137",
+    "name": "Лемкил",
+    "role": "Фермер",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Рорикстед",
+        "place": "Дом Лемкила"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-ab2d90e02b4e",
+    "name": "Сесиль",
+    "role": "ребенок дочка Лемкила учится магии с Жуаном",
+    "race": "nord",
+    "outfit": "robe",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Рорикстед",
+        "place": "Дом Лемкила"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-fa5a33a0e4f2",
+    "name": "Бритта",
+    "role": "ребенок дочка Лемкила",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Вайтран",
+        "settlement": "Рорикстед",
+        "place": "Дом Лемкила"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-49e7e8ad9a25",
+    "name": "Ярл Корир",
+    "role": "ярл Винтерхолда",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Винтерхолд",
+        "settlement": "Винтерхолд",
+        "place": "Длинный дом ярла"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-203f22d031f1",
+    "name": "Ашур",
+    "role": "сын ярла",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Винтерхолд",
+        "settlement": "Винтерхолд",
+        "place": "Длинный дом ярла"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-685410c9f9cb",
+    "name": "Кай Взмыленная Лука",
+    "role": "глава Братьев Бури",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Винтерхолд",
+        "settlement": "Винтерхолд",
+        "place": "Длинный дом ярла"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-966d06650bb5",
+    "name": "Мейлур Селот",
+    "role": "управитель ярла",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Винтерхолд",
+        "settlement": "Винтерхолд",
+        "place": "Длинный дом ярла"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-02454a6e4cc8",
+    "name": "Тейна",
+    "role": "жена ярла",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Винтерхолд",
+        "settlement": "Винтерхолд",
+        "place": "Длинный дом ярла"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-c2758c090905",
+    "name": "Бирна",
+    "role": "продавец барахольщик",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Винтерхолд",
+        "settlement": "Винтерхолд",
+        "place": "Товары Бирны"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-10ffd903096d",
+    "name": "Ранмир",
+    "role": "пьяница, брат Бирны",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Винтерхолд",
+        "settlement": "Винтерхолд",
+        "place": "Товары Бирны"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-2908ca72ee6f",
+    "name": "Кралдар",
+    "role": "старик, хозяин дома",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Винтерхолд",
+        "settlement": "Винтерхолд",
+        "place": "Дом Кралдара"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-37c92911cbbf",
+    "name": "Тоньольф",
+    "role": "слуга Кралдара",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Винтерхолд",
+        "settlement": "Винтерхолд",
+        "place": "Дом Кралдара"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-719d13d35597",
+    "name": "Дагур",
+    "role": "Хозяин таверны,Тавернщик",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Винтерхолд",
+        "settlement": "Винтерхолд",
+        "place": "Таверна «Замёрзший очаг»"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-de3a3a472231",
+    "name": "Эйрид",
+    "role": "дочь трактирщика",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Винтерхолд",
+        "settlement": "Винтерхолд",
+        "place": "Таверна «Замёрзший очаг»"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-07f9a15f2159",
+    "name": "Харан",
+    "role": "Жена хозяина таверны",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Винтерхолд",
+        "settlement": "Винтерхолд",
+        "place": "Таверна «Замёрзший очаг»"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-5d8e159697e9",
+    "name": "Неласар",
+    "role": "Продавец колдун",
+    "race": "altmer",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Винтерхолд",
+        "settlement": "Винтерхолд",
+        "place": "Таверна «Замёрзший очаг»"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-eab8ec5a9e54",
+    "name": "Лайла Рука Закона",
+    "role": "ярл",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Крепость Миствейл"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-1e84db122ac7",
+    "name": "Харальд",
+    "role": "Старший сын ярла",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Крепость Миствейл"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-0cfb6acf3fa2",
+    "name": "Серлунд",
+    "role": "Младший сын ярла",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Крепость Миствейл"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-7a6e8ce8a52b",
+    "name": "Унмид Снегоход",
+    "role": "Хускарл ярла",
+    "race": "nord",
+    "outfit": "heavy",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Крепость Миствейл"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-ec920b6537ee",
+    "name": "Вайландрия",
+    "role": "Придворный маг. Продавец колдун",
+    "race": "bosmer",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Крепость Миствейл"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-91b9245c1ea2",
+    "name": "Ануриэль",
+    "role": "Управитель",
+    "race": "bosmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Крепость Миствейл"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-40ea7711a34f",
+    "name": "Делвин Меллори",
+    "role": "наводчик Гильдии воров",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Буйная фляга"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-5b47a5c38266",
+    "name": "Векс",
+    "role": "наводчик Гильдии воров",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Буйная фляга"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-92ee5bcddef7",
+    "name": "Тонилла",
+    "role": "скупщик Гильдии воров",
+    "race": "redguard",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Буйная фляга"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-533341577c5e",
+    "name": "Могильщик",
+    "role": "вышибала",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Буйная фляга"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-acd7053dbc84",
+    "name": "Векел Воин",
+    "role": "трактирщик",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Буйная фляга"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-ba53e13f3d7b",
+    "name": "Арнскар Мастер Янтаря",
+    "role": "торговец-Кузнец",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Буйная фляга"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-bcf8f844a59f",
+    "name": "Ванрит Гатариан",
+    "role": "торговец-куззнец",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Буйная фляга"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-d9680960b9b7",
+    "name": "Эрлан Лотар",
+    "role": "торговец-алхимик",
+    "race": "breton",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Буйная фляга"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-f1a0e7366ad0",
+    "name": "Синдус",
+    "role": "торговец-лучник",
+    "race": "bosmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Буйная фляга"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-2cae4b63d192",
+    "name": "Вулвульф Снегоход",
+    "role": "человек, потерявший дочь",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Поместье Снегоходов"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-eeb9125b76b3",
+    "name": "Нура Снегоход",
+    "role": "жена Вулвульфа Снегохода, жрица Талоса",
+    "race": "nord",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Поместье Снегоходов"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-9683ab3c9bd8",
+    "name": "Асгейр Снегоход",
+    "role": "сын четы Снегоходов и деловой партнёр Мавен на медоварне",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Поместье Снегоходов"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-3fc9c626b96f",
+    "name": "Мариса Аравел",
+    "role": "Торговец мясник",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Дом Марисы Аравел"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-eb21556aaef9",
+    "name": "Молгром Дважды Убитый",
+    "role": "зек",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Рифтен — Тюрьма"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-fe19ed6bbc73",
+    "name": "Сибби Чёрный Вереск",
+    "role": "зек",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Рифтен — Тюрьма"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-81fe6217dd5b",
+    "name": "Треки Невинная",
+    "role": "зек",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Рифтен — Тюрьма"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-93f5ad343fe1",
+    "name": "Кирава",
+    "role": "управляющая таверны «Пчела и жало». Тавернщик",
+    "race": "argonian",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Таверна (Пчела и Жало)"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-a139f6ff0c71",
+    "name": "Тален-Джей",
+    "role": "прислужник в таверне «Пчела и жало». Тавернщик продавец уникальных напитков",
+    "race": "argonian",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Таверна (Пчела и Жало)"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-1360a3f588f8",
+    "name": "Луи Летруш",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Таверна (Пчела и Жало)"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-83360d22928b",
+    "name": "Берси Медовая Рука",
+    "role": "Торговец барахольщик",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Заложенная креветка"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-47d485843cfe",
+    "name": "Дрива",
+    "role": "жена Берси Медовой Руки",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Заложенная креветка"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-93e0a69f7b9f",
+    "name": "Индарин",
+    "role": "управляющий Медоварни",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Медоварня «Чёрный Вереск»"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-24fe330fc592",
+    "name": "Унгриэн",
+    "role": "",
+    "race": "bosmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Медоварня «Чёрный Вереск»"
+      },
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Дом Ромлина Дрета"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-c2900139ef63",
+    "name": "Мавен Чёрный Вереск",
+    "role": "глава семьи Чёрный Вереск",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Поместье «Чёрный Вереск»"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-d90ae24e799d",
+    "name": "Ингун Чёрный Вереск",
+    "role": "дочь Мавен Чёрный Вереск",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Поместье «Чёрный Вереск»"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-c2d362207e50",
+    "name": "Хемминг Чёрный Вереск",
+    "role": "сын Мавен Чёрный Вереск",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Поместье «Чёрный Вереск»"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-e56debb89486",
+    "name": "Кувалда",
+    "role": "правая рука Мавен Чёрный Вереск",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Поместье «Чёрный Вереск»"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-7ee2e6a76acc",
+    "name": "Ромлин Дрет",
+    "role": "",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Дом Ромлина Дрета"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-e3ff53885109",
+    "name": "Грелод Добрая",
+    "role": "Владелица приюта",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Благородный сиротский приют"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-dc8160bf5dcb",
+    "name": "Констанция Мишель",
+    "role": "Помощница управляющей",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Благородный сиротский приют"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-8528cedb5c84",
+    "name": "Франсуа Бофорт",
+    "role": "сирота",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Благородный сиротский приют"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-3e4ae3de857f",
+    "name": "Хроар",
+    "role": "сирота",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Благородный сиротский приют"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-9e13aa9d804e",
+    "name": "Руна Крепкий Щит",
+    "role": "сирота",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Благородный сиротский приют"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-1285a4dcfac2",
+    "name": "Самуил",
+    "role": "сирота",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Благородный сиротский приют"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-05845840cda7",
+    "name": "Балимунд",
+    "role": "Кузнец торговец. владелец кузницы «Обожжённый молот»",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Обожжённый молот"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-0b346a7fcbae",
+    "name": "Асбьорн Укротитель Огня",
+    "role": "ученик кузнеца Балимунда",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Обожжённый молот"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-b82623948935",
+    "name": "Элгрим",
+    "role": "алхимик торговец и владелец магазина",
+    "race": "elder",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Эликсиры Элгрима"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-af44f141efbf",
+    "name": "Хафьорг",
+    "role": "жена Элгрима торговец алхимик",
+    "race": "elder",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Эликсиры Элгрима"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-07ddf1c489fe",
+    "name": "Хельга",
+    "role": "управляющая ночлежкой",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Ночлежка Хельги"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-f663776c02f3",
+    "name": "Свана Крепкий Щит",
+    "role": "племянница Хельги",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Ночлежка Хельги"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-ec8cb6c79c85",
+    "name": "Бранд-Шей",
+    "role": "торговец на рынке",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Рынок и порт"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-898dfd8e6e03",
+    "name": "Вуджита",
+    "role": "",
+    "race": "argonian",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Рынок и порт"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-b37b1f06b1ec",
+    "name": "Из-Самых-Глубин",
+    "role": "аргонианка в доках",
+    "race": "argonian",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Рынок и порт"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-16547b399732",
+    "name": "Грелха",
+    "role": "торговка барахольщик (легкая броня и одноручное оружие) на рынке",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Рынок и порт"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-d43ddc188f2d",
+    "name": "Нилува Хлаалу",
+    "role": "работник на медоварне",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Рынок и порт"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-5a6f20ce94d3",
+    "name": "Титис Улен",
+    "role": "работник в рыбном порту Рифтена",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Рынок и порт"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-2c356dea826e",
+    "name": "Эйрин",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Дом Эйрина"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-66a3f234eb21",
+    "name": "Мьол Львица",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Дом Эйрина"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-cebb2fff47ac",
+    "name": "Болли",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Дом Болли"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-f75d517eb257",
+    "name": "Нивенор",
+    "role": "",
+    "race": "bosmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Дом Болли"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-eb8cd4ff74d3",
+    "name": "Валиндор",
+    "role": "",
+    "race": "bosmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Дом Валиндора"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-d7061bed1d41",
+    "name": "Мадези",
+    "role": "Торговец ювелир",
+    "race": "argonian",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Район нищих"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-ce230a5f27f0",
+    "name": "Снильф",
+    "role": "Нищий",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Район нищих"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-d150fc67f5cc",
+    "name": "Эдда",
+    "role": "Нищая",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Район нищих"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-9778c8c2d327",
+    "name": "Хофгир Гроза Лошадей",
+    "role": "Владелец конюшен",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Рифтен — Конюшни"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-2feba7aaa0e8",
+    "name": "Шадр",
+    "role": "Помощник",
+    "race": "redguard",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Рифтен — Конюшни"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-12f6f117f718",
+    "name": "Сигар",
+    "role": "Извозчик",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Рифтен — Конюшни"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-0477ed299f4e",
+    "name": "Диния Балу",
+    "role": "Жрец",
+    "race": "dunmer",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Храм Мары"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-d23a416bfea4",
+    "name": "Марамал",
+    "role": "Жрец",
+    "race": "redguard",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Храм Мары"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-b4dd4131144d",
+    "name": "Бриэл",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Храм Мары"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-94acfb049621",
+    "name": "Алессандра",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Зал мёртвых"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-027edc13025d",
+    "name": "Дравин Лланит",
+    "role": "Фермер",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Весёлая ферма"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-70e71f1fc9a7",
+    "name": "Синда Лланит",
+    "role": "Фермер",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Весёлая ферма"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-2d680f56b4ba",
+    "name": "Авруза",
+    "role": "Фермер",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Ферма Сарети"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-e2e43507265f",
+    "name": "Адури",
+    "role": "Фермер",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Ферма Сарети"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-20d866014051",
+    "name": "Аддвильд",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Рифтен",
+        "place": "Ферма Снегоходов"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-750250b8475e",
+    "name": "Баркнар",
+    "role": "Паломник",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Айварстед",
+        "place": "Таверна «Вайлмир»"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-6862dfb27427",
+    "name": "Вилхельм",
+    "role": "Хозяин Таверны. Тавернщик",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Айварстед",
+        "place": "Таверна «Вайлмир»"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-96d4438b4b35",
+    "name": "Гвилин",
+    "role": "подмастерье",
+    "race": "bosmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Айварстед",
+        "place": "Таверна «Вайлмир»"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-f6205a48f5a7",
+    "name": "Линли Звёздная Песнь",
+    "role": "Бард,официантка",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Айварстед",
+        "place": "Таверна «Вайлмир»"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-362834662a74",
+    "name": "Темба Широкая Рука",
+    "role": "Хозяйка лесопилки",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Айварстед",
+        "place": "Лесопилка Тембы Широкой Руки"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-462219d17fec",
+    "name": "Боти",
+    "role": "фермер",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Айварстед",
+        "place": "Ферма «Звездопад»"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-30f8207a6b8a",
+    "name": "Йофтор",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Айварстед",
+        "place": "Ферма «Звездопад»"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-b5a5fcca1027",
+    "name": "Фастрид",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Айварстед",
+        "place": "Ферма «Звездопад»"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-4211b5e0adbd",
+    "name": "Нарфи",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Айварстед",
+        "place": "Разрушенный дом Нарфи"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-eba00349c5af",
+    "name": "Бассиан Аксий",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Айварстед",
+        "place": "Дом Климмека"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-ccffbf136694",
+    "name": "Климмек",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Айварстед",
+        "place": "Дом Климмека"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-ca3c797725a3",
+    "name": "Филньяр",
+    "role": "Кузнец продавец",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Камень Шора",
+        "place": "Дом Филньяра"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-a5b0eeab2057",
+    "name": "Грогмар гро-Бурзаг",
+    "role": "орк-шахтёр",
+    "race": "orc",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Камень Шора",
+        "place": "Дом Одфела"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-950b636d6d05",
+    "name": "Одфел",
+    "role": "Шахтер",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Камень Шора",
+        "place": "Дом Одфела"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-9aabc2bdad56",
+    "name": "Сульга",
+    "role": "Шахтер и кузнец продавец",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Камень Шора",
+        "place": "Дом Сульги"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-7b37c1ccb4af",
+    "name": "Гроста",
+    "role": "Владелица Деревни Лесная",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Рифт",
+        "settlement": "Деревня Лесная",
+        "place": "Жители"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-34a0bbe8a46b",
+    "name": "Сиддгейр",
+    "role": "Ярл",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Фолкрит",
+        "settlement": "Фолкрит",
+        "place": "Длинный дом ярла"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-137a2b9be6b8",
+    "name": "Легат Скулнар",
+    "role": "Легат от Легиона",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Фолкрит",
+        "settlement": "Фолкрит",
+        "place": "Длинный дом ярла"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-7615845f1e94",
+    "name": "Ненья",
+    "role": "управитель альтмер",
+    "race": "altmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Фолкрит",
+        "settlement": "Фолкрит",
+        "place": "Длинный дом ярла"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-27a15037fcdc",
+    "name": "Хелвард",
+    "role": "Хускарл ярла. Во всем поддерживает Ненью",
+    "race": "nord",
+    "outfit": "heavy",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Фолкрит",
+        "settlement": "Фолкрит",
+        "place": "Длинный дом ярла"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-055479ab8aa4",
+    "name": "Каст",
+    "role": "смотритель кладбища в Фолкрите, а также помощник Рунила",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Фолкрит",
+        "settlement": "Фолкрит",
+        "place": "Зал мёртвых"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-d31b53509841",
+    "name": "Рунил",
+    "role": "пожилой альтмер, священник Аркея и хранитель Зала мёртвых",
+    "race": "altmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Фолкрит",
+        "settlement": "Фолкрит",
+        "place": "Зал мёртвых"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-6349028c293d",
+    "name": "Зария",
+    "role": "Редгарка. Продавец алхимик",
+    "race": "redguard",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Фолкрит",
+        "settlement": "Фолкрит",
+        "place": "Мертвым припарки"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-1983e2d89a62",
+    "name": "Болунд",
+    "role": "работник на лесопилке",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Фолкрит",
+        "settlement": "Фолкрит",
+        "place": "Товарный склад «Серые сосны»"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-00353f854ba2",
+    "name": "Солаф",
+    "role": "Продавец барахольщик",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Фолкрит",
+        "settlement": "Фолкрит",
+        "place": "Товарный склад «Серые сосны»"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-be5fe48da42d",
+    "name": "Индара Киреллия",
+    "role": "хозяйка фермы «Свеча покойника»",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Фолкрит",
+        "settlement": "Фолкрит",
+        "place": "Ферма «Свеча покойника»"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-0a4f13c7b35e",
+    "name": "Матьес",
+    "role": "норд, хозяин фермы «Свеча покойника»",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Фолкрит",
+        "settlement": "Фолкрит",
+        "place": "Ферма «Свеча покойника»"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-fee41ddbeb6e",
+    "name": "Валга Виниция",
+    "role": "Тавернщик, Хозяйка таверны",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Фолкрит",
+        "settlement": "Фолкрит",
+        "place": "«Мертвецкий мёд»"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-1c5b7b149e9b",
+    "name": "Делакур",
+    "role": "бард-бретон",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Фолкрит",
+        "settlement": "Фолкрит",
+        "place": "«Мертвецкий мёд»"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-a6eafe56cb50",
+    "name": "Нарри",
+    "role": "служанка",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Фолкрит",
+        "settlement": "Фолкрит",
+        "place": "«Мертвецкий мёд»"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-559bad764993",
+    "name": "Вальдр",
+    "role": "охотник",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Фолкрит",
+        "settlement": "Фолкрит",
+        "place": "«Мертвецкий мёд»"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-af925afa3c0f",
+    "name": "Лод",
+    "role": "Торговец кузнец",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Фолкрит",
+        "settlement": "Фолкрит",
+        "place": "Дом Лода"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-363e8a7ea8fa",
+    "name": "Денгейр Стунский",
+    "role": "тан и бывший ярл Фолкрита",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Фолкрит",
+        "settlement": "Фолкрит",
+        "place": "Дом Денгейра"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-18ae89df98ef",
+    "name": "Тадгейр",
+    "role": "это пожилой и немного сварливый норд",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Фолкрит",
+        "settlement": "Фолкрит",
+        "place": "Дом Денгейра"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-6a2e64cf78e5",
+    "name": "Текла",
+    "role": "работающая на Денгейра Стунского",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Фолкрит",
+        "settlement": "Фолкрит",
+        "place": "Дом Денгейра"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-4e28a20dd53e",
+    "name": "Элисиф Прекрасная",
+    "role": "ярл",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Синий дворец"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-8b9edd97fc30",
+    "name": "Фолк Огнебород",
+    "role": "управитель",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Синий дворец"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-ede57c162bd8",
+    "name": "Сибилла Стентор",
+    "role": "Придворный маг. Продавец колдун",
+    "race": "breton",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Синий дворец"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-b85e0a735674",
+    "name": "Болгейр Медвежий Коготь",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Синий дворец"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-44028e7c71ce",
+    "name": "Одар",
+    "role": "повар",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Синий дворец"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-385813e23d19",
+    "name": "Эрди",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Синий дворец"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-4ec99e4f4da0",
+    "name": "Уна",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Синий дворец"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-864186d110c8",
+    "name": "Джианна",
+    "role": "повар",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Императорская башня"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-5eb532a80908",
+    "name": "Виармо",
+    "role": "Глава коллегии",
+    "race": "altmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Коллегия бардов"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-828c95fcfaa5",
+    "name": "Жиро Жиман",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Коллегия бардов"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-ad120ee02b1d",
+    "name": "Инге Шесть Пальцев",
+    "role": "",
+    "race": "elder",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Коллегия бардов"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-22b486c0ee12",
+    "name": "Пантея Атейя",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Коллегия бардов"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-8f7af720dcfd",
+    "name": "Бендт",
+    "role": "повар",
+    "race": "elder",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Коллегия бардов"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-89febb850bd5",
+    "name": "Айа Аррия",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Коллегия бардов"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-bd10a1b6f933",
+    "name": "Ильди",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Коллегия бардов"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-f07f057e77ee",
+    "name": "Йорн",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Коллегия бардов"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-ad25d78228e1",
+    "name": "Атаф",
+    "role": "",
+    "race": "redguard",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Коллегия бардов"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-77797afa0779",
+    "name": "Корпул Виний",
+    "role": "Тавернщик. Владецел таверны",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Таверна Смеющаяся крыса"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-ee0f0ae2ff50",
+    "name": "Сорекс Виний",
+    "role": "официант",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Таверна Смеющаяся крыса"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-180b839cb98e",
+    "name": "Минеция Виния",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Таверна Смеющаяся крыса"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-1bfb0069c6ef",
+    "name": "Лизетта",
+    "role": "Бард",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Таверна Смеющаяся крыса"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-aac345c48604",
+    "name": "Гулум-Ай",
+    "role": "Скупщик краденного",
+    "race": "argonian",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Таверна Смеющаяся крыса"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-68a3cd1fb9ad",
+    "name": "Йольф",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Лодочник"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-cb1c09041c43",
+    "name": "Дориан",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Алая волна"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-16be6e106d60",
+    "name": "Диджа",
+    "role": "",
+    "race": "argonian",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Алая волна"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-5d568b8c7bf7",
+    "name": "Эрис",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Алая волна"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-3cef6e929b1d",
+    "name": "Сабина Нитт",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Алая волна"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-90f2cc50a5f7",
+    "name": "Сафия",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Алая волна"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-2f53f63f1d20",
+    "name": "Зандер",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Алая волна"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-1ee92fece5af",
+    "name": "Рорлунд",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Храм Богов"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-7aa07cf210d6",
+    "name": "Силана Петрия",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Храм Богов"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-feab70b0d8e6",
+    "name": "Фрейра",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Храм Богов"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-ce7102ad0d06",
+    "name": "Генерал Туллий",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Мрачный замок"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-ec9e66d9fd4d",
+    "name": "Легат Рикке",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Мрачный замок"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-46db39dd336c",
+    "name": "Легат Адвент Цезенний",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Мрачный замок"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-3a54703b2516",
+    "name": "Капитан Алдис",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Мрачный замок"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-5e92978e76de",
+    "name": "Капитан Метиллий",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Мрачный замок"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-33248366b55d",
+    "name": "Стирр",
+    "role": "",
+    "race": "elder",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Зал мёртвых"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-45400b454a9d",
+    "name": "Вивьен Онис",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Ароматы Анжелины"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-3752bd7f235e",
+    "name": "Анжелина Моррар",
+    "role": "Владелица магазина. Продавец алхимик",
+    "race": "breton",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Ароматы Анжелины"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-5cd57bdda662",
+    "name": "Бейранд",
+    "role": "Торговец кузнец",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Всякая всячина"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-c407d1a4ded8",
+    "name": "Сэйма",
+    "role": "Торговка барахольщица",
+    "race": "redguard",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Всякая всячина"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-a373dd83a016",
+    "name": "Кейд",
+    "role": "ребенок",
+    "race": "redguard",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Всякая всячина"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-cb5b54948b28",
+    "name": "Хеймвар",
+    "role": "Кузнец ученик",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Кузница"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-11a5c2f68360",
+    "name": "Фиада",
+    "role": "Продавец лучник",
+    "race": "redguard",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Мастер по изготовлению луков"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-9e83e5cad7c5",
+    "name": "Джаванан",
+    "role": "",
+    "race": "redguard",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Мастер по изготовлению луков"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-ea557d344a36",
+    "name": "Эндари",
+    "role": "Продавец одежды",
+    "race": "altmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Сияющие одежды"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-fb950eaf1d30",
+    "name": "Тари",
+    "role": "Владелица лавки. Продавец одежды",
+    "race": "altmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Сияющие одежды"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-628d3c16da27",
+    "name": "Аддвар",
+    "role": "Торговец рыбой на рынке",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Дом Аддвара"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-38f66c786c75",
+    "name": "Грета",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Дом Аддвара"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-3d2aac3fc4f4",
+    "name": "Сварри",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Дом Аддвара"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-d8915ed4389f",
+    "name": "Брюлин",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Дом Брюлин"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-06a09662a515",
+    "name": "Ирнскар Железная Рука",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Дом Брюлин"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-fada72ad42ad",
+    "name": "Эрикур",
+    "role": "Торговец, скупщик краденного",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Дом Эрикура"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-6111775a8b7f",
+    "name": "Гисли",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Дом Эрикура"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-2b1da5758c36",
+    "name": "Меларан",
+    "role": "",
+    "race": "altmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Дом Эрикура"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-14dfc9b7f052",
+    "name": "Виттория Вичи",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Дом Виттории Вичи"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-fb8c45ee36dc",
+    "name": "Алексия Вичи",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Дом Виттории Вичи"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-0c118bf2adb6",
+    "name": "Аквилий Эресий",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Дом Виттории Вичи"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-897d6d16f824",
+    "name": "Ностер Орлиный Глаз",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Бездомные"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-1c88505a589d",
+    "name": "Джари-Ра",
+    "role": "",
+    "race": "argonian",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Бездомные"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-78926246d5b6",
+    "name": "Атар",
+    "role": "Палач",
+    "race": "redguard",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Дом Джейлы"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-78926246d5b6-karthwasten",
+    "name": "Атар",
+    "role": "Наёмник",
+    "race": "nord",
+    "outfit": "heavy",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Картвастен",
+        "place": "Шахта Сануарах"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-2952d0276ac5",
+    "name": "Джейла",
+    "role": "Торговка овощами и фруктами",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Дом Джейлы"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-5563cfbd485b",
+    "name": "Иветта Сан",
+    "role": "Торговка пряным вином",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Дом Иветты Сан"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-ee66bfb1c57b",
+    "name": "Октав Сан",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Дом Иветты Сан"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-fdd1245d0df3",
+    "name": "Хьорунн",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Солитьюд — Лесопилка"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-ed25aca46168",
+    "name": "Хараг гро-Шуркул",
+    "role": "",
+    "race": "orc",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Солитьюд — Лесопилка"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-31285a8a49e4",
+    "name": "Катла",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Ферма Катлы"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-e596b59af79f",
+    "name": "Кнут",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Ферма Катлы"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-c0612240ae12",
+    "name": "Снилин",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Ферма Катлы"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-77586dab5407",
+    "name": "Баграк",
+    "role": "",
+    "race": "orc",
+    "outfit": "heavy",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Мор Казгур",
+        "place": "Длинный дом Ларака"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-4d03338c6e1b",
+    "name": "Боргак Стальное Сердце",
+    "role": "",
+    "race": "orc",
+    "outfit": "heavy",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Мор Казгур",
+        "place": "Длинный дом Ларака"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-95791d3b2181",
+    "name": "Вождь Ларак",
+    "role": "",
+    "race": "orc",
+    "outfit": "heavy",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Мор Казгур",
+        "place": "Длинный дом Ларака"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-e39add7ef66b",
+    "name": "Шарамф",
+    "role": "Алхимик, торговец",
+    "race": "orc",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Мор Казгур",
+        "place": "Длинный дом Ларака"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-6c63c4af21e3",
+    "name": "Шуфтарз",
+    "role": "Кузнец, торговец",
+    "race": "orc",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Мор Казгур",
+        "place": "Длинный дом Ларака"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-0f9f0fa3c407",
+    "name": "Фридрика",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Солитьюд — Конюшни"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-b29a067d4bd7",
+    "name": "Геймунд",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Солитьюд — Конюшни"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-3301301f8526",
+    "name": "Тир",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Солитьюд — Конюшни"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-9eb2e88005d4",
+    "name": "Блез",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Солитьюд — Конюшни"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-9909a3744eb4",
+    "name": "Ма'зака",
+    "role": "",
+    "race": "khajiit",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Солитьюд — Маяк"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-8d0c7cde0665",
+    "name": "Командир Марон",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Драконий Мост",
+        "place": "Пост Пенитус Окулатус"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-de4c57521fa7",
+    "name": "Гай Марон",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Драконий Мост",
+        "place": "Пост Пенитус Окулатус"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-1b05f01a57eb",
+    "name": "Варний Юний",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Драконий Мост",
+        "place": "Таверна «Четыре Щита»"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-72678306e992",
+    "name": "Фейда",
+    "role": "Трактирщица Хозяйка таверны",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Драконий Мост",
+        "place": "Таверна «Четыре Щита»"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-f4482525eaaa",
+    "name": "Агент Пенитус Окулатус",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Драконий Мост",
+        "place": "Таверна «Четыре Щита»"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-878a0a5561e7",
+    "name": "Аззада Лилвив",
+    "role": "",
+    "race": "redguard",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Драконий Мост",
+        "place": "Дом семьи Лилвив"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-ef2bb468ac69",
+    "name": "Клинтон Лилвив",
+    "role": "ребенок",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Драконий Мост",
+        "place": "Дом семьи Лилвив"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-9583a4cfecca",
+    "name": "Жюльена Лилвив",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Драконий Мост",
+        "place": "Дом семьи Лилвив"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-d35909b1c34a",
+    "name": "Мишель Лилвив",
+    "role": "Фермерша мать Жюльены и Клинтона",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Драконий Мост",
+        "place": "Дом семьи Лилвив"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-2f42311a158e",
+    "name": "Хоргейр",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Драконий Мост",
+        "place": "Дом Хоргейра"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-09529172baeb",
+    "name": "Лодвар",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Драконий Мост",
+        "place": "Дом Хоргейра"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-d43765a7cbbe",
+    "name": "Олда",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Драконий Мост",
+        "place": "Дом Хоргейра"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-82542a6ab3b5",
+    "name": "Идгрод Черная",
+    "role": "ярл",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Хьялмарк (Морфал)",
+        "settlement": "Морфал",
+        "place": "Зал высокой Луны"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-cbc06045d410",
+    "name": "Альсфур",
+    "role": "Супруг",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Хьялмарк (Морфал)",
+        "settlement": "Морфал",
+        "place": "Зал высокой Луны"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-0b8fceb94c49",
+    "name": "Идгрод Младшая",
+    "role": "дочь ярла",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Хьялмарк (Морфал)",
+        "settlement": "Морфал",
+        "place": "Зал высокой Луны"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-993a53dae75f",
+    "name": "Йорик",
+    "role": "сын ярла",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Хьялмарк (Морфал)",
+        "settlement": "Морфал",
+        "place": "Зал высокой Луны"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-56d59ecb3992",
+    "name": "Горм",
+    "role": "хускарл ярла",
+    "race": "nord",
+    "outfit": "heavy",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Хьялмарк (Морфал)",
+        "settlement": "Морфал",
+        "place": "Зал высокой Луны"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-29fcbc878a8e",
+    "name": "Легат Таурин Дулий",
+    "role": "Легат Имперского легиона",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Хьялмарк (Морфал)",
+        "settlement": "Морфал",
+        "place": "Зал высокой Луны"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-ee9f20b9eb7d",
+    "name": "Йорген",
+    "role": "Заведующий лесопиокой",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Хьялмарк (Морфал)",
+        "settlement": "Морфал",
+        "place": "Дом Йоргена и Лами"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-aa484e3239c1",
+    "name": "Джонна",
+    "role": "Владелица таверны,тавернщик",
+    "race": "redguard",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Хьялмарк (Морфал)",
+        "settlement": "Морфал",
+        "place": "Таверна \"Верески\""
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-d9c176720db7",
+    "name": "Лурбук",
+    "role": "Бард",
+    "race": "orc",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Хьялмарк (Морфал)",
+        "settlement": "Морфал",
+        "place": "Таверна \"Верески\""
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-8f984920efab",
+    "name": "Эйса Чёрный Шип",
+    "role": "Бандитка",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Хьялмарк (Морфал)",
+        "settlement": "Морфал",
+        "place": "Таверна \"Верески\""
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-f36799ec4d82",
+    "name": "Лами",
+    "role": "Жена Йоргена ( хозяина лесопилки) и владелица аптеки",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Хьялмарк (Морфал)",
+        "settlement": "Морфал",
+        "place": "Хижина Тауматурга"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-e2f823b721ba",
+    "name": "Фалион",
+    "role": "Торговец колдун",
+    "race": "redguard",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Хьялмарк (Морфал)",
+        "settlement": "Морфал",
+        "place": "Дом Фалиона"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-4ceda15c68d3",
+    "name": "Агни",
+    "role": "ребенок",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Хьялмарк (Морфал)",
+        "settlement": "Морфал",
+        "place": "Дом Фалиона"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-908693a171ac",
+    "name": "Тоннир",
+    "role": "Владелица дома",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Хьялмарк (Морфал)",
+        "settlement": "Морфал",
+        "place": "Дом Тоннира"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-ab582e23da7c",
+    "name": "Виркмунд",
+    "role": "Сын Тоннира",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Хьялмарк (Морфал)",
+        "settlement": "Морфал",
+        "place": "Дом Тоннира"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-615c998abae5",
+    "name": "Алва",
+    "role": "хозяйка дома",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Хьялмарк (Морфал)",
+        "settlement": "Морфал",
+        "place": "Дом Алвы"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-6013a2e812b1",
+    "name": "Хроггар",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Хьялмарк (Морфал)",
+        "settlement": "Морфал",
+        "place": "Дом Алвы"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-402183c3becd",
+    "name": "Ульфрик Буревестник",
+    "role": "ярл",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Администрация(Королевский дворец)"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-cb5ec3bc1ea9",
+    "name": "Галмар Каменный Кулак",
+    "role": "Хускарл",
+    "race": "nord",
+    "outfit": "heavy",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Администрация(Королевский дворец)"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-259a53cfb80c",
+    "name": "Йорлейф",
+    "role": "Управитель",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Администрация(Королевский дворец)"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-84987ec96a48",
+    "name": "Вунферт Неживой",
+    "role": "Торговец колдун",
+    "race": "nord",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Администрация(Королевский дворец)"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-6c0ac6d8d653",
+    "name": "Ирсальд Трижды Пронзенный",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Администрация(Королевский дворец)"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-d5cc1b9fddee",
+    "name": "Сифнар Железный Котел",
+    "role": "",
+    "race": "elder",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Администрация(Королевский дворец)"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-c6ffd5dc1556",
+    "name": "Капитан одинокий Шквал",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Администрация(Королевский дворец)"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-b08685affbb2",
+    "name": "Ревин Сандри",
+    "role": "Продавец барахольщик",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Подержанные товары Сандри"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-2d209f5f3388",
+    "name": "Белин Хлаалу",
+    "role": "Фермер",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Дом Белина Хлаалу"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-a819bd222928",
+    "name": "Онгул Наковальня",
+    "role": "Продавец Кузнец",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Дом Кузнеца"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-5d992d92f732",
+    "name": "Хермир Сильное Сердце",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Дом Кузнеца"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-09d606188073",
+    "name": "Нильсин Расколотый Щит",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Дом клана Расколотый Щит"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-8661386a938c",
+    "name": "Торбьорн Расколотый Щит",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Дом клана Расколотый Щит"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-eebbb7d1c235",
+    "name": "Това Расколотый Щит",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Дом клана Расколотый Щит"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-43579749b25a",
+    "name": "Йора",
+    "role": "Жрица",
+    "race": "nord",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Храм Талоса"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-08162eb9116d",
+    "name": "Лортхейм",
+    "role": "Жрец",
+    "race": "nord",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Храм Талоса"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-e02cd3b760c6",
+    "name": "Амбарис Рендар",
+    "role": "Тавернщик и хозяин таверны",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Клуб(Новый Гнисис)"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-1a67b82e2bac",
+    "name": "Малтир Эленил",
+    "role": "",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Клуб(Новый Гнисис)"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-e348ecbd117e",
+    "name": "Нурелион",
+    "role": "Торговец Алхимик",
+    "race": "altmer",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Белый флакон"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-cc35106579bd",
+    "name": "Квинт Навал",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Белый флакон"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-a02d0bc8137f",
+    "name": "Авентус Аретино",
+    "role": "ребенок",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Дом Аретино"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-7c3f43bddf4f",
+    "name": "Брунвульф Зимний Простор",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Дом Брунвульфа Зимний Простор"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-78e5f4f25bbc",
+    "name": "Нирания",
+    "role": "Продавщица барахольщик. Скупщик краденного",
+    "race": "altmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Дом Нирании"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-1cc0ca9cdfe0",
+    "name": "Ангренор Награжденный",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Бездомные"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-3c8066f971bf",
+    "name": "Сильда Невидимая",
+    "role": "ни",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Бездомные"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-ef6f1f1a941f",
+    "name": "Софи",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Бездомные"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-bbfae198d83b",
+    "name": "Хелгрид",
+    "role": "Жрица Аркея",
+    "race": "elder",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Зал мертвых"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-18392f5c8549",
+    "name": "Эльда Ранний Рассвет",
+    "role": "Тавернщик и хозяйка таверны",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Таверна Очаг и свеча"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-021f8027ce97",
+    "name": "Адонато Леотелли",
+    "role": "Писатель",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Таверна Очаг и свеча"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-568d0a7569e4",
+    "name": "Луаффин",
+    "role": "Бард",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Таверна Очаг и свеча"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-7db281bde9f9",
+    "name": "Нильс",
+    "role": "Повар",
+    "race": "elder",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Таверна Очаг и свеча"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-e93a089a738c",
+    "name": "Рольф Каменный Кулак",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Таверна Очаг и свеча"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-dfd6e14cb08d",
+    "name": "Авал Атерон",
+    "role": "Продавец мяса",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Дом Атерона"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-b794a1075db0",
+    "name": "Фарил Атерон",
+    "role": "Работник в Кружке Бренди",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Дом Атерона"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-54a55fc086cd",
+    "name": "Суварис Атерон",
+    "role": "",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Дом Атерона"
+      },
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Порт Виндхельма",
+        "place": "Контора клана Расколотый щит"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-bca995a02d01",
+    "name": "Виола Джордано",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Дом Виолы Джордано"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-60654e51ef42",
+    "name": "Гримвар жестокое море",
+    "role": "ребенок",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Дом клана Жестокое Море"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-3bffa4caea53",
+    "name": "Хиллеви Жестокое море",
+    "role": "Продавец фрукты овощи рыбу",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Дом клана Жестокое Море"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-17992bdd5bdd",
+    "name": "Торстен Жестокое Море",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Дом клана Жестокое Море"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-36c994a37032",
+    "name": "Идеса Садри",
+    "role": "гувернантка",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Виндхельм",
+        "place": "Дом клана Жестокое Море"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-225ec4d75212",
+    "name": "Нитреназа",
+    "role": "",
+    "race": "argonian",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Порт Виндхельма",
+        "place": "Аргонианский блок"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-ab667202622e",
+    "name": "Стоит-на-Отмели",
+    "role": "",
+    "race": "argonian",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Порт Виндхельма",
+        "place": "Аргонианский блок"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-aeecd9c5bfe8",
+    "name": "Хорошо-Знает-Болота",
+    "role": "",
+    "race": "argonian",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Порт Виндхельма",
+        "place": "Аргонианский блок"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-9f94c2d21edd",
+    "name": "Шави",
+    "role": "",
+    "race": "argonian",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Порт Виндхельма",
+        "place": "Аргонианский блок"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-dc680e4f3a1e",
+    "name": "Горт",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Порт Виндхельма",
+        "place": "Лодочник"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-0fd44449a341",
+    "name": "Аделаиза Вендиччи",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Порт Виндхельма",
+        "place": "Восточная имперская компания"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-9577b3f43ad8",
+    "name": "Орт Эндарио",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Порт Виндхельма",
+        "place": "Восточная имперская компания"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-59a532e53fd7",
+    "name": "Волдсея Гирион",
+    "role": "",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Порт Виндхельма",
+        "place": "Северный ветер"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-2ba683e3da61",
+    "name": "Далан Меркад",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Порт Виндхельма",
+        "place": "Северный ветер"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-e3244a14dc2f",
+    "name": "Кьяр",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Порт Виндхельма",
+        "place": "Северный ветер"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-5d8e90a315d2",
+    "name": "Гьялунд Пуд Соли",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Порт Виндхельма",
+        "place": "Северная дева"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-d355e8b5fe6a",
+    "name": "Альфаринн",
+    "role": "Перевозчик",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Пригород Виндхельма",
+        "place": "Конюшни"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-9026cd5bcbe4",
+    "name": "Аривания",
+    "role": "",
+    "race": "altmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Пригород Виндхельма",
+        "place": "Конюшни"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-e056bda11233",
+    "name": "Уландил",
+    "role": "Владелец конюшни",
+    "race": "altmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Пригород Виндхельма",
+        "place": "Конюшни"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-ffff4435718f",
+    "name": "Болфрида Кружка Бренди",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Пригород Виндхельма",
+        "place": "Ферма Кружка Бренди"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-1f0f8c6620d5",
+    "name": "Адисла",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Пригород Виндхельма",
+        "place": "Ферма Хлаалу"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-d1b00c10a5bd",
+    "name": "Тульвур",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Пригород Виндхельма",
+        "place": "Ферма Остролист"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-7a0178920351",
+    "name": "Исграмор",
+    "role": "Собака",
+    "race": "dog",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Пригород Виндхельма",
+        "place": "Ферма Остролист"
+      }
+    ],
+    "gender": ""
+  },
+  {
+    "id": "npc-cc601387ef53",
+    "name": "Дравиния Резчица",
+    "role": "",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Роща Кин",
+        "place": "Таверна «Деревянное кружево»"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-f03d781f07d6",
+    "name": "Иддра",
+    "role": "Хозяйка таверны",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Роща Кин",
+        "place": "Таверна «Деревянное кружево»"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-f1a6d4174269",
+    "name": "Кьельд",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Роща Кин",
+        "place": "Таверна «Деревянное кружево»"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-abf83b0a0822",
+    "name": "Кьельд Младший",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Роща Кин",
+        "place": "Таверна «Деревянное кружево»"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-87526552c11f",
+    "name": "Ганна Уриэль",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Роща Кин",
+        "place": "Шахта Горячий Пар"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-47b5f86c0276",
+    "name": "Джемма Уриэль",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Роща Кин",
+        "place": "Шахта Горячий Пар"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-d4eb5092e5d2",
+    "name": "Рогги Борода Узлом",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Роща Кин",
+        "place": "Шахта Горячий Пар"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-64e8d73c60c3",
+    "name": "Деркитус",
+    "role": "",
+    "race": "argonian",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Чёрный Брод",
+        "place": "Шахта Золотая Скала"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-99b374a0aa96",
+    "name": "Хрефна",
+    "role": "ребенок",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Чёрный Брод",
+        "place": "Шахта Золотая Скала"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-97047caa88e4",
+    "name": "Сондас Дреним",
+    "role": "",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Чёрный Брод",
+        "place": "Шахта Золотая Скала"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-1a7baa07adae",
+    "name": "Тормир",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Чёрный Брод",
+        "place": "Шахта Золотая Скала"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-dba7cbe05a29",
+    "name": "Аннеке Скалолазка",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Чёрный Брод",
+        "place": "Дом Вернера и Аннеке"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-b266a65dd569",
+    "name": "Вернер Метатель Камней",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Истмарк (Виндхельм)",
+        "settlement": "Чёрный Брод",
+        "place": "Дом Вернера и Аннеке"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-20011813d668",
+    "name": "Скальд",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Белый зал"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-15c1ec703c04",
+    "name": "Булфрек",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Белый зал"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-c3dcd6593e11",
+    "name": "Йорд",
+    "role": "Хускарл",
+    "race": "nord",
+    "outfit": "heavy",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Белый зал"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-02c8cf11e1ad",
+    "name": "Мадена",
+    "role": "Придворный маг, Продавец колдун",
+    "race": "breton",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Белый зал"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-ac7a7c0f77c4",
+    "name": "Фрокмар Порванный Стяг",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Белый зал"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-e5acadb78994",
+    "name": "Иргнир",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Дом Иргнир"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-13a52dcd65cd",
+    "name": "Сил Весул",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Дом Сила Весула"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-55269dd46047",
+    "name": "Фрида",
+    "role": "Продавец алхимик",
+    "race": "nord",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Ступка и пестик"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-0a815cdfddfe",
+    "name": "Бейтильд",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Дом Бейтильд"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-9bced81abebf",
+    "name": "Брина Мерилис",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Дом Брины"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-18d4ac2b4aed",
+    "name": "Хорик Полруки",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Дом Брины"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-b8aef4b014ad",
+    "name": "Фруки",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Дом Фруки"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-45f1051a7ff1",
+    "name": "Абелон",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Таверна «Пик ветров»"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-71cc67624668",
+    "name": "Алисан",
+    "role": "",
+    "race": "redguard",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Таверна «Пик ветров»"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-f21299944b1c",
+    "name": "Карита",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Таверна «Пик ветров»"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-0975caa1b7a8",
+    "name": "Торинг",
+    "role": "Трактирщик хозяин таверны",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Таверна «Пик ветров»"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-df4352130c22",
+    "name": "Лейгельф",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Дом Лейгельфа"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-2c0d67509cdc",
+    "name": "Рустлейф",
+    "role": "Продавец кузнец",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Дом Рустлейфа"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-8ab58b75d00e",
+    "name": "Серен",
+    "role": "Кузнец",
+    "race": "redguard",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Дом Рустлейфа"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-thaer",
+    "name": "Тэер",
+    "role": "Возница",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Солитьюд (Хаафингар)",
+        "settlement": "Солитьюд",
+        "place": "Солитьюд — Конюшни"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-3167dd76c3c8",
+    "name": "Морской шквал",
+    "role": "",
+    "race": "",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Гавань"
+      }
+    ],
+    "gender": "",
+    "nonActor": true,
+    "landmarkSceneId": "dawnstar-city",
+    "landmarkPointId": "harbor"
+  },
+  {
+    "id": "npc-4fc29dc19893",
+    "name": "Капитан Чёрный Шторм",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Гавань"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-52a65b7e1d4a",
+    "name": "Гутрум",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Гавань"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-bf82fefcadbb",
+    "name": "Равам Верети",
+    "role": "",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Гавань"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-9a66b29c3f86",
+    "name": "Харлог",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Лодочник"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-bc4c17572f88",
+    "name": "Боргни",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Ртутная шахта"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-4c0b75cab53f",
+    "name": "Лонд",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Ртутная шахта"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-13dabe185d0b",
+    "name": "Эдит",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Ртутная шахта"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-a69c7013f70a",
+    "name": "Бодил",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Железорудная шахта"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-e907ce333b98",
+    "name": "Гьяк",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Железорудная шахта"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-633b282f6442",
+    "name": "Карл",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Данстар",
+        "place": "Железорудная шахта"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-e31e7210644a",
+    "name": "Хадринг",
+    "role": "Трактирщик хозяин таверны",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Таверна Ночные Ворота",
+        "place": "Таверна Ночные Ворота"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-bb1ad93adc17",
+    "name": "Фултейм",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Таверна Ночные Ворота",
+        "place": "Таверна Ночные Ворота"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-c0626a18ba08",
+    "name": "Лорей",
+    "role": "Фермер",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Ферма Лорея",
+        "place": "Ферма Лорея"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-a3de75166a95",
+    "name": "Крюрви",
+    "role": "Фермерша",
+    "race": "altmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Белый берег (Данстар)",
+        "settlement": "Ферма Лорея",
+        "place": "Ферма Лорея"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-572f13d4d702",
+    "name": "Ярл Игмунд",
+    "role": "ярл",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Администрация"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-3f98a0b1b4d0",
+    "name": "Айкантар",
+    "role": "",
+    "race": "altmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Администрация"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-bc3d394c4b6d",
+    "name": "Антон Виран",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Администрация"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-5788469a13d8",
+    "name": "Войда",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Администрация"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-32115d97855d",
+    "name": "Колсельмо",
+    "role": "Продавец колдун",
+    "race": "altmer",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Администрация"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-d4915b00ed7e",
+    "name": "Легат Эммануэль Адман",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Администрация"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-26e1d7cfa17c",
+    "name": "Мот гро-Багол",
+    "role": "",
+    "race": "orc",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Администрация"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-1def1bf8a9ec",
+    "name": "Ондолемар",
+    "role": "",
+    "race": "altmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Администрация"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-2339a010210b",
+    "name": "Рерик",
+    "role": "",
+    "race": "elder",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Администрация"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-1198fd609903",
+    "name": "Рондах",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Администрация"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-5ee170a24225",
+    "name": "Тонгвор Серебряная Кровь",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Администрация"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-0a7f1499e289",
+    "name": "Фалин",
+    "role": "",
+    "race": "redguard",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Администрация"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-e68a389799de",
+    "name": "Фрабби",
+    "role": "Трактирщица",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Таверна «Серебряная Кровь»"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-c0091e921115",
+    "name": "Хогни Красная Рука",
+    "role": "Продавец мясом на рынке",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Таверна «Серебряная Кровь»"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-f457c62f14a1",
+    "name": "Хрейнн",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Таверна «Серебряная Кровь»"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-f013d29fddfa",
+    "name": "Хроки",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Таверна «Серебряная Кровь»"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-858c53a66683",
+    "name": "Клепп",
+    "role": "Управляющий таверной",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Таверна «Серебряная Кровь»"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-3636b0a363fa",
+    "name": "Маргрет",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Таверна «Серебряная Кровь»"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-90485ee874ea",
+    "name": "Каирин",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Муравейник"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-031cf2e5c40a",
+    "name": "Коснах",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Муравейник"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-f5d4b70fea58",
+    "name": "Дегейн",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Муравейник"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-92c15094afbf",
+    "name": "Друстон",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Муравейник"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-277767f2b387",
+    "name": "Элтрис",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Муравейник"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-4a94754920db",
+    "name": "Гарви",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Муравейник"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-db7357fa6132",
+    "name": "Хатрасил",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Муравейник"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-2ddf7a29d489",
+    "name": "Омлаг",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Муравейник"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-8bc4bb7c7469",
+    "name": "Вейлин",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Муравейник"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-a346d2dda767",
+    "name": "Лисбет",
+    "role": "Торговка барахольщица",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Торговая компания «Арнлейф и сыновья»"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-b51d19948d40",
+    "name": "Имеднейн",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Торговая компания «Арнлейф и сыновья»"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-34782a4d8735",
+    "name": "Ботела",
+    "role": "Торговка алхимик",
+    "race": "breton",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Ведьмина настойка"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-d8bdb12ab033",
+    "name": "Муири",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Ведьмина настойка"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-0138143b3ca6",
+    "name": "Горза гра-Багол",
+    "role": "Торговка кузнец",
+    "race": "orc",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Кузница Маркарта"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-002e27583fd8",
+    "name": "Тацит Саллустий",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Кузница Маркарта"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-d1ada4c40847",
+    "name": "Брат Верелий",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Зал мёртвых"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-236cf60cb8a9",
+    "name": "Боркул Зверь",
+    "role": "",
+    "race": "orc",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Шахта Сидна"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-d646f2da9bf6",
+    "name": "Урзога гра-Шугурз",
+    "role": "",
+    "race": "orc",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Шахта Сидна"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-084b55aa53ba",
+    "name": "Брейг",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Шахта Сидна"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-d0388faedf63",
+    "name": "Дуах",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Шахта Сидна"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-a7b74285d210",
+    "name": "Грисвар Невезучий",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Шахта Сидна"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-f9e3c279283d",
+    "name": "Маданах",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Шахта Сидна"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-09b12cb3f054",
+    "name": "Одван",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Шахта Сидна"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-d105528a8201",
+    "name": "Урацен",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Шахта Сидна"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-b04b925b47e6",
+    "name": "Уэйл",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Дом Эндона"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-def41e8199ab",
+    "name": "Адара",
+    "role": "ребенок",
+    "race": "redguard",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Дом Эндона"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-638d0e1beefd",
+    "name": "Эндон",
+    "role": "Скупщик краденного",
+    "race": "redguard",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Дом Эндона"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-7c8216ab74b5",
+    "name": "Кера",
+    "role": "Торговка ювелирщица",
+    "race": "redguard",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Дом Эндона"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-eea708d7f18a",
+    "name": "Огмунд",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Дом Огмунда"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-f1834058901d",
+    "name": "Мулуш гро-Шугурз",
+    "role": "",
+    "race": "orc",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Дом смотрителя плавильни"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-8d1a70047d2f",
+    "name": "Бетрид Серебряная Кровь",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Сокровищница"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-683058514d2b",
+    "name": "Доннел",
+    "role": "",
+    "race": "elder",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Сокровищница"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-3e05ee72c82b",
+    "name": "Бабушка Ильден",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Сокровищница"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-7354fe622f7f",
+    "name": "Ребур Квинтилий",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Сокровищница"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-afca619f416f",
+    "name": "Риада",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Сокровищница"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-27e53abb39e6",
+    "name": "Тонар Серебряная Кровь",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Сокровищница"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-eeacbfbbce0c",
+    "name": "Ингвар Певец",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Сокровищница"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-3316abbd2e0e",
+    "name": "Анвен",
+    "role": "",
+    "race": "redguard",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Храм Дибеллы"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-079724f6ff3b",
+    "name": "Хамал",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Храм Дибеллы"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-62f499a178d1",
+    "name": "Орла",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Храм Дибеллы"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-c626cb4fdaef",
+    "name": "Сенна",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Храм Дибеллы"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-54676bed5951",
+    "name": "Фьотра",
+    "role": "ребенок",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Храм Дибеллы"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-6921dfb9109c",
+    "name": "Морвен",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Дом Непуса"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-8f88bd317fd9",
+    "name": "Непус Носатый",
+    "role": "",
+    "race": "elder",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Дом Непуса"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-d72881fee171",
+    "name": "Беннинг",
+    "role": "собачник",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Конюшни Маркарта"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-dbe7aa1f5325",
+    "name": "Седран",
+    "role": "конюх",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Конюшни Маркарта"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-2f40d2d223e6",
+    "name": "Кибелл",
+    "role": "извозчик",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Конюшни Маркарта"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-056acfa63a38",
+    "name": "Гат гро-Шаргак",
+    "role": "",
+    "race": "orc",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Дом Павона"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-f1789de4f7f1",
+    "name": "Павон Аттий",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Дом Павона"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-62b72468f678",
+    "name": "Эйдис",
+    "role": "Хозяйка Таверны",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Старый Хролдан",
+        "place": "Таверна «Старый Хролдан»"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-dc9a4614d6a6",
+    "name": "Скали",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Старый Хролдан",
+        "place": "Таверна «Старый Хролдан»"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-f874f572ea4b",
+    "name": "Леонтий Салвий",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Старый Хролдан",
+        "place": "Таверна «Старый Хролдан»"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-1ffece3d26d4",
+    "name": "Старый Хролдан",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Старый Хролдан",
+        "place": "Таверна «Старый Хролдан»"
+      }
+    ],
+    "gender": "male",
+    "defaultHidden": true,
+    "ghost": true
+  },
+  {
+    "id": "npc-eb3b69cce465",
+    "name": "Рагат Салвий",
+    "role": "фермер",
+    "race": "elder",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Ферма Салвиев"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-86f5eb75bf06",
+    "name": "Вигдис Салвия",
+    "role": "фермерша",
+    "race": "elder",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Маркарт",
+        "place": "Ферма Салвиев"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-e39d221ccb40",
+    "name": "Дэре",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Шахта Левая Рука",
+        "place": "Дом Дэре"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-b5b33e26f5dc",
+    "name": "Эрит",
+    "role": "ребенок",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Шахта Левая Рука",
+        "place": "Дом Дэре"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-df75d5ab456d",
+    "name": "Тором (собака)",
+    "role": "собака",
+    "race": "dog",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Шахта Левая Рука",
+        "place": "Дом Дэре"
+      }
+    ],
+    "gender": ""
+  },
+  {
+    "id": "npc-e9a468b7b305",
+    "name": "Эннок",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Шахта Левая Рука",
+        "place": "Бараки шахтёров"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-857524d96238",
+    "name": "Виллем",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Шахта Левая Рука",
+        "place": "Бараки шахтёров"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-237b808a29a5",
+    "name": "Скагги Меченый",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Шахта Левая Рука",
+        "place": "Дом Скагги"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-23e428500f7a",
+    "name": "Созия Тремеллия",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Шахта Левая Рука",
+        "place": "Дом Скагги"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-c148b1695c4e",
+    "name": "Энитах",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Картвастен",
+        "place": "Картвастен-холл"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-47af5f38b029",
+    "name": "Лаш гра-Душник",
+    "role": "",
+    "race": "orc",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Картвастен",
+        "place": "Картвастен-холл"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-0ff3db3b8e55",
+    "name": "Рагнар",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Картвастен",
+        "place": "Картвастен-холл"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-3c8224bdddfb",
+    "name": "Белхимах",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Картвастен",
+        "place": "Бараки шахтёров"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-33daab868ffb",
+    "name": "Энмон",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Картвастен",
+        "place": "Дом Энмона"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-5d0aedf4802a",
+    "name": "Мина",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Маркарт (Предел)",
+        "settlement": "Картвастен",
+        "place": "Дом Энмона"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-4037d5f8a005",
+    "name": "Ллерил Морвейн",
+    "role": "",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Рейвен-Рок (Бастион)",
+        "place": "Поместье Морвейна"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-da3f677fb0e7",
+    "name": "Адрил Арано",
+    "role": "Управляющий",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Рейвен-Рок (Бастион)",
+        "place": "Поместье Морвейна"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-1530c65b0557",
+    "name": "Синдири Арано",
+    "role": "",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Рейвен-Рок (Бастион)",
+        "place": "Поместье Морвейна"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-718b43412945",
+    "name": "Вендил Северин",
+    "role": "",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Рейвен-Рок (Бастион)",
+        "place": "Поместье Северин"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-0a0518c87543",
+    "name": "Мирри Северин",
+    "role": "",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Рейвен-Рок (Бастион)",
+        "place": "Поместье Северин"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-d1e20a1577b5",
+    "name": "Тилису Северин",
+    "role": "",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Рейвен-Рок (Бастион)",
+        "place": "Поместье Северин"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-51582a478f57",
+    "name": "Гелдис Садри",
+    "role": "Трактирщик",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Рейвен-Рок (Бастион)",
+        "place": "Таверна Пьяный нетч"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-8c83c26d9332",
+    "name": "Моргул",
+    "role": "",
+    "race": "orc",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Рейвен-Рок (Бастион)",
+        "place": "Таверна Пьяный нетч"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-6ed9223e3481",
+    "name": "Нийа",
+    "role": "",
+    "race": "redguard",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Рейвен-Рок (Бастион)",
+        "place": "Таверна Пьяный нетч"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-b12d039347df",
+    "name": "Пильщик",
+    "role": "",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Рейвен-Рок (Бастион)",
+        "place": "Таверна Пьяный нетч"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-11d58305b942",
+    "name": "Дровас Релви",
+    "role": "помощник трактирщика",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Рейвен-Рок (Бастион)",
+        "place": "Таверна Пьяный нетч"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-b863067cb49f",
+    "name": "Гарин Иент",
+    "role": "Торговец овощами и фруктами",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Рейвен-Рок (Бастион)",
+        "place": "Ферма Иентов"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-dd1a6786b2cd",
+    "name": "Милора Иент",
+    "role": "торговец алхимик",
+    "race": "dunmer",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Рейвен-Рок (Бастион)",
+        "place": "Ферма Иентов"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-092fff42fa6a",
+    "name": "Старейшина Отрелот",
+    "role": "Жрец Даэдра",
+    "race": "dunmer",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Рейвен-Рок (Бастион)",
+        "place": "Храм"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-74c971bea08d",
+    "name": "Галдрус Хлерву",
+    "role": "Жрец Даэдра",
+    "race": "dunmer",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Рейвен-Рок (Бастион)",
+        "place": "Храм"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-c85dc49928e9",
+    "name": "Капитан Велет",
+    "role": "Начальник стражи",
+    "race": "dunmer",
+    "outfit": "heavy",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Рейвен-Рок (Бастион)",
+        "place": "Бастион"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-bb4ba93a1295",
+    "name": "Дрейла Алор",
+    "role": "",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Рейвен-Рок (Бастион)",
+        "place": "Дом Алора"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-2622b4470b5b",
+    "name": "Фетис Алор",
+    "role": "Барахольщик",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Рейвен-Рок (Бастион)",
+        "place": "Дом Алора"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-6ae33213e13c",
+    "name": "Гловер Меллори",
+    "role": "",
+    "race": "breton",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Рейвен-Рок (Бастион)",
+        "place": "Дом Гловера Меллори"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-4d3091e1033c",
+    "name": "Афия Велоти",
+    "role": "",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Рейвен-Рок (Бастион)",
+        "place": "Дом Кареллия"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-a74b6f4b877b",
+    "name": "Кресций Кареллий",
+    "role": "",
+    "race": "imperial",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Рейвен-Рок (Бастион)",
+        "place": "Дом Кареллия"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-4032743447c2",
+    "name": "Брался Дрел",
+    "role": "",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Рейвен-Рок (Бастион)",
+        "place": "Заброшенное здание"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-86f90e4912bb",
+    "name": "Рирнс Ллерву",
+    "role": "",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Рейвен-Рок (Бастион)",
+        "place": "Заброшенное здание"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-d1abd5df6063",
+    "name": "Меден Марен",
+    "role": "",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Рейвен-Рок (Бастион)",
+        "place": "Шахта Вороньей Скалы"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-4517aba7c8ed",
+    "name": "Нарис Мавани",
+    "role": "",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Рейвен-Рок (Бастион)",
+        "place": "Шахта Вороньей Скалы"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-7a739da14ccd",
+    "name": "Толнос Оморен",
+    "role": "",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Рейвен-Рок (Бастион)",
+        "place": "Шахта Вороньей Скалы"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-57e42198161a",
+    "name": "Эвул Селот",
+    "role": "",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Рейвен-Рок (Бастион)",
+        "place": "Шахта Вороньей Скалы"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-481c8b24337a",
+    "name": "Тарстан",
+    "role": "",
+    "race": "elder",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Деревня Скаалов",
+        "place": "Большой зал"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-53ec30aad970",
+    "name": "Фанари Сильный Голос",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Деревня Скаалов",
+        "place": "Большой зал"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-a88d576b50d1",
+    "name": "Бальдор Железный Крой",
+    "role": "Кузнец продавец",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Деревня Скаалов",
+        "place": "Дом Бальдора Железный крой"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-34ac4365da63",
+    "name": "Морузн",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Деревня Скаалов",
+        "place": "Дом Морузн"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-f54ed7dd7161",
+    "name": "Вульф Дикая Кровь",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Деревня Скаалов",
+        "place": "Дом Вульфа Дикая Кровь"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-fca080991f60",
+    "name": "Торкильд",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Деревня Скаалов",
+        "place": "Дом Вульфа Дикая Кровь"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-63b91a439def",
+    "name": "Деор Дровосек",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Деревня Скаалов",
+        "place": "Дом Деора Дровосека"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-0a6fbb90b1af",
+    "name": "Йоса",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Деревня Скаалов",
+        "place": "Дом Деора Дровосека"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-9eb6852ce3a4",
+    "name": "Ослаф",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Деревня Скаалов",
+        "place": "Дом Ослафа"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-2e585c22878d",
+    "name": "Финна",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Деревня Скаалов",
+        "place": "Дом Ослафа"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-9b4e380dc0b5",
+    "name": "Аэта",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": true,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Деревня Скаалов",
+        "place": "Дом Ослафа"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-42dfb97bb00c",
+    "name": "Сторн Горный Странник",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Деревня Скаалов",
+        "place": "Хижина шамана"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-c7635ac53ab8",
+    "name": "Фрея",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Деревня Скаалов",
+        "place": "Хижина шамана"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-8711cabee79f",
+    "name": "Эдла",
+    "role": "Продавец барахольщик",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Деревня Скаалов",
+        "place": "Дом Эдлы"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-26fe86dd3b39",
+    "name": "Никулас",
+    "role": "",
+    "race": "nord",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Деревня Скаалов",
+        "place": "Дом Эдлы"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-3b88d508b682",
+    "name": "Нелот",
+    "role": "Колдун чародей",
+    "race": "dunmer",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Тель-Митрин",
+        "place": "Тель-Митрин"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-b5a091ec83af",
+    "name": "Талвас Фатрион",
+    "role": "Продовец колдун",
+    "race": "dunmer",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Тель-Митрин",
+        "place": "Тель-Митрин"
+      }
+    ],
+    "gender": "male"
+  },
+  {
+    "id": "npc-be2aa7c1b71d",
+    "name": "Элинея Мотрен",
+    "role": "Продавец Алхимик",
+    "race": "dunmer",
+    "outfit": "robe",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Тель-Митрин",
+        "place": "Аптека Тель- Митрина"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-c6bb8dead2ec",
+    "name": "Варона Нелас",
+    "role": "",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Тель-Митрин",
+        "place": "Дом Управителя"
+      }
+    ],
+    "gender": "female"
+  },
+  {
+    "id": "npc-9e607eb19147",
+    "name": "Улвес Роморан",
+    "role": "",
+    "race": "dunmer",
+    "outfit": "cloth",
+    "child": false,
+    "locations": [
+      {
+        "hold": "Схолстейм",
+        "settlement": "Тель-Митрин",
+        "place": "Кухня Тель-Митрина"
+      }
+    ],
+    "gender": "male"
+  }
+]

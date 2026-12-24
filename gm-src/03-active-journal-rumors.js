@@ -24,7 +24,13 @@
             const patch = { 'campState.active': false };
             let text = `🚨 Ночная засада! (бросок ${roll} ≤ ${chance}%) Лагерь прерван — добавь врагов обычными средствами.`;
             if (!ambush) {
-                const uids = Object.keys(party.participants || {}).filter(uid => !Object.hasOwn(party.kicked || {}, uid));
+                const uids = Object.keys(party.participants || {}).filter(uid => !Object.hasOwn(party.kicked || {}, uid)).filter(uid=>{
+                    if(party.worldMode!=='individual')return true;
+                    const loc=camp.location,v=window.MareCitySession?.view(party,uid);
+                    if(!loc)return uid===camp.deployedByUid;
+                    return v?.pos&&v.cityId===loc.cityId&&v.sceneId===loc.sceneId&&GridCore.feet(v.pos,loc)<=15&&GridCore.losFigures(v.grid,v.pos,loc);
+                });
+                if(party.worldMode==='individual'&&!uids.length)throw Error('У лагеря нет участников.');
                 const sheets = await Promise.all(uids.map(uid => tx.get(db.collection('characters').doc(uid))));
                 Object.assign(patch, GameClock.advance(party, GameClock.DAY));
                 const notes = [];
@@ -46,6 +52,7 @@
                         gameDayNum: (Number(data.gameDayNum) || 10) + 1,
                         saveBy: id, saveSeq: (Number(data.saveSeq) || 0) + 1, saveHash: id
                     };
+                    if(party.worldMode==='individual')delete changes.gameDayNum;
                     if (changes.gameDayNum > 30) {
                         changes.gameDayNum = 1;
                         changes.gameMonth = ((data.gameMonth ?? 6) + 1) % 12;

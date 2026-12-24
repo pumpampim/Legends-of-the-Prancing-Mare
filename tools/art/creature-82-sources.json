@@ -1,0 +1,29 @@
+{
+  "method": "Original image generation. Models 256x256 RGBA and portraits 320x320. Reference imagery not included or extracted. Existing GridCore size unchanged.",
+  "sources": {
+    "netch": [
+      "https://en.m.uesp.net/wiki/Skyrim:Netch",
+      "tan flattened overlapping shell and purple hanging tentacles"
+    ],
+    "boar": [
+      "https://en.m.uesp.net/wiki/Skyrim:Bilgemuck",
+      "dark bristly ridge, warthog-shaped snout, curved tusks, thin tail"
+    ],
+    "slaughterfish": [
+      "https://www.gamesradar.com/i-returned-to-skyrim-for-the-fishing-but-the-wild-adventures-i-had-are-what-really-reeled-me-back-in/",
+      "elongated armored crocodile-like snout, scales and spiny fins"
+    ],
+    "frost-atronach": [
+      "https://wiki.eso-ui.com/index.php/Skyrim:Frost_Atronach",
+      "massive glacial angular construction, not a blue-skinned human"
+    ],
+    "storm-atronach": [
+      "https://wiki.eso-ui.com/index.php/Skyrim:Storm_Atronach",
+      "floating broken stone, cracked mask-like face and violet electrical links"
+    ],
+    "giant-frostbite-spider": [
+      "https://en.m.uesp.net/wiki/Skyrim:Lis",
+      "eight jointed brown-dark legs and mottled ochre front; giant token remains GridCore size 3"
+    ]
+  }
+}

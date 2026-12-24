@@ -1,0 +1,25 @@
+'use strict';
+const {test,before,after}=require('node:test');
+const assert=require('node:assert/strict');
+const {initializeTestEnvironment}=require('@firebase/rules-unit-testing');
+const {doc,setDoc,getDocFromServer,updateDoc,deleteDoc,runTransaction}=require('firebase/firestore');
+let env;const session='sessions/economy-rule-test',meta=session+'/npcEconomyMeta/world',resident=session+'/npcWorldResidents/npc-worker',event=session+'/npcWorldEvents/slot-735';
+const as=uid=>env.authenticatedContext(uid).firestore(),denied=q=>assert.rejects(q,{code:'permission-denied'});
+const cursor={version:1,cursor:600,paused:false,purchases:0,supplies:0,needs:0,recent:[]};
+const worker={version:1,npcId:'npc-worker',budget:40,lastPurchaseDay:-1,lastSupplyDay:-1,pantry:{},meals:0,unmet:0,earned:0,spent:0,last:null};
+before(async()=>{const [host,port]=process.env.FIRESTORE_EMULATOR_HOST.split(':');env=await initializeTestEnvironment({projectId:'demo-mare-local',firestore:{host,port:Number(port)}});
+ await env.withSecurityRulesDisabled(async context=>{const db=context.firestore();await setDoc(doc(db,session),{gmUid:'master',status:'active',joinMode:'approval',worldMode:'individual',participants:{a:{name:'A'},b:{name:'B'}}});});});
+after(async()=>{if(env)await env.cleanup();});
+test('private world state, monotonic cursor and immutable receipt',async()=>{
+ const gm=as('master'),a=as('a'),outside=as('outside');
+ await denied(setDoc(doc(a,meta),cursor));await setDoc(doc(gm,meta),cursor);
+ await denied(setDoc(doc(a,resident),worker));await setDoc(doc(gm,resident),worker);
+ for(const db of [a,outside])for(const p of [meta,resident,event])await denied(getDocFromServer(doc(db,p)));
+ const attempt=()=>runTransaction(gm,async tx=>{const md=await tx.get(doc(gm,meta)),r=await tx.get(doc(gm,resident)),receipt=await tx.get(doc(gm,event));if(receipt.exists()||md.data().cursor>=735)return false;
+  tx.update(doc(gm,resident),{budget:r.data().budget-3,spent:3,lastPurchaseDay:0,meals:1});tx.set(doc(gm,event),{version:1,minute:735,events:[{kind:'purchase'}]});tx.update(doc(gm,meta),{cursor:735,purchases:1});return true;});
+ const results=await Promise.all([attempt(),attempt()]);assert.deepEqual(results.sort(),[false,true]);
+ assert.equal((await getDocFromServer(doc(gm,resident))).data().budget,37);
+ await denied(updateDoc(doc(gm,meta),{cursor:600}));await denied(updateDoc(doc(gm,resident),{budget:-1}));
+ await denied(updateDoc(doc(gm,event),{events:[]}));await denied(deleteDoc(doc(gm,event)));
+ await denied(setDoc(doc(a,session+'/npcWorldEvents/slot-800'),{version:1,minute:800,events:[]}));
+});

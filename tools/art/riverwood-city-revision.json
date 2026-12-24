@@ -1,0 +1,184 @@
+{
+  "id": "riverwood-city",
+  "before": [
+    "riverwood-city",
+    [
+      "oooooooooooooooooooooooooooooooooooooooooo",
+      "oggWgggggggggggggggggggggggggggggggggggggo",
+      "ogWWWggggpgggggggpppgpggpggpggggppgpgggpgo",
+      "oWWWWWggpggggpggggggpppgppggpgggggppgpppgo",
+      "ogWWWWpggggpgpgggggggggggggggggggpggggpggo",
+      "ogWWWWWggggggggggggggggggggggggggggggggggo",
+      "oggWWWWWgggggggggggggggggggggggggggggggggo",
+      "oggWWWWHHHHHHHggggggggggggggggggggggggdddo",
+      "ogpgWWWHHHHHHHggggggHHHHHHHgggggggggdddddo",
+      "ogpggWWHHHHHHHggggggHHHHHHHgggggHHHHHddddo",
+      "ogggpWWHHHHHHHggggggHHHHHHHgggggHHHHHddggo",
+      "oggggWWWWg.gggggggggHHHHHHHgggddHHHHHgppgo",
+      "oggggWWWWgggHHHHHgggHHHHHHHgdddddd.ggggggo",
+      "oggggkkkkkggHHHHHgggggg.ggdddddddggggggggo",
+      "oggpgkkkkkggHHHHHgggggggdddd.ddggggggppggo",
+      "ogggpkkkkkggHHHHHgggggddddHHHHHggggggggpgo",
+      "ogpgWWWWWgggggg.ggggddddddHHHHHFgggggggpgo",
+      "oggggWWWWggggggggHHHHHdddgHHHHHggggggggggo",
+      "ogggpWWWWggggggddHHHHHdgggHHHHHggggggggpgo",
+      "oggggWWWWWgddddddHHHHHgggggggggggggggppggo",
+      "ogggpgWWdddd.ddddddggggggggggggggggggppggo",
+      "oggppgddddHHHHHdgggg.ggggggggggggggggggggo",
+      "oggggdddddHHHHHggggggggggggggggggggggggpgo",
+      "oggddddddWHHHHHggggggggggggggggggggggpgggo",
+      "oddddddWWWHHHHHgggggggggggggggggggggggppgo",
+      "odddddggWWWWpggggggggppgpggpgggggggggggpgo",
+      "odddpggpWWWWggpggggggggpppggpggpppgpgggggo",
+      "ogggggggWWWWWggpppgggpgggppggggpppgggggggo",
+      "oggggggggWWWgggggggggggggggggggggggggggggo",
+      "ooooooooooWooooooooooooooooooooooooooooooo"
+    ],
+    [
+      {
+        "id": "entry",
+        "name": "Дорога в поселение",
+        "x": 2,
+        "y": 25,
+        "labelX": 2,
+        "labelY": 24.6
+      },
+      {
+        "id": "forge",
+        "name": "Кузница",
+        "x": 31,
+        "y": 17,
+        "labelX": 31,
+        "labelY": 16.6
+      },
+      {
+        "id": "bridge",
+        "name": "Мост через Белую реку",
+        "x": 8,
+        "y": 14,
+        "labelX": 8,
+        "labelY": 13.6
+      },
+      {
+        "id": "sleeping-giant",
+        "name": "Таверна «Спящий великан»",
+        "x": 23,
+        "y": 13,
+        "labelX": 23,
+        "labelY": 10
+      },
+      {
+        "id": "riverwood-trader",
+        "name": "Ривервудский торговец",
+        "x": 15,
+        "y": 16,
+        "labelX": 14,
+        "labelY": 13.5
+      },
+      {
+        "id": "alvor",
+        "name": "Кузница Алвора",
+        "x": 28,
+        "y": 14,
+        "labelX": 28,
+        "labelY": 16.5
+      },
+      {
+        "id": "sawmill",
+        "name": "Лесопилка",
+        "x": 10,
+        "y": 11,
+        "labelX": 10,
+        "labelY": 8.5
+      },
+      {
+        "id": "gerdur",
+        "name": "Дом Гердур",
+        "x": 20,
+        "y": 21,
+        "labelX": 19,
+        "labelY": 18
+      },
+      {
+        "id": "faendal",
+        "name": "Дом Фендала",
+        "x": 34,
+        "y": 12,
+        "labelX": 34,
+        "labelY": 10
+      },
+      {
+        "id": "sven",
+        "name": "Дом Свена и Хильде",
+        "x": 12,
+        "y": 20,
+        "labelX": 12,
+        "labelY": 22.5
+      }
+    ],
+    [
+      {
+        "id": "door-sleeping-giant",
+        "label": "Войти: Таверна «Спящий великан»",
+        "x": 23,
+        "y": 13,
+        "toScene": "riverwood-sleeping-giant",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-riverwood-trader",
+        "label": "Войти: Ривервудский торговец",
+        "x": 15,
+        "y": 16,
+        "toScene": "riverwood-riverwood-trader",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-alvor",
+        "label": "Войти: Кузница Алвора",
+        "x": 28,
+        "y": 14,
+        "toScene": "riverwood-alvor",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-sawmill",
+        "label": "Войти: Лесопилка",
+        "x": 10,
+        "y": 11,
+        "toScene": "riverwood-sawmill",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-gerdur",
+        "label": "Войти: Дом Гердур",
+        "x": 20,
+        "y": 21,
+        "toScene": "riverwood-gerdur",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-faendal",
+        "label": "Войти: Дом Фендала",
+        "x": 34,
+        "y": 12,
+        "toScene": "riverwood-faendal",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-sven",
+        "label": "Войти: Дом Свена и Хильде",
+        "x": 12,
+        "y": 20,
+        "toScene": "riverwood-sven",
+        "toPortal": "exit"
+      }
+    ],
+    null,
+    null,
+    "img/scenes/riverwood-city-v2.webp"
+  ],
+  "beforeSha": "0f55d62f6458f05f15596ffd132a137ecbe146cb36749b4d0000eeefb54aa086",
+  "afterSha": "79852c1172ab4343be2e98be29f588e1fa56070fbc63379238947bc55fcc850c",
+  "otherSha": "85317f98ee9276ba0724571d2743e4e0e95ae1048e34885584ef17b68570f27b"
+}

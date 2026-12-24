@@ -128,8 +128,9 @@
         box.innerHTML = craftQueue.length ? '<div style="font-size:13px; opacity:.8;">⏳ Сварится за ночь:</div>' + craftQueue.map(q => `<div class="stat-block" style="align-items:center;"><span style="font-size:13px;">${escHtml(q.params.ingredients.join(' + '))}</span><button type="button" style="width:auto; padding:1px 7px; font-size:12px;" onclick="removeFromCraftQueue('${jsq(q.id)}')">✕</button></div>`).join('') : '';
     }
     // Состав и тип берём из задания независимо от текущих фильтров листа.
-    window.processCraftQueue = function () {
-        const queued = craftQueue.filter(q => q.status === 'queued');
+    window.processCraftQueue = function (ids = null) {
+        const selected=Array.isArray(ids)?new Set(ids):null;
+        const queued = craftQueue.filter(q => q.status === 'queued'&&(!selected||selected.has(q.id)));
         if (!queued.length) return null;
         let ok = 0, fail = 0; const failNotes = [];
         window._suppressHabits = true;
@@ -142,7 +143,7 @@
                 if (outcome.ok) { q.status = 'done'; ok++; } else { q.status = 'fail'; fail++; failNotes.push('варево не получилось'); }
             });
         } finally { window._suppressHabits = false; }
-        craftQueue = [];
+        craftQueue = selected?craftQueue.filter(q=>!selected.has(q.id)):[];
         renderCraftQueue();
         return 'За ночь: сварено ' + ok + (fail ? ', провалилось ' + fail + ' (' + failNotes.join('; ') + ')' : '') + '.';
     };
@@ -682,9 +683,12 @@
                 <div style="font-size:14px; margin:2px 0;">${escHtml(q.desc || '')}</div>
                 ${q.requirement ? `<div style="font-size:13px; opacity:.8;">🎯 Нужно: ${escHtml(q.requirement)}</div>` : ''}
                 ${q.reward ? `<div style="font-size:13px; opacity:.8;">🎁 Награда: ${escHtml(q.reward)}</div>` : ''}
+                ${q.resolution ? `<div style="font-size:13px; opacity:.8;">${escHtml(q.resolution)}</div>` : ''}
                 ${q.guild ? `<div style="font-size:13px; opacity:.8;">🏛️ Гильдия: ${escHtml(q.guild)}</div>` : ''}
                 ${q.kind === 'resident' ? '<div style="font-size:13px; opacity:.8;">🤝 Помощь жителю</div>' : ''}
-                ${q.status === 'active' ? `<div style="display:flex; gap:6px; margin-top:4px;"><button style="flex:1;" onclick="markQuestDone('${jsq(q.id)}')">Отметить выполненным</button><button class="btn-danger" style="width:auto;" onclick="abandonQuest('${jsq(q.id)}')" title="Отменить квест">✕ Отменить</button></div>` : ''}
+                ${q.kind==='story'?'<div style="font-size:13px; opacity:.8;">Сюжетное поручение · подтверждает мастер</div>':''}
+                ${window.MareNpcDialogue?.workKind(q.kind)?`<div style="font-size:13px; opacity:.8;">${q.kind==='apprenticeship'?'🍲 Ученичество':'Подработка · '+escHtml(q.workWage)+' зол. (сюжетная выплата мастером)'} · ${q.workMinutes?escHtml(q.workMinutes)+' игровых мин.':'длительность определяет мастер'} · подтверждает мастер</div>`:''}
+                ${q.status === 'active' ? `<div style="display:flex; gap:6px; margin-top:4px;">${q.worldOrder?'<span>Завершается при продаже товара.</span>':`<button style="flex:1;" onclick="markQuestDone('${jsq(q.id)}')">${window.MareNpcDialogue?.reviewKind(q.kind)?'Отправить мастеру':'Отметить выполненным'}</button>`}<button class="btn-danger" style="width:auto;" onclick="abandonQuest('${jsq(q.id)}')" title="Отменить квест">✕ Отменить</button></div>` : ''}
             </div>`;
     }
     window.abandonQuest = function (id) {
@@ -692,7 +696,15 @@
         if (!confirm('Отменить квест «' + q.title + '»? Он уйдёт в отдельную группу «Отменённые».')) return;
         q.status = 'abandoned'; renderQuestList(); saveLocalStorage();
     };
+    window.refreshWorldQuestList=async function(){
+        const button=document.getElementById('quest-world-refresh'),status=document.getElementById('quest-world-status');if(button?.disabled)return;
+        if(button)button.disabled=true;if(status)status.textContent='Проверяем запросы…';
+        try{const r=await window.CloudSync.refreshWorldQuests();if(status)status.textContent=r.text||'';}
+        catch(e){if(status)status.textContent=e.message||'Запросы пока не подтверждены.';}
+        finally{if(button)button.disabled=false;}
+    };
     function renderQuestList() {
+        const refresh=document.getElementById('quest-world-refresh');if(refresh)refresh.hidden=!playerQuests.some(q=>q.worldOrder&&q.status==='active');
         const el = document.getElementById('quest-list');
         if (!el) return;
         const sum = document.getElementById('quest-summary'), fsel = document.getElementById('quest-guild-filter');
@@ -1106,6 +1118,8 @@
     window.markQuestDone = function (id) {
         const q = playerQuests.find(x => x.id === id);
         if (!q || q.status !== 'active') return;
+        if(q.worldOrder){alert('Поставка проверяется при продаже у этого жителя.');return;}
+        if(window.MareNpcDialogue?.reviewKind(q.kind)){window.CloudSync.requestWorkQuestClaim(id).then(()=>alert('Заявка на завершение поручения отправлена мастеру.')).catch(e=>alert(e.message||'Не удалось завершить поручение.'));return;}
         if (q.guild || q.kind === 'resident') { // «Помощь жителю» тоже подтверждает мастер: от этих заданий зависят перки паладина и культиста
             if (!window.CloudSync || !window.CloudSync.requestQuestClaim) { alert('Это задание подтверждает мастер — нужна активная сессия.'); return; }
             q.status = 'review'; renderQuestList(); saveLocalStorage();

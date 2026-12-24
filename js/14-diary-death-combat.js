@@ -438,6 +438,7 @@
             version: window.SKYRIM_SAVE_VERSION || '3.7', // 7.2: раньше жёстко '3.6'; значение приходит из CURRENT_SAVE_VERSION (определён ниже в этом же скрипте)
             name: document.getElementById('char-name').value,
             race: document.getElementById('char-race').value,
+            gender: document.getElementById('char-gender')?.value==='female'?'female':'male',
             orcVariant: (document.getElementById('char-orc-variant') || {}).value || 'city',
             creationState: creationState,
             sign: document.getElementById('char-sign').value,
@@ -954,7 +955,10 @@
     }
 
     function handsBonusReason() {
+        if (boneSpiritCastPending) return 'Дождись завершения Костяного духа.';
         if (!inCombatNow()) return '';
+        const block=blockingStatusFor('swap');
+        if(block)return 'Сейчас на тебе «'+(block.effectName||block.name)+'» — пользоваться ножнами в этом ходу нельзя.';
         return combatMarks.bonus === turnKeyNow() ? 'Бонусное действие в этом ходу уже потрачено.' : '';
     }
 
@@ -1480,6 +1484,8 @@
                         clampTempHp(); renderActiveEffects();
                         msgs.push('мастер снял эффект «' + (gone[0].effectName || gone[0].name) + '»');
                     }
+                } else if (c.type === 'worldNightCraft'&&Array.isArray(c.queueIds)) {
+                    const report=window.processCraftQueue?.(c.queueIds);if(report)msgs.push(report);
                 } else if (c.type === 'setDate') { // мастер вручную выставил дату: день не «проживается» — ни голода, ни отдыха, ни крафта
                     const d = Math.max(1, Math.min(30, parseInt(c.day) || gameDayNum)), m = Math.max(0, Math.min(11, isNaN(parseInt(c.month)) ? gameMonth : parseInt(c.month))), y = Math.max(1, parseInt(c.year) || gameYear);
                     const fed = lastMealDay === mealDayKey();

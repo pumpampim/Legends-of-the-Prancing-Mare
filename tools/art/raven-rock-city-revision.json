@@ -1,0 +1,1110 @@
+{
+  "id": "raven-rock-city",
+  "before": [
+    "raven-rock-city",
+    [
+      "ccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "ccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "ccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "cccccccccccccccccccccccccccccccccccccccHHHHcccccccc",
+      "cccccccccggggcccccgggggcccccggggccccgggHHHHccccccco",
+      "ccccccggggggggRgggggggggggggggggRRgggg.HHHHccccccco",
+      "ccccggggHHHHHHHgggggHHHHHHgHHHHggggggggggggHHHHHcco",
+      "ccggggggHHHHHHHpggggHHHHHHgHHHHggggggggggggHHHHHcco",
+      "ogggggggHHHHHHHgggggHHHHHHgHHHHggHHHHHHggggHHHHHcco",
+      "ogggggggHHHHHHHgggggHHHHHHggg.gggHHHHHHggggHHHHHcco",
+      "ogRRggggHHHHHHHgggggggg.gggggggggHHHHHHggggHHHHHcco",
+      "ogggggggggg.gggggggdddddddgggggggHHHHHHgpggHHHHHcco",
+      "oggggggggggggggggdddddggdddddggggHHHHHHggggHHHHHcco",
+      "oggRgggpggggggggddgggggggggdddddgHHHHHHggggHHHHHcco",
+      "oggRgHHHHgggggggdggggggggggHHHHdddg.gggggggHHHHHcco",
+      "oggggHHHH.gggggdHHHHHHHggggHHHHgdddgQQgggg.HHHHHcco",
+      "oggggHHHHggggggdHHHHHHHggggHHHHgggdddQgQgggHHHHHcco",
+      "ogggRggggQggggddHHHHHHHggggHHHHggggdFFgggggHHHHHcco",
+      "oggpggQQQgggggdgHHHHHHHgggggg.ggggddQggddddHHHHHcco",
+      "ogggggggggg.ggdgggg.ggggggdddQQdddd.dddddddHHHHHcco",
+      "oggfffffHHHHHHdgggggggggdddgggQgdHHHHHdddddHHHHHcco",
+      "oggfffffHHHHHHdggggddddddddddddddHHHHHdddggHHHHHcco",
+      "oggfffffHHHHHHdddddddddddddddddddHHHHHgggggHHHHHcco",
+      "oggfffffHHHHHHddddddddddd.dddddddHHHHHgggggHHHHHcco",
+      "WWWWggggWWWgggddddd.dddHHHHHdggggggggggg.gggggcccco",
+      "WWWWWWWWWWWWWWdQdHHHHggHHHHHggggggggggHHHHHgggcccco",
+      "WWWWWWWWWWWWWWdQdHHHHggHHHHHggggggggggHHHHHgggcccco",
+      "WWWWWWWWWWWWWWdQdHHHHggHHHHHggggggggggHHHHHgggcccco",
+      "WWkkkkkkkkkkkkkddHHHHggggpgggggRggggggHHHHHgggcccco",
+      "WWkkkkkkkkkkkkkdgggggggggggggggRgggggggpggggggccccc",
+      "WWWWWWWWWWWWWWWdggggggggggggggggggggggggggggccccccc",
+      "WWWWWWWWWWWWWWWWggggggRRggggpggggggggggggggcccccccc",
+      "WWWWWWWWWWWWWWWWggggggggggggggggggggggggggccccccccc",
+      "WWWWWWWWWWWWWWWWWoooooooooooooooooooooooocccccccccc"
+    ],
+    [
+      {
+        "id": "entry",
+        "name": "Дорога в поселение",
+        "x": 2,
+        "y": 29,
+        "labelX": 2,
+        "labelY": 28.6
+      },
+      {
+        "id": "harbor",
+        "name": "Гавань",
+        "x": 13,
+        "y": 28,
+        "labelX": 13,
+        "labelY": 27.6
+      },
+      {
+        "id": "market",
+        "name": "Рынок",
+        "x": 24,
+        "y": 20,
+        "labelX": 24,
+        "labelY": 19.6
+      },
+      {
+        "id": "farm",
+        "name": "Пепельные грядки",
+        "x": 6,
+        "y": 19,
+        "labelX": 6,
+        "labelY": 18.6
+      },
+      {
+        "id": "smithy",
+        "name": "Кузница «Эбеновая наковальня»",
+        "x": 35,
+        "y": 17,
+        "labelX": 35,
+        "labelY": 16.6
+      },
+      {
+        "id": "alchemist",
+        "name": "Лавка Милоры Иент",
+        "x": 10,
+        "y": 17,
+        "labelX": 10,
+        "labelY": 16.6
+      },
+      {
+        "id": "tanner",
+        "name": "Рама у дома Алора",
+        "x": 28,
+        "y": 19,
+        "labelX": 28,
+        "labelY": 18.6
+      },
+      {
+        "id": "morvayn",
+        "name": "Поместье Морвейна",
+        "x": 11,
+        "y": 11,
+        "labelX": 11,
+        "labelY": 8
+      },
+      {
+        "id": "severin",
+        "name": "Поместье Северин",
+        "x": 23,
+        "y": 10,
+        "labelX": 22.5,
+        "labelY": 7.5
+      },
+      {
+        "id": "retching-netch",
+        "name": "Таверна Пьяный нетч",
+        "x": 19,
+        "y": 19,
+        "labelX": 19,
+        "labelY": 16.5
+      },
+      {
+        "id": "ienth",
+        "name": "Ферма Иентов",
+        "x": 11,
+        "y": 19,
+        "labelX": 10.5,
+        "labelY": 21.5
+      },
+      {
+        "id": "temple",
+        "name": "Храм",
+        "x": 35,
+        "y": 14,
+        "labelX": 35.5,
+        "labelY": 10.5
+      },
+      {
+        "id": "bulwark",
+        "name": "Бастион",
+        "x": 42,
+        "y": 15,
+        "labelX": 45,
+        "labelY": 14.5
+      },
+      {
+        "id": "alor",
+        "name": "Дом Алора",
+        "x": 29,
+        "y": 18,
+        "labelX": 28.5,
+        "labelY": 15.5
+      },
+      {
+        "id": "glover",
+        "name": "Дом Гловера Меллори",
+        "x": 35,
+        "y": 19,
+        "labelX": 35,
+        "labelY": 21.5
+      },
+      {
+        "id": "caerellius",
+        "name": "Дом Кареллия",
+        "x": 25,
+        "y": 23,
+        "labelX": 25,
+        "labelY": 25.5
+      },
+      {
+        "id": "abandoned",
+        "name": "Заброшенное здание",
+        "x": 19,
+        "y": 24,
+        "labelX": 18.5,
+        "labelY": 26.5
+      },
+      {
+        "id": "morvayn-tomb",
+        "name": "Родовая гробница Морвейна · вход",
+        "x": 9,
+        "y": 15,
+        "labelX": 6.5,
+        "labelY": 15
+      },
+      {
+        "id": "ulen-tomb",
+        "name": "Родовая гробница Улена · вход",
+        "x": 29,
+        "y": 9,
+        "labelX": 28.5,
+        "labelY": 7
+      },
+      {
+        "id": "prison",
+        "name": "Тюрьма Бастиона · вход",
+        "x": 40,
+        "y": 24,
+        "labelX": 40,
+        "labelY": 26.5
+      },
+      {
+        "id": "mine",
+        "name": "Шахта Вороньей Скалы · вход",
+        "x": 38,
+        "y": 5,
+        "labelX": 40.5,
+        "labelY": 4
+      }
+    ],
+    [
+      {
+        "id": "door-morvayn",
+        "label": "Войти: Поместье Морвейна",
+        "x": 11,
+        "y": 11,
+        "toScene": "raven-rock-morvayn",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-severin",
+        "label": "Войти: Поместье Северин",
+        "x": 23,
+        "y": 10,
+        "toScene": "raven-rock-severin",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-retching-netch",
+        "label": "Войти: Таверна Пьяный нетч",
+        "x": 19,
+        "y": 19,
+        "toScene": "raven-rock-retching-netch",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-ienth",
+        "label": "Войти: Ферма Иентов",
+        "x": 11,
+        "y": 19,
+        "toScene": "raven-rock-ienth",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-temple",
+        "label": "Войти: Храм",
+        "x": 35,
+        "y": 14,
+        "toScene": "raven-rock-temple",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-bulwark",
+        "label": "Войти: Бастион",
+        "x": 42,
+        "y": 15,
+        "toScene": "raven-rock-bulwark",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-alor",
+        "label": "Войти: Дом Алора",
+        "x": 29,
+        "y": 18,
+        "toScene": "raven-rock-alor",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-glover",
+        "label": "Войти: Дом Гловера Меллори",
+        "x": 35,
+        "y": 19,
+        "toScene": "raven-rock-glover",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-caerellius",
+        "label": "Войти: Дом Кареллия",
+        "x": 25,
+        "y": 23,
+        "toScene": "raven-rock-caerellius",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-abandoned",
+        "label": "Войти: Заброшенное здание",
+        "x": 19,
+        "y": 24,
+        "toScene": "raven-rock-abandoned",
+        "toPortal": "exit"
+      }
+    ],
+    [
+      {
+        "type": "alchemy",
+        "x": 9,
+        "y": 17,
+        "w": 1,
+        "h": 1,
+        "char": "Q",
+        "cells": [
+          {
+            "x": 9,
+            "y": 17
+          }
+        ]
+      },
+      {
+        "type": "stall",
+        "x": 7,
+        "y": 18,
+        "w": 2,
+        "h": 1,
+        "char": "Q",
+        "cells": [
+          {
+            "x": 7,
+            "y": 18
+          },
+          {
+            "x": 8,
+            "y": 18
+          }
+        ]
+      },
+      {
+        "type": "sacks",
+        "x": 6,
+        "y": 18,
+        "w": 1,
+        "h": 1,
+        "char": "Q",
+        "cells": [
+          {
+            "x": 6,
+            "y": 18
+          }
+        ]
+      },
+      {
+        "type": "forge",
+        "x": 36,
+        "y": 17,
+        "w": 2,
+        "h": 1,
+        "char": "F",
+        "cells": [
+          {
+            "x": 36,
+            "y": 17
+          },
+          {
+            "x": 37,
+            "y": 17
+          }
+        ]
+      },
+      {
+        "type": "smelter",
+        "x": 39,
+        "y": 16,
+        "w": 1,
+        "h": 1,
+        "char": "Q",
+        "cells": [
+          {
+            "x": 39,
+            "y": 16
+          }
+        ]
+      },
+      {
+        "type": "workbench",
+        "x": 36,
+        "y": 15,
+        "w": 2,
+        "h": 1,
+        "char": "Q",
+        "cells": [
+          {
+            "x": 36,
+            "y": 15
+          },
+          {
+            "x": 37,
+            "y": 15
+          }
+        ]
+      },
+      {
+        "type": "grindstone",
+        "x": 37,
+        "y": 16,
+        "w": 1,
+        "h": 1,
+        "char": "Q",
+        "cells": [
+          {
+            "x": 37,
+            "y": 16
+          }
+        ]
+      },
+      {
+        "type": "anvil",
+        "x": 36,
+        "y": 18,
+        "w": 1,
+        "h": 1,
+        "char": "Q",
+        "cells": [
+          {
+            "x": 36,
+            "y": 18
+          }
+        ]
+      },
+      {
+        "type": "tanning",
+        "x": 29,
+        "y": 19,
+        "w": 2,
+        "h": 1,
+        "char": "Q",
+        "cells": [
+          {
+            "x": 29,
+            "y": 19
+          },
+          {
+            "x": 30,
+            "y": 19
+          }
+        ]
+      },
+      {
+        "type": "chopping-block",
+        "x": 30,
+        "y": 20,
+        "w": 1,
+        "h": 1,
+        "char": "Q",
+        "cells": [
+          {
+            "x": 30,
+            "y": 20
+          }
+        ]
+      },
+      {
+        "type": "tanning",
+        "x": 15,
+        "y": 27,
+        "w": 1,
+        "h": 1,
+        "char": "Q",
+        "cells": [
+          {
+            "x": 15,
+            "y": 27
+          }
+        ]
+      },
+      {
+        "type": "crates",
+        "x": 15,
+        "y": 25,
+        "w": 1,
+        "h": 1,
+        "char": "Q",
+        "cells": [
+          {
+            "x": 15,
+            "y": 25
+          }
+        ]
+      },
+      {
+        "type": "barrel",
+        "x": 15,
+        "y": 26,
+        "w": 1,
+        "h": 1,
+        "char": "Q",
+        "cells": [
+          {
+            "x": 15,
+            "y": 26
+          }
+        ]
+      },
+      {
+        "type": "redoran-banner",
+        "x": 12,
+        "y": 28,
+        "w": 1,
+        "h": 1,
+        "char": "k",
+        "cells": [
+          {
+            "x": 12,
+            "y": 28
+          }
+        ],
+        "decor": true,
+        "scale": 0.85
+      },
+      {
+        "type": "redoran-banner",
+        "x": 42,
+        "y": 14,
+        "w": 1,
+        "h": 1,
+        "char": "g",
+        "cells": [
+          {
+            "x": 42,
+            "y": 14
+          }
+        ],
+        "decor": true,
+        "scale": 0.85
+      },
+      {
+        "type": "dunmer-lantern",
+        "x": 15,
+        "y": 29,
+        "w": 1,
+        "h": 1,
+        "char": "d",
+        "cells": [
+          {
+            "x": 15,
+            "y": 29
+          }
+        ],
+        "decor": true,
+        "scale": 0.85
+      },
+      {
+        "type": "dunmer-lantern",
+        "x": 20,
+        "y": 21,
+        "w": 1,
+        "h": 1,
+        "char": "d",
+        "cells": [
+          {
+            "x": 20,
+            "y": 21
+          }
+        ],
+        "decor": true,
+        "scale": 0.85
+      },
+      {
+        "type": "dunmer-lantern",
+        "x": 31,
+        "y": 21,
+        "w": 1,
+        "h": 1,
+        "char": "d",
+        "cells": [
+          {
+            "x": 31,
+            "y": 21
+          }
+        ],
+        "decor": true,
+        "scale": 0.85
+      },
+      {
+        "type": "dunmer-lantern",
+        "x": 39,
+        "y": 14,
+        "w": 1,
+        "h": 1,
+        "char": "g",
+        "cells": [
+          {
+            "x": 39,
+            "y": 14
+          }
+        ],
+        "decor": true,
+        "scale": 0.85
+      },
+      {
+        "type": "dunmer-urn",
+        "x": 34,
+        "y": 15,
+        "w": 1,
+        "h": 1,
+        "char": "d",
+        "cells": [
+          {
+            "x": 34,
+            "y": 15
+          }
+        ],
+        "decor": true,
+        "scale": 0.85
+      },
+      {
+        "type": "dunmer-urn",
+        "x": 39,
+        "y": 13,
+        "w": 1,
+        "h": 1,
+        "char": "g",
+        "cells": [
+          {
+            "x": 39,
+            "y": 13
+          }
+        ],
+        "decor": true,
+        "scale": 0.85
+      },
+      {
+        "type": "rocks-ash",
+        "x": 2,
+        "y": 10,
+        "w": 2,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 2,
+            "y": 10
+          },
+          {
+            "x": 3,
+            "y": 10
+          }
+        ]
+      },
+      {
+        "type": "rocks-ash",
+        "x": 3,
+        "y": 13,
+        "w": 1,
+        "h": 2,
+        "char": "R",
+        "cells": [
+          {
+            "x": 3,
+            "y": 13
+          },
+          {
+            "x": 3,
+            "y": 14
+          }
+        ]
+      },
+      {
+        "type": "rocks-ash",
+        "x": 4,
+        "y": 17,
+        "w": 1,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 4,
+            "y": 17
+          }
+        ]
+      },
+      {
+        "type": "rocks-ash",
+        "x": 14,
+        "y": 5,
+        "w": 1,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 14,
+            "y": 5
+          }
+        ]
+      },
+      {
+        "type": "rocks-ash",
+        "x": 32,
+        "y": 5,
+        "w": 2,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 32,
+            "y": 5
+          },
+          {
+            "x": 33,
+            "y": 5
+          }
+        ]
+      },
+      {
+        "type": "rocks-ash",
+        "x": 22,
+        "y": 31,
+        "w": 2,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 22,
+            "y": 31
+          },
+          {
+            "x": 23,
+            "y": 31
+          }
+        ]
+      },
+      {
+        "type": "rocks-ash",
+        "x": 31,
+        "y": 28,
+        "w": 1,
+        "h": 2,
+        "char": "R",
+        "cells": [
+          {
+            "x": 31,
+            "y": 28
+          },
+          {
+            "x": 31,
+            "y": 29
+          }
+        ]
+      },
+      {
+        "type": "shrub-ash",
+        "x": 3,
+        "y": 18,
+        "w": 1,
+        "h": 1,
+        "char": "p",
+        "cells": [
+          {
+            "x": 3,
+            "y": 18
+          }
+        ]
+      },
+      {
+        "type": "shrub-ash",
+        "x": 7,
+        "y": 13,
+        "w": 1,
+        "h": 1,
+        "char": "p",
+        "cells": [
+          {
+            "x": 7,
+            "y": 13
+          }
+        ]
+      },
+      {
+        "type": "shrub-ash",
+        "x": 15,
+        "y": 7,
+        "w": 1,
+        "h": 1,
+        "char": "p",
+        "cells": [
+          {
+            "x": 15,
+            "y": 7
+          }
+        ]
+      },
+      {
+        "type": "shrub-ash",
+        "x": 25,
+        "y": 28,
+        "w": 1,
+        "h": 1,
+        "char": "p",
+        "cells": [
+          {
+            "x": 25,
+            "y": 28
+          }
+        ]
+      },
+      {
+        "type": "shrub-ash",
+        "x": 28,
+        "y": 31,
+        "w": 1,
+        "h": 1,
+        "char": "p",
+        "cells": [
+          {
+            "x": 28,
+            "y": 31
+          }
+        ]
+      },
+      {
+        "type": "shrub-ash",
+        "x": 39,
+        "y": 29,
+        "w": 1,
+        "h": 1,
+        "char": "p",
+        "cells": [
+          {
+            "x": 39,
+            "y": 29
+          }
+        ]
+      },
+      {
+        "type": "shrub-ash",
+        "x": 40,
+        "y": 11,
+        "w": 1,
+        "h": 1,
+        "char": "p",
+        "cells": [
+          {
+            "x": 40,
+            "y": 11
+          }
+        ]
+      }
+    ],
+    3,
+    "img/scenes/raven-rock-city-v4.webp"
+  ],
+  "beforeSha": "d10227f0d3ff7af8bc5c1c063e281eb0123188d59f88ba0b498676a20b52fcce",
+  "afterSha": "8d14c6bc8d3754df5284316edc1910d88a54493f1f8963ca12b0523ef05fa675",
+  "otherSha": "ed9ff18ef63c977b9408abbc0a7c9f7fee9d9570786add0d3b44a51e9d1d84fd",
+  "portalBefore": [
+    [
+      {
+        "id": "door-morvayn",
+        "label": "Войти: Поместье Морвейна",
+        "x": 11,
+        "y": 11,
+        "toScene": "raven-rock-morvayn",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-severin",
+        "label": "Войти: Поместье Северин",
+        "x": 23,
+        "y": 10,
+        "toScene": "raven-rock-severin",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-retching-netch",
+        "label": "Войти: Таверна Пьяный нетч",
+        "x": 19,
+        "y": 19,
+        "toScene": "raven-rock-retching-netch",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-ienth",
+        "label": "Войти: Ферма Иентов",
+        "x": 11,
+        "y": 19,
+        "toScene": "raven-rock-ienth",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-temple",
+        "label": "Войти: Храм",
+        "x": 35,
+        "y": 14,
+        "toScene": "raven-rock-temple",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-bulwark",
+        "label": "Войти: Бастион",
+        "x": 42,
+        "y": 15,
+        "toScene": "raven-rock-bulwark",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-alor",
+        "label": "Войти: Дом Алора",
+        "x": 29,
+        "y": 18,
+        "toScene": "raven-rock-alor",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-glover",
+        "label": "Войти: Дом Гловера Меллори",
+        "x": 35,
+        "y": 19,
+        "toScene": "raven-rock-glover",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-caerellius",
+        "label": "Войти: Дом Кареллия",
+        "x": 25,
+        "y": 23,
+        "toScene": "raven-rock-caerellius",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-abandoned",
+        "label": "Войти: Заброшенное здание",
+        "x": 19,
+        "y": 24,
+        "toScene": "raven-rock-abandoned",
+        "toPortal": "exit"
+      }
+    ],
+    [
+      {
+        "id": "entry",
+        "name": "Дорога в поселение",
+        "x": 2,
+        "y": 29,
+        "labelX": 2,
+        "labelY": 28.6
+      },
+      {
+        "id": "harbor",
+        "name": "Гавань",
+        "x": 13,
+        "y": 28,
+        "labelX": 13,
+        "labelY": 27.6
+      },
+      {
+        "id": "market",
+        "name": "Рынок",
+        "x": 24,
+        "y": 20,
+        "labelX": 24,
+        "labelY": 19.6
+      },
+      {
+        "id": "farm",
+        "name": "Пепельные грядки",
+        "x": 6,
+        "y": 19,
+        "labelX": 6,
+        "labelY": 18.6
+      },
+      {
+        "id": "smithy",
+        "name": "Кузница «Эбеновая наковальня»",
+        "x": 35,
+        "y": 17,
+        "labelX": 35,
+        "labelY": 16.6
+      },
+      {
+        "id": "alchemist",
+        "name": "Лавка Милоры Иент",
+        "x": 10,
+        "y": 17,
+        "labelX": 10,
+        "labelY": 16.6
+      },
+      {
+        "id": "tanner",
+        "name": "Рама у дома Алора",
+        "x": 28,
+        "y": 19,
+        "labelX": 28,
+        "labelY": 18.6
+      },
+      {
+        "id": "morvayn",
+        "name": "Поместье Морвейна",
+        "x": 11,
+        "y": 11,
+        "labelX": 11,
+        "labelY": 8
+      },
+      {
+        "id": "severin",
+        "name": "Поместье Северин",
+        "x": 23,
+        "y": 10,
+        "labelX": 22.5,
+        "labelY": 7.5
+      },
+      {
+        "id": "retching-netch",
+        "name": "Таверна Пьяный нетч",
+        "x": 19,
+        "y": 19,
+        "labelX": 19,
+        "labelY": 16.5
+      },
+      {
+        "id": "ienth",
+        "name": "Ферма Иентов",
+        "x": 11,
+        "y": 19,
+        "labelX": 10.5,
+        "labelY": 21.5
+      },
+      {
+        "id": "temple",
+        "name": "Храм",
+        "x": 35,
+        "y": 14,
+        "labelX": 35.5,
+        "labelY": 10.5
+      },
+      {
+        "id": "bulwark",
+        "name": "Бастион",
+        "x": 42,
+        "y": 15,
+        "labelX": 45,
+        "labelY": 14.5
+      },
+      {
+        "id": "alor",
+        "name": "Дом Алора",
+        "x": 29,
+        "y": 18,
+        "labelX": 28.5,
+        "labelY": 15.5
+      },
+      {
+        "id": "glover",
+        "name": "Дом Гловера Меллори",
+        "x": 35,
+        "y": 19,
+        "labelX": 35,
+        "labelY": 21.5
+      },
+      {
+        "id": "caerellius",
+        "name": "Дом Кареллия",
+        "x": 25,
+        "y": 23,
+        "labelX": 25,
+        "labelY": 25.5
+      },
+      {
+        "id": "abandoned",
+        "name": "Заброшенное здание",
+        "x": 19,
+        "y": 24,
+        "labelX": 18.5,
+        "labelY": 26.5
+      },
+      {
+        "id": "morvayn-tomb",
+        "name": "Родовая гробница Морвейна · вход",
+        "x": 9,
+        "y": 15,
+        "labelX": 6.5,
+        "labelY": 15
+      },
+      {
+        "id": "ulen-tomb",
+        "name": "Родовая гробница Улена · вход",
+        "x": 29,
+        "y": 9,
+        "labelX": 28.5,
+        "labelY": 7
+      },
+      {
+        "id": "prison",
+        "name": "Тюрьма Бастиона · вход",
+        "x": 40,
+        "y": 24,
+        "labelX": 40,
+        "labelY": 26.5
+      },
+      {
+        "id": "mine",
+        "name": "Шахта Вороньей Скалы · вход",
+        "x": 38,
+        "y": 5,
+        "labelX": 40.5,
+        "labelY": 4
+      }
+    ],
+    "entry"
+  ],
+  "portalBeforeSha": "4c77448c60dce2b1550412624451e91142d98fa06148d57ab4a3d6656b6ece0a",
+  "portalAfterSha": "8ec7b54d29da5ed121750d2b8a32089bdf5bfc38b7cc070260aac58652c23538",
+  "stations": [
+    "alchemy:20:20",
+    "forge:28:16",
+    "smelter:32:15",
+    "workbench:26:15",
+    "grindstone:29:15",
+    "anvil:28:17",
+    "tanning:30:21",
+    "tanning:42:29"
+  ]
+}

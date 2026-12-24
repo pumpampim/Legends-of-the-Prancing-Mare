@@ -1,0 +1,114 @@
+{
+  "ids": [
+    "auto-1101lt8",
+    "auto-gduhfw",
+    "auto-udoyf8",
+    "auto-1iuglcq",
+    "auto-1vsjdzs",
+    "auto-gb0r1r",
+    "auto-mpoh1g",
+    "auto-ithr28",
+    "auto-ouylmu",
+    "auto-1nyv518",
+    "auto-18my29l",
+    "auto-76zbfl",
+    "auto-18f9j27",
+    "auto-ruzjtj",
+    "auto-q0h1ge",
+    "auto-j2wi5x",
+    "auto-1cknpl8",
+    "auto-3fyn57",
+    "auto-961itm",
+    "auto-1q2dfeh",
+    "local-solitude-city-catacombs"
+  ],
+  "beforeSha": "54ac1e72e8e2faa8429270b08bbcd32de29e1f40c099af5c565a1c80c5426c8e",
+  "actualSha": "e177f1e67d5c8f600b5a1f68d765ca8e7d5e867edc2733c5ac2b8ff075243587",
+  "otherSha": "e0ad4a41e5753726bd9c6c186a42c8164d1306b4de601e1afe588052935e04d1",
+  "after": [
+    {
+      "id": "dungeon-auto-1101lt8",
+      "sha": "a3dda6de9cd54ebbe99c24b093fd50cb8fc05c125839935661575c96aeadf542"
+    },
+    {
+      "id": "dungeon-auto-gduhfw",
+      "sha": "da92eec242be0f98fb9eaaa589c3319d5a8df29d62b8f2a74a51333018234fa9"
+    },
+    {
+      "id": "dungeon-auto-udoyf8",
+      "sha": "9efa4e4f8792a2693fc5e34e572d2ff8c6f1705480beabbc788738a28d18b2fd"
+    },
+    {
+      "id": "dungeon-auto-1iuglcq",
+      "sha": "d9a229d6a5cea51665c1916ef20e1062be1f2c014937c6b270a0e568de59547e"
+    },
+    {
+      "id": "dungeon-auto-1vsjdzs",
+      "sha": "14d2eb4b812f86e7fb4927e3ed8a1315c34af44536214afb08f14cbbe00c47c5"
+    },
+    {
+      "id": "dungeon-auto-gb0r1r",
+      "sha": "ec30202ccb623527a9f81615b68396e7848e6c13686baa0bd0e304396a1d10c8"
+    },
+    {
+      "id": "dungeon-auto-mpoh1g",
+      "sha": "95afd6004f7c2b5b7213e7e5396bfe37251ca3ab0b34194f034be4935064cce3"
+    },
+    {
+      "id": "dungeon-auto-ithr28",
+      "sha": "2710c9de88619a1cc7bf17c6ff8eeb4a9c5979d16a09c25b0ae6154cebd07533"
+    },
+    {
+      "id": "dungeon-auto-ouylmu",
+      "sha": "30cc24d25e553e106c835b0182a79ce7ffddff79557337375329dcb9c2700d20"
+    },
+    {
+      "id": "dungeon-auto-1nyv518",
+      "sha": "825f1ab0aafd85b3dab2bd9dbcf77606a7cb34524d5cb7d3462d0ad6c57a89ed"
+    },
+    {
+      "id": "dungeon-auto-18my29l",
+      "sha": "edbdcbc3d0c48feeb0dd22481e89afd372290d3697d2b2bed076b1ba1b24ba47"
+    },
+    {
+      "id": "dungeon-auto-76zbfl",
+      "sha": "ed180751068c4d050b9284e5dbb6033cfef56fbe21d0ab1d19f4dee24f67b7f8"
+    },
+    {
+      "id": "dungeon-auto-18f9j27",
+      "sha": "10ed68db71c898c3a993c3213bfa40eacff7f0d2712127c88bba68a61f1f060c"
+    },
+    {
+      "id": "dungeon-auto-ruzjtj",
+      "sha": "eed2062f9b9836c4431327528eb4789d5f4eba660c6bdd1967470ee7b2d72883"
+    },
+    {
+      "id": "dungeon-auto-q0h1ge",
+      "sha": "f16dc15d28bac8b3099ce8d73fe68a4f0ac1996386e4d8d7e07721036df1f66f"
+    },
+    {
+      "id": "dungeon-auto-j2wi5x",
+      "sha": "a10173d8974c2586b21ed938c9a5a4bca47fe81de0b9ba4632d66a87402ec705"
+    },
+    {
+      "id": "dungeon-auto-1cknpl8",
+      "sha": "db1534640cd35aa451d8ec34672d57547964195ca0136f854cd1cd0bc963380c"
+    },
+    {
+      "id": "dungeon-auto-3fyn57",
+      "sha": "52b1e69c342cf25170cf9e53ce314b9343c7256b2c2be407dbfdc823c06730b7"
+    },
+    {
+      "id": "dungeon-auto-961itm",
+      "sha": "c933d4c83d914239d7bb40996ce0ba62571ab0d14cbc10b7b075ee7f60e7c390"
+    },
+    {
+      "id": "dungeon-auto-1q2dfeh",
+      "sha": "2bc5ad62fded3dfc7df5b036132b57a6ca44843fc029f671a3c3ed54a1fe3278"
+    },
+    {
+      "id": "dungeon-local-solitude-city-catacombs",
+      "sha": "082b7e85890d60b9c04ede2d99f19535631cd7b01b0a421db38b7484933d8f05"
+    }
+  ]
+}

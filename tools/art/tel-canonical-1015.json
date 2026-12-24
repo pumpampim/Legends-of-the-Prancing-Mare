@@ -1,0 +1,364 @@
+{
+  "id": "tel-mithryn-city",
+  "before": [
+    "tel-mithryn-city",
+    [
+      "cccccccccccccccccccccccccccccccccccco",
+      "cccccccccccccccccccccccccccccccccccco",
+      "cccccccccccccccccccccccccccccccccccco",
+      "cccccccgggcccccccccccccccccccccccccco",
+      "ccccccgggggggccccggccccccccccccccccco",
+      "cccccgcccggggggggggggggHHHHHHHHHcccco",
+      "ccccggcccggggggggggggggHHHHHHHHHcccco",
+      "ccggggggggggRgggggggggRHHHHHHHHHcccco",
+      "ogggggggHHHHHHggggggRggHHHHHHHHHcccco",
+      "oggggRggHHHHHHgggggggggHHHHHHHHHcccco",
+      "ogggggggHHHHHHgggggggggHHHHHHHHHcccco",
+      "ogggggggHHHHHHgggggggggHHHHHHHHHcccco",
+      "oggcccggHHHHHHgggggggggHHHHHHHHHcccco",
+      "oggcccggggg.gggggggggggggdd.dggggccco",
+      "oggggggggggddgggggggggggddddggggcccco",
+      "oggggggggggddgggggdddddddddgggRgcccco",
+      "oggggcccggggdddddd.dddddddddggggcccco",
+      "oggggcccggddddddHHHHHgggggdd.ggggccWo",
+      "oggggggggddddgggHHHHHggggHHHHHHgggWWo",
+      "oggggggdddddggggHHHHHggggHHHHHHggWWWo",
+      "ogggggdRddggggggHHHHHggggHHHHHHgWWWWo",
+      "ogggdddddggggggggggggggggHHHHHHWWWWWo",
+      "ogdddddggggcccggggggggggRgRggWWWWWWWo",
+      "oddddggggggcccggggggggRgggggWWWWWWWWo",
+      "ogdgggggggggggRggggggggggWWWWWWWWWWWo",
+      "ogggggggggggggggggWWWWWWWWWWWWWWWWWWo",
+      "oggggggggggggggWWWWWWWWWWWWWWWWWWWWWo",
+      "ooooooooooooooooooooooooooooooooooooo"
+    ],
+    [
+      {
+        "id": "entry",
+        "name": "Дорога в поселение",
+        "x": 2,
+        "y": 23,
+        "labelX": 2,
+        "labelY": 22.6
+      },
+      {
+        "id": "graveyard",
+        "name": "Малое кладбище над морем",
+        "x": 23,
+        "y": 22,
+        "labelX": 23,
+        "labelY": 21.6
+      },
+      {
+        "id": "tower-path",
+        "name": "Подъём к башне",
+        "x": 27,
+        "y": 15,
+        "labelX": 27,
+        "labelY": 14.6
+      },
+      {
+        "id": "tower",
+        "name": "Тель-Митрин",
+        "x": 27,
+        "y": 13,
+        "labelX": 27,
+        "labelY": 8.5
+      },
+      {
+        "id": "apothecary",
+        "name": "Аптека Тель- Митрина",
+        "x": 11,
+        "y": 13,
+        "labelX": 10.5,
+        "labelY": 10
+      },
+      {
+        "id": "steward",
+        "name": "Дом Управителя",
+        "x": 18,
+        "y": 16,
+        "labelX": 18,
+        "labelY": 18.5
+      },
+      {
+        "id": "kitchen",
+        "name": "Кухня Тель-Митрина",
+        "x": 28,
+        "y": 17,
+        "labelX": 27.5,
+        "labelY": 19.5
+      }
+    ],
+    [
+      {
+        "id": "door-tower",
+        "label": "Войти: Тель-Митрин",
+        "x": 27,
+        "y": 13,
+        "toScene": "tel-mithryn-tower",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-apothecary",
+        "label": "Войти: Аптека Тель- Митрина",
+        "x": 11,
+        "y": 13,
+        "toScene": "tel-mithryn-apothecary",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-steward",
+        "label": "Войти: Дом Управителя",
+        "x": 18,
+        "y": 16,
+        "toScene": "tel-mithryn-steward",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-kitchen",
+        "label": "Войти: Кухня Тель-Митрина",
+        "x": 28,
+        "y": 17,
+        "toScene": "tel-mithryn-kitchen",
+        "toPortal": "exit"
+      }
+    ],
+    [
+      {
+        "type": "rocks-ash",
+        "x": 22,
+        "y": 23,
+        "w": 1,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 22,
+            "y": 23
+          }
+        ]
+      },
+      {
+        "type": "rocks-ash",
+        "x": 24,
+        "y": 22,
+        "w": 1,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 24,
+            "y": 22
+          }
+        ]
+      },
+      {
+        "type": "rocks-ash",
+        "x": 26,
+        "y": 22,
+        "w": 1,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 26,
+            "y": 22
+          }
+        ]
+      },
+      {
+        "type": "dunmer-lantern",
+        "x": 12,
+        "y": 14,
+        "w": 1,
+        "h": 1,
+        "char": "d",
+        "cells": [
+          {
+            "x": 12,
+            "y": 14
+          }
+        ],
+        "decor": true,
+        "scale": 0.82
+      },
+      {
+        "type": "dunmer-lantern",
+        "x": 18,
+        "y": 15,
+        "w": 1,
+        "h": 1,
+        "char": "d",
+        "cells": [
+          {
+            "x": 18,
+            "y": 15
+          }
+        ],
+        "decor": true,
+        "scale": 0.82
+      },
+      {
+        "type": "dunmer-lantern",
+        "x": 27,
+        "y": 14,
+        "w": 1,
+        "h": 1,
+        "char": "d",
+        "cells": [
+          {
+            "x": 27,
+            "y": 14
+          }
+        ],
+        "decor": true,
+        "scale": 0.82
+      },
+      {
+        "type": "dunmer-lantern",
+        "x": 28,
+        "y": 16,
+        "w": 1,
+        "h": 1,
+        "char": "g",
+        "cells": [
+          {
+            "x": 28,
+            "y": 16
+          }
+        ],
+        "decor": true,
+        "scale": 0.82
+      },
+      {
+        "type": "dunmer-lantern",
+        "x": 22,
+        "y": 21,
+        "w": 1,
+        "h": 1,
+        "char": "g",
+        "cells": [
+          {
+            "x": 22,
+            "y": 21
+          }
+        ],
+        "decor": true,
+        "scale": 0.82
+      },
+      {
+        "type": "rocks-ash",
+        "x": 5,
+        "y": 9,
+        "w": 1,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 5,
+            "y": 9
+          }
+        ]
+      },
+      {
+        "type": "rocks-ash",
+        "x": 7,
+        "y": 20,
+        "w": 1,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 7,
+            "y": 20
+          }
+        ]
+      },
+      {
+        "type": "rocks-ash",
+        "x": 12,
+        "y": 7,
+        "w": 1,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 12,
+            "y": 7
+          }
+        ]
+      },
+      {
+        "type": "rocks-ash",
+        "x": 20,
+        "y": 8,
+        "w": 1,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 20,
+            "y": 8
+          }
+        ]
+      },
+      {
+        "type": "rocks-ash",
+        "x": 30,
+        "y": 15,
+        "w": 1,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 30,
+            "y": 15
+          }
+        ]
+      },
+      {
+        "type": "rocks-ash",
+        "x": 14,
+        "y": 24,
+        "w": 1,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 14,
+            "y": 24
+          }
+        ]
+      },
+      {
+        "type": "rocks-ash",
+        "x": 22,
+        "y": 7,
+        "w": 1,
+        "h": 1,
+        "char": "R",
+        "cells": [
+          {
+            "x": 22,
+            "y": 7
+          }
+        ]
+      }
+    ],
+    2,
+    "img/scenes/tel-mithryn-city-v4.webp"
+  ],
+  "beforeSha": "29bd016ba725f0e9efa97fcb20afe2c6e240bb81550009a2fc2bc496840b72d9",
+  "afterSha": "1941f09b2efd0667575b22c048cf69275409a7d6328d55cd8e5e8bd9a1e933c7",
+  "otherSha": "5a66acfbbfd2c48b43dccc9b730cb55d746391f8eb45c05131d0fade88383ab2",
+  "oldVersion": 2,
+  "newVersion": 3,
+  "source": "https://wiki.eso-ui.com/index.php/Skyrim:Tel_Mithryn",
+  "newAssets": [
+    "telvanni-ramp",
+    "heart-stone-pick",
+    "heart-stone-vein",
+    "skaal-cook-shed"
+  ]
+}

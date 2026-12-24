@@ -1,0 +1,114 @@
+{
+  "ids": [
+    "auto-pj9wev",
+    "auto-1psdiid",
+    "auto-zs1m2c",
+    "auto-1gyigys",
+    "auto-1w7gms0",
+    "auto-16e5uvu",
+    "auto-n0vgmr",
+    "auto-1r5yajq",
+    "auto-1difbtv",
+    "auto-r5wq34",
+    "auto-rqevl7",
+    "local-karthwasten-city-left-hand",
+    "local-karthwasten-city-sanuarach",
+    "auto-s05o1r",
+    "auto-2myyya",
+    "auto-3ug4aa",
+    "auto-1192s7r",
+    "auto-1qcr7t8",
+    "auto-1djziy1",
+    "local-darkwater-city-goldenrock",
+    "local-kynesgrove-city-steamscorch"
+  ],
+  "beforeSha": "d1b1a194f637d4579cb93e4b5192c61c2c3c604012640a0d93d803f9cd256d27",
+  "actualSha": "a57ee1ff17ca5154beeccbe55a0fe0377d4451a5ab45c22b5373eeb1b53ca906",
+  "otherSha": "acc55401d87b341bc1323acbe9cfc55b8f8541e747eaf99b3beba0cef9e1d851",
+  "after": [
+    {
+      "id": "dungeon-auto-pj9wev",
+      "sha": "2a4cfd4c7c3e13118d0282d7aaf489ef35451ed8f311a9855d210aefc555ddc8"
+    },
+    {
+      "id": "dungeon-auto-1psdiid",
+      "sha": "b2e3d2f6510bca7534d44eee6a0da2fa11ebde4261752ce5d9a402aace332b26"
+    },
+    {
+      "id": "dungeon-auto-zs1m2c",
+      "sha": "6a3af8e4b280354eebaf50b2a7da5d9bf1a1d018f29df0304c4a738a489de40c"
+    },
+    {
+      "id": "dungeon-auto-1gyigys",
+      "sha": "dc66655bfd2540fdc4112630e84dc6d76b606301104da149a556894adfd4a1ff"
+    },
+    {
+      "id": "dungeon-auto-1w7gms0",
+      "sha": "b1afce5baa650ad431a03832752170f17423aba89bbb6bfbeba41200c4d0db3e"
+    },
+    {
+      "id": "dungeon-auto-16e5uvu",
+      "sha": "94cc3a7c67c774cb6fb2003f8483e24d9c40ee240f64a0c25318b8f4e47027d8"
+    },
+    {
+      "id": "dungeon-auto-n0vgmr",
+      "sha": "d42e8a867a0bfb9bc98bcb98d3039fa3f42c22733b3e84319fd6feaa3f5eefd0"
+    },
+    {
+      "id": "dungeon-auto-1r5yajq",
+      "sha": "f1396458610f9f52d75da570692d1a1ea2bba1c843c4c5286e1454f00c9af6e2"
+    },
+    {
+      "id": "dungeon-auto-1difbtv",
+      "sha": "4b213202f0b9ee36b7659878238b7bf7139110f93fd782f3461643bb3f8a5bce"
+    },
+    {
+      "id": "dungeon-auto-r5wq34",
+      "sha": "162ab2465b483453f80d420d77042c7e38d25ca0b7f619402c8609ed8d1c4982"
+    },
+    {
+      "id": "dungeon-auto-rqevl7",
+      "sha": "f48007a4ca21ae5c888d12870b6e1c4e3cf66bcb21577e1a63dd17222b14e3b8"
+    },
+    {
+      "id": "dungeon-local-karthwasten-city-left-hand",
+      "sha": "af7f4807409b7240fd1c0ba49cf25256e500d0b9db300dd3444a1fb2bb423b41"
+    },
+    {
+      "id": "dungeon-local-karthwasten-city-sanuarach",
+      "sha": "82fc0c2fde0efdff2376392dcbd35a11e430f917f88eb43fcac86018955891c5"
+    },
+    {
+      "id": "dungeon-auto-s05o1r",
+      "sha": "e063b5029f1d2425a72c2eb94a7e88e51315baa5ff7604632cb6a2c9981b2ebb"
+    },
+    {
+      "id": "dungeon-auto-2myyya",
+      "sha": "6bcb6feb68eeb89f22fb5de2754194f04b83c3c4fdeb116ac1061003b03d1030"
+    },
+    {
+      "id": "dungeon-auto-3ug4aa",
+      "sha": "5dfc77c4092a787ca966827edf79ce85b7d97fe1269f4ad8dbe86e856703aea0"
+    },
+    {
+      "id": "dungeon-auto-1192s7r",
+      "sha": "62e075b537636ae6fad450f087f4562fb01000aeb3f6a01d1bf80d9290f9f1dc"
+    },
+    {
+      "id": "dungeon-auto-1qcr7t8",
+      "sha": "15e86247f50ebd830c7c2bcc3a70e9434fdaf9a64ea1ac3d6f1c320024b3a073"
+    },
+    {
+      "id": "dungeon-auto-1djziy1",
+      "sha": "7b34237492a6997d2b75523ba8ae6ae340ed236837e720041cab2df754b1147b"
+    },
+    {
+      "id": "dungeon-local-darkwater-city-goldenrock",
+      "sha": "0f80948ef59b48d0d7e8a8821bac6c5b25afe9600cff4ec23cd5eec3478694f2"
+    },
+    {
+      "id": "dungeon-local-kynesgrove-city-steamscorch",
+      "sha": "16998c6abdb26bd304c58e095af6254f9ffbe07570d0c0671187adec25ce4641"
+    }
+  ]
+}

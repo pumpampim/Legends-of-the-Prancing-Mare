@@ -1,0 +1,10 @@
+{
+  "atlas": "https://primagames.com/eguides/elder-scrolls-v-skyrim-special-edition-eguide/the-atlas/solstheim-southern-ash-lands/tel-mithryn",
+  "visualReferences": [
+    "https://pl.elderscrolls.wikia.com/wiki/Tel_Mithryn",
+    "https://en.m.uesp.net/wiki/Skyrim:Tel_Mithryn_Steward%27s_House"
+  ],
+  "assets": ["telvanni-tower.webp", "telvanni-house.webp", "telvanni-growth.webp"],
+  "method": "Original transparent imagegen top-down assets, visually checked against vanilla exterior references. No extracted game textures. Hand-authored 5-foot tactical layout, no exact copied coordinates.",
+  "promptSummary": "Muted ochre/rust organic fungal crowns, bulbous mossy mushroom dwelling and parasol growth cluster; orthographic overhead, realistic weathered textures, alpha cutout, no ground or text."
+}

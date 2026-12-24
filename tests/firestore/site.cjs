@@ -50,7 +50,7 @@ async function run(scenario, admission = false) {
       .replace(/const endpoint = '[^']*'/, "const endpoint = '" + endpoint + "'"));
     res.end(readFileSync(file));
   });
-  const browser = await chromium.launch({ args: ['--no-sandbox'] });
+  const browser = await chromium.launch({ ...(process.env.MARE_CHROMIUM_PATH ? { executablePath: process.env.MARE_CHROMIUM_PATH } : {}), args: ['--no-sandbox'] });
   try {
     await new Promise(resolve => site.listen(8768, '127.0.0.1', resolve));
     await scenario(browser);

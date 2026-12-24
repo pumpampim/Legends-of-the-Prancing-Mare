@@ -71,7 +71,7 @@
     window.createSession = function () {
         cleanupOldClosedSessions(); // не ждём завершения — не блокирует создание новой сессии
         if (SessionAdmission.enabled) return createManagedSession();
-        attemptCreate(0);
+        attemptCreate(0,el('gm-world-mode').value==='individual'?'individual':'classic');
     };
 
     // Закрытые сессии раньше копились в Firestore навсегда (status:'closed', документ остаётся).
@@ -117,12 +117,12 @@
         }).catch(e => { console.error('Перенос сундука:', e); return out; });
     }
 
-    function attemptCreate(tries) {
+    function attemptCreate(tries,worldMode) {
         if (tries > 5) { alert('Не удалось сгенерировать свободный код, попробуй ещё раз.'); return; }
         let code = '';
         for (let i = 0; i < 6; i++) code += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
         db.collection('sessions').doc(code).get().then(doc => {
-            if (doc.exists) { attemptCreate(tries + 1); return; }
+            if (doc.exists) { attemptCreate(tries + 1,worldMode); return; }
             // Сундук отряда переживает закрытие сессии: переносим вещи и золото из закрытых сессий этого мастера в новую.
             gmCollectInheritedStash().then(inh => {
                 const base = {
@@ -134,6 +134,7 @@
                     initiative: [],
                     combatLog: []
                 };
+                if(worldMode==='individual'){base.worldMode='individual';base.cityAssignments={};}
                 if (inh.stash.length) base.partyStash = inh.stash;
                 if (inh.gold > 0) base.partyGold = inh.gold;
                 return db.collection('sessions').doc(code).set(base).then(() => {
@@ -215,6 +216,7 @@
         gmDropKickedParticipants(lastData);
         try { rumOnSnapshot(lastData); } catch (e) { console.error(e); }
         try { gmMaintainSession(lastData); } catch (e) { console.error(e); }
+        try { window.MareNpcEconomyController?.watch(code,lastData); } catch (e) { console.error(e); }
         try { gmWeatherDayWatch(lastData); } catch (e) { console.error(e); }
         try { gmJailDayWatch(lastData); } catch (e) { console.error(e); }
         try { gmWantedWatch(lastData); } catch (e) { console.error(e); }

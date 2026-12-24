@@ -502,7 +502,7 @@
     // Профиль продажи для живых торговцев (тип лавки → кого он «изображает» при покупке у игрока).
     const SELL_PROFILE_BY_STOCK_TYPE = {
         innkeeper: 'food', grocer: 'food', foodVendor: 'food', alchemist2: 'alchemist', blacksmith2: 'blacksmith',
-        fletcher: 'blacksmith', jeweler: 'jeweler', courtWizard: 'mage', khajiitCaravan: 'pawnbroker', pawnbrokerLive: 'pawnbroker'
+        fletcher: 'blacksmith', jeweler: 'jeweler', courtWizard: 'mage', clothier: 'mage', khajiitCaravan: 'pawnbroker', pawnbrokerLive: 'pawnbroker'
     };
     // Кому продаём сейчас: общий разбор значения селектора («food»… или «stock:тип@владение»).
     // Краденое берёт тайный скупщик, а с перком «Скупщик» — ещё и живой торговец, в чью лавку игрок вложил золото («Вкладчик»).
@@ -557,12 +557,14 @@
         if (!sel) return;
         const session = window.CloudSync ? window.CloudSync.getSessionData() : null;
         const stocks = (session && session.merchantStocks) || {};
-        const keys = Object.keys(stocks).filter(k => !stocks[k].pets); // конюшни и продавцы животных вещи не скупают
+        const visit=window.CloudSync?.getNpcTradeContext?.();
+        const keys = Object.keys(stocks).filter(k => !stocks[k].pets&&(!visit||k===visit.key));
+        sel.disabled=!!visit;
         const prev = sel.value;
         let html = '';
         if (keys.length) html += '<optgroup label="🏪 Торговцы (общий ассортимент: проданное можно выкупить)">' +
             keys.map(k => `<option value="stock:${escHtml(k)}">${escHtml(stocks[k].label)} — ${escHtml(stocks[k].hold)} (${stocks[k].gold} зол.)</option>`).join('') + '</optgroup>';
-        html += '<optgroup label="Краденое">' + SELL_GENERIC_OPTIONS.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('') + '</optgroup>';
+        if(!visit)html += '<optgroup label="Краденое">' + SELL_GENERIC_OPTIONS.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('') + '</optgroup>';
         if (sel.dataset.sig !== html) { sel.innerHTML = html; sel.dataset.sig = html; }
         const valid = Array.prototype.some.call(sel.options, o => o.value === prev);
         // Пока игрок сам ничего не выбирал, а живой торговец есть — по умолчанию он (общий пул с покупкой).
@@ -575,7 +577,8 @@
         if (!isPlayerInTown()) return '🏕 Ты вне города — торговцев здесь нет, продавать некому. Отметь «Я в городе», когда доберёшься до поселения (или попроси мастера).';
         const session = window.CloudSync ? window.CloudSync.getSessionData() : null;
         const ms = (session && session.merchantStocks) || {};
-        const keys = Object.keys(ms).filter(k => !ms[k].pets);
+        const visit=window.CloudSync?.getNpcTradeContext?.();if(visit&&!ms[visit.key])return 'Лавка больше недоступна.';
+        const keys = Object.keys(ms).filter(k => !ms[k].pets&&(!visit||k===visit.key));
         if (!keys.length) return '🕓 Мастер ещё не завёз торговцев (ассортимент) — продавать пока некому.';
         return '';
     }

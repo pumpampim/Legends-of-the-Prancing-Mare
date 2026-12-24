@@ -1,0 +1,2441 @@
+{
+  "scenes": [
+    {
+      "id": "winterhold-longhouse",
+      "before": [
+        "winterhold-longhouse",
+        [
+          "####################",
+          "#Q..............QQQ#",
+          "#Q.......QQ.......Q#",
+          "#........QQ........#",
+          "#..................#",
+          "#..QQQQ......QQQQ..#",
+          "#..QQQQ..FF..QQQQ..#",
+          "#..QQQQ..FF..QQQQ..#",
+          "#........FF........#",
+          "#..................#",
+          "#.QQ...............#",
+          "#.QQ...............#",
+          "#..................#",
+          "####################"
+        ],
+        [
+          {
+            "id": "throne",
+            "name": "Трон / место главы",
+            "x": 10,
+            "y": 4,
+            "labelX": 10,
+            "labelY": 3.6
+          },
+          {
+            "id": "entry",
+            "name": "Выход",
+            "x": 10,
+            "y": 12,
+            "labelX": 10,
+            "labelY": 11.6
+          }
+        ],
+        [
+          {
+            "id": "exit",
+            "label": "Выйти на улицу",
+            "x": 10,
+            "y": 12,
+            "toScene": "winterhold-city",
+            "toPortal": "door-longhouse"
+          }
+        ],
+        [
+          {
+            "type": "throne",
+            "x": 9,
+            "y": 2,
+            "w": 2,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 9,
+                "y": 2
+              },
+              {
+                "x": 10,
+                "y": 2
+              },
+              {
+                "x": 9,
+                "y": 3
+              },
+              {
+                "x": 10,
+                "y": 3
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "hearth",
+            "x": 9,
+            "y": 6,
+            "w": 2,
+            "h": 3,
+            "char": "F",
+            "cells": [
+              {
+                "x": 9,
+                "y": 6
+              },
+              {
+                "x": 10,
+                "y": 6
+              },
+              {
+                "x": 9,
+                "y": 7
+              },
+              {
+                "x": 10,
+                "y": 7
+              },
+              {
+                "x": 9,
+                "y": 8
+              },
+              {
+                "x": 10,
+                "y": 8
+              }
+            ],
+            "stretch": true
+          },
+          {
+            "type": "table-long",
+            "x": 3,
+            "y": 5,
+            "w": 4,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 3,
+                "y": 5
+              },
+              {
+                "x": 4,
+                "y": 5
+              },
+              {
+                "x": 5,
+                "y": 5
+              },
+              {
+                "x": 6,
+                "y": 5
+              },
+              {
+                "x": 3,
+                "y": 6
+              },
+              {
+                "x": 4,
+                "y": 6
+              },
+              {
+                "x": 5,
+                "y": 6
+              },
+              {
+                "x": 6,
+                "y": 6
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "bench",
+            "x": 3,
+            "y": 7,
+            "w": 4,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 3,
+                "y": 7
+              },
+              {
+                "x": 4,
+                "y": 7
+              },
+              {
+                "x": 5,
+                "y": 7
+              },
+              {
+                "x": 6,
+                "y": 7
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "table-long",
+            "x": 13,
+            "y": 5,
+            "w": 4,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 13,
+                "y": 5
+              },
+              {
+                "x": 14,
+                "y": 5
+              },
+              {
+                "x": 15,
+                "y": 5
+              },
+              {
+                "x": 16,
+                "y": 5
+              },
+              {
+                "x": 13,
+                "y": 6
+              },
+              {
+                "x": 14,
+                "y": 6
+              },
+              {
+                "x": 15,
+                "y": 6
+              },
+              {
+                "x": 16,
+                "y": 6
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "bench",
+            "x": 13,
+            "y": 7,
+            "w": 4,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 13,
+                "y": 7
+              },
+              {
+                "x": 14,
+                "y": 7
+              },
+              {
+                "x": 15,
+                "y": 7
+              },
+              {
+                "x": 16,
+                "y": 7
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "wardrobe",
+            "x": 1,
+            "y": 1,
+            "w": 1,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 1,
+                "y": 1
+              },
+              {
+                "x": 1,
+                "y": 2
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "chest",
+            "x": 18,
+            "y": 2,
+            "w": 1,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 18,
+                "y": 2
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "bed-single",
+            "x": 2,
+            "y": 10,
+            "w": 2,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 2,
+                "y": 10
+              },
+              {
+                "x": 3,
+                "y": 10
+              },
+              {
+                "x": 2,
+                "y": 11
+              },
+              {
+                "x": 3,
+                "y": 11
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "bookshelf",
+            "x": 16,
+            "y": 1,
+            "w": 3,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 16,
+                "y": 1
+              },
+              {
+                "x": 17,
+                "y": 1
+              },
+              {
+                "x": 18,
+                "y": 1
+              }
+            ],
+            "stretch": false
+          }
+        ],
+        3,
+        "img/scenes/winterhold-longhouse-v2.webp"
+      ],
+      "beforeSha": "b7e248a72bcea72afc16e95aa62510c7349863231964c9f0d43cd93203bc8231",
+      "oldVersion": 3,
+      "afterSha": "7e679a0975b65e82b8b6815ac30f288f423a92d8e7ff2ef254be3458ca431409",
+      "version": 4
+    },
+    {
+      "id": "winterhold-birna",
+      "before": [
+        "winterhold-birna",
+        [
+          "###########",
+          "#.QQQQQQQQ#",
+          "#.QQQQQQ.Q#",
+          "#........Q#",
+          "#QQ.......#",
+          "#.......QQ#",
+          "#Q........#",
+          "###########"
+        ],
+        [
+          {
+            "id": "counter",
+            "name": "Торговый прилавок",
+            "x": 5,
+            "y": 3,
+            "labelX": 5,
+            "labelY": 2.6
+          },
+          {
+            "id": "entry",
+            "name": "Выход",
+            "x": 5,
+            "y": 6,
+            "labelX": 5,
+            "labelY": 5.6
+          },
+          {
+            "id": "interior-centre",
+            "name": "Внутри",
+            "x": 5,
+            "y": 4,
+            "labelX": 5,
+            "labelY": 3.6
+          }
+        ],
+        [
+          {
+            "id": "exit",
+            "label": "Выйти на улицу",
+            "x": 5,
+            "y": 6,
+            "toScene": "winterhold-city",
+            "toPortal": "door-birna"
+          }
+        ],
+        [
+          {
+            "type": "counter",
+            "x": 2,
+            "y": 2,
+            "w": 6,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 2,
+                "y": 2
+              },
+              {
+                "x": 3,
+                "y": 2
+              },
+              {
+                "x": 4,
+                "y": 2
+              },
+              {
+                "x": 5,
+                "y": 2
+              },
+              {
+                "x": 6,
+                "y": 2
+              },
+              {
+                "x": 7,
+                "y": 2
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "bookshelf",
+            "x": 2,
+            "y": 1,
+            "w": 7,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 2,
+                "y": 1
+              },
+              {
+                "x": 3,
+                "y": 1
+              },
+              {
+                "x": 4,
+                "y": 1
+              },
+              {
+                "x": 5,
+                "y": 1
+              },
+              {
+                "x": 6,
+                "y": 1
+              },
+              {
+                "x": 7,
+                "y": 1
+              },
+              {
+                "x": 8,
+                "y": 1
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "chest",
+            "x": 9,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 9,
+                "y": 3
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "crates",
+            "x": 1,
+            "y": 4,
+            "w": 2,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 1,
+                "y": 4
+              },
+              {
+                "x": 2,
+                "y": 4
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "barrel",
+            "x": 1,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 1,
+                "y": 6
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "table-round",
+            "x": 8,
+            "y": 5,
+            "w": 2,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 8,
+                "y": 5
+              },
+              {
+                "x": 9,
+                "y": 5
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "wardrobe",
+            "x": 9,
+            "y": 1,
+            "w": 1,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 9,
+                "y": 1
+              },
+              {
+                "x": 9,
+                "y": 2
+              }
+            ],
+            "stretch": false
+          }
+        ],
+        3,
+        "img/scenes/winterhold-birna-v2.webp"
+      ],
+      "beforeSha": "24cde3d4ee5086fb1a38997ced4748a01349c174f4cfd9131867d0d96dd8b6d8",
+      "oldVersion": 3,
+      "afterSha": "65b860043ff5112e6d119bf0462291ae3dbeef1c95bbcdd26d7c45ee263e950c",
+      "version": 4
+    },
+    {
+      "id": "winterhold-kraldar",
+      "before": [
+        "winterhold-kraldar",
+        [
+          "##########",
+          "#........#",
+          "#.QQ...QQ#",
+          "#.QQ...QQ#",
+          "#........#",
+          "#.......F#",
+          "#.QQ.....#",
+          "##########"
+        ],
+        [
+          {
+            "id": "entry",
+            "name": "Выход",
+            "x": 5,
+            "y": 6,
+            "labelX": 5,
+            "labelY": 5.6
+          },
+          {
+            "id": "interior-centre",
+            "name": "Внутри",
+            "x": 5,
+            "y": 4,
+            "labelX": 5,
+            "labelY": 3.6
+          }
+        ],
+        [
+          {
+            "id": "exit",
+            "label": "Выйти на улицу",
+            "x": 5,
+            "y": 6,
+            "toScene": "winterhold-city",
+            "toPortal": "door-kraldar"
+          }
+        ],
+        null,
+        null,
+        "img/scenes/winterhold-kraldar-v2.webp"
+      ],
+      "beforeSha": "44425266972317287a8ebcffff8cdcc97829509114872a3f4a10a91860050478",
+      "oldVersion": 1,
+      "afterSha": "4d27c984627a9a9f247b9b447abe90839a781f9d82c56af5e996a1f5ec8a34b7",
+      "version": 3
+    },
+    {
+      "id": "winterhold-frozen-hearth",
+      "before": [
+        "winterhold-frozen-hearth",
+        [
+          "################",
+          "#Q...QQQQQQ...Q#",
+          "#Q....QQQQQ...Q#",
+          "##QQQ.........Q#",
+          "#.QQQ......QQ###",
+          "#.QQQ..FF..QQQ.#",
+          "#.QQQ..FF......#",
+          "#..............#",
+          "#..........QQQ.#",
+          "#..............#",
+          "################"
+        ],
+        [
+          {
+            "id": "bar",
+            "name": "Стойка Дагура",
+            "x": 8,
+            "y": 3,
+            "labelX": 8,
+            "labelY": 2.6
+          },
+          {
+            "id": "hearth",
+            "name": "Очаг",
+            "x": 8,
+            "y": 4,
+            "labelX": 8,
+            "labelY": 3.6
+          },
+          {
+            "id": "rooms",
+            "name": "Комнаты",
+            "x": 13,
+            "y": 2,
+            "labelX": 13,
+            "labelY": 1.6
+          },
+          {
+            "id": "entry",
+            "name": "Выход",
+            "x": 8,
+            "y": 9,
+            "labelX": 8,
+            "labelY": 8.6
+          }
+        ],
+        [
+          {
+            "id": "exit",
+            "label": "Выйти на улицу",
+            "x": 8,
+            "y": 9,
+            "toScene": "winterhold-city",
+            "toPortal": "door-frozen-hearth"
+          }
+        ],
+        [
+          {
+            "type": "bar",
+            "x": 6,
+            "y": 2,
+            "w": 5,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 6,
+                "y": 2
+              },
+              {
+                "x": 7,
+                "y": 2
+              },
+              {
+                "x": 8,
+                "y": 2
+              },
+              {
+                "x": 9,
+                "y": 2
+              },
+              {
+                "x": 10,
+                "y": 2
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "bookshelf",
+            "x": 5,
+            "y": 1,
+            "w": 6,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 5,
+                "y": 1
+              },
+              {
+                "x": 6,
+                "y": 1
+              },
+              {
+                "x": 7,
+                "y": 1
+              },
+              {
+                "x": 8,
+                "y": 1
+              },
+              {
+                "x": 9,
+                "y": 1
+              },
+              {
+                "x": 10,
+                "y": 1
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "barrel",
+            "x": 14,
+            "y": 1,
+            "w": 1,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 14,
+                "y": 1
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "hearth",
+            "x": 7,
+            "y": 5,
+            "w": 2,
+            "h": 2,
+            "char": "F",
+            "cells": [
+              {
+                "x": 7,
+                "y": 5
+              },
+              {
+                "x": 8,
+                "y": 5
+              },
+              {
+                "x": 7,
+                "y": 6
+              },
+              {
+                "x": 8,
+                "y": 6
+              }
+            ],
+            "stretch": true
+          },
+          {
+            "type": "table-long",
+            "x": 2,
+            "y": 4,
+            "w": 3,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 2,
+                "y": 4
+              },
+              {
+                "x": 3,
+                "y": 4
+              },
+              {
+                "x": 4,
+                "y": 4
+              },
+              {
+                "x": 2,
+                "y": 5
+              },
+              {
+                "x": 3,
+                "y": 5
+              },
+              {
+                "x": 4,
+                "y": 5
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "bench",
+            "x": 2,
+            "y": 3,
+            "w": 3,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 2,
+                "y": 3
+              },
+              {
+                "x": 3,
+                "y": 3
+              },
+              {
+                "x": 4,
+                "y": 3
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "bench",
+            "x": 2,
+            "y": 6,
+            "w": 3,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 2,
+                "y": 6
+              },
+              {
+                "x": 3,
+                "y": 6
+              },
+              {
+                "x": 4,
+                "y": 6
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "table-round",
+            "x": 11,
+            "y": 4,
+            "w": 2,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 11,
+                "y": 4
+              },
+              {
+                "x": 12,
+                "y": 4
+              },
+              {
+                "x": 11,
+                "y": 5
+              },
+              {
+                "x": 12,
+                "y": 5
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "chair",
+            "x": 13,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 13,
+                "y": 5
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "table-long",
+            "x": 11,
+            "y": 8,
+            "w": 3,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 11,
+                "y": 8
+              },
+              {
+                "x": 12,
+                "y": 8
+              },
+              {
+                "x": 13,
+                "y": 8
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "bed-single",
+            "x": 1,
+            "y": 1,
+            "w": 1,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 1,
+                "y": 1
+              },
+              {
+                "x": 1,
+                "y": 2
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "bed-single",
+            "x": 14,
+            "y": 2,
+            "w": 1,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 14,
+                "y": 2
+              },
+              {
+                "x": 14,
+                "y": 3
+              }
+            ],
+            "stretch": false
+          }
+        ],
+        3,
+        "img/scenes/winterhold-frozen-hearth-v2.webp"
+      ],
+      "beforeSha": "c19b145f8c9eae85b6bfe09a642fbd7640a39756b410380084edee233fe2cd07",
+      "oldVersion": 3,
+      "afterSha": "b41433981e4903717b03ef0660873a8ba512e704521399d198712bf195fd6e89",
+      "version": 4
+    },
+    {
+      "id": "winterhold-elements",
+      "before": [
+        "winterhold-elements",
+        [
+          "####################",
+          "#QQQQQQ......QQQQQQ#",
+          "#..................#",
+          "#..................#",
+          "#..QQQQQ....QQQQ...#",
+          "#...QQQQ....QQQQ...#",
+          "#...............Q..#",
+          "#..................#",
+          "#..................#",
+          "#.QQ............QQ.#",
+          "#.QQ............QQ.#",
+          "#..................#",
+          "#.................Q#",
+          "####################"
+        ],
+        [
+          {
+            "id": "study",
+            "name": "Учебная зона",
+            "x": 10,
+            "y": 5,
+            "labelX": 10,
+            "labelY": 4.6
+          },
+          {
+            "id": "craft",
+            "name": "Магические рабочие места",
+            "x": 10,
+            "y": 10,
+            "labelX": 10,
+            "labelY": 9.6
+          },
+          {
+            "id": "entry",
+            "name": "Выход",
+            "x": 10,
+            "y": 12,
+            "labelX": 10,
+            "labelY": 11.6
+          },
+          {
+            "id": "interior-centre",
+            "name": "Внутри",
+            "x": 10,
+            "y": 7,
+            "labelX": 10,
+            "labelY": 6.6
+          }
+        ],
+        [
+          {
+            "id": "exit",
+            "label": "Выйти на улицу",
+            "x": 10,
+            "y": 12,
+            "toScene": "winterhold-college",
+            "toPortal": "door-elements"
+          }
+        ],
+        [
+          {
+            "type": "bookshelf",
+            "x": 1,
+            "y": 1,
+            "w": 6,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 1,
+                "y": 1
+              },
+              {
+                "x": 2,
+                "y": 1
+              },
+              {
+                "x": 3,
+                "y": 1
+              },
+              {
+                "x": 4,
+                "y": 1
+              },
+              {
+                "x": 5,
+                "y": 1
+              },
+              {
+                "x": 6,
+                "y": 1
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "bookshelf",
+            "x": 13,
+            "y": 1,
+            "w": 6,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 13,
+                "y": 1
+              },
+              {
+                "x": 14,
+                "y": 1
+              },
+              {
+                "x": 15,
+                "y": 1
+              },
+              {
+                "x": 16,
+                "y": 1
+              },
+              {
+                "x": 17,
+                "y": 1
+              },
+              {
+                "x": 18,
+                "y": 1
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "table-long",
+            "x": 4,
+            "y": 4,
+            "w": 4,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 4,
+                "y": 4
+              },
+              {
+                "x": 5,
+                "y": 4
+              },
+              {
+                "x": 6,
+                "y": 4
+              },
+              {
+                "x": 7,
+                "y": 4
+              },
+              {
+                "x": 4,
+                "y": 5
+              },
+              {
+                "x": 5,
+                "y": 5
+              },
+              {
+                "x": 6,
+                "y": 5
+              },
+              {
+                "x": 7,
+                "y": 5
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "table-long",
+            "x": 12,
+            "y": 4,
+            "w": 4,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 12,
+                "y": 4
+              },
+              {
+                "x": 13,
+                "y": 4
+              },
+              {
+                "x": 14,
+                "y": 4
+              },
+              {
+                "x": 15,
+                "y": 4
+              },
+              {
+                "x": 12,
+                "y": 5
+              },
+              {
+                "x": 13,
+                "y": 5
+              },
+              {
+                "x": 14,
+                "y": 5
+              },
+              {
+                "x": 15,
+                "y": 5
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "chair",
+            "x": 3,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 3,
+                "y": 4
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "chair",
+            "x": 16,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 16,
+                "y": 6
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "alchemy",
+            "x": 2,
+            "y": 9,
+            "w": 2,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 2,
+                "y": 9
+              },
+              {
+                "x": 3,
+                "y": 9
+              },
+              {
+                "x": 2,
+                "y": 10
+              },
+              {
+                "x": 3,
+                "y": 10
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "enchanter",
+            "x": 16,
+            "y": 9,
+            "w": 2,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 16,
+                "y": 9
+              },
+              {
+                "x": 17,
+                "y": 9
+              },
+              {
+                "x": 16,
+                "y": 10
+              },
+              {
+                "x": 17,
+                "y": 10
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "chest",
+            "x": 18,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 18,
+                "y": 12
+              }
+            ],
+            "stretch": false
+          }
+        ],
+        3,
+        "img/scenes/winterhold-elements-v2.webp"
+      ],
+      "beforeSha": "d2ebf80c4429c29ea5a95f27a0ac8bfb6e801f8bf7c0a2c77ff47f0bc083ee2b",
+      "oldVersion": 3,
+      "afterSha": "41ad66228a9920d4c80c15e34281957f8a458b4453660938960aa83ce8a33eaf",
+      "version": 4
+    },
+    {
+      "id": "winterhold-attainment",
+      "before": [
+        "winterhold-attainment",
+        [
+          "####################",
+          "#QQQQQQ......QQQQQQ#",
+          "#..................#",
+          "#QQ..............QQ#",
+          "#QQQQQQQ....QQQQ.QQ#",
+          "#QQ.QQQQ....QQQQ.QQ#",
+          "#...............Q..#",
+          "#..................#",
+          "#..................#",
+          "#.QQ............QQ.#",
+          "#.QQ............QQ.#",
+          "#..................#",
+          "#.................Q#",
+          "####################"
+        ],
+        [
+          {
+            "id": "study",
+            "name": "Учебная зона",
+            "x": 10,
+            "y": 5,
+            "labelX": 10,
+            "labelY": 4.6
+          },
+          {
+            "id": "craft",
+            "name": "Магические рабочие места",
+            "x": 10,
+            "y": 10,
+            "labelX": 10,
+            "labelY": 9.6
+          },
+          {
+            "id": "entry",
+            "name": "Выход",
+            "x": 10,
+            "y": 12,
+            "labelX": 10,
+            "labelY": 11.6
+          },
+          {
+            "id": "interior-centre",
+            "name": "Внутри",
+            "x": 10,
+            "y": 7,
+            "labelX": 10,
+            "labelY": 6.6
+          }
+        ],
+        [
+          {
+            "id": "exit",
+            "label": "Выйти на улицу",
+            "x": 10,
+            "y": 12,
+            "toScene": "winterhold-college",
+            "toPortal": "door-attainment"
+          }
+        ],
+        [
+          {
+            "type": "bookshelf",
+            "x": 1,
+            "y": 1,
+            "w": 6,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 1,
+                "y": 1
+              },
+              {
+                "x": 2,
+                "y": 1
+              },
+              {
+                "x": 3,
+                "y": 1
+              },
+              {
+                "x": 4,
+                "y": 1
+              },
+              {
+                "x": 5,
+                "y": 1
+              },
+              {
+                "x": 6,
+                "y": 1
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "bookshelf",
+            "x": 13,
+            "y": 1,
+            "w": 6,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 13,
+                "y": 1
+              },
+              {
+                "x": 14,
+                "y": 1
+              },
+              {
+                "x": 15,
+                "y": 1
+              },
+              {
+                "x": 16,
+                "y": 1
+              },
+              {
+                "x": 17,
+                "y": 1
+              },
+              {
+                "x": 18,
+                "y": 1
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "table-long",
+            "x": 4,
+            "y": 4,
+            "w": 4,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 4,
+                "y": 4
+              },
+              {
+                "x": 5,
+                "y": 4
+              },
+              {
+                "x": 6,
+                "y": 4
+              },
+              {
+                "x": 7,
+                "y": 4
+              },
+              {
+                "x": 4,
+                "y": 5
+              },
+              {
+                "x": 5,
+                "y": 5
+              },
+              {
+                "x": 6,
+                "y": 5
+              },
+              {
+                "x": 7,
+                "y": 5
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "table-long",
+            "x": 12,
+            "y": 4,
+            "w": 4,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 12,
+                "y": 4
+              },
+              {
+                "x": 13,
+                "y": 4
+              },
+              {
+                "x": 14,
+                "y": 4
+              },
+              {
+                "x": 15,
+                "y": 4
+              },
+              {
+                "x": 12,
+                "y": 5
+              },
+              {
+                "x": 13,
+                "y": 5
+              },
+              {
+                "x": 14,
+                "y": 5
+              },
+              {
+                "x": 15,
+                "y": 5
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "chair",
+            "x": 3,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 3,
+                "y": 4
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "chair",
+            "x": 16,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 16,
+                "y": 6
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "alchemy",
+            "x": 2,
+            "y": 9,
+            "w": 2,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 2,
+                "y": 9
+              },
+              {
+                "x": 3,
+                "y": 9
+              },
+              {
+                "x": 2,
+                "y": 10
+              },
+              {
+                "x": 3,
+                "y": 10
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "enchanter",
+            "x": 16,
+            "y": 9,
+            "w": 2,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 16,
+                "y": 9
+              },
+              {
+                "x": 17,
+                "y": 9
+              },
+              {
+                "x": 16,
+                "y": 10
+              },
+              {
+                "x": 17,
+                "y": 10
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "chest",
+            "x": 18,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 18,
+                "y": 12
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "bed-single",
+            "x": 1,
+            "y": 3,
+            "w": 2,
+            "h": 3,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 1,
+                "y": 3
+              },
+              {
+                "x": 2,
+                "y": 3
+              },
+              {
+                "x": 1,
+                "y": 4
+              },
+              {
+                "x": 2,
+                "y": 4
+              },
+              {
+                "x": 1,
+                "y": 5
+              },
+              {
+                "x": 2,
+                "y": 5
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "bed-single",
+            "x": 17,
+            "y": 3,
+            "w": 2,
+            "h": 3,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 17,
+                "y": 3
+              },
+              {
+                "x": 18,
+                "y": 3
+              },
+              {
+                "x": 17,
+                "y": 4
+              },
+              {
+                "x": 18,
+                "y": 4
+              },
+              {
+                "x": 17,
+                "y": 5
+              },
+              {
+                "x": 18,
+                "y": 5
+              }
+            ],
+            "stretch": false
+          }
+        ],
+        3,
+        "img/scenes/winterhold-attainment-v2.webp"
+      ],
+      "beforeSha": "04d653ce11ed3989d9d6e6bb1d08ead59aab08657b9075f7cda30e06603da9a3",
+      "oldVersion": 3,
+      "afterSha": "c81f7ef19283a4d85b2cf3f8966fb89b31f618595883f8f6843c63219ff33e8c",
+      "version": 4
+    },
+    {
+      "id": "winterhold-countenance",
+      "before": [
+        "winterhold-countenance",
+        [
+          "####################",
+          "#QQQQQQ......QQQQQQ#",
+          "#..................#",
+          "#QQ..............QQ#",
+          "#QQQQQQQ....QQQQ.QQ#",
+          "#QQ.QQQQ....QQQQ.QQ#",
+          "#...............Q..#",
+          "#..................#",
+          "#..................#",
+          "#.QQ............QQ.#",
+          "#.QQ............QQ.#",
+          "#..................#",
+          "#.................Q#",
+          "####################"
+        ],
+        [
+          {
+            "id": "study",
+            "name": "Учебная зона",
+            "x": 10,
+            "y": 5,
+            "labelX": 10,
+            "labelY": 4.6
+          },
+          {
+            "id": "craft",
+            "name": "Магические рабочие места",
+            "x": 10,
+            "y": 10,
+            "labelX": 10,
+            "labelY": 9.6
+          },
+          {
+            "id": "entry",
+            "name": "Выход",
+            "x": 10,
+            "y": 12,
+            "labelX": 10,
+            "labelY": 11.6
+          },
+          {
+            "id": "interior-centre",
+            "name": "Внутри",
+            "x": 10,
+            "y": 7,
+            "labelX": 10,
+            "labelY": 6.6
+          }
+        ],
+        [
+          {
+            "id": "exit",
+            "label": "Выйти на улицу",
+            "x": 10,
+            "y": 12,
+            "toScene": "winterhold-college",
+            "toPortal": "door-countenance"
+          }
+        ],
+        [
+          {
+            "type": "bookshelf",
+            "x": 1,
+            "y": 1,
+            "w": 6,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 1,
+                "y": 1
+              },
+              {
+                "x": 2,
+                "y": 1
+              },
+              {
+                "x": 3,
+                "y": 1
+              },
+              {
+                "x": 4,
+                "y": 1
+              },
+              {
+                "x": 5,
+                "y": 1
+              },
+              {
+                "x": 6,
+                "y": 1
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "bookshelf",
+            "x": 13,
+            "y": 1,
+            "w": 6,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 13,
+                "y": 1
+              },
+              {
+                "x": 14,
+                "y": 1
+              },
+              {
+                "x": 15,
+                "y": 1
+              },
+              {
+                "x": 16,
+                "y": 1
+              },
+              {
+                "x": 17,
+                "y": 1
+              },
+              {
+                "x": 18,
+                "y": 1
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "table-long",
+            "x": 4,
+            "y": 4,
+            "w": 4,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 4,
+                "y": 4
+              },
+              {
+                "x": 5,
+                "y": 4
+              },
+              {
+                "x": 6,
+                "y": 4
+              },
+              {
+                "x": 7,
+                "y": 4
+              },
+              {
+                "x": 4,
+                "y": 5
+              },
+              {
+                "x": 5,
+                "y": 5
+              },
+              {
+                "x": 6,
+                "y": 5
+              },
+              {
+                "x": 7,
+                "y": 5
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "table-long",
+            "x": 12,
+            "y": 4,
+            "w": 4,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 12,
+                "y": 4
+              },
+              {
+                "x": 13,
+                "y": 4
+              },
+              {
+                "x": 14,
+                "y": 4
+              },
+              {
+                "x": 15,
+                "y": 4
+              },
+              {
+                "x": 12,
+                "y": 5
+              },
+              {
+                "x": 13,
+                "y": 5
+              },
+              {
+                "x": 14,
+                "y": 5
+              },
+              {
+                "x": 15,
+                "y": 5
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "chair",
+            "x": 3,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 3,
+                "y": 4
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "chair",
+            "x": 16,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 16,
+                "y": 6
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "alchemy",
+            "x": 2,
+            "y": 9,
+            "w": 2,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 2,
+                "y": 9
+              },
+              {
+                "x": 3,
+                "y": 9
+              },
+              {
+                "x": 2,
+                "y": 10
+              },
+              {
+                "x": 3,
+                "y": 10
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "enchanter",
+            "x": 16,
+            "y": 9,
+            "w": 2,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 16,
+                "y": 9
+              },
+              {
+                "x": 17,
+                "y": 9
+              },
+              {
+                "x": 16,
+                "y": 10
+              },
+              {
+                "x": 17,
+                "y": 10
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "chest",
+            "x": 18,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 18,
+                "y": 12
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "bed-single",
+            "x": 1,
+            "y": 3,
+            "w": 2,
+            "h": 3,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 1,
+                "y": 3
+              },
+              {
+                "x": 2,
+                "y": 3
+              },
+              {
+                "x": 1,
+                "y": 4
+              },
+              {
+                "x": 2,
+                "y": 4
+              },
+              {
+                "x": 1,
+                "y": 5
+              },
+              {
+                "x": 2,
+                "y": 5
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "bed-single",
+            "x": 17,
+            "y": 3,
+            "w": 2,
+            "h": 3,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 17,
+                "y": 3
+              },
+              {
+                "x": 18,
+                "y": 3
+              },
+              {
+                "x": 17,
+                "y": 4
+              },
+              {
+                "x": 18,
+                "y": 4
+              },
+              {
+                "x": 17,
+                "y": 5
+              },
+              {
+                "x": 18,
+                "y": 5
+              }
+            ],
+            "stretch": false
+          }
+        ],
+        3,
+        "img/scenes/winterhold-countenance-v2.webp"
+      ],
+      "beforeSha": "d3c084d6b34066075b70dd8ac98e5730d37c80b271b4313b0c1c3172721f3709",
+      "oldVersion": 3,
+      "afterSha": "4d65daa742218c95ff897013e96f90d70280315db5f4651d372dadc1de497218",
+      "version": 4
+    },
+    {
+      "id": "winterhold-archmage",
+      "before": [
+        "winterhold-archmage",
+        [
+          "####################",
+          "#QQQQQQ......QQQQQQ#",
+          "#..................#",
+          "#..................#",
+          "#..QQQQQ....QQQQ...#",
+          "#...QQQQ....QQQQ...#",
+          "#...............Q..#",
+          "#..................#",
+          "#..................#",
+          "#.QQ............QQ.#",
+          "#.QQ............QQ.#",
+          "#..................#",
+          "#.................Q#",
+          "####################"
+        ],
+        [
+          {
+            "id": "study",
+            "name": "Учебная зона",
+            "x": 10,
+            "y": 5,
+            "labelX": 10,
+            "labelY": 4.6
+          },
+          {
+            "id": "craft",
+            "name": "Магические рабочие места",
+            "x": 10,
+            "y": 10,
+            "labelX": 10,
+            "labelY": 9.6
+          },
+          {
+            "id": "entry",
+            "name": "Выход",
+            "x": 10,
+            "y": 12,
+            "labelX": 10,
+            "labelY": 11.6
+          },
+          {
+            "id": "interior-centre",
+            "name": "Внутри",
+            "x": 10,
+            "y": 7,
+            "labelX": 10,
+            "labelY": 6.6
+          }
+        ],
+        [
+          {
+            "id": "exit",
+            "label": "Выйти на улицу",
+            "x": 10,
+            "y": 12,
+            "toScene": "winterhold-college",
+            "toPortal": "door-archmage"
+          }
+        ],
+        [
+          {
+            "type": "bookshelf",
+            "x": 1,
+            "y": 1,
+            "w": 6,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 1,
+                "y": 1
+              },
+              {
+                "x": 2,
+                "y": 1
+              },
+              {
+                "x": 3,
+                "y": 1
+              },
+              {
+                "x": 4,
+                "y": 1
+              },
+              {
+                "x": 5,
+                "y": 1
+              },
+              {
+                "x": 6,
+                "y": 1
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "bookshelf",
+            "x": 13,
+            "y": 1,
+            "w": 6,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 13,
+                "y": 1
+              },
+              {
+                "x": 14,
+                "y": 1
+              },
+              {
+                "x": 15,
+                "y": 1
+              },
+              {
+                "x": 16,
+                "y": 1
+              },
+              {
+                "x": 17,
+                "y": 1
+              },
+              {
+                "x": 18,
+                "y": 1
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "table-long",
+            "x": 4,
+            "y": 4,
+            "w": 4,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 4,
+                "y": 4
+              },
+              {
+                "x": 5,
+                "y": 4
+              },
+              {
+                "x": 6,
+                "y": 4
+              },
+              {
+                "x": 7,
+                "y": 4
+              },
+              {
+                "x": 4,
+                "y": 5
+              },
+              {
+                "x": 5,
+                "y": 5
+              },
+              {
+                "x": 6,
+                "y": 5
+              },
+              {
+                "x": 7,
+                "y": 5
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "table-long",
+            "x": 12,
+            "y": 4,
+            "w": 4,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 12,
+                "y": 4
+              },
+              {
+                "x": 13,
+                "y": 4
+              },
+              {
+                "x": 14,
+                "y": 4
+              },
+              {
+                "x": 15,
+                "y": 4
+              },
+              {
+                "x": 12,
+                "y": 5
+              },
+              {
+                "x": 13,
+                "y": 5
+              },
+              {
+                "x": 14,
+                "y": 5
+              },
+              {
+                "x": 15,
+                "y": 5
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "chair",
+            "x": 3,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 3,
+                "y": 4
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "chair",
+            "x": 16,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 16,
+                "y": 6
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "alchemy",
+            "x": 2,
+            "y": 9,
+            "w": 2,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 2,
+                "y": 9
+              },
+              {
+                "x": 3,
+                "y": 9
+              },
+              {
+                "x": 2,
+                "y": 10
+              },
+              {
+                "x": 3,
+                "y": 10
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "enchanter",
+            "x": 16,
+            "y": 9,
+            "w": 2,
+            "h": 2,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 16,
+                "y": 9
+              },
+              {
+                "x": 17,
+                "y": 9
+              },
+              {
+                "x": 16,
+                "y": 10
+              },
+              {
+                "x": 17,
+                "y": 10
+              }
+            ],
+            "stretch": false
+          },
+          {
+            "type": "chest",
+            "x": 18,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "char": "Q",
+            "cells": [
+              {
+                "x": 18,
+                "y": 12
+              }
+            ],
+            "stretch": false
+          }
+        ],
+        3,
+        "img/scenes/winterhold-archmage-v2.webp"
+      ],
+      "beforeSha": "a80d57bdfc8f75e6d1d82e0bd27252307e5109f6d842418765857ce76fee363a",
+      "oldVersion": 3,
+      "afterSha": "733850fa1b042ddb32aff51c46d75285e432a31a970a2c42a874381d967bebc0",
+      "version": 4
+    }
+  ],
+  "otherSha": "a6a2fad9cdf0e967653f54048d31ce9a44bf6ec8df10768f5b927ec7e05a5d34",
+  "stationCount": 174
+}

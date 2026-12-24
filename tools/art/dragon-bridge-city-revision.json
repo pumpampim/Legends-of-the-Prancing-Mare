@@ -1,0 +1,127 @@
+{
+  "id": "dragon-bridge-city",
+  "before": [
+    "dragon-bridge-city",
+    [
+      "oooooooooooooooooooooooooooooWoooooooo",
+      "oggggggggggggggggggggggggggWWWWggggggo",
+      "oggWgggggpgggggggpppgpggpgWWWWWWppgpgo",
+      "ogWWWWggpggggpggggggpppgpWWWWWWgggppgo",
+      "oWWWWWWWgggpgpgggggggggWWWWWWWgggpgggo",
+      "ogWWWWWWWWggggggggggggWWWWWWWggggggggo",
+      "oggWWWWWWWWWWggggkkkkWWWWWWggggggggggo",
+      "oggggWWWWWWWWWWWgkkkHHHHHHHgggggggdddo",
+      "ogpggggWWWWWWWWWWkkkHHHHHHHgggggdddddo",
+      "ogpggggggWWWWWWWWkkkHHHHHHHggggddddddo",
+      "ogggpgggggggWWWWWkkkHHHHHHHggddddddggo",
+      "ogggggggggHHHHHHHkkkHHHHHHHdddHHHHHggo",
+      "ogggggggggHHHHHHHgWgggg.gdddddHHHHHggo",
+      "ogggggggggHHHHHHHggggggdddddddHHHHHggo",
+      "oggpggggggHHHHHHHgggggddddddggHHHHHggo",
+      "ogggpgggggHHHHHHHgggddddddgggggg.gppgo",
+      "ogpgpgggggggg.ggggddddddgggggggggggggo",
+      "oggggggggggggggdddddddgggggggggggggpgo",
+      "ogggpggggggddddddddddggg.gggggggggpggo",
+      "ogggggggdddddddddddgggHHHHHggggggpgpgo",
+      "ogggpgddddddddddggggggHHHHHgggggggpggo",
+      "oggppdddddddggggggggggHHHHHggggggggggo",
+      "oggddddddgggggggggggggHHHHHggggggpgggo",
+      "oddddddgggggggggggggggggggggggggggppgo",
+      "odddddggpgpggggpgpgggggggggpgpgggggggo",
+      "odddppggggpppggggggggppgpggpgggggggggo",
+      "ogggpggppppgggpggggggggpppggpggpppgpgo",
+      "oggggggggggggggggggggggggggggggggggggo",
+      "oooooooooooooooooooooooooooooooooooooo"
+    ],
+    [
+      {
+        "id": "entry",
+        "name": "Дорога в поселение",
+        "x": 2,
+        "y": 24,
+        "labelX": 2,
+        "labelY": 23.6
+      },
+      {
+        "id": "bridge",
+        "name": "Драконий мост",
+        "x": 18,
+        "y": 8,
+        "labelX": 18,
+        "labelY": 7.6
+      },
+      {
+        "id": "penitus",
+        "name": "Пост Пенитус Окулатус",
+        "x": 23,
+        "y": 12,
+        "labelX": 23,
+        "labelY": 9
+      },
+      {
+        "id": "four-shields",
+        "name": "Таверна «Четыре Щита»",
+        "x": 13,
+        "y": 16,
+        "labelX": 13,
+        "labelY": 13
+      },
+      {
+        "id": "lylveve",
+        "name": "Дом семьи Лилвив",
+        "x": 24,
+        "y": 18,
+        "labelX": 24,
+        "labelY": 20.5
+      },
+      {
+        "id": "horgeir",
+        "name": "Дом Хоргейра",
+        "x": 32,
+        "y": 15,
+        "labelX": 32,
+        "labelY": 12.5
+      }
+    ],
+    [
+      {
+        "id": "door-penitus",
+        "label": "Войти: Пост Пенитус Окулатус",
+        "x": 23,
+        "y": 12,
+        "toScene": "dragon-bridge-penitus",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-four-shields",
+        "label": "Войти: Таверна «Четыре Щита»",
+        "x": 13,
+        "y": 16,
+        "toScene": "dragon-bridge-four-shields",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-lylveve",
+        "label": "Войти: Дом семьи Лилвив",
+        "x": 24,
+        "y": 18,
+        "toScene": "dragon-bridge-lylveve",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-horgeir",
+        "label": "Войти: Дом Хоргейра",
+        "x": 32,
+        "y": 15,
+        "toScene": "dragon-bridge-horgeir",
+        "toPortal": "exit"
+      }
+    ],
+    null,
+    null,
+    "img/scenes/dragon-bridge-city-v2.webp"
+  ],
+  "beforeSha": "337579f7548760e4d55b55dc9be84817fb5b8d95abca623494a36a556fc15213",
+  "afterSha": "04627c6615532ae6b3233d41ac6a3495a0a5a7905372d2a669e8064461a89223",
+  "otherSha": "5cd438b219299f34055332c4398583cadb549f922e9531388e53108b18ebd502"
+}

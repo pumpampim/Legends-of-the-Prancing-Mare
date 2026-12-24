@@ -41,7 +41,18 @@
         if (!sel) return;
         const session = window.CloudSync ? window.CloudSync.getSessionData() : null;
         const stocks = (session && session.merchantStocks) || {};
-        const keys = Object.keys(stocks);
+        const visit=window.CloudSync?.getNpcTradeContext?.(), keys=Object.keys(stocks).filter(k=>!visit||k===visit.key);
+        sel.disabled=!!visit;
+        const panel=document.getElementById('npc-trade-visit');
+        if(panel){panel.hidden=!visit;document.getElementById('npc-trade-visit-name').textContent=visit?(window.MareNpcCatalog?.get(visit.npcId)?.name||'Торговец'):'';
+            const orders=document.getElementById('npc-trade-world-orders'),stock=visit&&stocks[visit.key];
+            if(orders){
+                const pending=(stock?.worldOrders||[]).map(o=>({...o,need:Math.max(0,o.target-(stock.items||[]).filter(i=>i.name===o.item).reduce((a,i)=>a+(Number(i.qty)||1),0))})).filter(o=>o.need>0);
+                orders.hidden=!pending.length;orders.replaceChildren();
+                if(pending.length){const title=document.createElement('strong');title.textContent='Торговец ищет поставщиков';orders.append(title);
+                    const list=document.createElement('ul');for(const o of pending){const li=document.createElement('li');li.textContent=o.item+' — нужно ещё '+o.need+' шт. (продать в обычной корзине)';list.append(li);}orders.append(list);}
+            }
+        }
         const prev = sel.value;
         sel.innerHTML = keys.length
             ? keys.map(k => `<option value="${escHtml(k)}">${escHtml(stocks[k].label)} — ${escHtml(stocks[k].hold)}</option>`).join('')
@@ -74,6 +85,7 @@
         const listEl = document.getElementById('buy-items-list');
         const infoEl = document.getElementById('buy-merchant-info');
         if (!listEl || !infoEl) return;
+        window.MareCartUi?.render('buy');
         const townChk = document.getElementById('in-town-check');
         if (townChk) townChk.checked = isPlayerInTown();
         if (!isPlayerInTown()) {
@@ -115,6 +127,7 @@
                 <span style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
                     <span style="color:var(--accent-color);">${formatNumber(price)} септ.</span>
                     <button class="btn-success" style="width:auto; padding:2px 8px;" ${canAfford ? '' : 'disabled'} onclick="buyFromMerchant('${jsq(key)}', ${idx})">Купить</button>
+                    ${!it.pet?`<button type="button" class="btn-secondary" style="width:auto;padding:2px 8px;" onclick="MareCartUi.addBuy('${jsq(key)}',${idx})">+ Корзина</button>`:''}
                 </span>
             </div>`;
         }).join('') : (stock.items.length ? '<p style="opacity:.6; font-size:13px;">В этой категории у торговца пусто.</p>' : '<p style="opacity:.6; font-size:13px;">Пусто — весь товар распродан.</p>');
@@ -156,14 +169,14 @@
     }
     // Ключ — имя без суффикса заточки («Стальной меч (Хорошее)» → «Стальной меч»): заточка не снимает ограничение.
     const marketKey = n => String(n || '').replace(/ \((Хорошее|Качественное|Отличное|Безупречное|Эпическое|Легендарное)\)$/, '');
-    function marketSellTotal(item, qty, unitPrice) {
+    function marketSellTotal(item, qty, unitPrice, ledger = marketBought) {
         // Потолок от цены покупки, записанной на самой вещи (переживает передачу другому игроку и заточку)
         if (parseFloat(item.boughtUnit) > 0 && (parseInt(item.boughtQty) || 0) > 0) {
             const nI = Math.max(0, Math.min(qty, parseInt(item.boughtQty) || 0, item.count || 0));
             const cuI = Math.min(unitPrice, Math.floor(parseFloat(item.boughtUnit) * MARKET_RESELL_CAP));
             return { total: unitPrice * (qty - nI) + cuI * nI, capped: cuI < unitPrice ? nI : 0, n: nI };
         }
-        const r = marketBought[marketKey(item.name)] || marketBought[item.name];
+        const r = ledger[marketKey(item.name)] || ledger[item.name];
         if (!r || !(r.qty > 0)) return { total: unitPrice * qty, capped: 0 };
         const n = Math.max(0, Math.min(qty, r.qty, item.count || 0));
         const capUnit = Math.floor(r.unit * MARKET_RESELL_CAP);
@@ -304,6 +317,7 @@
         if (!isPlayerInTown()) { alert('Ты вне города — закупаться у торговцев нельзя.'); return; }
         const session = window.CloudSync ? window.CloudSync.getSessionData() : null;
         const stock = session && session.merchantStocks ? session.merchantStocks[key] : null;
+        const visit=window.CloudSync?.getNpcTradeContext?.();if(visit&&key!==visit.key){alert('Открыта другая лавка.');return;}
         if (!stock || !stock.items[idx]) { alert('Товар уже не в наличии — обнови список.'); return; }
         const it = stock.items[idx];
         if ((stock.disposition || 0) <= -2) { alert('Торговец отказывается вести дела.'); return; }
@@ -369,6 +383,7 @@
             progressEl.textContent = `🗣 Красноречие: ${speechVal} · Прогресс: ${skillProgress[speechIdx] || 0}/${getSuccessesNeededForSkill(getOwnSkillValue('Красноречие'))}`;
         }
         renderSellMerchantSelect();
+        window.MareCartUi?.render('sell');
         const target = getSellTarget();
         const merchantType = target.profile;
         const perks = window.perkBonuses || {};
@@ -452,6 +467,7 @@
                 <span style="display:flex; gap:6px; align-items:center; margin-left:0;">
                     <input type="number" id="sell-qty-${escHtml(item.itemId)}" value="1" min="1" max="${item.count}" style="width:56px; min-width:0; padding:3px 4px;">
                     <button class="btn-success" style="width:auto; padding:3px 14px; margin:0;" onclick="sellItem('${jsq(item.itemId)}')">Продать</button>
+                    ${target.stock?`<button type="button" class="btn-secondary" style="width:auto;padding:3px 8px;" onclick="MareCartUi.addSell('${jsq(item.itemId)}')">+ Корзина</button>`:''}
                 </span>
             </div>`;
         }).join('');
@@ -500,6 +516,7 @@
         { const sh = trackHabit('sellItemId', itemId); if (sh === 10) { if (confirm('Продаёшь «' + item.name + '» часто. Продавать сразу весь стек?')) { habitSetFlag('sellFullStack', itemId); qty = item.count; } else habitDecline('sellItemId', itemId); } }
 
         const target = getSellTarget();
+        const visit=window.CloudSync?.getNpcTradeContext?.();if(visit&&(!target.stock||target.key!==visit.key)){alert('Лавка недоступна.');return;}
         const merchantType = target.profile;
         if (target.stock && (target.stock.disposition || 0) <= -2) { alert('Торговец отказывается вести дела.'); return; }
         // Задача C: краденое — только скупщику, и только состоя в Гильдии воров.
@@ -637,7 +654,7 @@
                 ? `<span style="color:var(--accent-color); font-size:13px;"> · ${formatNumber(price)} септ.</span>`
                 : '';
             return `
-            <div class="stat-block" style="align-items:flex-start;">
+            <div class="stat-block" data-scene-inventory-id="${escHtml(item.itemId)}" style="align-items:flex-start;">
                 <span>
                     <strong>${escHtml(item.name)}</strong> × ${item.count}
                     ${weight !== null ? `<span style="opacity:.6; font-size:13px;"> (вес ${weight} / шт.)</span>` : ''}

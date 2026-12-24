@@ -1,0 +1,219 @@
+{
+  "id": "skaal-city",
+  "before": [
+    "skaal-city",
+    [
+      "oooooooooooooooooooooooooooooooooooooo",
+      "onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+      "onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+      "onnnnnnnnnnnnnnnnnnnnnnnnnnnHHHHHnnnno",
+      "onnnnnnnnnnnnnnHHHHHHHHHnnnnHHHHHnnnno",
+      "onnnnnnnnnnnnnnHHHHHHHHHnnnnHHHHHnnnno",
+      "onnnnnnnnnnnnnnHHHHHHHHHnnnnHHHHHnnnno",
+      "onnnnnnnnnnnnnnHHHHHHHHHnnnnn.nnnndddo",
+      "onnnnnnnnnnnnnnHHHHHHHHHnnnnnnnndddddo",
+      "onnnnnnnnnnnnnnnnnn.nnnnnHHHHHnddddddo",
+      "onnnnnnHHHHHnnnnnnnnnnnnnHHHHHdddddnno",
+      "onnnnnnHHHHHnnnnnnnnnnnnnHHHHHdddnnnno",
+      "onnnnnnHHHHHnnnnHHHHHnnnnHHHHHdnnnnnno",
+      "onnnnnnHHHHHnnnnHHHHHnndddd.ddnnnnnnno",
+      "onnnnnnnn.nnnnnnHHHHHnddddddnnnnnnnnno",
+      "onnnnnnnnnnnFnnnHHHHHdddddnnnnnnnnnnno",
+      "onnnnnnnnnnnnnnnnnd.ddddnnnnnnnnnnnnno",
+      "onnnnnnn.nnnnnndddddddnnnnnnnn.nnnnnno",
+      "onnnnnHHHHHddddddddddnnnnnnnHHHHHnnnno",
+      "onnnnnHHHHHdddddd.dnnnnnnnnnHHHHHnnnno",
+      "onnnnnHHHHHddddHHHHHnnnnnnnnHHHHHnnnno",
+      "onnnndHHHHHdnnnHHHHHnnnnnnnnHHHHHnnnno",
+      "onnddddddnnnnnnHHHHHnnnnnnnnnnnnnnnnno",
+      "oddddddnnnnnnnnHHHHHnnnnnnnnnnnnnnnnno",
+      "odddddnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+      "odddnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+      "onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+      "onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno",
+      "oooooooooooooooooooooooooooooooooooooo"
+    ],
+    [
+      {
+        "id": "entry",
+        "name": "Дорога в поселение",
+        "x": 2,
+        "y": 24,
+        "labelX": 2,
+        "labelY": 23.6
+      },
+      {
+        "id": "forge",
+        "name": "Кузница",
+        "x": 13,
+        "y": 15,
+        "labelX": 13,
+        "labelY": 14.6
+      },
+      {
+        "id": "great-hall",
+        "name": "Большой зал",
+        "x": 19,
+        "y": 9,
+        "labelX": 19,
+        "labelY": 6
+      },
+      {
+        "id": "baldor",
+        "name": "Дом Бальдора Железный крой",
+        "x": 9,
+        "y": 14,
+        "labelX": 9,
+        "labelY": 11.5
+      },
+      {
+        "id": "morwen",
+        "name": "Дом Морузн",
+        "x": 27,
+        "y": 13,
+        "labelX": 27,
+        "labelY": 10.5
+      },
+      {
+        "id": "wulf",
+        "name": "Дом Вульфа Дикая Кровь",
+        "x": 8,
+        "y": 17,
+        "labelX": 8,
+        "labelY": 19.5
+      },
+      {
+        "id": "deor",
+        "name": "Дом Деора Дровосека",
+        "x": 17,
+        "y": 19,
+        "labelX": 17,
+        "labelY": 21.5
+      },
+      {
+        "id": "oslaf",
+        "name": "Дом Ослафа",
+        "x": 30,
+        "y": 17,
+        "labelX": 30,
+        "labelY": 19.5
+      },
+      {
+        "id": "shaman",
+        "name": "Хижина шамана",
+        "x": 29,
+        "y": 7,
+        "labelX": 30,
+        "labelY": 4.5
+      },
+      {
+        "id": "edla",
+        "name": "Дом Эдлы",
+        "x": 19,
+        "y": 16,
+        "labelX": 18,
+        "labelY": 13.5
+      }
+    ],
+    [
+      {
+        "id": "door-great-hall",
+        "label": "Войти: Большой зал",
+        "x": 19,
+        "y": 9,
+        "toScene": "skaal-great-hall",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-baldor",
+        "label": "Войти: Дом Бальдора Железный крой",
+        "x": 9,
+        "y": 14,
+        "toScene": "skaal-baldor",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-morwen",
+        "label": "Войти: Дом Морузн",
+        "x": 27,
+        "y": 13,
+        "toScene": "skaal-morwen",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-wulf",
+        "label": "Войти: Дом Вульфа Дикая Кровь",
+        "x": 8,
+        "y": 17,
+        "toScene": "skaal-wulf",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-deor",
+        "label": "Войти: Дом Деора Дровосека",
+        "x": 17,
+        "y": 19,
+        "toScene": "skaal-deor",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-oslaf",
+        "label": "Войти: Дом Ослафа",
+        "x": 30,
+        "y": 17,
+        "toScene": "skaal-oslaf",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-shaman",
+        "label": "Войти: Хижина шамана",
+        "x": 29,
+        "y": 7,
+        "toScene": "skaal-shaman",
+        "toPortal": "exit"
+      },
+      {
+        "id": "door-edla",
+        "label": "Войти: Дом Эдлы",
+        "x": 19,
+        "y": 16,
+        "toScene": "skaal-edla",
+        "toPortal": "exit"
+      }
+    ],
+    null,
+    null,
+    "img/scenes/skaal-city-v2.webp"
+  ],
+  "beforeSha": "5d985a5387331dc72ea871db211f575b88eb4424d7e7ffb9faca604d926da6cf",
+  "otherSha": "96a8a71676adf46b1dd834058b96766f262a531e2cb1634bbc73c161a337d017",
+  "oldVersion": 1,
+  "afterSha": "89c0073b98ca73d809b1b6194e0c7b49db027be0ba16de80e4bbb5030946fe08",
+  "newVersion": 2,
+  "visualRooms": [
+    {
+      "id": "skaal-great-hall",
+      "beforeArt": "img/scenes/skaal-great-hall-v3.webp",
+      "afterArt": "img/scenes/skaal-great-hall-v4.webp",
+      "geomSha": "0a0a1976a59d7085b7bd23ce260f4eab8c05d9738ac448f35d5e5732604b9e98"
+    },
+    {
+      "id": "skaal-shaman",
+      "beforeArt": "img/scenes/skaal-shaman-v3.webp",
+      "afterArt": "img/scenes/skaal-shaman-v4.webp",
+      "geomSha": "c0f139011aa98f4938eb60c8a0cf14693f144e5fd669867be148e48256f2360f"
+    },
+    {
+      "id": "skaal-edla",
+      "beforeArt": "img/scenes/skaal-edla-v3.webp",
+      "afterArt": "img/scenes/skaal-edla-v4.webp",
+      "geomSha": "4ab299d1021e17b5c91a8fda93c5f0fc540334aff3e9d1c9fc79010d64678259"
+    },
+    {
+      "id": "skaal-wulf",
+      "beforeArt": "img/scenes/skaal-wulf-v3.webp",
+      "afterArt": "img/scenes/skaal-wulf-v4.webp",
+      "geomSha": "93224a4ede88298ac87255da5ef0c97adf513de79299659f382326b070d6c294"
+    }
+  ]
+}
