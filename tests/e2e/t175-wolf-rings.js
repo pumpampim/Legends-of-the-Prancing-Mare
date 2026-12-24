@@ -27,10 +27,18 @@ const S=require('./setup');
    if(i<3)assert.match(a.text,/без броска/);
    await pc.waitForFunction(()=>pendingPlayerAttack===null);await next();
   }
+  const sheet=()=>H.store['characters/p1'].doc;
   await pc.evaluate(()=>{equippedSlots.ring='Кольцо охоты';document.getElementById('cur-hp').value=20;saveLocalStorage(true);});
+  // Synthetic equipment/HP setup must be durable before the GM advances.
+  await S.until('кольцо охоты и ХП сохранены',()=>sheet().equippedSlots.ring==='Кольцо охоты'&&Number(sheet().vitals[0])===20&&session().participants.p1.curHp===20);
+  await pc.waitForFunction(()=>equippedSlots.ring==='Кольцо охоты'&&document.getElementById('cur-hp').value==='20'&&document.querySelector('#st-save-badge.st-save-saved'));
   await next();
+  await S.until('ровно 10 ХП после хода',()=>Number(sheet().vitals[0])===30&&session().participants.p1.curHp===30);
+  await pc.waitForFunction(()=>document.getElementById('cur-hp').value==='30');
   assert.equal(+await pc.inputValue('#cur-hp'),30);
   await pc.evaluate(()=>{equippedSlots.ring='Кольцо Луны';saveLocalStorage(true);});
+  await S.until('кольцо Луны сохранено',()=>sheet().equippedSlots.ring==='Кольцо Луны');
+  await pc.waitForFunction(()=>equippedSlots.ring==='Кольцо Луны'&&document.querySelector('#st-save-badge.st-save-saved'));
   await next();await pc.evaluate(()=>usePower('wolf_fear'));
   await S.until('вой с кольцом',()=>session().enemies[0].statusEffects?.some(s=>s.name==='Жуткий вой'&&s.ownTurnsRemaining===3));
   assert.deepEqual(H.issues,[]);
