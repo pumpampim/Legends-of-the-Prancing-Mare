@@ -1,0 +1,24 @@
+const assert=require('node:assert/strict'),path=require('node:path'),S=require('./setup');
+(async()=>{const {gm,players:[p],H,code}=await S.setupSession();const read=()=>H.store['sessions/'+code].doc;
+try{
+ await p.evaluate(()=>{finishCreation();updateAll();saveLocalStorage(true);});
+ await gm.evaluate(()=>{gmMapPickSettle('Вайтран|Вайтран');gmMapSetParty();});await S.until('party arrived',()=>read().partyPos?.name==='Вайтран');
+ await gm.evaluate(()=>{document.getElementById('gg-city-select').value='whiterun';return GmGrid.openCity();});await p.waitForFunction(()=>CloudSync.sceneSnapshot()?.canEnter);
+ await p.evaluate(()=>{const v=CloudSync.sceneSnapshot();return CloudSync.actCityScene({action:'enter',sessionKey:v.sessionKey,id:v.id,rev:v.rev,cityId:v.cityId,sceneId:v.sceneId,positionRev:v.positionRev});});
+ await p.waitForFunction(()=>CloudSync.sceneSnapshot()?.pos);const old=structuredClone(read().cityScenes.whiterun.positions.p1);
+ await p.setViewportSize({width:1440,height:960});await p.locator('#scene-entry').click();const f=p.frameLocator('#scene-frame');await f.locator('.cell.current').waitFor();
+ await gm.evaluate(code=>firebase.firestore().doc('sessions/'+code).update({clockMinute:720,timePeriod:'День',currentWeather:'clear'}),code);
+ await f.locator('[data-cloud-shadow]').waitFor({state:'attached'});assert.ok(await f.locator('[data-chimney-smoke]').count()>0);assert.equal(await f.locator('[data-window-glow]').count(),0);
+ await f.locator('#scene-fit').click();await p.screenshot({path:path.join(__dirname,'out','city31-day.png')});
+ const day=await gm.evaluate(()=>document.getElementById('gg-city-map').toDataURL());
+ await gm.evaluate(code=>firebase.firestore().doc('sessions/'+code).update({clockMinute:1380,timePeriod:'Ночь',currentWeather:'clear'}),code);
+ await f.locator('[data-door-glow]').first().waitFor({state:'attached'});await f.locator('[data-cloud-shadow]').waitFor({state:'detached'});
+ assert.ok(await f.locator('[data-window-glow]').count()>0);
+ const night=await gm.evaluate(()=>document.getElementById('gg-city-map').toDataURL());assert.notEqual(day,night);
+ await p.screenshot({path:path.join(__dirname,'out','city31-night.png')});
+ await p.emulateMedia({reducedMotion:'reduce'});assert.equal(await f.locator('.roof-smoke').first().evaluate(a=>getComputedStyle(a).animationName),'none');
+ assert.deepEqual(read().cityScenes.whiterun.positions.p1,old);
+ const counts=await f.locator('body').evaluate(()=>{const counts={smoke:0,window:0,bad:[],skaal:0,tel:0};for(const [id,anchors] of Object.entries(MareAmbientAnchors)){const s=MareCityMaps.get(id);for(const [kind,x,y,size,building] of anchors){counts[kind]++;if(id==='skaal-city')counts.skaal++;if(id==='tel-mithryn-city')counts.tel++;const b=s?.buildings.find(b=>b.id===building)||s?.buildings.find(b=>building.startsWith(b.id+'-wing-'));if(!b||x<b.x||x>b.x+b.w||y<b.y||y>b.y+b.h)counts.bad.push([id,kind,x,y,building]);}}return counts;});
+ assert.equal(counts.smoke,143);assert.equal(counts.window,228);
+ assert.deepEqual(counts.bad,[]);assert.ok(counts.skaal>0&&counts.tel>0);assert.deepEqual(H.issues,[]);console.log('PASS 143 measured chimney anchors, 228 measured window anchors, same-weather clock switch, master canvas, reduced motion, no position writes');
+}finally{await H.close()}})().catch(e=>{console.error(e);process.exitCode=1;});

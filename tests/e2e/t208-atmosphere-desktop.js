@@ -16,12 +16,12 @@ try{
  await f.locator('[data-weather-particles=snow]').waitFor({state:'attached'});await f.locator('[data-ambient-light]').waitFor({state:'detached'});
  assert.deepEqual(read().cityScenes.whiterun.positions.p1,old);
  await p.screenshot({path:path.join(__dirname,'out','mare-v25-snow.png')});
- // Desktop mockup opens visual panels only and never performs a sheet action.
+ // Opening the real desktop panels alone must not perform an action; no attack can be prepared without a visible opponent.
  assert.equal(await f.locator('[data-action]').count(),7);
  for(const [tab,title] of [['spells','Книга заклинаний'],['inventory','Инвентарь'],['social','Общение'],['attack','Атака'],['favorites','Избранные заклинания'],['quests','Журнал заданий']]){
   await f.locator('[data-action='+tab+']').click();await f.locator('#scene-look-panel').waitFor();assert.equal(await f.locator('#scene-look-title').textContent(),title);
   if(['spells','inventory'].includes(tab))await p.screenshot({path:path.join(__dirname,'out','mare-v25-'+tab+'.png')});
-  if(tab==='attack')assert.equal(await f.locator('.look-confirm').isDisabled(),true);
+  if(tab==='attack'){assert.equal(await f.getByRole('button',{name:'Перейти к броску'}).isDisabled(),true);const roll=f.getByRole('button',{name:'Бросить кубы'});if(await roll.count())assert.equal(await roll.isDisabled(),true);assert.equal(await f.getByRole('button',{name:'Применить урон к цели'}).count(),0);}
   await f.locator('#scene-look-close').click();
  }
  assert.deepEqual(read().cityScenes.whiterun.positions.p1,old);
@@ -31,5 +31,5 @@ try{
  await p.waitForFunction(()=>CloudSync.sceneSnapshot()?.sceneId==='whiterun-bannered-mare');
  await f.locator('[data-weather-particles]').waitFor({state:'detached'});assert.equal(await f.locator('#scene-weather').textContent(),'В помещении');
  await p.screenshot({path:path.join(__dirname,'out','mare-v25-tavern.png')});
- assert.equal(read().currentWeather,'snow');assert.deepEqual(H.issues,[]);console.log('PASS shared weather/time, rain/snow, indoor suppression, no movement write, seven desktop visual-only panels');
+ assert.equal(read().currentWeather,'snow');assert.deepEqual(H.issues,[]);console.log('PASS shared weather/time, rain/snow, indoor suppression, no movement write, seven desktop panels, no unprompted actions or targetless attack');
 }finally{await H.close()}})().catch(e=>{console.error(e);process.exitCode=1});

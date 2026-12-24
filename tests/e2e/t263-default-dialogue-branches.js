@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict'),S=require('./setup');
+(async()=>{
+ const {gm,players:[p],H,code}=await S.setupSession(),id='npc-4bfef109ad68';
+ try{
+  await p.evaluate(()=>{finishCreation();updateAll();saveLocalStorage(true);});
+  const coverage=await p.evaluate(()=>{const D=MareNpcDialogue,ids=Object.keys(MareNpcDialogueBranches),errors=[];let total=0;for(const id of ids){const d=D.baseline(id),c=d.choices[1]?.children;if(!MareNpcCatalog.get(id)||d.rev!==0||d.choices.length!==2||!c?.length||c.some(x=>x.delta||x.quest||x.children)||!D.projection(d).choices[1].hasNext)errors.push(id);for(const q of c||[]){const chosen=D.choice(d,q.id,0,{},id,{},'test',[d.choices[1].id]);if(chosen.patch||chosen.result.reply!==q.reply)errors.push(id+':'+q.id);}total+=c?.length||0;}return{ids:ids.length,errors,total,whiterun:MareNpcCatalog.list.filter(n=>n.locations?.some(l=>l.hold==='Вайтран'&&l.settlement==='Вайтран')).filter(n=>MareNpcDialogueBranches[n.id]).length,falkreath:MareNpcCatalog.list.filter(n=>n.locations?.some(l=>l.hold==='Фолкрит')).filter(n=>MareNpcDialogueBranches[n.id]).length,haafingar:MareNpcCatalog.list.filter(n=>n.locations?.some(l=>l.hold.includes('Хаафингар'))).filter(n=>MareNpcDialogueBranches[n.id]).length,whiterunHold:MareNpcCatalog.list.filter(n=>n.locations?.some(l=>l.hold==='Вайтран')&&MareNpcDialogueBranches[n.id]).length,winterhold:MareNpcCatalog.list.filter(n=>n.locations?.some(l=>l.hold==='Винтерхолд')&&MareNpcDialogueBranches[n.id]).length,hjaalmarch:MareNpcCatalog.list.filter(n=>n.locations?.some(l=>l.hold.includes('Хьялмарк'))&&MareNpcDialogueBranches[n.id]).length,solstheim:MareNpcCatalog.list.filter(n=>n.locations?.some(l=>l.hold==='Схолстейм')&&MareNpcDialogueBranches[n.id]).length,rift:MareNpcCatalog.list.filter(n=>n.locations?.some(l=>l.hold==='Рифт')&&MareNpcDialogueBranches[n.id]).length,reach:MareNpcCatalog.list.filter(n=>n.locations?.some(l=>l.hold==='Маркарт (Предел)')&&MareNpcDialogueBranches[n.id]).length,eastmarch:MareNpcCatalog.list.filter(n=>n.locations?.some(l=>l.hold==='Истмарк (Виндхельм)')&&MareNpcDialogueBranches[n.id]).length,pale:MareNpcCatalog.list.filter(n=>n.locations?.some(l=>l.hold==='Белый берег (Данстар)')&&MareNpcDialogueBranches[n.id]).length};});
+  assert.deepEqual(coverage,{ids:537,errors:[],total:1026,whiterun:49,falkreath:19,haafingar:88,whiterunHold:71,winterhold:13,hjaalmarch:17,solstheim:47,rift:88,reach:91,eastmarch:70,pale:33});
+  await gm.evaluate(()=>{gmMapPickSettle('Вайтран|Вайтран');gmMapSetParty();});await S.until('arrived',()=>H.store['sessions/'+code].doc.partyPos?.name==='Вайтран');
+  await gm.evaluate(()=>{document.getElementById('gg-city-select').value='whiterun';return GmGrid.openCity();});
+  const loc=await p.evaluate(id=>{const n=MareNpcCatalog.get(id),g=MareCityMaps.grid(n.sceneId),G=GridCore;for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++)if(G.passable(g,x,y)&&G.feet({x,y},n)===5&&G.losFigures(g,{x,y},n))return{sceneId:n.sceneId,mapVersion:MareCityMaps.sceneVersion(n.sceneId),x,y,rev:1};},id);
+  await gm.evaluate(([code,loc])=>firebase.firestore().doc('sessions/'+code).update({'cityScenes.whiterun.positions.p1':loc,clockMinute:720,timePeriod:'День'}),[code,loc]);await p.waitForFunction(()=>CloudSync.sceneSnapshot()?.positionRev===1);
+  await p.locator('#scene-entry').click();const f=p.frameLocator('#scene-frame');await f.locator('[data-npc-id="'+id+'"]').waitFor();await f.locator('[data-npc-id="'+id+'"]').evaluate(e=>e.click());await f.locator('#scene-npc-talk:enabled').click();
+  await f.locator('[data-choice]').first().waitFor();
+  const old=JSON.stringify(H.store['characters/p1'].doc);
+  await f.locator('[data-choice]').nth(1).click();await f.locator('[data-choice]').filter({hasText:'А чему можно научиться'}).waitFor();
+  assert.match(await f.locator('#scene-npc-greeting').textContent(),/свойства трав/);
+  await f.locator('[data-choice]').filter({hasText:'А чему можно научиться'}).click();await f.locator('#scene-npc-reply').filter({hasText:'изучай отдельные свойства'}).waitFor();
+  await f.locator('#scene-npc-talk-root').click();await f.locator('[data-choice]').filter({hasText:'Что есть в твоей лавке'}).waitFor();
+  assert.equal(JSON.stringify(H.store['characters/p1'].doc),old);assert.deepEqual(H.issues,[]);
+  console.log('PASS 537 source-backed neutral follow-up branches across all ten completed groups; actual player Arcadia, unchanged entire sheet');
+ }finally{await H.close();}
+})().catch(err=>{console.error(err);process.exitCode=1;});

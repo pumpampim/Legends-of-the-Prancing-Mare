@@ -26,8 +26,12 @@ const path=require('node:path');
    assert.ok(get('jorrvaskr').x>get('tree').x&&get('kynareth').x<get('tree').x);
    assert.ok(get('arcadia').y>get('market').y&&get('belethor').y>get('market').y);
    async function artReady(file){
-    await f.locator('image[data-scene-art][data-art-loaded=true]').waitFor();
-    assert.equal(await f.locator('image[data-scene-art]').getAttribute('href'),file+'?v=cc0-25');
+    const mobile=touch&&await f.locator('body').evaluate((_,p)=>!!MareMobileMapTiles[p],file);
+    if(mobile){await f.locator('[data-mobile-art][data-source-art="'+file+'"][data-art-ready=true]').waitFor();}
+    else{
+      await f.locator('image[data-scene-art][data-art-loaded=true]').waitFor();
+      assert.equal(await f.locator('image[data-scene-art]').getAttribute('href'),file+'?v=cc0-69');
+    }
 
    }
    await artReady(map.art);

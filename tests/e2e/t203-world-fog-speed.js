@@ -31,7 +31,7 @@ const person=(uid,name)=>({uid,name,race:'nord',sign:'warrior',stats:{str:16,dex
   await gm.evaluate(()=>GmGrid.disableScene());await p1.waitForFunction(()=>!CloudSync.sceneSnapshot());
   // Master selects an actual preset map, enables fog and deploys creatures.
   const audit=await gm.evaluate(()=>({maps:MareCityMaps.audit(),dungeons:MareDungeonMaps.audit(),n:MareDungeonMaps.list.length,city:MareCityMaps.cities.length,links:MareDungeonMaps.list.filter(x=>x.citySceneId).length}));
-  assert.deepEqual(audit.maps,[]);assert.deepEqual(audit.dungeons,[]);assert.equal(audit.n,332);assert.equal(audit.city,22);assert.equal(audit.links,20);
+  assert.deepEqual(audit.maps,[]);assert.deepEqual(audit.dungeons,[]);assert.equal(audit.n,334);assert.equal(audit.city,27);assert.equal(audit.links,22);
   const dungeon=await gm.evaluate(()=>MareDungeonMaps.list.find(x=>x.category==='Пещеры'));
   await S.gmAddEnemy(gm,'Бандит');
   await gm.evaluate(id=>{document.getElementById('gg-scene-template').value=id;document.getElementById('gg-fog').checked=true;document.getElementById('gg-vision').value=15;return GmGrid.enableScene();},dungeon.id);
@@ -58,7 +58,7 @@ const person=(uid,name)=>({uid,name,race:'nord',sign:'warrior',stats:{str:16,dex
     const floor=document.querySelector('#scene-art pattern image[href*="/mixed-cave.webp"]');
     return {loaded,floor:floor?.getAttribute('href'),w:floor?.parentElement.getAttribute('width')};
   });
-  assert.equal(art.floor,'img/scenes/materials/mixed-cave.webp?v=cc0-25');
+  assert.equal(art.floor,'img/scenes/materials/mixed-cave.webp?v=cc0-69');
   assert.equal(art.w,'288');assert.equal(art.loaded.length,15);
   assert.ok(art.loaded.every(([,w,h])=>w===192&&h===192));
   await p1.screenshot({path:require('node:path').join(__dirname,'out','mare-cc0-dungeon-player.png')});
@@ -100,6 +100,6 @@ const person=(uid,name)=>({uid,name,race:'nord',sign:'warrior',stats:{str:16,dex
   });
   assert.deepEqual(lamps,{distant:true,blocked:true,expired:true,follows:true});
   assert.deepEqual(H.issues,[]);
-  console.log('PASS 332 connected encounter maps, 22 settlements, heavy armour same speed, travel step limit, fog/hidden targets, persistence and individual vision');
+  console.log('PASS 334 connected encounter maps, 25 settlements, heavy armour same speed, travel step limit, fog/hidden targets, persistence and individual vision');
  }finally{await H.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

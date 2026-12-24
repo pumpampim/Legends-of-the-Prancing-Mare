@@ -1,0 +1,51 @@
+const assert=require('node:assert/strict'),path=require('node:path'),S=require('./setup');
+(async()=>{
+ const {gm,players:[p],H,code}=await S.setupSession(),read=()=>H.store['sessions/'+code].doc,npcId='npc-4bfef109ad68',dialogPath='sessions/'+code+'/npcDialogues/'+npcId,sheet=()=>H.store['characters/p1'].doc;
+ try{
+  await p.evaluate(()=>{finishCreation();updateAll();saveLocalStorage(true);});
+  const checks=await gm.evaluate(()=>{const D=MareNpcDialogue,make=(id,children)=>({id:'opt-'+id.padEnd(8,'x'),label:'Вопрос',reply:'Ответ',delta:0,quest:null,...(children?{children}:{})}),doc=choices=>({version:1,rev:1,greeting:'Приветствие',choices});
+   const reject=x=>{try{D.sanitize(x);return false;}catch{return true;}};
+   return {duplicate:reject(doc([make('first',[make('second')]),make('second')])),depth:reject(doc([make('first',[make('second',[make('third',[make('fourth')])])])])),breadth:reject(doc(Array.from({length:9},(_,i)=>make('b'+i)))),total:reject(doc(Array.from({length:8},(_,i)=>make('r'+i,Array.from({length:4},(_,j)=>make('c'+i+j)))))),flat:D.sanitize(doc([make('flat')])).choices[0]};});
+  assert.equal(checks.duplicate,true);assert.equal(checks.depth,true);assert.equal(checks.breadth,true);assert.equal(checks.total,true);assert.equal(checks.flat.children,undefined);
+  await gm.evaluate(()=>{gmMapPickSettle('Вайтран|Вайтран');gmMapSetParty();});await S.until('arrived',()=>read().partyPos?.name==='Вайтран');
+  await gm.evaluate(()=>{document.getElementById('gg-city-select').value='whiterun';return GmGrid.openCity();});
+  await gm.waitForFunction(id=>[...document.getElementById('gg-npc-select').options].some(o=>o.value===id),npcId);
+  await gm.evaluate(npcId=>{document.getElementById('gg-npc-select').value=npcId;document.getElementById('gg-npc-select').dispatchEvent(new Event('change'));document.getElementById('gg-dialogue-load').click();},npcId);
+  await gm.waitForFunction(()=>!document.getElementById('gg-dialogue-form').hidden);
+  await gm.evaluate(()=>{
+   document.getElementById('gg-dialogue-greeting').value='Мастерский разговор.';
+   for(const b of document.querySelectorAll('#gg-dialogue-choices > fieldset > button'))b.click();
+   document.getElementById('gg-dialogue-add').click();const parent=document.getElementById('gg-dialogue-choices').children[0];
+   const set=(row,o)=>{for(const [k,v] of Object.entries(o)){const field=[...row.querySelectorAll('[data-field="'+k+'"]')].find(e=>e.closest('fieldset')===row);field.value=v;}};
+   set(parent,{label:'Я готов помочь',reply:'Хорошо. Как именно?',delta:1});
+   parent.querySelector('[data-add-child]').click();const child=parent.querySelector('.npc-dialogue-children').children[0];
+   set(child,{label:'Принесу травы',reply:'Вот поручение. Есть ещё вопрос?',title:'Травы для Аркадии',desc:'Проверочное поручение мастера',requirement:'Принести ингредиент',reward:'Определит мастер'});
+   child.querySelector('[data-add-child]').click();const grand=child.querySelector('.npc-dialogue-children').children[0];
+   set(grand,{label:'Где искать?',reply:'У дороги, спроси местных.'});
+   document.getElementById('gg-dialogue-save').click();
+  });
+  await S.until('published nested',()=>H.store[dialogPath]?.doc?.rev===1&&H.store[dialogPath]?.doc?.choices[0].children?.[0]?.children?.length===1);
+  const doc=H.store[dialogPath].doc,parent=doc.choices[0],child=parent.children[0],grand=child.children[0];
+  const loc=await p.evaluate(id=>{const n=MareNpcCatalog.get(id),g=MareCityMaps.grid(n.sceneId),G=GridCore;for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++)if(G.passable(g,x,y)&&G.feet({x,y},n)===5&&G.losFigures(g,{x,y},n))return{sceneId:n.sceneId,mapVersion:MareCityMaps.sceneVersion(n.sceneId),x,y,rev:1};},npcId);
+  await gm.evaluate(([code,loc])=>firebase.firestore().doc('sessions/'+code).update({'cityScenes.whiterun.positions.p1':loc,clockMinute:720,timePeriod:'День'}),[code,loc]);await p.waitForFunction(()=>CloudSync.sceneSnapshot()?.positionRev===1);
+  await p.locator('#scene-entry').click();const f=p.frameLocator('#scene-frame');await f.locator('[data-npc-id="'+npcId+'"]').waitFor();await f.locator('[data-npc-id="'+npcId+'"]').evaluate(e=>e.click());await f.locator('#scene-npc-talk:enabled').waitFor();
+  const rep=()=>sheet().reputationByRegion?.Вайтран||0,old=rep(),gold=sheet().gold,quests=()=>sheet().playerQuests?.filter(q=>q.title==='Травы для Аркадии').length||0;
+  const forged=await p.evaluate(async ({npcId,parent,child})=>{const v=CloudSync.sceneSnapshot(),c={npcId,sessionKey:v.sessionKey,id:v.id,rev:v.rev,positionRev:v.positionRev,sceneId:v.sceneId,dialogueRev:1,choiceId:child,choicePath:[parent]};try{await CloudSync.npcDialogue(c,true);return 'accepted';}catch(e){return e.message;}},{npcId,parent:parent.id,child:child.id});
+  assert.match(forged,/Сначала прими предыдущее решение/);assert.equal(rep(),old);assert.equal(quests(),0);
+  await f.locator('#scene-npc-talk').click();await f.locator('[data-choice="'+parent.id+'"]').waitFor();assert.equal(await f.locator('[data-choice="'+child.id+'"]').count(),0);
+  await f.locator('[data-choice="'+parent.id+'"]').click();await f.locator('[data-choice="'+child.id+'"]').waitFor();await S.until('parent applied',()=>rep()===old+1);assert.match(await f.locator('#scene-npc-reply').textContent(),/Репутация.*Вайтран.*\(\+1\)/);
+  assert.match(await f.locator('#scene-npc-greeting').textContent(),/Как именно/);assert.equal(quests(),0);
+  await gm.evaluate(()=>{document.getElementById('gg-dialogue-greeting').value='Обновлённое приветствие';document.getElementById('gg-dialogue-save').click();});await S.until('rev2',()=>H.store[dialogPath].doc.rev===2);
+  await f.locator('[data-choice="'+child.id+'"]').click();await f.locator('#scene-npc-reply').filter({hasText:'Мастер изменил разговор'}).waitFor();assert.equal(quests(),0);
+  await f.locator('#scene-npc-talk-root').click();await f.locator('[data-choice="'+parent.id+'"]').waitFor();await f.locator('[data-choice="'+parent.id+'"]').click();await f.locator('[data-choice="'+child.id+'"]').waitFor();assert.equal(rep(),old+1);assert.match(await f.locator('#scene-npc-reply').textContent(),/Решение уже учтено/);assert.doesNotMatch(await f.locator('#scene-npc-reply').textContent(),/Репутация/);
+  await f.locator('[data-choice="'+child.id+'"]').click();await f.locator('[data-choice="'+grand.id+'"]').waitFor();await S.until('quest delivered',()=>quests()===1);
+  assert.match(await f.locator('#scene-npc-reply').textContent(),/Новое задание/);await p.screenshot({path:path.join(__dirname,'out','npc74-branch.png')});
+  const desktopFit=await f.locator('[data-choice="'+grand.id+'"]').evaluate(el=>({bottom:el.getBoundingClientRect().bottom,vh:innerHeight}));assert.ok(desktopFit.bottom<=desktopFit.vh);
+  await p.setViewportSize({width:390,height:844});await f.locator('.scene-npc-card.dialogue-active').waitFor();
+  const mobileFit=await f.locator('[data-choice="'+grand.id+'"]').evaluate(el=>({bottom:el.getBoundingClientRect().bottom,right:el.getBoundingClientRect().right,vh:innerHeight,vw:innerWidth}));assert.ok(mobileFit.bottom<=mobileFit.vh&&mobileFit.right<=mobileFit.vw);
+  await p.screenshot({path:path.join(__dirname,'out','npc74-branch-mobile.png')});
+  await f.locator('[data-choice="'+grand.id+'"]').click();await f.locator('#scene-npc-reply').filter({hasText:'У дороги'}).waitFor();
+  await f.locator('#scene-npc-talk-root').click();await f.locator('[data-choice="'+parent.id+'"]').waitFor();await f.locator('[data-choice="'+parent.id+'"]').click();await f.locator('[data-choice="'+child.id+'"]').waitFor();await f.locator('[data-choice="'+child.id+'"]').click();await f.locator('#scene-npc-reply').filter({hasText:'Решение уже учтено'}).waitFor();assert.equal(rep(),old+1);assert.equal(quests(),1);assert.equal(sheet().gold,gold);assert.deepEqual(H.issues,[]);
+  console.log('PASS three real GM-authored dialogue levels, server-checked ancestry and meaningful parent receipt, stale revision, exactly-once reputation and quest, neutral leaf and root return; unchanged gold');
+ }finally{await H.close();}
+})().catch(err=>{console.error(err);process.exitCode=1;});

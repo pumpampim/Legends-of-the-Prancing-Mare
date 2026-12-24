@@ -15,8 +15,8 @@ const S=require('./setup');
  try{
   await p.evaluate(()=>{finishCreation();updateAll();saveLocalStorage(true);});await until('герой здоров',()=>read().participants.p1.curHp>0);
   const cities=await gm.evaluate(()=>MareCityMaps.cities.map(c=>{const s=MareCityMaps.get(c.root),portal=s.portals.find(p=>MareCityMaps.get(p.toScene)?.interior);return {...c,portal};}));
-  assert.equal(cities.length,22);
-  const selections=await gm.locator('#gg-city-select option').count();assert.equal(selections,22);
+  assert.equal(cities.length,27);
+  const selections=await gm.locator('#gg-city-select option').count();assert.equal(selections,27);
   for(const city of cities){
    await gm.evaluate(c=>{gmMapPickSettle(c.hold+'|'+c.name);gmMapSetParty();},city);await until('прибытие '+city.name,()=>read().partyPos?.name===city.name);
    const before=JSON.stringify({partyPos:read().partyPos,currentHold:read().currentHold,tick:read().sessionTickCounter,day:read().gameDayByUid,grid:read().grid});
@@ -37,7 +37,7 @@ const S=require('./setup');
     assert.ok(textured,'GM overview must render actual scene artwork');
     await p.locator('#scene-entry').click();const f=p.frameLocator('#scene-frame');await f.locator('#scene-select option[value="live"]').waitFor({state:'attached'});
     await f.locator('#scene-select').selectOption('live');await f.locator('image[data-art-loaded=true]').waitFor();
-    assert.equal(await f.locator('image[data-art-loaded=true]').getAttribute('href'),'img/scenes/whiterun-city-v151.webp?v=cc0-25');
+    assert.equal(await f.locator('image[data-art-loaded=true]').getAttribute('href'),'img/scenes/whiterun-city-v3.webp?v=cc0-69');
     await p.locator('#scene-close').click();
    }
    for(let i=0;i<100;i++){
@@ -52,6 +52,6 @@ const S=require('./setup');
    await gm.evaluate(()=>GmGrid.disableScene());await p.waitForFunction(()=>!CloudSync.sceneSnapshot());
    console.log('PASS full city session',city.name,read().cityScenes[city.id].positions.p1);
   }
-  assert.equal(Object.keys(read().cityScenes).length,22);assert.deepEqual(H.issues,[]);
+  assert.equal(Object.keys(read().cityScenes).length,27);assert.deepEqual(H.issues,[]);
  }finally{await H.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
