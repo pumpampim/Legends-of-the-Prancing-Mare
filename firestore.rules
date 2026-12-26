@@ -144,11 +144,31 @@ service cloud.firestore {
         && row.songId in ['bard-ragnar','bard-age','bard-oppression','bard-dragonborn','bard-lute']
         && atHeroMinute(old,u,row.startMinute) && row.endMinute==row.startMinute+5 && before.get(id,{}).get('endMinute',0)<=row.startMinute;
     }
+    // A player's ordinary next-turn/next-round action is one atomic step.
+    // Keep the selected summon turn master-controlled: a player must not
+    // manufacture fresh movement or attack-receipt ticks for that creature.
+    function playerCombatStep(old,next,changed) {
+      let uid=request.auth.uid;
+      let turn=old.get('sessionTurnCounter',0);
+      let round=old.get('sessionRoundCounter',0);
+      let tick=old.get('sessionTickCounter',0);
+      let advance=next.get('lastAdvance',{});
+      return old.status=='active' && uid in old.get('participants',{}) && !(uid in old.get('kicked',{}))
+        && old.get('sceneControl',{}).get('activeSummonKey','')==''
+        && changed.hasOnly(['sessionTurnCounter','sessionRoundCounter','sessionTickCounter','lastAdvance','combatLog'])
+        && next.sessionTickCounter is int && next.sessionTickCounter==tick+1
+        && next.sessionTurnCounter is int && next.sessionRoundCounter is int
+        && advance.keys().hasOnly(['at','by','kind']) && advance.at is number && advance.by is string
+        && ((advance.kind=='turn' && next.sessionTurnCounter==turn+1 && next.sessionRoundCounter==round)
+          || (advance.kind=='round' && next.sessionTurnCounter==turn && next.sessionRoundCounter==round+1));
+    }
     function individualWorldWrite() {
       let old = resource.data;
       let next = request.resource.data;
       let changed = next.diff(old).affectedKeys();
-      return !changed.hasAny(['worldMode','cityAssignments','merchantDirectory','roadActiveTrips','roadByUid','roadCarry','personalTimeMode','personalTimeRates','personalRoundDone','sceneControl','sessionTickCounter'])
+      return changed.hasAny(['sessionTurnCounter','sessionRoundCounter','sessionTickCounter','lastAdvance'])
+        ? playerCombatStep(old,next,changed)
+        : (!changed.hasAny(['worldMode','cityAssignments','merchantDirectory','roadActiveTrips','roadByUid','roadCarry','personalTimeMode','personalTimeRates','personalRoundDone','sceneControl'])
         && (!changed.hasAny(['personalClockByUid']) || ownPersonalClock(old,next))
         && (!changed.hasAny(['npcPerformances','npcLastPerformanceId']) || bardPerformanceWrite(old,next))
         && (!changed.hasAny(['campState']) || roadCampWrite(old,next))
@@ -159,7 +179,7 @@ service cloud.firestore {
           || (old.status == 'active' && (request.auth.uid in old.get('participants', {}) || legacyWorldJoin(old,next))
             && !(request.auth.uid in old.get('kicked', {}))
             && !changed.hasAny(['sceneControl','partyPos','currentHold','clockMinute','clockStartedAt','timePeriod','gameDayCounter','gameDayPlayerMax','partyDateAnchor','worldDay','worldDate'])
-            && (!changed.hasAny(['cityScenes']) || ownCityPosition(old,next))));
+            && (!changed.hasAny(['cityScenes']) || ownCityPosition(old,next)))));
     }
     // The existing open-code client must be able to join a newly created
     // individual session even when managed admission is not deployed.
