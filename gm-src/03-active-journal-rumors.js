@@ -26,6 +26,7 @@
             if (!ambush) {
                 const uids = Object.keys(party.participants || {}).filter(uid => !Object.hasOwn(party.kicked || {}, uid)).filter(uid=>{
                     if(party.worldMode!=='individual')return true;
+                    if(camp.roadJourneyId)return party.roadByUid?.[uid]?.id===camp.roadJourneyId;
                     const loc=camp.location,v=window.MareCitySession?.view(party,uid);
                     if(!loc)return uid===camp.deployedByUid;
                     return v?.pos&&v.cityId===loc.cityId&&v.sceneId===loc.sceneId&&GridCore.feet(v.pos,loc)<=15&&GridCore.losFigures(v.grid,v.pos,loc);

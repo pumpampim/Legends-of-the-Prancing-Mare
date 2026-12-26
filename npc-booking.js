@@ -53,12 +53,12 @@
  }
  function validAcceptance(party,uid,c,offer,trip,v){
   const dest=destination(c.npcId,c.offerId,offer);
-  if(!trip||trip.status!=='open'||!MareCitySession.individual(party)||!trip.passengers.includes(uid)||trip.npcId!==c.npcId||trip.offerId!==c.offerId||trip.offerRev!==c.offerRev||trip.kind!==offer.kind||trip.label!==offer.label||trip.details!==offer.details||trip.price!==offer.price||trip.originCity!==v.cityId||trip.originScene!==v.sceneId||!dest||trip.destinationCity!==dest.id)throw Error('Приглашение или условия поездки изменились.');
+  if(!trip||trip.status!=='open'||party.roadActiveTrips?.[c.tripId]||party.roadByUid?.[uid]||!MareCitySession.individual(party)||!trip.passengers.includes(uid)||trip.npcId!==c.npcId||trip.offerId!==c.offerId||trip.offerRev!==c.offerRev||trip.kind!==offer.kind||trip.label!==offer.label||trip.details!==offer.details||trip.price!==offer.price||trip.originCity!==v.cityId||trip.originScene!==v.sceneId||!dest||trip.destinationCity!==dest.id)throw Error('Приглашение или условия поездки изменились.');
  }
  function arrivalPoint(trip){
   const c=MareCitySession.validCity(trip.destinationCity);if(!c)return null;
   const scenes=MareCityMaps.scenes.filter(s=>s.cityId===c.id&&!s.interior);
-  const preferred=trip.kind==='ferry'?['harbor','docks','dockside']:['carriage','stables'];
+  const preferred=trip.kind==='foot'?[]:trip.kind==='ferry'?['harbor','docks','dockside']:['carriage','stables'];
   for(const id of preferred)for(const s of scenes){const p=s.points.find(x=>x.id===id);if(p&&GridCore.passable(MareCityMaps.grid(s.id),p.x,p.y))return{sceneId:s.id,pointId:id};}
   const root=MareCityMaps.get(c.root);return root?{sceneId:root.id,pointId:root.entry}:null;
  }
@@ -76,12 +76,13 @@
   if(!MareCitySession.individual(party)||trip.status!=='open'||!Number.isSafeInteger(minutes)||minutes<=0||minutes>30*1440||GameClock.now(party)===null||!paid.length)throw Error('Нет готовых пассажиров или неверное время поездки.');
   const base=MareNpcCatalog.get(trip.npcId),n=base&&MareNpcSchedule.effective(base,party.clockMinute,MareNpcSchedule.read(world)),arrival=arrivalPoint(trip);
   if(!n||!arrival||n.hidden||n.sceneId!==trip.originScene||n.available===false||n.schedule&&n.available===null)throw Error('Перевозчик недоступен. Перенеси отправление или верни оплату.');
-  const patch={};
-  for(const u of paid){const v=MareCitySession.view(party,u);if(!trip.passengers.includes(u)||v?.cityId!==trip.originCity||v?.sceneId!==trip.originScene||!MareNpcDialogue.adjacent(v,n))throw Error('Пассажир '+(party.participants?.[u]?.name||u)+' не находится рядом с перевозчиком.');}
-  // All positions calculated sequentially against the fresh in-memory
-  // transaction snapshot, including the allocated previous passengers.
+  for(const u of paid){const v=MareCitySession.view(party,u);if(party.roadByUid?.[u]||!trip.passengers.includes(u)||v?.cityId!==trip.originCity||v?.sceneId!==trip.originScene||!MareNpcDialogue.adjacent(v,n))throw Error('Пассажир '+(party.participants?.[u]?.name||u)+' не находится рядом с перевозчиком.');}
+  return {...arrivalPatch(party,trip,paid,arrival),...GameClock.advance(party,minutes)};
+ }
+ function arrivalPatch(party,trip,paid,arrival=arrivalPoint(trip)){
+  if(!arrival||!paid.length)throw Error('Нет места прибытия.');const patch={};
   for(const u of paid){const t=MareCitySession.transfer(party,trip.destinationCity,u,arrival.sceneId,arrival.pointId);patch['cityAssignments.'+u]=t.assignment;patch['cityScenes.'+trip.destinationCity+'.positions.'+u]=t.position;}
-  return {...patch,...GameClock.advance(party,minutes)};
+  return patch;
  }
  function restSpot(view,booking){
   if(!view?.pos||view.mode!=='city'||view.hero?.hp<=0||!booking?.lodging||view.cityId!==booking.lodging.cityId||view.sceneId!==booking.lodging.sceneId)return false;
@@ -123,5 +124,5 @@
  function data(c,offer,uid,party){
   return {version:1,uid,npcId:c.npcId,offerId:c.offerId,offerRev:c.offerRev,kind:offer.kind,label:offer.label,details:offer.details,price:offer.price,status:'reserved',day:Number(party.gameDayCounter)||0,...(c.tripId?{tripId:c.tripId}:{}),...(offer.kind==='room'&&MareCitySession.individual(party)?{lodging:{cityId:MareCitySession.currentCity(party,uid),sceneId:c.sceneId}}:{})};
  }
- window.MareNpcBooking={kinds,baseline,providers,sanitize,read,verify,data,transport,destination,nearby,tripData,validAcceptance,arrivalPoint,suggestedMinutes,departure,MAX_PASSENGERS,restSpot,restRequest,restApproval};
+ window.MareNpcBooking={kinds,baseline,providers,sanitize,read,verify,data,transport,destination,nearby,tripData,validAcceptance,arrivalPoint,suggestedMinutes,departure,arrivalPatch,MAX_PASSENGERS,restSpot,restRequest,restApproval};
 })();

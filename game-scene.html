@@ -5,27 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Под другим углом · Гарцующая кобыла</title>
-  <link rel="stylesheet" href="game-scene.css?v=6997f388">
-<link rel="stylesheet" href="scene-combat-fx.css?v=325d990d">
+  <link rel="stylesheet" href="game-scene.css?v=0bfff390">
+<link rel="stylesheet" href="scene-combat-fx.css?v=4d1c17c6">
 </head>
 <body>
-  <main class="scene-app" aria-label="Экспериментальная игровая сцена">
+  <main class="scene-app" aria-label="Игровая сцена">
+    <section id="scene-awaiting" class="scene-awaiting" hidden tabindex="-1" role="status"><span class="diamond"></span><h1>Ожидание мастера</h1><p>Ты в настоящей игровой сессии. Мастер ещё не открыл город или боевую сцену.</p><p>Экран обновится автоматически, когда мастер откроет карту.</p><button id="scene-wait-return" type="button">Вернуться к листу</button></section>
     <header class="scene-top">
       <div class="scene-heading">
-        <p class="eyebrow">Легенды Гарцующей Кобылы <span class="badge">Версия 10.22</span></p>
+        <p class="eyebrow">Легенды Гарцующей Кобылы <span class="badge">Версия 10.40</span></p>
         <h1 id="scene-title"></h1>
         <p id="scene-subtitle" class="muted"></p>
         <label class="location-select">Сцена <select id="scene-select" aria-label="Выбрать тестовую сцену"></select></label>
       </div>
       <div class="desktop-profile" aria-label="Состояние персонажа">
-        <div class="profile-emblem"><img src="img/ui/helm.webp" alt=""></div>
+        <div class="profile-emblem"><img src="img/ui/helm.webp?v=36fd9a42" alt=""></div>
         <div class="profile-values"><strong id="hud-name">Путник</strong><small id="hud-level">Уровень 1</small>
           <div class="vital-bar hp"><span>Здоровье</span><meter id="hud-hp" min="0" max="1" value="0"></meter><b id="hud-hp-text">—</b></div>
           <div class="vital-bar mp"><span>Магия</span><meter id="hud-mp" min="0" max="1" value="0"></meter><b id="hud-mp-text">—</b></div>
         </div>
       </div>
       <div class="scene-hud" aria-label="Информация о ходе">
-        <div class="turn"><img src="img/ui/boot.webp" alt=""><span><span id="scene-turn-label">Движение · ход</span> <b id="scene-turn">1</b></span><strong id="scene-remaining">30 / 30 фт</strong><progress id="scene-progress" value="30" max="30" aria-label="Оставшееся движение"></progress></div>
+        <div class="turn"><img src="img/ui/boot.webp?v=4ff6cb90" alt=""><span><span id="scene-turn-label">Движение · ход</span> <b id="scene-turn">1</b></span><strong id="scene-remaining">30 / 30 фт</strong><progress id="scene-progress" value="30" max="30" aria-label="Оставшееся движение"></progress></div>
         <button id="scene-next" class="brass" type="button">Следующий тестовый ход</button>
       </div>
     </header>
@@ -71,15 +72,16 @@
           </button>
         </div>
         <div id="scene-world-details" class="scene-world-details">
-        <section class="side-card world-clock"><h2><img src="img/ui/moon.webp" alt=""> Мир</h2><div class="clock-line"><span id="scene-clock">День</span><strong id="scene-weather">Ясно</strong></div><small>Общее время и погода сессии</small></section>
-        <section class="side-card effects"><h2><img src="img/ui/hourglass.webp" alt=""> Активные эффекты</h2><div id="scene-effects-list"><p>Нет эффектов в тестовой сцене.</p></div><small id="scene-effects-note">Длительность появится при подключении к сессии.</small></section>
+        <section class="side-card world-clock"><h2><img src="img/ui/moon.webp?v=9d1d009d" alt=""> Мир</h2><div class="clock-line"><span id="scene-clock">День</span><strong id="scene-weather">Ясно</strong></div><small>Общее время и погода сессии</small></section>
+        <section class="side-card effects"><h2><img src="img/ui/hourglass.webp?v=3210baae" alt=""> Активные эффекты</h2><div id="scene-effects-list"><p>Нет эффектов в тестовой сцене.</p></div><small id="scene-effects-note">Длительность появится при подключении к сессии.</small></section>
         <p id="mobile-map-note" class="mobile-map-note" hidden></p></div>
-        <section id="scene-trip-invites" class="side-card npc-trip-invites" hidden></section><section class="side-card overview"><h2><img src="img/ui/compass.webp" alt=""> Обзор сцены</h2><svg id="scene-minimap" role="img" aria-label="Обзор тестовой карты"></svg><small id="scene-minimap-hint">Обзор сцены; в данже показывает только исследованные клетки.</small></section>
+        <section id="scene-trip-invites" class="side-card npc-trip-invites" hidden></section><section class="side-card overview"><h2><img src="img/ui/compass.webp?v=7f012a3e" alt=""> Обзор сцены</h2><svg id="scene-minimap" role="img" aria-label="Обзор тестовой карты"></svg><small id="scene-minimap-hint">Обзор сцены; в данже показывает только исследованные клетки.</small></section>
         <section id="scene-character" class="side-card character-panel" hidden aria-labelledby="scene-hero-title">
           <div class="panel-heading"><h2 id="scene-hero-title">Персонаж</h2><button id="scene-panel-close" type="button" aria-label="Закрыть панель персонажа">×</button></div>
           <div class="character-summary"><div id="scene-portrait" class="portrait" aria-hidden="true"></div><div><h3 id="scene-hero-name"></h3><p id="scene-hero-meta"></p><p class="muted" id="scene-hero-note">Демонстрационное снаряжение</p></div></div>
           <div id="scene-gear" class="gear-list"></div>
           <button type="button" class="scene-hands-link" id="scene-open-hands" hidden>В руках и ножнах</button>
+          <div class="scene-hero-actions" id="scene-hero-actions" hidden><button type="button" data-hero-reference="hero">Характеристики и навыки</button><button type="button" data-hero-reference="perks">Ветки перков</button><button type="button" data-hero-reference="diary">Дневник</button><p id="scene-hero-nav-status" role="status" class="muted"></p></div>
           <p id="scene-hero-vitals">Эффекты: нет.</p>
         </section>
       </aside>
@@ -88,7 +90,15 @@
       <header><span>ЖИТЕЛЬ МИРА</span><button type="button" id="scene-npc-close" aria-label="Закрыть сведения о жителе">×</button></header>
       <div class="npc-card-identity"><div id="scene-npc-portrait" class="scene-npc-portrait"></div>
       <div class="npc-card-meta"><h2 id="scene-npc-name"></h2><p id="scene-npc-role"></p><p id="scene-npc-hours" class="npc-card-note"></p></div></div>
-      <p class="npc-card-note npc-schedule-explanation">Расписание зависит от общих часов и решений мастера.</p><p id="scene-npc-trade-note" class="npc-card-note" hidden></p><div class="npc-card-actions"><button id="scene-npc-trade" class="scene-action-button" hidden>Торговать</button><button id="scene-npc-talk" class="scene-action-button" hidden>Поговорить</button><button id="scene-npc-service" class="scene-action-button" hidden>Услуги</button></div><section id="scene-npc-offers" hidden aria-live="polite"></section><section id="scene-npc-dialogue" hidden aria-live="polite"><p id="scene-npc-greeting"></p><div id="scene-npc-choices"></div><p id="scene-npc-reply"></p></section>
+      <p id="scene-npc-distance" class="npc-access-note" role="status" hidden></p>
+      <p class="npc-card-note npc-schedule-explanation">Расписание зависит от общих часов и решений мастера.</p>
+      <p id="scene-npc-trade-note" class="npc-card-note" hidden></p>
+      <div class="npc-card-actions"><button id="scene-npc-talk" class="scene-action-button" hidden>Поговорить</button><button id="scene-npc-trade" class="scene-action-button" hidden>Торговать</button><button id="scene-npc-service" class="scene-action-button" hidden>Услуги</button></div>
+      <div id="scene-npc-theft-controls" class="npc-theft-controls" hidden>
+        <label for="scene-npc-theft-kind">Карманная кража · к20 + точность</label>
+        <div class="npc-theft-row"><select id="scene-npc-theft-kind" aria-label="Что украсть" hidden><option value="purse">Кошелёк</option><option value="trinket">Мелочь</option><option value="valuable">Ценная вещь</option><option value="precious">Дорогая вещь</option></select><button id="scene-npc-theft" class="scene-action-button" hidden>Попытаться</button></div>
+        <p id="scene-npc-theft-note" class="npc-card-note" hidden></p>
+      </div><section id="scene-npc-offers" hidden aria-live="polite"></section><section id="scene-npc-dialogue" hidden aria-live="polite"><p id="scene-npc-greeting"></p><div id="scene-npc-voice" class="npc-voice-controls" hidden><button type="button" id="scene-npc-voice-toggle" aria-pressed="false">Включить озвучку</button><button type="button" id="scene-npc-voice-replay" hidden>Повторить реплику</button><span id="scene-npc-voice-status" role="status"></span></div><div id="scene-npc-choices"></div><p id="scene-npc-reply"></p></section>
     </section>
     <section id="scene-look-panel" class="scene-look-panel" hidden aria-labelledby="scene-look-title">
       <header class="look-header"><div><p class="eyebrow">Личная книга путника</p><h2 id="scene-look-title"></h2></div><button id="scene-look-close" type="button" aria-label="Закрыть панель">×</button></header>
@@ -114,9 +124,9 @@
     </nav>
     <footer id="scene-footer">Движение и экипировка здесь демонстрационные. Лист персонажа, общие часы и игровая сессия не изменяются.</footer>
   </main>
-  <script src="scene-combat-fx.js?v=03cbc58b"></script>
+  <script src="scene-combat-fx.js?v=2c15d9b4"></script>
   <script src="grid-core.js?v=5a1ab640"></script>
-  <script src="game-scene-data.js?v=c4fc37f3"></script>
+  <script src="game-scene-data.js?v=8cac1262"></script>
   <script src="city-maps-data.js?v=1bbe075f"></script>
 <script src="world-map-catalog.js?v=cd7fbc07"></script>
 <script src="dungeon-canonical-profiles.js?v=b492417d"></script>
@@ -127,22 +137,26 @@
 <script src="map-ambient-anchors.js?v=b7b472de"></script>
 <script src="map-atmosphere.js?v=f22b20b7"></script>
 <script src="map-lighting.js?v=440e8c6c"></script>
-<script src="map-containers.js?v=ca79294f"></script>
-  <script src="art-data.js?v=5207dab8"></script>
-  <script src="npc-catalog-data.js?v=f4a55b0e"></script>
+<script src="map-containers.js?v=e7f99267"></script>
+  <script src="art-data.js?v=287f79d5"></script>
+  <script src="npc-catalog-data.js?v=e5f116bf"></script>
   <script src="npc-catalog.js?v=b72f29b2"></script>
 <script src="npc-schedule.js?v=3d8714e9"></script>
-<script src="npc-services.js?v=5c7d3e5c"></script>
-<script src="npc-dialogue.js?v=a1f4e4c2"></script>
-<script src="npc-booking.js?v=81d3d25f"></script>
+<script src="npc-services.js?v=1ac1ac67"></script>
+<script src="npc-voice-data.js?v=4dbfc7cc"></script>
+<script src="npc-voice.js?v=e2c8f027"></script>
+<script src="npc-theft.js?v=90e6009d"></script>
+<script src="npc-dialogue.js?v=c31f0836"></script>
+<script src="npc-booking.js?v=7b77ec12"></script>
 <script src="scene-stations.js?v=59c6944a"></script>
-  <script src="item-visuals.js?v=f5cf8557"></script>
+  <script src="item-visuals.js?v=fb14460d"></script>
 <script src="scene-actor-profile.js?v=779c9e88"></script>
-<script src="scene-actors.js?v=c6b7ff35"></script>
-<script src="actor-full-anchors.js?v=1cf306f1"></script>
-<script src="scene-full-actor.js?v=c05d90cb"></script>
+<script src="scene-actors.js?v=f1f3694a"></script>
+<script src="actor-full-anchors.js?v=a306f054"></script>
+<script src="scene-full-actor.js?v=f1ddfce8"></script>
 <script src="scene-enemy-actors.js?v=97795f65"></script>
-  <script src="scene-look.js?v=ef64d234"></script>
-  <script src="game-scene.js?v=e4b08d60"></script>
+  <script src="scene-look.js?v=e289bde5"></script>
+  <script src="scene-motion.js?v=320b1e6b"></script>
+  <script src="game-scene.js?v=d707bbbe"></script>
 </body>
 </html>

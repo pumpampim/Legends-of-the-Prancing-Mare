@@ -522,18 +522,28 @@
             if(count)tx.update(ref,patch);return count;
         });
     }
+    // Read-only preflight distinguishes a denied collection from a bad item
+    // or a write failure. Do not generate 103 identical permission errors.
+    async function verifyIndividualMerchants(code,profile){
+        if(!profile)return;
+        await db.collection('sessions').doc(code).collection('npcMerchantStocks').doc(profile.npcId).get({source:'server'});
+    }
+    function merchantPermission(e){return e?.code==='permission-denied'||/missing or insufficient permissions/i.test(e?.message||'');}
+    function merchantError(e){return merchantPermission(e)?'Нет доступа к индивидуальным лавкам Firebase. Сверьте опубликованные правила Firestore с firestore.rules из репозитория (раздел npcMerchantStocks) и права мастера этой сессии. Из GitHub правила автоматически не публикуются.':String(e?.message||e);}
     async function openIndividualHold(hold){
         const result=el('merchant-gen-result'),button=el('merchant-open-hold'),code=currentCode;
         if(button.disabled)return;button.disabled=true;
         const ps=MareNpcServices.profiles().filter(p=>p.hold===hold&&!p.conditional&&p.cityId);
         let added=0,skipped=0,failed=[];
-        try{for(const p of ps){
+        try{
+        await verifyIndividualMerchants(code,ps[0]);
+        for(const p of ps){
             if(currentCode!==code)break;
-            try{const r=await publishIndividual(p);if(r.skipped)skipped++;else added++;}catch(e){failed.push(p.name+': '+e.message);}
+            try{const r=await publishIndividual(p);if(r.skipped)skipped++;else added++;}catch(e){failed.push(p.name+': '+merchantError(e));}
             result.textContent='Выставляем индивидуальные лавки '+(added+skipped+failed.length)+' / '+ps.length+'…';
         }
         const pets=await publishIndividualPets(hold);result.textContent='Добавлено: '+added+'; торговцев животными: '+pets+'; сохранено без изменений: '+skipped+(failed.length?' · Пропущено: '+failed.join('; '):'')+'. Сюжетные и закрытые лавки выставляются вручную.';
-        }finally{button.disabled=false;}
+        }catch(e){if(currentCode===code)result.textContent='Не удалось выставить торговцев: '+merchantError(e);}finally{button.disabled=false;}
     }
 
     // One world bootstrap for the master. Already published shops, custom
@@ -544,13 +554,14 @@
         const profiles=MareNpcServices.profiles().filter(p=>p.cityId&&!p.conditional);
         button.disabled=true;let added=0,skipped=0,failed=[];
         try{
+            await verifyIndividualMerchants(code,profiles[0]);
             for(const p of profiles){
                 if(currentCode!==code)break;
-                try{const r=await publishIndividual(p);if(r.skipped)skipped++;else added++;}catch(e){failed.push(p.name+': '+e.message);}
+                try{const r=await publishIndividual(p);if(r.skipped)skipped++;else added++;}catch(e){failed.push(p.name+': '+merchantError(e));}
                 message.textContent='Подготовлено '+(added+skipped+failed.length)+' из '+profiles.length+' лавок…';
             }
             if(currentCode===code)message.textContent='Добавлено: '+added+'; сохранено: '+skipped+(failed.length?' · Пропущено: '+failed.join('; '):'')+'. Закрытые и сюжетные лавки не затронуты.';
-        }finally{button.disabled=false;}
+        }catch(e){if(currentCode===code)message.textContent='Не удалось выставить торговцев: '+merchantError(e);}finally{button.disabled=false;}
     };
 
     window.openHoldMerchants = async function () {
@@ -933,43 +944,197 @@
 
     // Пойманные на карманной краже (index.html attemptTheft → CloudSync.reportTheftCaught): штраф предложен по правилу
     // «25 + ½ цены вещи, у стражи и знати ×2»; мастер выписывает его одной кнопкой (сумма и владение правятся) или отпускает.
+    function gmQueueChanged(box,rows){
+        const sig=JSON.stringify(rows);if(box.dataset.queueSig===sig)return false;box.dataset.queueSig=sig;return true;
+    }
+    function renderWorldRequestSummary(){
+        const box=el('gm-world-requests-summary'),d=lastData||{};if(!box)return;
+        const pending=k=>(d[k]||[]).filter(r=>r.status==='pending').length;
+        const parts=[[pending('npcJobRequests'),'работа'],[pending('wildernessRequests'),'вылазки'],[pending('npcTheftRequests'),'кражи'],[(d.theftCases||[]).length,'штрафы'],[(d.questClaims||[]).length,'квесты'],[(d.museumRequests||[]).length,'музей']].filter(x=>x[0]>0),total=parts.reduce((n,x)=>n+x[0],0);
+        const text=total?'Ожидает решения: '+total+' · '+parts.map(([n,s])=>s+' '+n).join(' · '):'Нет ожидающих запросов.';if(box.textContent!==text)box.textContent=text;
+    }
+    function renderNpcTheftRequests(){
+        const box=el('npc-theft-requests');if(!box)return;
+        const rows=(lastData.npcTheftRequests||[]).filter(r=>r.status==='pending');if(!gmQueueChanged(box,rows))return;
+        box.innerHTML=rows.length?'<div style="margin-bottom:10px;"><strong>Карманные кражи на карте</strong>'+rows.map(r=>
+            '<div class="party-row" style="display:block;"><div>'+escapeHtml(r.name)+' → '+escapeHtml(r.victim)+' · к20 '+escapeHtml(String(r.roll))+' → '+escapeHtml(String(r.total))+'/'+escapeHtml(String(r.dc||12))+'</div><small>Свидетели рядом: '+escapeHtml((r.witnesses||[]).map(n=>n.name).join(', ')||'нет')+'</small><div style="display:flex;gap:6px;flex-wrap:wrap;"><button id="npc-theft-approve-'+escapeHtml(r.id)+'" onclick="resolveNpcTheft(\''+jsq(r.id)+'\',\'success\')">'+((r.kind||'purse')==='purse'?'Подтвердить кошелёк (до '+escapeHtml(String(r.requestedGold))+' зол.)':'Проверить: '+escapeHtml(window.MareNpcTheft.TIERS[r.kind]?.name||'предмет'))+'</button><button onclick="resolveNpcTheft(\''+jsq(r.id)+'\',\'caught\')">Заметили</button><button onclick="resolveNpcTheft(\''+jsq(r.id)+'\',\'cancelled\')">Отменить</button></div></div>').join('')+'</div>':'';
+    }
+    function npcTheftPractice(sheet,party){
+        const index=8,name='Карманные кражи',skills=(sheet.skills||[]).slice(),raw=Number(skills[index]);
+        if(!Number.isFinite(raw))return {};
+        const progress={...(sheet.skillProgress||{})},key=[sheet.gameYear,sheet.gameMonth,sheet.gameDayNum].join('-');
+        const prior=progress._practice,counts=prior?.key===key?{...(prior.c||{})}:{},cap=typeof party.playerLimits?.practice==='number'&&party.playerLimits.practice>=0?party.playerLimits.practice:5;
+        if(cap>0&&(Number(counts[name])||0)>=cap)return {};
+        counts[name]=(Number(counts[name])||0)+1;progress._practice={key,c:counts};
+        const needed=Math.max(1,Math.ceil(getEffectiveSkillFromData(sheet,index)/5)),amount=(sheet.activeTimedEffects||[]).some(e=>e?.id==='eff-wellrested')?1.1:1;
+        progress[index]=Math.round(((Number(progress[index])||0)+amount)*100)/100;
+        let level=Number(sheet.levelUpProgress)||0;
+        if(progress[index]>=needed){progress[index]=Math.round((progress[index]-needed)*100)/100;if(raw<100){skills[index]=Math.min(100,raw+1);level++;}}
+        return {skillProgress:progress,skills,levelUpProgress:level};
+    }
+    window.resolveNpcTheft=async function(id,status){
+        const code=currentCode,ref=db.collection('sessions').doc(code),T=window.MareNpcTheft;
+        if(!['success','caught','cancelled'].includes(status))return false;
+        try{
+            return await db.runTransaction(async tx=>{
+                const pd=await tx.get(ref),party=pd.data();
+                if(!party||party.status!=='active'||party.worldMode!=='individual'||party.gmUid!==firebase.auth().currentUser?.uid||currentCode!==code)throw Error('Нет прав мастера активной сессии.');
+                const rows=(party.npcTheftRequests||[]).slice(),i=rows.findIndex(r=>r.id===id);
+                if(i<0||rows[i].status!=='pending')return false;
+                const r=rows[i],npc=MareNpcCatalog.get(r.npcId);
+                if(!npc||!T.eligible(npc))throw Error('Житель недоступен.');
+                let given=0,givenItem=null,patch={},nextStatus=status;const kind=r.kind||'purse',tier=T.TIERS[kind];if(!tier)throw Error('Неизвестный вид кражи.');
+                if(status==='success'){
+                    if(!party.participants?.[r.uid]||party.kicked?.[r.uid])throw Error('Игрок уже покинул сессию.');
+                    const rr=ref.collection('npcWorldResidents').doc(r.npcId),cref=db.collection('characters').doc(r.uid),[rd,cd]=await Promise.all([tx.get(rr),tx.get(cref)]);
+                    if(!cd.exists)throw Error('Лист игрока недоступен. Попытка сохранена.');
+                    const resident=MareNpcEconomy.state(npc,rd.data()),sheet=cd.data();
+                    const write={...npcTheftPractice(sheet,party),saveBy:'effect:npc-theft:'+id,saveSeq:(Number(sheet.saveSeq)||0)+1,saveBase:sheet.saveBy?(Number(sheet.saveSeq)||0)+':'+sheet.saveBy:null,saveHash:null};
+                    if(kind==='purse'){
+                        const [count,sides,bonus]=T.TYPES[T.type(npc)].purse;
+                        given=Math.min(resident.budget,count*sides+bonus,Math.max(0,Math.floor(r.requestedGold||0)));
+                        if(given>0){write.gold=(parseInt(sheet.gold)||0)+given;resident.budget-=given;}
+                    }else{
+                        const candidates=T.pocketPool(npc,resident,(window.allItems?.length?window.allItems:gmAllItems)||[],kind),it=candidates.length?candidates[Math.max(0,Number(r.roll)||0)%candidates.length]:null;
+                        if(it){givenItem=it.name;const inv=(sheet.inventory||[]).map(i=>({...i})),itemId=it.name+'#stolen',old=inv.find(i=>i.itemId===itemId&&i.stolen===true);
+                            if(old)old.count=(Number(old.count)||0)+1;else inv.push({itemId,name:it.name,count:1,category:it.category||'',weight:it.weight||0,price:it.price||0,effect:it.effect||'',stolen:true,...(it.alchemyEffects?{alchemyEffects:it.alchemyEffects}:{})});
+                            write.inventory=stripUndefinedDeep(inv);
+                            if(--resident.pantry[it.name]<=0)delete resident.pantry[it.name];
+                        }
+                    }
+                    if(given>0||givenItem){tx.update(cref,write);tx.set(rr,resident);}else nextStatus='empty';
+                }else if(status==='caught'){
+                    patch.theftCases=[...(party.theftCases||[]),{id,uid:r.uid,name:r.name,victim:r.victim,what:tier.name+' (на карте)',fine:T.fine(T.TYPES[T.type(npc)],kind),hold:r.hold}];
+                }
+                if(T.day(party)===r.day&&['success','caught'].includes(nextStatus))patch.npcTheftState=T.updateDaily(party,r,nextStatus);
+                rows[i]={...r,status:nextStatus,gold:given,item:givenItem};patch.npcTheftRequests=rows;
+                tx.update(ref,patch);return true;
+            });
+        }catch(e){alert('Ошибка: '+e.message);return false;}
+    };
+    window.gmNpcPocket=async function(change=false){
+        const code=currentCode,npc=MareNpcCatalog.get(el('gg-npc-select')?.value),T=window.MareNpcTheft,box=el('gg-npc-pocket-status');
+        if(!code||!T.eligible(npc)){if(box)box.textContent='Выбери жителя.';return false;}
+        try{
+            const ref=db.collection('sessions').doc(code),rr=ref.collection('npcWorldResidents').doc(npc.id),itemName=el('gg-npc-pocket-item')?.value?.trim(),qty=Number(el('gg-npc-pocket-qty')?.value);
+            const result=await db.runTransaction(async tx=>{
+                const pd=await tx.get(ref),rd=await tx.get(rr),party=pd.data();
+                if(!party||party.status!=='active'||party.worldMode!=='individual'||party.gmUid!==firebase.auth().currentUser?.uid||code!==currentCode)throw Error('Нет прав мастера активного мира.');
+                const resident=MareNpcEconomy.state(npc,rd.data());
+                if(change){const it=((window.allItems?.length?window.allItems:gmAllItems)||[]).find(i=>i.name===itemName);
+                    if(!Number.isSafeInteger(qty)||qty<0||qty>100||!itemName)throw Error('Укажи название и количество от 0 до 100.');
+                    if(qty===0){delete resident.pantry[itemName];}
+                    else{if(!['trinket','valuable','precious'].some(k=>T.allowedItem(npc,it,k)))throw Error('Для этого жителя предмет не подходит по типу или весу.');if(!Object.hasOwn(resident.pantry,itemName)&&Object.keys(resident.pantry).length>=12)throw Error('Не больше 12 разных предметов в личном имуществе.');resident.pantry[itemName]=qty;}
+                    tx.set(rr,resident);
+                }
+                return resident;
+            });
+            if(el('gg-npc-select')?.value===npc.id&&code===currentCode)box.textContent=npc.name+' · '+result.budget+' зол. · '+(Object.entries(result.pantry).map(([name,n])=>name+' ×'+n).join(', ')||'вещей нет');
+            return true;
+        }catch(e){if(box)box.textContent=e.message;return false;}
+    };
+    function renderWildernessRequests(){
+        const box=el('gm-wilderness-requests');if(!box)return;
+        const rows=(lastData.wildernessRequests||[]).filter(r=>r.status==='pending'),previous=new Map([...box.querySelectorAll('input[data-outing]')].map(e=>[e.dataset.outing,e.value])),W=window.MareWildernessRules;
+        if(!gmQueueChanged(box,rows))return;box.replaceChildren();if(!rows.length)return;const title=document.createElement('strong');title.textContent='Вылазки за город';box.append(title);
+        for(const r of rows){const row=document.createElement('div');row.className='party-row gm-request-card';row.style.display='block';const text=document.createElement('div');text.textContent=(r.name||'Игрок')+' · '+(W.KINDS[r.kind]||r.kind)+' · '+r.count+' попыток · '+r.hold+' / '+r.region;const label=document.createElement('label');label.textContent='Игровых минут ';const input=document.createElement('input');input.type='number';input.min=1;input.max=1440;input.dataset.outing=r.id;input.value=previous.get(r.id)||String(r.kind==='hunt'?60:30);input.style.width='85px';label.append(input);
+            const yes=document.createElement('button');yes.type='button';yes.textContent='Подтвердить';yes.dataset.outingApprove=r.id;yes.onclick=()=>resolveWilderness(r.id,true,Number(input.value));
+            const no=document.createElement('button');no.type='button';no.textContent='Отменить';no.onclick=()=>resolveWilderness(r.id,false,0);row.append(text,label,yes,no);box.append(row);}
+    }
+    window.resolveWilderness=async function(id,approve,minutes){
+        const code=currentCode,ref=db.collection('sessions').doc(code),W=window.MareWildernessRules,seed=crypto.randomUUID?.()||Date.now().toString(36)+Math.random();
+        if(approve&&(!Number.isSafeInteger(minutes)||minutes<1||minutes>1440)){alert('Укажи длительность от 1 до 1440 минут.');return false;}
+        try{return await db.runTransaction(async tx=>{
+            const pd=await tx.get(ref),party=pd.data();if(!party||party.status!=='active'||party.worldMode!=='individual'||party.gmUid!==firebase.auth().currentUser?.uid||code!==currentCode)throw Error('Нет прав мастера активного мира.');
+            const all=(party.wildernessRequests||[]).slice(),i=all.findIndex(r=>r.id===id);if(i<0||all[i].status!=='pending')return false;
+            const r=all[i];if(!approve){all[i]={...r,status:'cancelled'};tx.update(ref,{wildernessRequests:all});return true;}
+            const cref=db.collection('characters').doc(r.uid),cd=await tx.get(cref);if(!cd.exists)throw Error('Лист игрока недоступен.');const sheet=cd.data();
+            const g=W.verify(party,r.uid,{...r,id:r.controlId}),calendar=GameClock.partyDate(party);
+            if(calendar&&(Number(sheet.gameYear)!==calendar.year||Number(sheet.gameMonth)!==calendar.month||Number(sheet.gameDayNum)!==calendar.date))throw Error('У игрока ещё не синхронизировалась дата.');
+            const restState=W.spend(sheet,party,r.kind,r.count),catalog=(window.allItems?.length?window.allItems:gmAllItems)||[];
+            if(!catalog.length)throw Error('База предметов ещё загружается.');
+            const result=W.draw(r.kind,g,sheet,r.count,catalog,W.rng(seed)),inv=(sheet.inventory||[]).map(x=>({...x}));
+            for(const it of result.loot){const old=inv.find(x=>x.itemId===it.name&&!x.stolen&&!x.enchantment&&!x.sig&&!x.unique);if(old)old.count=(Number(old.count)||0)+it.qty;else inv.push({itemId:it.name,name:it.name,count:it.qty,category:it.category,price:it.price,weight:it.weight,effect:it.effect||''});}
+            const write={restState,inventory:stripUndefinedDeep(inv),saveBy:'effect:outing:'+id,saveSeq:(Number(sheet.saveSeq)||0)+1,saveBase:sheet.saveBy?(Number(sheet.saveSeq)||0)+':'+sheet.saveBy:null,saveHash:null};
+            all[i]={...r,status:'done',minutes,loot:result.loot,animals:result.animals,empty:result.empty};
+            const patch={...GameClock.advance(party,minutes),wildernessRequests:all};
+            tx.update(cref,write);tx.update(ref,patch);return true;
+        });}catch(e){alert('Ошибка: '+e.message);return false;}
+    };
+    function renderResidentJobRequests(){
+        const box=el('gm-resident-job-requests');if(!box)return;
+        const W=window.MareNpcWorkOffers,rows=(lastData.npcJobRequests||[]).filter(r=>r.status==='pending'),prev=new Map([...box.querySelectorAll('[data-job-field]')].map(e=>[e.dataset.jobId+'|'+e.dataset.jobField,e.value]));
+        if(!gmQueueChanged(box,rows))return;box.replaceChildren();if(!rows.length)return;
+        const h=document.createElement('strong');h.textContent='Просьбы игроков о работе у жителей';box.append(h);
+        for(const r of rows){
+            const row=document.createElement('div');row.className='party-row gm-request-card';row.style.display='block';
+            const title=document.createElement('div');title.textContent=(lastData.participants?.[r.uid]?.name||'Игрок')+' → '+r.npcName+' · '+(W.kinds[r.kind]||r.kind);row.append(title);
+            const fields={};const field=(key,label,value,type='text')=>{const l=document.createElement('label'),e=document.createElement('input');l.textContent=label+' ';e.type=type;e.dataset.jobId=r.id;e.dataset.jobField=key;e.value=prev.get(r.id+'|'+key)??value;if(type==='number')e.min='1';l.append(e);row.append(l);fields[key]=e;return e;};
+            field('title','Название',r.title);field('task','Условия',r.task);field('minutes','Минут',r.kind==='apprenticeship'?60:120,'number');
+            if(r.kind==='paidWork')field('wage','Оплата, зол.','','number');else{
+                const l=document.createElement('label'),e=document.createElement('select');l.textContent='Рецепт ';e.dataset.jobId=r.id;e.dataset.jobField='recipe';e.append(new Option('— Выберите рецепт —',''),...(window.recipes||[]).map(x=>new Option(x.name,x.name)));e.value=prev.get(r.id+'|recipe')||'';l.append(e);row.append(l);fields.recipe=e;
+            }
+            const yes=document.createElement('button');yes.type='button';yes.textContent='Предложить условия';yes.dataset.jobOffer=r.id;yes.onclick=()=>resolveResidentJob(r.id,true,Object.fromEntries(Object.entries(fields).map(([k,e])=>[k,e.value])));
+            const no=document.createElement('button');no.type='button';no.textContent='Работы нет';no.onclick=()=>resolveResidentJob(r.id,false,{});row.append(yes,no);box.append(row);
+        }
+    }
+    window.resolveResidentJob=async function(id,approve,raw){
+        const code=currentCode,ref=db.collection('sessions').doc(code),W=window.MareNpcWorkOffers;
+        try{return await db.runTransaction(async tx=>{
+            const pd=await tx.get(ref),party=pd.data();if(!party||party.status!=='active'||party.worldMode!=='individual'||party.gmUid!==firebase.auth().currentUser?.uid||code!==currentCode)throw Error('Нет прав мастера активного мира.');
+            const all=(party.npcJobRequests||[]).slice(),i=all.findIndex(r=>r.id===id);if(i<0||all[i].status!=='pending')return false;
+            const r=all[i];if(approve){if(!party.participants?.[r.uid]||party.kicked?.[r.uid])throw Error('Герой больше не в сессии.');all[i]={...r,...W.offerTerms(r,raw),status:'offered'};}
+            else all[i]={...r,status:'declined'};
+            tx.update(ref,{npcJobRequests:all});return true;
+        });}catch(e){alert('Ошибка: '+e.message);return false;}
+    };
     function renderTheftCases() {
+        renderNpcTheftRequests();renderWildernessRequests();renderResidentJobRequests();renderWorldRequestSummary();
         const box = el('theft-cases'); if (!box) return;
-        const list = Array.isArray(lastData.theftCases) ? lastData.theftCases : [];
+        const list = Array.isArray(lastData.theftCases) ? lastData.theftCases : [];if(!gmQueueChanged(box,list))return;
+        const values=new Map([...box.querySelectorAll('input,select')].map(e=>[e.id,e.value]));
         box.innerHTML = list.length ? '<div style="margin-bottom:10px; padding:6px; border:1px solid #e74c3c; border-radius:4px;"><strong>🚨 Пойманы на карманной краже</strong>' + list.map(c =>
             `<div class="party-row" style="display:block;"><div>${escapeHtml(c.name || '?')} — ${escapeHtml(c.victim || '?')}, ${escapeHtml(c.what || '')}</div>` +
             `<div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap; margin-top:4px;"><input type="number" id="theft-fine-${escapeHtml(c.id)}" value="${parseInt(c.fine) || 0}" style="width:80px;">` +
             `<select id="theft-hold-${escapeHtml(c.id)}">${REPUTATION_HOLDS.map(h => `<option value="${escapeHtml(h)}"${h === c.hold ? ' selected' : ''}>${escapeHtml(h)}</option>`).join('')}</select>` +
             `<button style="width:auto; padding:2px 8px;" onclick="resolveTheftCase('${jsq(c.id)}', true)">⚖️ Выписать штраф</button>` +
             `<button class="btn-danger" style="width:auto; padding:2px 8px;" onclick="resolveTheftCase('${jsq(c.id)}', false)">Отпустить</button></div></div>`).join('') + '</div>' : '';
+        for(const [id,value] of values){const field=el(id);if(field)field.value=value;}
     }
-    window.resolveTheftCase = function (caseId, fineIt) {
-        const ref = db.collection('sessions').doc(currentCode);
-        const amount = Math.max(0, parseInt((el('theft-fine-' + caseId) || {}).value) || 0);
-        const holdSel = (el('theft-hold-' + caseId) || {}).value || '';
-        let c = null;
-        db.runTransaction(tx => tx.get(ref).then(doc => {
-            const list = Array.isArray((doc.data() || {}).theftCases) ? doc.data().theftCases.slice() : [];
-            const i = list.findIndex(r => r.id === caseId);
-            if (i < 0) throw new Error('Заявка уже обработана.');
-            c = list[i]; list.splice(i, 1);
-            tx.update(ref, { theftCases: list });
-        })).then(() => {
-            if (!fineIt) { gmPostLogEntryText(`🤝 ${c.name} пойман(а) на краже (${c.victim}), но отпущен(а) без штрафа.`); return; }
-            if (amount <= 0) return;
-            const cref = db.collection('characters').doc(c.uid);
-            const reason = `карманная кража: ${c.victim}`;
-            let next = null;
-            return db.runTransaction(tx => tx.get(cref).then(doc => {
-                next = window.StCrime.addFine((doc.data() || {}).crimeState, holdSel, amount, reason);
-                tx.update(cref, { crimeState: next });
-            })).then(() => {
-                if (currentInvPlayerUid === c.uid) { currentCrimeState = next; renderCrimePanel(); }
-                const inHold = window.StCrime.amountIn(next, holdSel);
-                gmPostLogEntryText(`⚖️ ${c.name}: штраф ${amount} септимов (${holdSel}) за карманную кражу${inHold > amount ? ` — розыск там ${inHold}` : ''}.`);
-                try { window.rumAddDeed({ kind: 'crime', amount: amount, reason: reason, hold: holdSel || undefined, who: [c.name].filter(Boolean) }); } catch (e) { }
+    // The following function operates on the values preserved in the docket.
+    window.resolveTheftCase = async function (caseId, fineIt) {
+        const code=currentCode,ref=db.collection('sessions').doc(code);
+        const amount=Math.max(0,parseInt((el('theft-fine-'+caseId)||{}).value)||0);
+        const holdSel=(el('theft-hold-'+caseId)||{}).value||'';
+        try{
+            const result=await db.runTransaction(async tx=>{
+                const doc=await tx.get(ref),party=doc.data();
+                if(!party||party.status!=='active'||party.gmUid!==firebase.auth().currentUser?.uid||currentCode!==code)throw Error('Нет прав мастера активной сессии.');
+                const list=(party.theftCases||[]).slice(),i=list.findIndex(r=>r.id===caseId);
+                if(i<0)throw Error('Заявка уже обработана.');
+                const c=list[i],reason='карманная кража: '+c.victim;
+                let next=null,text;
+                if(fineIt&&amount>0){
+                    if(!REPUTATION_HOLDS.includes(holdSel))throw Error('Выбери владение.');
+                    const cref=db.collection('characters').doc(c.uid),sheet=await tx.get(cref);
+                    if(!sheet.exists)throw Error('Лист игрока недоступен. Заявка сохранена.');
+                    next=window.StCrime.addFine(sheet.data().crimeState,holdSel,amount,reason);
+                    const inHold=window.StCrime.amountIn(next,holdSel);
+                    text='⚖️ '+c.name+': штраф '+amount+' септимов ('+holdSel+') за карманную кражу'+(inHold>amount?' — розыск там '+inHold:'')+'.';
+                    tx.update(cref,{crimeState:next});
+                }else text='🤝 '+c.name+' пойман(а) на краже ('+c.victim+'), но отпущен(а) без штрафа.';
+                // A failed character write must never remove the case, and
+                // two masters/tabs may not impose the same fine twice.
+                list.splice(i,1);
+                tx.update(ref,{theftCases:list,combatLog:firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author:'Мастер',text})});
+                return {c,next,reason};
             });
-        }).catch(e => alert('Ошибка: ' + e.message));
+            if(result?.next){
+                if(currentInvPlayerUid===result.c.uid){currentCrimeState=result.next;renderCrimePanel();}
+                try{window.rumAddDeed({kind:'crime',amount,reason:result.reason,hold:holdSel,who:[result.c.name].filter(Boolean)});}catch{}
+            }
+            return true;
+        }catch(e){alert('Ошибка: '+e.message);return false;}
     };
 
     // Лимиты, которые мастер задаёт игрокам (sessions.playerLimits). Пустое поле = поле не хранится = умолчание на стороне игрока.
@@ -1004,17 +1169,26 @@
             `<button class="btn-danger" style="width:auto; padding:2px 8px;" onclick="resolveQuestClaim('${jsq(c.id)}', false)">Не выполнен</button></span></div>`).join('') + '</div>' : '';
     }
     window.resolveQuestClaim = function (claimId, ok) {
-        const ref = db.collection('sessions').doc(currentCode);
-        db.runTransaction(tx => tx.get(ref).then(doc => {
-            const d = doc.data() || {};
-            const claims = Array.isArray(d.questClaims) ? d.questClaims.slice() : [];
-            const i = claims.findIndex(c => c.id === claimId);
-            if (i < 0) throw new Error('Заявка уже обработана.');
-            const c = claims[i]; claims.splice(i, 1);
-            const decisions = Array.isArray(d.questDecisions) ? d.questDecisions.slice() : [];
-            decisions.push({ id:c.id, uid: c.uid, questId: c.questId, ok: !!ok, ts: Date.now() });
-            tx.update(ref, { questClaims: claims, questDecisions: decisions });
-        })).catch(e => alert('Ошибка: ' + e.message));
+        const code=currentCode,ref=db.collection('sessions').doc(code);
+        return db.runTransaction(async tx=>{
+            const doc=await tx.get(ref),d=doc.data()||{};
+            if(d.status!=='active'||d.gmUid!==firebase.auth().currentUser?.uid||currentCode!==code)throw Error('Нет прав мастера активной сессии.');
+            const claims=Array.isArray(d.questClaims)?d.questClaims.slice():[],i=claims.findIndex(c=>c.id===claimId);
+            if(i<0)throw Error('Заявка уже обработана.');
+            const c=claims[i];claims.splice(i,1);
+            // Shared story awards no automatic gold/items. Commit the
+            // world and hero outcome together, even with a closed sheet.
+            if(c.sharedStoryKey){
+                const cref=db.collection('characters').doc(c.uid),snap=await tx.get(cref),sheet=snap.data(),q=sheet?.playerQuests?.find(x=>x.id===c.questId);
+                if(!q||q.status!=='review'||q.sharedStory?.key!==c.sharedStoryKey||!MareNpcDialogue.sharedOwner(d,c.uid,q))throw Error('Общее поручение изменилось. Заявка сохранена.');
+                const record=d.npcStoryState[c.sharedStoryKey],patch={questClaims:claims};
+                if(ok)patch.npcStoryState={...d.npcStoryState,[c.sharedStoryKey]:{...record,state:'done'}};
+                const write={playerQuests:sheet.playerQuests.map(x=>x.id===q.id?{...x,status:ok?'done':'active',resolution:ok?'Мастер подтвердил результат общего поручения.':'Мастер не подтвердил результат. Можно продолжить.'}:x),saveBy:'effect:shared-story:'+claimId,saveSeq:(Number(sheet.saveSeq)||0)+1,saveBase:sheet.saveBy?(Number(sheet.saveSeq)||0)+':'+sheet.saveBy:null,saveHash:null};
+                tx.update(cref,write);tx.update(ref,patch);return true;
+            }
+            const decisions=Array.isArray(d.questDecisions)?d.questDecisions.slice():[];
+            decisions.push({id:c.id,uid:c.uid,questId:c.questId,ok:!!ok,ts:Date.now()});tx.update(ref,{questClaims:claims,questDecisions:decisions});return true;
+        }).catch(e=>{alert('Ошибка: '+e.message);return false;});
     };
 
     window.adjustGuildOrders = function (guildName, delta) {

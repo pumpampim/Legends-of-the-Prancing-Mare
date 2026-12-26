@@ -18,7 +18,7 @@
     <!-- Шрифты и Firebase SDK лежат на самом сайте (vendor/): на iPhone страница подолгу висела белой, пока ждала серверы шрифтов и SDK Google -->
     <link rel="stylesheet" href="vendor/fonts.css?v=8cf25e67">
 
-    <link rel="stylesheet" href="style.css?v=ba214fd8">
+    <link rel="stylesheet" href="style.css?v=f2163cf6">
 
     <!-- window.onerror → баннер, та же защита что и у игрока — см. подробный комментарий
          в index.html. Мастер тем более часто смотрит экран с телефона/планшета во время игры. -->
@@ -50,7 +50,7 @@
     <script src="vendor/firebase/firebase-app-compat.js?v=6430f95a"></script>
     <script src="vendor/firebase/firebase-auth-compat.js?v=be9a4a53"></script>
     <script src="vendor/firebase/firebase-firestore-compat.js?v=62807db1"></script>
-<link rel="stylesheet" href="wayfinder.css?v=3b5eb5e2">
+<link rel="stylesheet" href="wayfinder.css?v=5fdb60bc">
 <style>
 #gm-now,.gm-guide {padding:.6rem; margin:.6rem 0; border:1px solid var(--border-color);border-radius:6px;overflow-wrap:anywhere;line-height:1.45}
 .gm-frequent{display:flex;flex-wrap:wrap;gap:.45rem}
@@ -68,7 +68,7 @@
 #holiday-months details { border-top:1px solid var(--border-color); }
 #holiday-calendar { line-height:1.45; overflow-wrap:anywhere; }
 #gm-holiday-badge:focus-visible, #holiday-calendar :focus-visible { outline:2px solid currentColor; }
-</style><link rel="stylesheet" href="scene-combat-fx.css?v=325d990d">
+</style><link rel="stylesheet" href="scene-combat-fx.css?v=4d1c17c6">
 </head>
 <body>
 
@@ -114,8 +114,8 @@
         </span>
         <button type="button" class="dash-btn st-dash-btn st-dash-reset" id="gm-checklist-reset" title="Показать чеклист первой сессии снова">↺ Чеклист</button>
     </div>
-    <details id="gm-first-checklist" class="panel st-checklist" open style="display:none;">
-        <summary style="cursor:pointer; font-weight:bold;">✅ Чеклист первой сессии</summary>
+    <details id="gm-first-checklist" class="panel st-checklist" style="display:none;">
+        <summary style="cursor:pointer; font-weight:bold;">✅ Чеклист первой сессии <span id="gm-checklist-count" class="st-muted" aria-live="polite"></span></summary>
         <label><input type="checkbox" data-ck="0"> Создал сессию</label>
         <label><input type="checkbox" data-ck="1"> Передал код игрокам</label>
         <label><input type="checkbox" data-ck="2"> Проверил, что все вошли</label>
@@ -143,6 +143,7 @@
             </select>
         </label>
         <label>Режим игры<select id="gm-world-mode"><option value="classic">Классический · общий мир отряда</option><option value="individual">Под другим углом · индивидуальные сцены</option></select></label>
+        <p id="gm-world-mode-help" class="st-muted">В режиме «Под другим углом» откройте город или боевую сцену на вкладке «Сцена». Игроки входят по обычному коду и открывают игровой экран в своём листе. Это полноценная сессия, не демонстрация.</p>
         <button id="gm-create" class="btn-success" onclick="createSession()">Создать новую сессию</button>
     </div>
 
@@ -164,6 +165,7 @@
                     <button id="gm-world-economy-shortcut" type="button" hidden onclick="gmDeskOpen('gm-world-economy');document.getElementById('gm-world-economy').open=true">Живая экономика</button>
                     <button onclick="gmDeskOpen('gm-map-target')">Положение партии</button>
                     <button onclick="gmDeskOpen('quest-claims')">Задания и заявки</button>
+                    <button onclick="gmDeskOpen('gm-world-requests-panel')">Запросы жителей и вылазки</button>
                     <button onclick="gmDeskOpen('gm-clocks-box')">Сюжетные часы событий</button>
                     <button onclick="gmDeskOpen('gm-dossier-panel')">Досье героя</button>
                     <button onclick="gmDeskOpen('gm-combat-log')">Весь журнал</button>
@@ -237,7 +239,7 @@
                 <button type="button" id="gg-scene-enable" onclick="GmGrid.enableScene()">Открыть экран игрокам</button>
                 <button type="button" id="gg-scene-disable" onclick="GmGrid.disableScene()" disabled>Закрыть экран</button>
                 <button type="button" id="gg-return-city" onclick="GmGrid.returnToCity()" disabled>Вернуться к городу</button>
-                <label for="gg-scene-actor">Чей ход для движения</label>
+                <label for="gg-scene-actor">Чей ход на карте</label>
                 <select id="gg-scene-actor" style="width:auto;margin:0;" onchange="GmGrid.setSceneActor(this.value)" disabled><option value="">Движение закрыто</option></select>
                 <label><input id="gg-fog" type="checkbox"> Туман войны</label>
                 <details style="flex:1 1 100%;min-width:0"><summary style="cursor:pointer">Настройки видимости и света</summary><div class="gg-tools">
@@ -253,6 +255,7 @@
                 </div></details>
                 <span id="gg-scene-state" class="gg-note"></span>
                 <div id="gg-container-controls" class="gg-tools" hidden></div>
+                <div id="gg-trap-controls" class="gg-tools" hidden></div>
             </div>
             <div id="gg-status" class="gg-note" style="margin:4px 0;"></div>
             <div class="gg-layout">
@@ -274,7 +277,7 @@
                 <button type="button" id="gg-city-close" onclick="GmGrid.disableScene()" disabled>Закрыть город</button>
                 <span id="gg-city-status" class="gg-note"></span>
                 <div id="gg-city-party" hidden style="flex:1 1 100%;min-width:0;">
-                    <div class="gg-tools">
+                    <div class="gm-scene-workspace"><div class="gm-scene-map-column"><div class="gg-tools gm-scene-commands">
                         <select id="gg-city-player" aria-label="Кого переместить" style="width:auto;max-width:100%;margin:0;"></select>
                         <select id="gg-city-area" aria-label="Куда переместить" style="width:auto;max-width:100%;margin:0;" onchange="GmGrid.cityPoints()"></select>
                         <select id="gg-city-point" aria-label="Точка прибытия" style="width:auto;max-width:100%;margin:0;"></select>
@@ -284,7 +287,8 @@
                         <button type="button" onclick="GmGrid.startCityBattle()">Начать бой на этой карте</button>
                     </div>
                     <p class="gg-note">Клик по проходимой клетке выбирает произвольную точку для выбранного героя или сбора группы.</p>
-                    <canvas id="gg-city-map" aria-label="Обзор выбранной городской сцены и позиции игроков" style="display:block;max-width:100%;width:auto;height:auto;border:1px solid var(--border-color);margin:6px 0;background:#1a2221;"></canvas>
+                    <div class="gm-map-view-controls" aria-label="Масштаб карты мастера"><button type="button" data-gm-map-zoom="-1" aria-label="Уменьшить карту мастера">−</button><button type="button" data-gm-map-zoom="0">Обзор</button><button type="button" data-gm-map-zoom="1" aria-label="Увеличить карту мастера">+</button><span id="gm-map-zoom-label" aria-live="polite">100%</span></div><div class="gm-map-scroll" id="gm-map-scroll" tabindex="0" aria-label="Прокручиваемая карта мастера"><canvas id="gg-city-map" aria-label="Обзор выбранной городской сцены и позиции игроков" style="display:block;max-width:100%;width:auto;height:auto;border:1px solid var(--border-color);margin:6px 0;background:#1a2221;"></canvas></div></div>
+                    <aside class="gm-scene-sidebar" aria-label="Управление городской сценой"><h3>Управление сценой</h3><div class="gm-scene-shortcuts"><button type="button" onclick="gmDeskOpen('gm-clock')">Общие часы</button><button type="button" onclick="gmDeskOpen('weather-region-select')">Погода</button><button type="button" onclick="gmDeskOpen('gm-world-requests-panel')">Запросы</button><button type="button" onclick="gmDeskOpen('turn-order-list')">Инициатива</button></div>
                     <details class="gg-note"><summary id="gg-city-npc-count">Жители сцены</summary><div id="gg-city-npc-list"></div></details>
                     <details class="gg-note" id="gg-npc-management"><summary>Управление жителями и расписанием</summary>
                     <p id="gg-npc-status" aria-live="polite">Ожидаем подключения.</p>
@@ -298,6 +302,9 @@
                     <button id="gg-npc-save" type="button">Сохранить часы и видимость</button>
                     <button id="gg-npc-move" type="button">Переставить к выбранной точке карты</button>
                     <button id="gg-npc-reset" type="button">Вернуть исходное расписание и место</button>
+                    <details class="gg-note"><summary>Личное имущество (только мастер)</summary><button type="button" onclick="gmNpcPocket(false)">Показать имущество</button>
+                    <label>Точное имя предмета <input id="gg-npc-pocket-item" placeholder="Например, Хлеб"></label><label>Количество (0 — убрать) <input id="gg-npc-pocket-qty" type="number" min="0" max="100" value="1"></label>
+                    <button type="button" onclick="gmNpcPocket(true)">Задать количество</button><p id="gg-npc-pocket-status" aria-live="polite"></p></details>
                     <p>Пустые часы означают исходное расписание; одинаковые — круглосуточно. Визуальный житель не блокирует клетку и не совершает игровые действия.</p>
                     </details>
                     <details class="gg-note" id="gg-dialogue-editor"><summary>Публичный диалог выбранного жителя</summary>
@@ -320,7 +327,7 @@
                     <div id="gg-service-form" hidden><div id="gg-service-rows"></div><button type="button" id="gg-service-add">Добавить услугу</button><button type="button" id="gg-service-save">Опубликовать услуги</button><button type="button" id="gg-service-unpublish">Снять услуги</button></div>
                     <button type="button" id="gg-service-refresh">Обновить брони игроков</button><div id="gg-service-bookings"></div>
                     </details>
-                    <div id="gg-city-positions" class="gg-note" aria-live="polite"></div>
+                    <div id="gg-city-positions" class="gg-note" aria-live="polite"></div></aside></div>
                 </div>
             </div>
         </div>
@@ -723,7 +730,7 @@
                     <button style="flex:1;" onclick="setSessionTimeWeather()">Применить</button>
                 </div>
                 <label style="display:flex; gap:6px; align-items:center; margin-top:8px;"><input type="checkbox" id="weather-auto-day" style="width:auto; margin:0;"> 🌦 Автосмена при новом игровом дне (предложу погоду по региону и сезону)</label>
-                <label style="display:flex; gap:6px; align-items:center; margin-top:4px;"><input type="checkbox" id="travel-encounter-on" style="width:auto; margin:0;"> 🎲 Бросать встречу при движении партии (d6: 5–6 — событие)</label>
+                <label style="display:flex; gap:6px; align-items:center; margin-top:4px;"><input type="checkbox" id="travel-encounter-on" style="width:auto; margin:0;"> 🎲 Классический режим: бросок при движении общей метки. Индивидуальные поездки: каждые 8 часов пути.</label>
                 <button type="button" style="margin-top:6px; width:100%;" onclick="gmNewGameDay()" title="Увеличивает счётчик игровых дней сессии (так же, как «Следующий день» у игрока)">☀ Новый игровой день</button>
                 <div id="weather-gm-result" style="margin-top:6px; font-size:14px;"></div>
             </div>
@@ -894,13 +901,17 @@
 
             <!-- ===== ГРУППОВОЙ БРОСОК (Задача I.1) ===== -->
             <div class="panel" data-gm-tab="combat">
-                <h2>🎲 Групповой бросок</h2>
-                <p style="font-size:12px; opacity:.75;">Все игроки в сессии получают запрос кинуть указанный навык. Каждый бросает у себя (d20+модификатор+бонусы навыка), результат сразу виден здесь.</p>
+                <h2>🎲 Проверка навыка</h2>
+                <p style="font-size:12px; opacity:.75;">Выбери одного, нескольких или всех игроков. Каждый получатель бросает у себя (d20 + модификатор + бонусы навыка); результат сразу виден здесь.</p>
+                <label for="group-check-scope">Кому назначить</label>
+                <select id="group-check-scope" onchange="renderGroupCheckTargets()"><option value="all">Всей группе</option><option value="selected">Выбранным героям</option></select>
+                <div id="group-check-targets" hidden style="border:1px solid var(--border-color);border-radius:4px;padding:8px;display:grid;gap:6px"></div>
                 <label>Навык</label>
                 <select id="group-check-skill-select"></select>
                 <label>Порог сложности (необязательно — просто для твоей подсказки, кто прошёл)</label>
                 <input type="number" id="group-check-dc" placeholder="Например 15">
-                <button class="btn-success" style="width:100%; margin-top:6px;" onclick="requestGroupCheck()">📣 Запросить у всех</button>
+                <button class="btn-success" style="width:100%; margin-top:6px;" id="group-check-request" onclick="requestGroupCheck()">📣 Запросить у всех</button>
+                <button type="button" class="btn-danger" id="group-check-cancel" hidden onclick="cancelGroupCheck()">Отменить текущую проверку</button>
                 <div id="group-check-results" style="margin-top:8px; font-size:13px;"></div>
             </div>
 
@@ -1271,12 +1282,22 @@
             <div id="gm-pet-msg" style="font-size:13px; margin-top:4px;"></div>
         </div>
 
+        <!-- One place for player/world requests, with shortcuts in the existing inbox. -->
+        <div class="panel gm-world-requests" data-gm-tab="rewards" id="gm-world-requests-panel">
+            <h2>Запросы игроков и мира</h2>
+            <p id="gm-world-requests-summary" class="gm-request-summary" aria-live="polite">Нет ожидающих запросов.</p>
+            <div id="gm-resident-job-requests" class="gm-request-group"></div>
+            <div id="gm-wilderness-requests" class="gm-request-group"></div>
+            <div id="npc-theft-requests" class="gm-request-group"></div>
+            <div id="theft-cases" class="gm-request-group"></div>
+            <div id="quest-claims" class="gm-request-group"></div>
+            <div id="museum-requests" class="gm-request-group"></div>
+        </div>
+
         <!-- ===== ГИЛЬДИИ (Задача B) ===== -->
         <div class="panel" data-gm-tab="rewards">
             <h2>🏛️ Гильдии</h2>
             <p style="font-size:12px; opacity:.75;">Счётчик выполненных заказов по каждой гильдии — использует того же игрока, что выбран выше в панели инвентаря.</p>
-            <div id="museum-requests"></div>
-            <div id="quest-claims"></div>
             <div id="guilds-list"><p style="opacity:.6; font-size:13px;">Выбери игрока выше.</p></div>
         </div>
 
@@ -1374,7 +1395,6 @@
         <div class="panel" data-gm-tab="rewards">
             <h2>🔒 Штрафы и тюрьма</h2>
             <p style="font-size:12px; opacity:.75;">Штраф видно и игроку (в отличие от репутации) — он должен знать, что должен и сколько. От 1000 септимов обычно ведёт в тюрьму, если не оплачен сразу; отказ платить — тоже повод посадить, независимо от суммы.</p>
-            <div id="theft-cases"></div>
             <div id="crime-panel-body"><p style="opacity:.6; font-size:13px;">Выбери игрока выше.</p></div>
         </div>
 
@@ -1651,8 +1671,9 @@
     </div>
 </div>
 
-<script src="session-admission.js?v=2bb0ef0c"></script>
-<script src="firebase-config.js?v=afb8108c"></script>
+<script src="solo-firebase.js?v=535d5550"></script>
+<script src="session-admission.js?v=887e11ef"></script>
+<script src="firebase-config.js?v=066dbbde"></script>
 <script src="js/gm-errors.js?v=61aa0b9e"></script>
 <script src="enemy-ranks.js?v=f00ae2fd"></script>
 <script src="crime-core.js?v=600867f0"></script>
@@ -1663,6 +1684,8 @@
 <script src="enchant-data.js?v=22e192d0"></script>
 <script src="holidays-data.js?v=ba750361"></script>
 <script src="random-events-data.js?v=eda77f46"></script>
+<script src="road-encounters-core.js?v=0a5ce82e"></script>
+<script src="road-journey-gm.js?v=2056549e"></script>
 <script src="skill-books-data.js?v=b4eb4d70"></script>
 <script src="unique-weapons-data.js?v=c5c85460"></script>
 <script defer src="holds-data.js?v=9f89e6bc"></script>
@@ -1671,6 +1694,9 @@
 <script src="spell-tomes-data.js?v=1650ba61"></script>
 <script src="cooking-data.js?v=300dd46d"></script>
 <script src="alchemy-data.js?v=9a89a3da"></script>
+<script src="hunt-data.js?v=ce3ed3ba"></script>
+<script src="wilderness-rules.js?v=ad0e5617"></script>
+<script src="road-foot.js?v=a55089cb"></script>
 <script src="fish-data.js?v=32312443"></script>
 <script src="spell-data.js?v=39029398"></script>
 <script src="lich-data.js?v=bfcd25f3"></script>
@@ -1681,7 +1707,7 @@
 <script src="estate-data.js?v=6c5967e7"></script>
 <script src="estate-plans.js?v=4871052c"></script>
 <script src="estate.js?v=48c498f6"></script>
-<script src="art-data.js?v=5207dab8"></script>
+<script src="art-data.js?v=287f79d5"></script>
 <script src="pets-data.js?v=698f56d0"></script>
 <script src="traps-data.js?v=fcc0c805"></script>
 <script src="combat-bonuses.js?v=11dc1c63"></script>
@@ -1689,45 +1715,47 @@
 <script src="enemy-loot.js?v=e5f318b3"></script>
 <script src="enemy-perks.js?v=373a7daf"></script>
 <script src="grid-core.js?v=5a1ab640"></script>
-<script src="game-scene-data.js?v=c4fc37f3"></script>
+<script src="game-scene-data.js?v=8cac1262"></script>
 <script src="city-maps-data.js?v=1bbe075f"></script>
 <script src="world-map-catalog.js?v=cd7fbc07"></script>
 <script src="dungeon-canonical-profiles.js?v=b492417d"></script>
 <script src="dungeon-maps-data.js?v=007a4472"></script>
 <script src="map-materials.js?v=e4504790"></script>
 <script src="map-props.js?v=7f5f375f"></script>
-<script src="npc-catalog-data.js?v=f4a55b0e"></script>
+<script src="npc-catalog-data.js?v=e5f116bf"></script>
 <script src="npc-catalog.js?v=b72f29b2"></script>
 <script src="scene-stations.js?v=59c6944a"></script>
 <script src="npc-schedule.js?v=3d8714e9"></script>
-<script src="npc-services.js?v=5c7d3e5c"></script>
-<script src="npc-dialogue-defaults.js?v=1410e642"></script>
-<script src="npc-dialogue.js?v=a1f4e4c2"></script>
-<script src="npc-booking.js?v=81d3d25f"></script>
-<script defer src="gm-npc-booking.js?v=6199fd26"></script>
-<script defer src="gm-npc-dialogue.js?v=2d950158"></script>
+<script src="npc-services.js?v=1ac1ac67"></script>
+<script src="npc-dialogue-defaults.js?v=615f8c5e"></script>
+<script src="npc-theft.js?v=90e6009d"></script>
+<script src="npc-work-offers.js?v=3412dc20"></script>
+<script src="npc-dialogue.js?v=c31f0836"></script>
+<script src="npc-booking.js?v=7b77ec12"></script>
+<script defer src="gm-npc-booking.js?v=2254537c"></script>
+<script defer src="gm-npc-dialogue.js?v=ad85647b"></script>
 <script src="map-ambient-anchors.js?v=b7b472de"></script>
 <script src="map-atmosphere.js?v=f22b20b7"></script>
 <script src="map-lighting.js?v=440e8c6c"></script>
-<script src="map-containers.js?v=ca79294f"></script>
-<script src="city-session-core.js?v=e2cd0b50"></script>
-<script src="scene-actors.js?v=c6b7ff35"></script>
-<script src="item-visuals.js?v=f5cf8557"></script>
+<script src="map-containers.js?v=e7f99267"></script>
+<script src="city-session-core.js?v=4d54dfd9"></script>
+<script src="scene-actors.js?v=f1f3694a"></script>
+<script src="item-visuals.js?v=fb14460d"></script>
 <script src="scene-actor-profile.js?v=779c9e88"></script>
-<script src="scene-combat-fx.js?v=03cbc58b"></script>
-<script src="scene-session-core.js?v=64f87962"></script>
+<script src="scene-combat-fx.js?v=2c15d9b4"></script>
+<script src="scene-session-core.js?v=296fb5e4"></script>
 <script defer src="dungeon-presets-data.js?v=5b50efb7"></script>
 <script src="rest-effects.js?v=382b14e2"></script>
 <script src="session-turn.js?v=8601257e"></script>
 <script src="game-clock.js?v=1f7558aa"></script>
 <script src="gm-bestiary.js?v=2728c2d6"></script>
 <script src="npc-economy.js?v=7cb81979"></script>
-<script src="gm-npc-economy.js?v=1c40bdad"></script>
-<script src="gm.js?v=3f28f5a1"></script>
-<script src="js/17-icons.js?v=154e0c04"></script>
+<script src="gm-npc-economy.js?v=147c90b9"></script>
+<script src="gm.js?v=316c606b"></script>
+<script src="js/17-icons.js?v=6a0ac53b"></script>
 <script src="js/gm-mobile.js?v=96805317"></script>
 <script src="scene-enemy-actors.js?v=97795f65"></script>
-<script src="gm-grid.js?v=290944e0"></script>
+<script src="gm-grid.js?v=191395cf"></script>
 <script src="wayfinder.js?v=c4343b03"></script>
 </body>
 </html>

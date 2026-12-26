@@ -32,16 +32,89 @@ service cloud.firestore {
     // New sessions have GM-owned individual locations. A participant may
     // change only their own position in their assigned city; cross-city
     // copies, mode changes and shared-clock changes are master-only.
+    function roadCampWrite(old,next) {
+      let before=old.get('campState',{});let after=next.get('campState',{});let road=old.get('roadByUid',{}).get(request.auth.uid,{});
+      let previous=before.get('roadJourneyId','');let journey=after.get('roadJourneyId','');
+      return (before.get('active',false) && previous != '')
+        ? (road.get('id','') == previous && after.get('active',true) == false && after.diff(before).affectedKeys().hasOnly(['active']))
+        : (after.get('active',false) && journey != '')
+          ? (road.get('id','') == journey && !road.get('waiting',true) && after.deployedByUid == request.auth.uid)
+          : (!(after.get('active',false) && road.get('id','') != ''));
+    }
+    // During a selected summon turn a participant may move only that
+    // exact master-selected token, never the hero or another creature.
+    function summonTurnGridWrite(old,next) {
+      let c = old.get('sceneControl',{});
+      let key = c.get('activeSummonKey','');
+      let g = old.get('grid',{});
+      let h = next.get('grid',{});
+      let a = g.get('tokens',{}).get(key,{});
+      let b = h.get('tokens',{}).get(key,{});
+      let stamp = old.get('sessionTickCounter',0);
+      let prev = a.get('mv',{}).get('tick',-1) == stamp ? a.get('mv',{}).get('ft',0) : 0;
+      return key == '' || (c.get('enabled',false) && c.get('mode','') != 'city'
+        && c.get('activeUid','') == request.auth.uid && a.get('kind','') == 's'
+        && a.get('owner','') == request.auth.uid
+        && h.diff(g).affectedKeys().hasOnly(['tokens'])
+        && h.get('tokens',{}).diff(g.get('tokens',{})).affectedKeys().hasOnly([key])
+        && ((b.diff(a).affectedKeys().hasOnly(['x','y','mv'])
+          && b.x is int && b.y is int && b.x >= 0 && b.y >= 0 && b.x < g.w && b.y < g.h
+          && b.mv.keys().hasOnly(['tick','ft']) && b.mv.tick == stamp
+          && b.mv.ft is number && b.mv.ft > prev && b.mv.ft <= 200)
+        || (b.diff(a).affectedKeys().hasOnly(['attackReceipt'])
+          && b.attackReceipt.keys().hasOnly(['tick','id','targetId','applied']) && b.attackReceipt.tick == stamp
+          && b.attackReceipt.id is string && b.attackReceipt.targetId is string
+          && ((a.get('attackReceipt',{}).get('tick',-1) != stamp && b.attackReceipt.applied == false)
+          || (a.get('attackReceipt',{}).get('tick',-1) == stamp && a.attackReceipt.applied == false
+            && b.attackReceipt.diff(a.attackReceipt).affectedKeys().hasOnly(['applied']) && b.attackReceipt.applied == true)))));
+    }
+    function groupCheckAnswer(old,next) {
+      let uid = request.auth.uid;
+      let before = old.get('groupCheck',{});
+      let after = next.get('groupCheck',{});
+      let result = after.get('results',{}).get(uid,{});
+      return old.status == 'active' && uid in old.get('participants',{}) && !(uid in old.get('kicked',{}))
+        && before is map && after is map && before.get('requestedAt',0) > 0
+        && (!('targets' in before) || uid in before.targets)
+        && after.diff(before).affectedKeys().hasOnly(['results'])
+        && !(uid in before.get('results',{}))
+        && after.get('results',{}).diff(before.get('results',{})).affectedKeys().hasOnly([uid])
+        && result.keys().hasOnly(['roll','mod','total'])
+        && result.roll is int && result.roll >= 1 && result.roll <= 20
+        && result.mod is number && result.total == result.roll + result.mod
+        && next.get('buffs',{}).diff(old.get('buffs',{})).affectedKeys().hasOnly([uid])
+        && next.get('inspire',{}).diff(old.get('inspire',{})).affectedKeys().hasOnly([uid])
+        && (!next.get('buffs',{}).diff(old.get('buffs',{})).affectedKeys().hasAny([uid]) || !(uid in next.get('buffs',{})))
+        && (!next.get('inspire',{}).diff(old.get('inspire',{})).affectedKeys().hasAny([uid]) || !(uid in next.get('inspire',{})));
+    }
+    function ownMapTrapRequest(old,next){
+      let uid=request.auth.uid;
+      let before=old.get('trapRequests',{}).get(uid,{});
+      let after=next.get('trapRequests',{}).get(uid,{});
+      let c=old.get('sceneControl',{});
+      return old.status=='active' && uid in old.get('participants',{}) && !(uid in old.get('kicked',{}))
+        && next.get('trapRequests',{}).diff(old.get('trapRequests',{})).affectedKeys().hasOnly([uid])
+        && ((after.get('status','')=='pending' && before.get('status','')!='approved' && (before.get('status','')!='pending'||before.get('sceneId','')!=c.get('id','')||before.get('rev',-1)!=c.get('rev',0))
+          && after.keys().hasOnly(['id','trapId','sceneId','rev','x','y','status'])
+          && after.id is string && after.id.size()<=120 && after.trapId is string && after.trapId.size()<=100
+          && c.get('enabled',false) && c.get('mode','')!='city' && after.sceneId==c.id && after.rev==c.rev
+          && after.x is int && after.y is int && after.x>=0 && after.y>=0 && after.x<100 && after.y<100)
+          || (before.get('status','')=='approved' && after.diff(before).affectedKeys().hasOnly(['status','result','reason']) && after.status in ['resolved','rejected']));
+    }
     function individualWorldWrite() {
       let old = resource.data;
       let next = request.resource.data;
       let changed = next.diff(old).affectedKeys();
-      return !changed.hasAny(['worldMode','cityAssignments','merchantDirectory'])
+      return !changed.hasAny(['worldMode','cityAssignments','merchantDirectory','roadActiveTrips','roadByUid','roadCarry'])
+        && (!changed.hasAny(['campState']) || roadCampWrite(old,next))
+        && (!changed.hasAny(['groupCheck']) || groupCheckAnswer(old,next))
+        && (!changed.hasAny(['trapRequests']) || ownMapTrapRequest(old,next))
         && (old.get('worldMode','classic') != 'individual'
           || (old.status == 'active' && (request.auth.uid in old.get('participants', {}) || legacyWorldJoin(old,next))
             && !(request.auth.uid in old.get('kicked', {}))
             && !changed.hasAny(['sceneControl','partyPos','currentHold','clockMinute','clockStartedAt','timePeriod','gameDayCounter','gameDayPlayerMax','partyDateAnchor','worldDay','worldDate'])
-            && (!changed.hasAny(['cityScenes']) || ownCityPosition(old,next))));
+            && (!changed.hasAny(['cityScenes']) || ownCityPosition(old,next))
+            && (!changed.hasAny(['grid']) || summonTurnGridWrite(old,next))));
     }
     // The existing open-code client must be able to join a newly created
     // individual session even when managed admission is not deployed.
@@ -65,7 +138,7 @@ service cloud.firestore {
       let oldPositions = oldCity.get('positions',{});
       let newPositions = newCity.get('positions',{});
       let p = newPositions.get(request.auth.uid,{});
-      return city is string && city.size() > 0
+      return !(request.auth.uid in old.get('roadByUid',{})) && city is string && city.size() > 0
         && old.get('sceneControl',{}).get('enabled',false) == true
         && newCities.diff(oldCities).affectedKeys().hasOnly([city])
         && newCity.diff(oldCity).affectedKeys().hasOnly(['positions'])
@@ -217,6 +290,43 @@ service cloud.firestore {
       allow delete: if master();
     }
 
+    // Encounter seed and unrevealed event are private to the master. Only
+    // public progress is projected into the session by the same transaction.
+    match /sessions/{code}/roadFootRequests/{uid} {
+      function party() { return get(/databases/$(database)/documents/sessions/$(code)).data; }
+      function master() { return request.auth != null && isSessionGm(code); }
+      function member() { return request.auth != null && request.auth.uid == uid && party().status == 'active' && uid in party().get('participants',{}) && !(uid in party().get('kicked',{})); }
+      function validFoot(d) {
+        let p=party();let a=p.get('cityAssignments',{}).get(uid,{});let c=p.get('cityScenes',{}).get(a.get('cityId',''),{}).get('positions',{}).get(uid,{});
+        return p.get('worldMode','classic') == 'individual' && !(uid in p.get('roadByUid',{}))
+          && d.keys().hasOnly(['version','uid','journeyId','status','originCity','originScene','positionRev','sceneId','id','rev','destinationCity','suggestedMinutes','createdMinute'])
+          && d.version == 1 && d.uid == uid && d.status == 'pending' && d.journeyId.matches('walk-[a-zA-Z0-9-]{12,100}')
+          && a.get('cityId','') != '' && d.originCity == a.cityId && d.originScene == c.get('sceneId','') && d.sceneId == d.originScene && d.positionRev == c.get('rev',0)
+          && d.id is string && d.id.size() <= 240 && d.rev is int && d.destinationCity is string && d.destinationCity.size() <= 100 && d.destinationCity != d.originCity
+          && d.suggestedMinutes is int && d.suggestedMinutes >= 1 && d.suggestedMinutes <= 43200
+          && d.createdMinute is int && d.createdMinute == p.get('gameDayCounter',0)*1440+p.clockMinute;
+      }
+      allow get: if master() || member();
+      allow list: if master();
+      allow create: if member() && validFoot(request.resource.data);
+      allow update: if (member() && resource.data.status in ['completed','cancelled'] && validFoot(request.resource.data))
+        || (master() && resource.data.status == 'pending' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','minutes'])
+          && ((request.resource.data.status == 'completed' && request.resource.data.minutes is int && request.resource.data.minutes >= 1 && request.resource.data.minutes <= 43200) || (request.resource.data.status == 'cancelled' && request.resource.data.minutes == 0)));
+      allow delete: if false;
+    }
+
+    match /sessions/{code}/roadJourneys/{tripId} {
+      function master() { return request.auth != null && isSessionGm(code); }
+      allow get, list, delete: if master();
+      allow create, update: if master()
+        && request.resource.data.keys().hasOnly(['version','id','kind','paid','originCity','destinationCity','route','progress','group'])
+        && request.resource.data.version == 1 && request.resource.data.id == tripId
+        && request.resource.data.paid is list && request.resource.data.paid.size() >= 1 && request.resource.data.paid.size() <= 8
+        && request.resource.data.progress.duration is int && request.resource.data.progress.duration >= 1 && request.resource.data.progress.duration <= 43200
+        && request.resource.data.progress.elapsed is int && request.resource.data.progress.elapsed >= 0 && request.resource.data.progress.elapsed <= request.resource.data.progress.duration
+        && request.resource.data.progress.status in ['travel','encounter','arrived'];
+    }
+
     match /sessions/{code}/npcTrips/{tripId} {
       function party() { return get(/databases/$(database)/documents/sessions/$(code)).data; }
       function master() { return request.auth != null && isSessionGm(code); }
@@ -232,6 +342,7 @@ service cloud.firestore {
           && tripId.matches('trip-[a-zA-Z0-9-]{12,96}')
           && d.keys().hasOnly(['version','creator','passengers','npcId','offerId','offerRev','kind','label','details','price','originCity','originScene','destinationCity','createdMinute','status'])
           && d.version == 1 && d.creator == request.auth.uid && d.status == 'open'
+          && !(request.auth.uid in p.get('roadByUid',{}))
           && d.passengers is list && d.passengers.size() >= 1 && d.passengers.size() <= 8
           && d.passengers.toSet().size() == d.passengers.size() && request.auth.uid in d.passengers
           && d.passengers.toSet().hasOnly(p.participants.keys()) && !d.passengers.toSet().hasAny(p.get('kicked',{}).keys())
@@ -273,6 +384,7 @@ service cloud.firestore {
         let city = p.get('cityAssignments',{}).get(uid,{}).get('cityId','');
         return p.get('worldMode','classic') == 'individual'
           && bookingId == 'book-' + d.tripId && uid in t.passengers && t.status == 'open'
+          && !(d.tripId in p.get('roadActiveTrips',{})) && !(uid in p.get('roadByUid',{}))
           && t.npcId == d.npcId && t.offerId == d.offerId && t.offerRev == d.offerRev && t.kind == d.kind && t.label == d.label && t.details == d.details && t.price == d.price
           && t.originCity == city && t.originScene == p.get('cityScenes',{}).get(city,{}).get('positions',{}).get(uid,{}).get('sceneId','');
       }

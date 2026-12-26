@@ -225,6 +225,7 @@
         try { if (window.GmGrid) window.GmGrid.onSnapshot(lastData); } catch (e) { console.error(e); }
         try { renderMuseumRequests(); renderQuestClaims(); renderPlayerLimits(); } catch (e) { console.error(e); }
         try { renderTheftCases(); } catch (e) { console.error(e); }
+        try { window.MareNpcStoryManager?.render(); } catch (e) { console.error(e); }
         try { renderEstates(); } catch (e) { console.error(e); }
         renderAll();
     });
@@ -243,5 +244,6 @@
         const box = el('gm-camp-status');
         if (!box) return;
         if (!campState || !campState.active) { box.innerHTML = '<span style="opacity:.6;">Лагерь не разбит.</span>'; return; }
-        box.innerHTML = `⛺ Разбит игроком «${escapeHtml(campState.deployedBy || '?')}»${campState.isMagicallySafe ? ' · 🔮 магически безопасен (засады не будет)' : ''}`;
+        const roadNames=campState.roadJourneyId?Object.entries(lastData?.roadByUid||{}).filter(([,r])=>r.id===campState.roadJourneyId).map(([uid])=>lastData.participants?.[uid]?.name||uid):[];
+        box.innerHTML = `⛺ Разбит игроком «${escapeHtml(campState.deployedBy || '?')}»${campState.isMagicallySafe ? ' · 🔮 магически безопасен (засады не будет)' : ''}${roadNames.length?' · путешественники: '+escapeHtml(roadNames.join(', ')):''}`;
     }

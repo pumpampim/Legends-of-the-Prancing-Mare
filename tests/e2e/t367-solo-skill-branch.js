@@ -1,0 +1,58 @@
+const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
+const root=path.resolve(__dirname,'../..');
+(async()=>{
+ const server=http.createServer((req,res)=>{const rel=decodeURIComponent(new URL(req.url,'http://localhost').pathname).replace(/^\//,''),file=path.resolve(root,rel);if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||fs.statSync(file).isDirectory()){res.writeHead(404);res.end();return;}const types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.jpg':'image/jpeg'};res.setHeader('content-type',types[path.extname(file)]||'application/octet-stream');fs.createReadStream(file).pipe(res);});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port;
+ const browser=await chromium.launch({executablePath:process.env.MARE_CHROMIUM_PATH,args:['--no-sandbox']});
+ try{
+  const c=await browser.newContext({viewport:{width:1440,height:1000}}),external=[],errors=[];
+  await c.route('**/*',route=>{if(route.request().url().startsWith(url+'/'))return route.continue();external.push(route.request().url());return route.abort();});
+  const p=await c.newPage();p.on('pageerror',e=>errors.push(String(e)));p.on('dialog',d=>d.accept());await p.goto(url+'/adventure.html');
+  const pl=p.frameLocator('#solo-player'),gm=p.frameLocator('#solo-master'),player=pl.locator('body');
+  const phase=async target=>p.waitForFunction(t=>{const w=document.getElementById('solo-player').contentWindow;return document.getElementById('solo-back').disabled===false&&w.CloudSync?.getSessionData()?.soloAdventure?.phase===t;},target,{timeout:30000});
+  const connected=()=>p.locator('#solo-play-status').filter({hasText:'персонаж подключён'}).waitFor({timeout:30000});
+  const snap=()=>player.evaluate(()=>{const d=CloudSync.getSessionData();return{story:d.soloAdventure,check:d.groupCheck,clock:d.clockMinute,weather:d.currentWeather,history:d.soloHistory||[],enemies:d.enemies,scene:d.sceneControl,loot:d.currentDungeon,inspire:d.inspire?.['solo-player']||null,rolls:(d.combatLog||[]).filter(x=>String(x.text).includes('бросает «')),gold:Number(document.getElementById('char-gold').value),inventory:playerInventory.map(x=>[x.name,x.count])};});
+  const create=async approach=>{
+   await p.locator('#solo-adventure-select').selectOption('solitude-salt-water');await p.locator('#solo-new').click();await p.locator('#solo-play').waitFor();
+   await pl.locator('#char-name').waitFor({state:'attached'});await player.evaluate(()=>{document.getElementById('char-name').value='Испытатель';finishCreation();document.getElementById('stat-cha').value=16;updateAll();saveLocalStorage(true);});
+   await connected();await p.locator('#solo-start-story').click();await p.locator('#solo-begin').waitFor();await p.locator('#solo-approach').selectOption(approach);
+   await p.locator('#solo-begin').evaluate(b=>{b.click();b.click();});
+  };
+  await create('talk');await phase('check');const start=await snap();assert.equal(start.clock,615);assert.equal(start.check.skill,'Красноречие');assert.equal(start.check.dc,12);assert.equal(start.enemies.length,0);assert.equal(Boolean(start.scene?.enabled),false);
+  // A reload between arrival and decision cannot advance time a second time.
+  await p.reload();await p.locator('#solo-resume').click();await connected();await phase('check');const resumed=await snap();assert.deepEqual(resumed.check,start.check);assert.equal(resumed.clock,615);
+  await p.locator('#solo-story').filter({hasText:'порог 12'}).waitFor();assert.match(await pl.locator('#cloud-user-info').textContent(),/данные на устройстве/);assert.equal(await pl.locator('#btn-logout').isVisible(),false);await p.screenshot({path:path.join(__dirname,'out','solo-check-before.png')});
+  // Interrupt after the real result was accepted into the transaction but
+  // before the combat journal ack: no partial result or consumed bonus may
+  // survive a reload. The same saved prompt is still awaiting a roll.
+  await gm.locator('body').evaluate(()=>GmBridge.db().collection('sessions').doc(GmBridge.code()).update({'inspire.solo-player':{value:3,fromName:'Тестовый бард'}}));
+  await p.waitForFunction(()=>document.getElementById('solo-player').contentWindow.CloudSync.getSessionData().inspire?.['solo-player']?.value===3);
+  await player.evaluate(()=>{Math.random=()=>.99;const real=CloudSync.postCombatLog.bind(CloudSync);CloudSync.postCombatLog=(...args)=>String(args[0]).includes('бросает «Красноречие»')?new Promise(()=>{}):real(...args);});
+  await p.locator('#solo-roll-check').click();
+  await p.waitForFunction(()=>{const w=document.getElementById('solo-player').contentWindow;const d=w.CloudSync.getSessionData();return document.getElementById('solo-back').disabled&&d.groupCheck?.results?.['solo-player']?.roll===20;});
+  await p.reload();await p.locator('#solo-resume').click();await connected();await phase('check');const rolledBack=await snap();assert.deepEqual(rolledBack.check,start.check);assert.equal(rolledBack.clock,615);assert.equal(rolledBack.inspire.value,3);assert.equal(rolledBack.rolls.length,0);
+  const expected=await player.evaluate(()=>{Math.random=()=>.99;const skill='Красноречие',raw=parseInt(document.getElementById('stat-cha').value)||10;return calcAbilityMod(raw)+getSessionRollBonus(false).value+getActiveRollPenalty()+hungerRollPenalty()+getActiveSkillRollBonus(skill);});
+  await p.locator('#solo-roll-check').evaluate(b=>{b.click();b.click();document.getElementById('solo-player').contentWindow.rollGroupCheckResponse();});
+  await phase('victory');const won=await snap();assert.deepEqual(won.story.checkResult,{roll:20,mod:expected,total:20+expected,skill:'Красноречие',dc:12,passed:true});assert.equal(won.rolls.length,1);assert.equal(won.inspire,null);assert.equal(won.check,null);assert.equal(won.clock,615);assert.deepEqual(won.enemies,[]);assert.equal(won.scene.templateId,'dungeon-auto-yfnkf7');assert.equal(won.loot.items[0].label,'Ящик рыбака');assert.equal(won.gold,start.gold);
+  assert.equal(await p.locator('#solo-roll-check').isVisible(),false);assert.equal(await p.locator('#solo-corpse').isVisible(),false);
+  assert.equal(await player.evaluate(async()=>{try{await CloudSync.submitGroupCheckResult('solo-player',20,100,120);return false;}catch{return true;}}),true);
+  await p.reload();await p.locator('#solo-resume').click();await connected();await phase('victory');const restored=await snap();assert.deepEqual(restored.story.checkResult,won.story.checkResult);assert.equal(restored.clock,won.clock);assert.equal(restored.rolls.length,1);
+  assert.equal(await player.evaluate(async()=>await rollGroupCheckResponse()),false);
+  if(!await pl.locator('#scene-shell').evaluate(e=>e.open))await pl.locator('#scene-entry').click();
+  const scene=pl.frameLocator('#scene-frame');await p.waitForFunction(()=>document.getElementById('solo-player').contentWindow.CloudSync.sceneSnapshot()?.containers?.some(c=>c.id==='solo-supplies'));const beforeLoot=await snap();
+  const target=await player.evaluate(()=>{const d=CloudSync.getSessionData(),G=GridCore,v=CloudSync.sceneSnapshot(),b=v.containers.find(x=>x.id==='solo-supplies');if(b.inRange)return 'ready';return [...G.reachable(d.grid,v.pos,null,v.left)].map(k=>{const [x,y]=k.split('_').map(Number);return{x,y};}).find(c=>G.feet(c,b)<=5&&G.losFigures(d.grid,c,b));});assert(target);
+  if(target!=='ready'){assert.equal(await player.evaluate(async()=>{try{await CloudSync.takeFromDungeon('solo-supplies');return false;}catch{return true;}}),true);await scene.locator('[data-cell="'+target.x+'_'+target.y+'"]').click();await p.waitForFunction(pos=>{const t=document.getElementById('solo-player').contentWindow.CloudSync.sceneSnapshot()?.pos;return t?.x===pos.x&&t?.y===pos.y;},target);}
+  await scene.locator('[data-loot-container="solo-supplies"]').click();await phase('recovered');const recovered=await snap();for(const name of ['Хлеб','Факел'])assert.equal(recovered.inventory.find(x=>x[0]===name)?.[1],(beforeLoot.inventory.find(x=>x[0]===name)?.[1]||0)+1);
+  assert.equal(await player.evaluate(async()=>{try{await CloudSync.takeFromDungeon('solo-supplies');return false;}catch{return true;}}),true);
+  await p.locator('#solo-finish').click();await phase('completed');const done=await snap();assert.match(await player.evaluate(()=>document.body.innerText),/Записано на устройстве/);assert.deepEqual(done.history[0].checkResult,won.story.checkResult);assert.equal(done.history[0].approach,'talk');assert.equal(done.history[0].phase,'completed');await p.screenshot({path:path.join(__dirname,'out','solo-check-success.png')});await p.locator('#solo-back').click();
+  // Failed alternative uses the same skill system and actual hostile actor.
+  await p.setViewportSize({width:390,height:844});await create('sneak');await phase('check');assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await p.locator('#solo-roll-check').waitFor({state:'visible'});await p.screenshot({path:path.join(__dirname,'out','solo-check-mobile.png')});const sneaking=await snap();assert.equal(sneaking.clock,630);assert.equal(sneaking.check.skill,'Скрытность');assert.equal(sneaking.check.dc,14);
+  await player.evaluate(()=>{Math.random=()=>0;});await p.locator('#solo-roll-check').click();await phase('combat');const fail=await snap();assert.equal(fail.story.checkResult.roll,1);assert.equal(fail.story.checkResult.passed,false);assert.equal(fail.clock,630);assert.equal(fail.enemies.length,1);assert.equal(fail.enemies[0].name,'Разбойник');assert.equal(fail.enemies[0].curHp,150);assert.equal(fail.loot??null,null);assert.equal(fail.rolls.length,1);assert.equal(fail.check,null);assert.match(await p.locator('#solo-story').textContent(),/Щебень под ногой выдал тебя/);assert.equal(await p.locator('#solo-roll-check').isVisible(),false);
+  await p.reload();await p.locator('#solo-resume').click();await connected();await phase('combat');const failedRestored=await snap();assert.deepEqual(failedRestored.story.checkResult,fail.story.checkResult);assert.equal(failedRestored.enemies[0].id,fail.enemies[0].id);assert.equal(failedRestored.rolls.length,1);assert.equal(await player.evaluate(async()=>await rollGroupCheckResponse()),false);
+  await p.locator('#solo-retreat').click();await phase('retreated');assert.deepEqual((await snap()).history[0].checkResult,fail.story.checkResult);await p.locator('#solo-back').click();
+  await create('talk');await phase('check');await p.locator('#solo-retreat').click();await phase('retreated');const withdrawn=await snap();assert.equal(withdrawn.check,null);assert.equal(withdrawn.rolls.length,0);assert.equal(withdrawn.history[0].checkResult,undefined);await p.locator('#solo-back').click();
+  // Choosing direct attack never invents a check or peaceful victory.
+  await create('direct');await phase('combat');const direct=await snap();assert.equal(direct.clock,600);assert.equal(direct.check??null,null);assert.equal(direct.story.checkResult,undefined);assert.equal(direct.rolls.length,0);assert.equal(direct.enemies[0].name,'Разбойник');assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
+  console.log('PASS actual d20 modifiers, successful diplomatic path with real loot once, failed stealth with genuine combat, direct attack, persisted outcomes, rollback of interrupted roll and bonus, mobile ribbon, duplicate guards');
+ }finally{await browser.close();await new Promise(r=>server.close(r));}
+})().catch(err=>{console.error(err);process.exitCode=1;});

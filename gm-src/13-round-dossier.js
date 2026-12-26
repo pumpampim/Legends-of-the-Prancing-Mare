@@ -222,7 +222,7 @@
             (order.length ? 'Порядок по списку: '+order.join(' → ') : 'Задайте порядок ходов или объявите очередь устно.');
         const gc = d.groupCheck;
         const people = Object.entries(d.participants || {});
-        const waiting = gc ? people.filter(([id])=>!gc.results?.[id]).map(([,p])=>p.name) : [];
+        const waiting = gc ? people.filter(([id])=>!Object.hasOwn(d.kicked||{},id)&&(!Array.isArray(gc.targets)||gc.targets.includes(id))&&!gc.results?.[id]).map(([,p])=>p.name) : [];
         el('gm-now-check').textContent = !gc ? 'Назначить проверку' : waiting.length ?
             gc.skill + ' · ждём ' + waiting.join(', ') : 'Проверка · посмотреть результаты';
         const pending = gmInboxItems().filter(i=>i.count);

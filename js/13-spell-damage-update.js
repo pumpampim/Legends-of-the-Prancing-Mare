@@ -98,6 +98,7 @@
         const alive = session ? (session.enemies || []).filter(e => (e.curHp || 0) > 0) : [];
         if (!alive.length) { alert('В сессии нет живых врагов (зайди в сессию мастера на вкладке «Сессия»).'); return; }
         const ov = document.createElement('div');
+        ov.dataset.sceneOverlay='true';
         ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;';
         ov.innerHTML = '<div style="background:var(--panel-bg);color:var(--text-color);border:1px solid var(--border-bright);border-radius:8px;max-width:420px;width:100%;max-height:80vh;overflow:auto;padding:14px;">' +
             '<h3 style="margin:0 0 8px;">' + escHtml(title) + '</h3>' +
@@ -386,6 +387,7 @@ window.deployCampSite = function (useMagic) {
     const session = window.CloudSync ? window.CloudSync.getSessionData() : null;
     if (!session) { alert('Нет соединения с сессией.'); return; }
     if (session.campState && session.campState.active) { alert('Лагерь уже разбит.'); return; }
+    const road=session.roadByUid?.[myUidG()];if(road?.waiting){alert('Сначала мастер завершит встречу.');return;}
     let isMagicallySafe = false;
     if (useMagic) {
         const spell = (customSpells || []).find(s => s.name === 'Создание предмета');
@@ -401,6 +403,7 @@ window.deployCampSite = function (useMagic) {
         const curMpEl = document.getElementById('cur-mp');
         const curMp = parseInt(curMpEl.value) || 0;
         if (finalCost > curMp) { alert(`Не хватает маны: нужно ${finalCost}, есть ${curMp}.`); return; }
+        if(road){return window.CloudSync.deployRoadCamp({roadJourneyId:road.id,nightId:crypto.randomUUID()},{spellId:spell.id,cost:finalCost,expectedMana:curMp,enhanced:enhancedCast,freeReason:costInput?.dataset.freeReason||''}).catch(e=>alert('Ошибка: '+e.message));}
         cuConsumeNextSpell(); if (!enhancedCast) consumeMageSignFreeCast(costInput);
         curMpEl.value = curMp - finalCost;
         markCombatAction('attack');
@@ -413,6 +416,7 @@ window.deployCampSite = function (useMagic) {
             return;
         }
     }
+    if(road)return window.CloudSync.deployRoadCamp({roadJourneyId:road.id,nightId:crypto.randomUUID()}).catch(e=>alert('Ошибка: '+e.message));
     const myName = document.getElementById('char-name').value || 'Игрок';
     const campView=session.worldMode==='individual'?window.CloudSync.sceneSnapshot?.():null;
     const campLocation=campView?.mode==='city'&&campView.pos?{cityId:campView.cityId,sceneId:campView.sceneId,x:campView.pos.x,y:campView.pos.y}:null;
@@ -621,11 +625,28 @@ function updateHungerPenalty() {
         }
     };
 
+    let summoningAttackBusy=false;
     window.rollPlayerAttack = function () {
+        const v=window.CloudSync?.sceneSnapshot?.(),a=document.getElementById('attack-action-select').value;
+        if(v?.summonTurn&&a==='summon:'+v.summonTurn.id){
+            if(summoningAttackBusy||pendingPlayerAttack){alert('Заверши текущую атаку.');return;}
+            if(v.summonTurn.attacked||combatMarks[a]===turnKeyNow()){alert('Существо уже атаковало в этом ходу.');return;}
+            const command={sessionKey:v.sessionKey,id:v.id,rev:v.rev,tick:v.tick,summonKey:v.summonTurn.key,x:v.summonTurn.pos.x,y:v.summonTurn.pos.y,targetId:document.getElementById('attack-target-select').value,attemptId:'summon-attack-'+(crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2))};
+            summoningAttackBusy=true;
+            return window.CloudSync.reserveSceneSummonAttack(command).then(receipt=>rollPlayerAttackCore(receipt)).catch(e=>alert(e.message)).finally(()=>{summoningAttackBusy=false;});
+        }
+        return rollPlayerAttackCore(null);
+    };
+    function rollPlayerAttackCore(summonReceipt) {
         if(pendingPlayerAttack?.applying){alert('Дождись завершения предыдущего удара.');return;}
-        if (isPowerFlagActive('mist')) { alert('В туманной форме нельзя ни наносить, ни получать урон — атаковать нельзя.'); return; }
-        if (isPowerFlagActive('petrify')) { alert('Ты окаменел: этот круг нельзя ни атаковать, ни колдовать.'); return; }
-        if (iAmPlayingBallad()) { alert('Ты играешь «Бардовскую балладу» и не можешь атаковать. Закончи песню во вкладке «Заклинания» → «Особые способности».'); return; }
+        const sceneParty=window.CloudSync?.getSessionData?.(),sceneView=window.CloudSync?.sceneSnapshot?.(),sceneAction=document.getElementById('attack-action-select').value;
+        const individualScene=sceneParty?.worldMode==='individual'&&sceneParty.gmUid!=='solo-master'&&sceneParty.sceneControl?.enabled&&sceneParty.sceneControl.mode!=='city'&&sceneView?.mode!=='city';
+        const separateSummon=individualScene&&sceneView?.summonTurn;
+        if(individualScene&&sceneAction.startsWith('summon:')&&(!separateSummon||sceneAction!=='summon:'+separateSummon.id||!summonReceipt)){alert('Мастер не выбрал ход этого существа.');return;}
+        if(individualScene&&sceneParty.sceneControl.activeSummonKey&&!sceneAction.startsWith('summon:')){alert('Сейчас ход призванного существа.');return;}
+        if (!separateSummon&&isPowerFlagActive('mist')) { alert('В туманной форме нельзя ни наносить, ни получать урон — атаковать нельзя.'); return; }
+        if (!separateSummon&&isPowerFlagActive('petrify')) { alert('Ты окаменел: этот круг нельзя ни атаковать, ни колдовать.'); return; }
+        if (!separateSummon&&iAmPlayingBallad()) { alert('Ты играешь «Бардовскую балладу» и не можешь атаковать. Закончи песню во вкладке «Заклинания» → «Особые способности».'); return; }
         const targetId = document.getElementById('attack-target-select').value;
         let actionVal = document.getElementById('attack-action-select').value;
         if (actionVal === 'claw' && !snWerewolfForm()) return;
@@ -1293,7 +1314,7 @@ function updateHungerPenalty() {
 
         // Яд на оружии сработает на ближайшем попадании обычной атакой оружием (расходуется на один удар).
         const attackPoison = (hit && weaponPoison && (actionVal === 'melee' || actionVal === 'ranged')) ? weaponPoison : null; // яд на метательном тоже срабатывает (решение Никиты 2026-11-06)
-        if (isSummonAct) markCombatAction(actionVal); else if (quickShot || throwShot) markBonusAction(); else markCombatAction('attack'); // бросок атаки/каста — действие хода
+        if (isSummonAct){markCombatAction(actionVal);if(summonReceipt)saveLocalStorage(true);} else if (quickShot || throwShot) markBonusAction(); else markCombatAction('attack'); // бросок атаки/каста — действие хода
         if (actionVal === 'ranged' && !throwShot && inCombatNow() && (document.getElementById('wep-ranged-type') || {}).value === 'crossbow') combatMarks.xbow = gameTurn || 0;
         if (isPowerAtkNow && inCombatNow()) combatMarks.power = gameTurn || 0;
         if (hit && dmg > 0 && !aoeArea && !isSummonAct && !controlStatus && plActive('p2')) onHit = Object.assign({ name: 'Священная мощь' }, onHit || {}, { slow: Math.max((onHit && onHit.slow) || 0, 10) }); // паладин: замедление −10 фт
@@ -1327,6 +1348,9 @@ function updateHungerPenalty() {
             intrinsicHit = { ...intrinsicHit, components };
         }
         pendingPlayerAttack = hit ? {
+            summonReceipt:summonReceipt||null,
+            summonFx:separateSummon?(summonIsRanged(activeSummons.find(s=>s.id===separateSummon.id))?(dmgType==='physical'?'ranged':'spell'):'melee'):null,
+            summonScene:separateSummon?{key:separateSummon.key,rev:sceneView.rev,tick:sceneView.tick,id:sceneView.id,x:separateSummon.pos.x,y:separateSummon.pos.y}:null,
             weaponSlot: (actionVal === 'melee' || actionVal === 'ranged') ? actionVal : null,
             targetId, dmg, dmgType, healPct, penetrationPct, intrinsicHit, weaponSlows, undeadWeaponBonus, controlStatus, zoneDot, poison: attackPoison, extraElem, onHit, healFlat, devourSummonId, area: aoeArea, novaPenalty, chainLightning, shadowGrasp, curseHorror, trueDmg: trueDmgNow,
             spellPerk: spellPerkInfo, bash: bashInfo, powerShot: powerShotNow, killMp: uniqueKillMp, dailyKillWeapon, weaponWave,
@@ -1377,7 +1401,7 @@ function updateHungerPenalty() {
         resultBox.style.display = 'block';
         if (!hit && window.CloudSync) {
             const myName = document.getElementById('char-name').value;
-            window.CloudSync.postCombatLog(`⚔️ ${myName} атакует «${target.name}» ${actionLabel}: ${playerTotal} vs ${gmRoll} — промах.`, myName, targetId);
+            window.CloudSync.postCombatLog(`⚔️ ${myName} атакует «${target.name}» ${actionLabel}: ${playerTotal} vs ${gmRoll} — промах.`, myName, targetId, separateSummon?(summonIsRanged(activeSummons.find(s=>s.id===separateSummon.id))?'ranged':'melee'):['melee','ranged'].includes(actionVal)?actionVal:'spell',separateSummon?.key);
         }
     };
 
@@ -1426,6 +1450,7 @@ function updateHungerPenalty() {
     window.applyPlayerAttackDamage = function () {
         if (!pendingPlayerAttack || !window.CloudSync) return;
         const attack=pendingPlayerAttack;
+        if(attack.summonScene){const v=window.CloudSync.sceneSnapshot?.(),c=attack.summonScene;if(v?.summonTurn?.key!==c.key||v.rev!==c.rev||v.tick!==c.tick||v.id!==c.id||v.summonTurn.pos.x!==c.x||v.summonTurn.pos.y!==c.y){alert('Ход или позиция существа изменились. Мастер должен подтвердить результат.');return;}}
         if(attack.applying)return;
         attack.applying=true;
         const releaseError=e=>{attack.applying=false;alert('Ошибка: '+e.message);};
@@ -1484,7 +1509,7 @@ function updateHungerPenalty() {
             : attack.shadowGrasp ? window.CloudSync.applyShadowGrasp(attack.targetId, attack.dmg, attack.dmgType, attack.shadowGrasp.armor, playerName || 'Игрок', attack.logText, attack.penetrationPct)
             : attack.curseHorror ? window.CloudSync.applyCurseOfHorror(attack.targetId, attack.dmg, attack.dmgType, attack.curseHorror.enhanced, playerName || 'Игрок', attack.logText, attack.penetrationPct)
             : window.CloudSync.applyDamageToEnemy(attack.targetId, attack.dmg, playerName || 'Игрок',
-                attack.logText, attack.dmgType, attack.penetrationPct, attack.intrinsicHit, { weaponSlows: attack.weaponSlows, novaPenalty: attack.novaPenalty, weaponWave: attack.weaponWave, fxWeapon: attack.weaponSlot||(attack.area?'area':'spell') });
+                attack.logText, attack.dmgType, attack.penetrationPct, attack.intrinsicHit, { weaponSlows: attack.weaponSlows, novaPenalty: attack.novaPenalty, weaponWave: attack.weaponWave, summonReceipt:attack.summonReceipt, fxWeapon: attack.summonFx||attack.weaponSlot||(attack.area?'area':'spell') });
         mainHit = mainHit.catch(error => {
             attack.applying = false;
             throw error;
@@ -1721,6 +1746,8 @@ function updateHungerPenalty() {
     }
     window.playerSearchContainer = function (containerId) {
         if (!window.CloudSync || !window.CloudSync.takeFromDungeon) return;
+        const live=window.CloudSync.sceneSnapshot?.(),locked=live?.containers?.find(c=>c.id===String(containerId)&&c.locked&&!c.searched);
+        if(locked){Promise.resolve().then(()=>window.MareMapLockUi.open({sessionKey:live.sessionKey,id:live.id,rev:live.rev,containerId},live)).then(r=>{if(!r.cancelled)alert(r.text);}).catch(e=>alert(e.message));return;}
         if (!confirm('Обыскать?')) return;
         window.CloudSync.takeFromDungeon(containerId).then(result => {
             const parts = [];// Добыча уже записана в лист вместе с отметкой обыска.
@@ -1918,42 +1945,27 @@ function updateHungerPenalty() {
     function werewolfCanEat(e) {
         return snWerewolfForm() && ['undead', 'daedra', 'automaton'].indexOf(getEnemyMeta(e).kind) === -1;
     }
-    window.playerCanEatCorpse = function (e) { return namiraCanEat(e) || werewolfCanEat(e); };
-    window.playerEatCorpse = function (enemyId) {
-        if (!window.CloudSync || !window.CloudSync.eatCorpseForSelf) return;
-        const sess = window.CloudSync.getSessionData ? window.CloudSync.getSessionData() : null;
-        const corpse = ((sess && sess.enemies) || []).find(e => e.id === enemyId);
-        if (!corpse) return;
-        const asWolf = werewolfCanEat(corpse), asNamira = namiraCanEat(corpse);
-        const rank = parseInt(document.getElementById('faith-rank').value) || 1;
-        window.CloudSync.eatCorpseForSelf(enemyId).then(() => {
-            const nm = (document.getElementById('char-name') || {}).value || 'Игрок';
-            const msgs = [];
-            if (asWolf) {
-                const hearts = (playerSupernaturalState.werewolf && playerSupernaturalState.werewolf.heartsEaten) || 0;
-                const heal = hearts >= 20 ? 100 : 50;
-                const hpEl = document.getElementById('cur-hp'), maxHp = parseInt(document.getElementById('max-hp').value) || 0;
-                const cur = parseInt(hpEl.value) || 0, real = Math.max(0, Math.min(heal, maxHp - cur));
-                hpEl.value = cur + real;
-                msgs.push(`🐺 Пожирание трупа: +${real} ХП${hearts >= 20 ? ' («Жадность в еде»)' : ''}`);
-                if (window.CloudSync.postCombatLog) window.CloudSync.postCombatLog(`🐺 ${nm} пожирает труп «${corpse.name}» и восстанавливает ${real} ХП.`, nm);
-            }
-            if (asNamira && rank >= 2) {
-                const cb = (godBonuses.namira[rank] || {}).cannibalBuff || 20;
-                const eff = {
-                    id: 'eff-' + Date.now() + Math.random().toString(36).slice(2, 6), name: 'Намира', effectName: 'Трапеза Намиры',
-                    description: `Каннибализм: +${cb} ХП и +${cb} маны (до конца дня)`,
-                    turnsRemaining: Infinity, untilDayEnd: true, hp: cb, mp: cb
-                };
-                pushOrRefreshTimedEffect(eff);
-                msgs.push('🍖 ' + eff.description);
-                if (window.CloudSync.postCombatLog) window.CloudSync.postCombatLog(`🍖 ${nm} пожирает труп во славу Намиры (ступень ${rank}).`, nm);
-            } else if (asNamira && !asWolf) {
-                msgs.push('🍖 Труп съеден. Сила каннибализма Намиры приходит со 2-й ступени веры.');
-            }
-            renderActiveEffects(); updateAll(); updateVitalBars(); saveLocalStorage(true);
-            alert(msgs.join('\n'));
-        }).catch(err => alert('Ошибка: ' + err.message));
+    window.playerCanEatCorpse = function(e){return !!e&&e.curHp!=null&&Number.isFinite(Number(e.curHp))&&Number(e.curHp)<=0&&!e.eaten&&!e.raised&&(namiraCanEat(e)||werewolfCanEat(e));};
+    // Same original reward values, now computed from the persisted character
+    // and committed together with the corpse receipt, including offline reload.
+    window.planCorpseMeal=function(sheet,party,corpse){
+        if(!corpse||corpse.curHp==null||!Number.isFinite(Number(corpse.curHp))||Number(corpse.curHp)>0||corpse.eaten||corpse.raised)throw Error('Труп недоступен.');
+        const kind=getEnemyMeta(corpse).kind,rank=parseInt(sheet.faithRank)||1,w=sheet.supernaturalState?.werewolf,now=GameClock.now(party);
+        const asWolf=!!(sheet.supernaturalState?.lycanthropy&&w?.isTransformed&&(now==null||!Number.isFinite(w.endsAtMinute)||now<w.endsAtMinute)&&!['undead','daedra','automaton'].includes(kind));
+        const asNamira=sheet.faithGod==='namira'&&kind==='people';if(!asWolf&&!asNamira)throw Error('Этот герой не может съесть данный труп.');
+        if(!Array.isArray(sheet.vitals)||sheet.vitals.length!==4||sheet.vitals.some(v=>!Number.isFinite(Number(v))||Number(v)<0))throw Error('Лист героя недоступен.');
+        let [hp,mp,maxHp,maxMp]=sheet.vitals.map(Number);if(hp<=0)throw Error('Павший герой не может действовать.');
+        const effects=(sheet.activeTimedEffects||[]).map(e=>({...e})),messages=[];let wolfHeal=0;
+        if(asWolf){const hearts=Number(w.heartsEaten)||0;wolfHeal=Math.max(0,Math.min(hearts>=20?100:50,maxHp-hp));hp+=wolfHeal;messages.push('Пожирание трупа: +'+wolfHeal+' ХП'+(hearts>=20?' («Жадность в еде»)':''));}
+        if(asNamira&&rank>=2){const cb=(godBonuses.namira[rank]||{}).cannibalBuff||20,i=effects.findIndex(e=>(e.effectName||e.name)==='Трапеза Намиры'&&!e.fromFood),old=i>=0?effects[i]:null,deltaHp=cb-(Number(old?.hp)||0),deltaMp=cb-(Number(old?.mp)||0),entry={id:old?.id||'namira-meal-'+String(corpse.id).slice(0,80),name:'Намира',effectName:'Трапеза Намиры',description:'Каннибализм: +'+cb+' ХП и +'+cb+' маны (до конца дня)',turnsRemaining:null,untilDayEnd:true,hp:cb,mp:cb};
+            if(!sheet.locks?.[0])maxHp=Math.max(0,maxHp+deltaHp);if(!sheet.locks?.[1])maxMp=Math.max(0,maxMp+deltaMp);if(deltaHp>0)hp=Math.max(hp,Math.min(maxHp,hp+deltaHp));hp=Math.min(hp,maxHp+effects.reduce((n,e)=>n+(e.tempHp&&(e.turnsRemaining==null||e.turnsRemaining>0)?Number(e.tempHp)||0:0),0));mp=Math.min(mp,maxMp);if(i>=0)effects[i]={...old,...entry};else effects.push(entry);messages.push(entry.description);
+        }else if(asNamira&&!asWolf)messages.push('Труп съеден. Сила каннибализма Намиры приходит со 2-й ступени веры.');
+        const vitals=[hp,mp,maxHp,maxMp].map((v,i)=>typeof sheet.vitals[i]==='string'?String(v):v);
+        return {patch:{vitals,activeTimedEffects:effects},messages,wolfHeal};
+    };
+    window.playerEatCorpse=function(enemyId,command){
+        if(!window.CloudSync?.eatCorpseForSelf)return Promise.resolve(false);
+        return window.CloudSync.eatCorpseForSelf(enemyId,command).then(result=>{alert(result.messages.join('\n'));return result;}).catch(err=>{alert('Ошибка: '+err.message);return false;});
     };
 
     // ===== ИСПРАВЛЕННАЯ updateAll =====

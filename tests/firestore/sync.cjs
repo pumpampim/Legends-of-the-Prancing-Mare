@@ -135,10 +135,18 @@ async function scenario(browser) {
     db.runTransaction = function (fn) {
       return run.call(db, async tx => {
         const paths = [];
+        let estatePurchase = false;
         const update = tx.update.bind(tx);
-        tx.update = (ref, ...args) => { paths.push(ref.path); return update(ref, ...args); };
+        tx.update = (ref, ...args) => {
+          paths.push(ref.path);
+          // Ignore unrelated session-only background writes (position, clock,
+          // heartbeat). Interrupt the exact estate stock purchase, then
+          // assert that both the character debit and stock update were staged.
+          if (ref.path.startsWith('sessions/') && args[0] && typeof args[0] === 'object' && Object.keys(args[0]).some(k => /^estates\.[^.]+\.stock$/.test(k))) estatePurchase = true;
+          return update(ref, ...args);
+        };
         const result = await fn(tx);
-        if (paths.some(path => path.startsWith('sessions/'))) {
+        if (estatePurchase) {
           window.purchasePaths = paths;
           await new Promise(() => {});
         }

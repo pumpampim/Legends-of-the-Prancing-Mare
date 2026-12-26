@@ -1,0 +1,33 @@
+const assert=require('node:assert/strict'),S=require('./setup');
+(async()=>{
+ const {gm,players:[p,k],H,code}=await S.setupSession({worldMode:'individual',players:[{uid:'p1',name:'Первый'},{uid:'p2',name:'Второй'}]});
+ const party=()=>H.store['sessions/'+code].doc,npcId='npc-047cb309dcea',dialogPath='sessions/'+code+'/npcDialogues/'+npcId,sheet=u=>H.store['characters/'+u].doc,players={p1:p,p2:k};
+ try{
+  for(const a of [p,k])await a.evaluate(()=>{finishCreation();updateAll();saveLocalStorage(true);window.stForceSave();});
+  await gm.evaluate(()=>{document.getElementById('gg-city-select').value='whiterun';return GmGrid.openCity();});await gm.waitForFunction(id=>[...document.getElementById('gg-npc-select').options].some(o=>o.value===id),npcId);
+  await gm.evaluate(id=>{document.getElementById('gg-npc-select').value=id;document.getElementById('gg-npc-select').dispatchEvent(new Event('change'));document.getElementById('gg-dialogue-load').click();},npcId);await gm.waitForFunction(()=>!document.getElementById('gg-dialogue-form').hidden);
+  const ids=await gm.evaluate(()=>{document.getElementById('gg-dialogue-story').click();const root=document.getElementById('gg-dialogue-choices'),rows=[...root.children].slice(-5),offer=rows[0];offer.querySelector('[data-field=title]').value='Пропавший свёрток';offer.querySelector('[data-field=requirement]').value='Разыграть поиск с мастером';offer.querySelector('[data-field=questScope]').value='world';offer.querySelector('[data-field=questScope]').dispatchEvent(new Event('change'));document.getElementById('gg-dialogue-add').click();const second=root.lastElementChild;for(const [field,value] of Object.entries({label:'Есть другое дело?',reply:'Поищи записку.',title:'Записка',requirement:'Поговорить с жителями',questKind:'story',questScope:'world'}))second.querySelector('[data-field='+field+']').value=value;document.getElementById('gg-dialogue-save').click();return [offer.dataset.optionId,second.dataset.optionId];});
+  await S.until('published shared story',()=>H.store[dialogPath]?.doc?.choices?.some(c=>c.id===ids[1]&&c.quest?.scope==='world'));assert.equal(H.store[dialogPath].doc.choices.find(c=>c.id===ids[0]).quest.scope,'world');
+  await gm.evaluate(()=>{document.getElementById('clock-start').value='12:00';return gmStartClock();});await S.until('time',()=>party().clockMinute===720);
+  const positions=await p.evaluate(id=>{const n=MareNpcSchedule.effective(MareNpcCatalog.get(id),720),g=MareCityMaps.grid(n.sceneId),G=GridCore,used=new Set(MareNpcSchedule.forScene(n.sceneId,720).map(n=>G.key(n.x,n.y))),out=[];for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++)if(G.passable(g,x,y)&&!used.has(G.key(x,y))&&G.feet({x,y},n)===5&&G.losFigures(g,{x,y},n))out.push({sceneId:n.sceneId,mapVersion:MareCityMaps.sceneVersion(n.sceneId),x,y,rev:1});return out;},npcId);assert(positions.length>=2);
+  await gm.evaluate(([code,positions])=>firebase.firestore().doc('sessions/'+code).update({'cityScenes.whiterun.positions.p1':positions[0],'cityScenes.whiterun.positions.p2':positions[1]}),[code,positions]);for(const a of [p,k])await a.waitForFunction(()=>CloudSync.sceneSnapshot()?.positionRev===1);
+  const talk=(a,id)=>a.evaluate(([npcId,id])=>{const v=CloudSync.sceneSnapshot();return CloudSync.npcDialogue({npcId,sessionKey:v.sessionKey,id:v.id,rev:v.rev,positionRev:v.positionRev,sceneId:v.sceneId,...(id?{choiceId:id,dialogueRev:1,choicePath:[]}:{})},!!id);},[npcId,id]);
+  const key=id=>npcId+'|'+id,q=(u,id)=>sheet(u).playerQuests?.find(x=>x.sharedStory?.key===key(id)),choices=async a=>(await talk(a)).dialogue.choices.map(c=>c.id);
+  for(const a of [p,k]){const opts=await choices(a);assert(opts.includes(ids[0])&&opts.includes(ids[1]));}
+  await gm.evaluate(id=>MareNpcStoryManager.change(id,'closed'),ids[1]);await S.until('world closed',()=>party().npcStoryState?.[key(ids[1])]?.state==='closed');
+  for(const a of [p,k])assert(!(await choices(a)).includes(ids[1]));await assert.rejects(talk(p,ids[1]),/Условия|поручение/);
+  const race=await Promise.allSettled([talk(p,ids[0]),talk(k,ids[0])]);assert.equal(race.filter(x=>x.status==='fulfilled').length,1);const winner=party().npcStoryState[key(ids[0])].uid,other=winner==='p1'?'p2':'p1';assert(q(winner,ids[0]));assert(!q(other,ids[0]));
+  assert(!(await choices(players[other])).includes(ids[0]));await assert.rejects(talk(players[other],ids[0]),/Условия|поручение/);
+  await players[winner].evaluate(id=>CloudSync.abandonSharedStory(id),q(winner,ids[0]).id);await S.until('released',()=>party().npcStoryState[key(ids[0])].state==='available'&&q(winner,ids[0]).status==='abandoned');
+  await talk(players[other],ids[0]);await S.until('new owner',()=>party().npcStoryState[key(ids[0])].uid===other);
+  const questId=q(other,ids[0]).id;await players[other].evaluate(id=>CloudSync.requestWorkQuestClaim(id),questId);await gm.evaluate(id=>resolveQuestClaim(id,false),party().questClaims[0].id);await S.until('refused',()=>q(other,ids[0]).status==='active'&&party().npcStoryState[key(ids[0])].state==='claimed');
+  await players[other].evaluate(id=>CloudSync.requestWorkQuestClaim(id),questId);const results=await gm.evaluate(id=>Promise.all([resolveQuestClaim(id,true),resolveQuestClaim(id,true)]),party().questClaims[0].id);assert.equal(results.filter(Boolean).length,1);await S.until('single shared completion',()=>q(other,ids[0]).status==='done'&&party().npcStoryState[key(ids[0])].state==='done');
+  assert(!(await choices(players[winner])).includes(ids[0]));
+  assert.equal(await gm.evaluate(id=>MareNpcStoryManager.change(id,'available'),ids[1]),true);await talk(players[winner],ids[1]);await S.until('second taken',()=>q(winner,ids[1])?.status==='active');
+  await players[winner].evaluate(id=>CloudSync.requestWorkQuestClaim(id),q(winner,ids[1]).id);assert.equal(party().questClaims.length,1);
+  assert.equal(await gm.evaluate(id=>MareNpcStoryManager.change(id,'closed'),ids[1]),true);await S.until('world resolves during',()=>party().npcStoryState[key(ids[1])].state==='closed'&&q(winner,ids[1]).status==='abandoned'&&party().questClaims.length===0);
+  await assert.rejects(players[winner].evaluate(id=>CloudSync.requestWorkQuestClaim(id),q(winner,ids[1]).id),/больше не принадлежит|обработано/);
+  await players[other].reload();await players[other].waitForFunction(id=>playerQuests.some(q=>q.id===id&&q.status==='done'),questId);assert.deepEqual(H.issues,[]);
+  console.log('PASS actual authored exclusive story, two players race, refusal/release, shared completion once, NPC world closure before and during, review removed, reopen, reload');
+ }finally{await H.close();}
+})().catch(err=>{console.error(err);process.exitCode=1;});

@@ -8,7 +8,7 @@ const firebaseConfig = {
   measurementId: "G-6S40NQNNXS"
 };
 
-window.FIREBASE_CONFIGURED = firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("ВСТАВЬ");
+window.FIREBASE_CONFIGURED = firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("ВСТАВЬ") && (!window.MareSoloRequested || window.MareSoloActive === true);
 
 if (window.FIREBASE_CONFIGURED) {
   try {

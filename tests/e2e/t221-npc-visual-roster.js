@@ -9,7 +9,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),H=require('
   const a=C.get('npc-4bfef109ad68'),b=C.get('npc-5e1d99a6051b'),j=C.list.filter(n=>n.name==='Атар'),children=C.list.filter(n=>['Фротар','Нелкир','Фианна','Герда'].includes(n.name));
   return {landmarks:C.landmarks.map(n=>n.id),total:C.list.length,placed:C.list.filter(n=>n.sceneId).length,unplaced:C.list.filter(n=>!n.sceneId).length,portraits:p.length,err,arcadia:a,belethor:b,atar:j.length,split:children.length};
  });
- assert.equal(d.total,539);assert.equal(d.placed,539);assert.equal(d.unplaced,0);assert.equal(d.portraits,75);assert.deepEqual(d.err,[]);assert.deepEqual(d.landmarks,['npc-3167dd76c3c8']);assert.equal(d.arcadia.sceneId,'whiterun-arcadia');assert.equal(d.arcadia.gender,'female');assert.equal(d.belethor.sceneId,'whiterun-belethor');assert.equal(d.atar,2);assert.equal(d.split,4);
+ assert.equal(d.total,539);assert.equal(d.placed,539);assert.equal(d.unplaced,0);assert.equal(d.portraits,78);assert.deepEqual(d.err,[]);assert.deepEqual(d.landmarks,['npc-3167dd76c3c8']);assert.equal(d.arcadia.sceneId,'whiterun-arcadia');assert.equal(d.arcadia.gender,'female');assert.equal(d.belethor.sceneId,'whiterun-belethor');assert.equal(d.atar,2);assert.equal(d.split,4);
  await f.locator('#scene-select').selectOption('whiterun-city');await f.locator('image[data-art-loaded=true]').waitFor();await f.locator('[data-npc-id]').first().waitFor();
  const pos=()=>f.locator('.cell.current').getAttribute('data-cell');const old=await pos();
  // Right-clicking an NPC cell inspects but never moves the hero.
@@ -26,5 +26,5 @@ const assert=require('node:assert/strict'),path=require('node:path'),H=require('
  await f.locator('#scene-npc-card').waitFor();assert.match(await f.locator('#scene-npc-portrait').textContent(),/Временный образ/);
  await p.screenshot({path:path.join(__dirname,'out','npc34-placeholder.png')});
  await p.close();assert.deepEqual(H.issues,[]);
- console.log('PASS 539 unique NPCs, 539 placed/0 unplaced, source harbour ship separated, 75 portraits decode, canon Arcadia/Belethor, split names, neutral placeholders, no movement write');
+ console.log('PASS 539 unique NPCs, 539 placed/0 unplaced, source harbour ship separated, 78 portraits decode, canon Arcadia/Belethor, split names, neutral placeholders, no movement write');
 }finally{await H.close()}})().catch(e=>{console.error(e);process.exitCode=1;});

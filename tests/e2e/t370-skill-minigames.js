@@ -1,0 +1,26 @@
+const assert=require('node:assert/strict'),path=require('node:path'),H=require('./lib');
+(async()=>{await H.launch();try{
+ const p=await H.openPage('index.html',{uid:'skill-minigame',email:'minigame@x',displayName:'Испытатель'},{viewport:{width:1440,height:1000}});
+ await p.waitForFunction(()=>CloudSync.isDataReady());await p.evaluate(()=>{dismissOnboarding();document.getElementById('char-name').value='Испытатель';finishCreation();updateAll();saveLocalStorage(true);stForceSave();openTab({currentTarget:document.querySelector('button[onclick="openTab(event, \'tab10\')"]')},'tab10');});
+ await p.locator('#st-save-badge.st-save-saved').waitFor({state:'attached'});await p.evaluate(()=>{addToInventory('Отмычка','Отмычка',3,.1,'Походное снаряжение');updateAll();saveLocalStorage(true);stForceSave();});await p.waitForFunction(()=>countInInventory('Отмычка')===3);
+ const model=await p.evaluate(()=>{const C=MareSkillChallenge,a=C.profile(0,0,3),b=C.profile(90,5,3);return {a,b,grades:[.5,.57,.64,.69,.8].map(x=>C.grade(x,.5,.1)),bounded:[C.modifier(-99),C.modifier(99),C.modifier(NaN)]};});
+ assert(model.b.half>model.a.half);assert.deepEqual(model.grades,[2,1,0,-1,-2]);assert.deepEqual(model.bounded,[-2,2,0]);
+ const snapshot=()=>p.evaluate(()=>({picks:countInInventory('Отмычка'),gold:Number(document.getElementById('char-gold').value),last:diceHistory[0],history:diceHistory.length}));
+ const start=await snapshot();assert.equal(start.picks,3);
+ const lock=p.locator('button[onclick="stOpenLockChallenge()"]'),theft=p.locator('button[onclick="stOpenTheftChallenge()"]'),box=p.locator('#skill-challenge');
+ await lock.click();await box.waitFor();await p.screenshot({path:path.join(__dirname,'out','lock-minigame-desktop.png')});
+ await box.locator('.skill-challenge-close').click();assert.equal(await box.count(),0);assert.deepEqual(await snapshot(),start);
+ async function accurate(){
+  await p.waitForFunction(()=>{const a=document.querySelector('#skill-challenge .skill-challenge-arena'),button=document.querySelector('#skill-challenge-commit');if(!a||!button||!a.dataset.position)return false;const {position,center,half}=a.dataset;if(Math.abs(+position-+center)<=+half*.20){button.click();return true;}return false;},{},{timeout:10000});
+  await box.waitFor({state:'detached'});
+ }
+ await p.locator('#lock-tier').selectOption('0');await lock.click();await box.waitFor();await p.evaluate(()=>Math.random=()=>.99);await accurate();const won=await snapshot();assert.equal(won.picks,3);assert.equal(won.last.roll,20);assert.equal(won.last.verdict,true);assert.match(await p.locator('#lock-result').innerText(),/точность мини-игры/);
+ await p.locator('#lock-tier').selectOption('3');await lock.click();await box.waitFor();await p.evaluate(()=>Math.random=()=>0);await accurate();const failed=await snapshot();assert.equal(failed.picks,2);assert.equal(failed.last.roll,1);assert.equal(failed.last.verdict,false);assert.equal(failed.last.dc,17);assert.match(await p.locator('#lock-result').innerText(),/Отмычка сломалась/);
+ await p.setViewportSize({width:390,height:844});await p.locator('#theft-victim').selectOption('beggar');await p.locator('#theft-victim-name').fill('Бренуин');await p.locator('#theft-what').selectOption('purse');await p.locator('#theft-town').uncheck();
+ await theft.click();await box.waitFor();const bounds=await box.boundingBox();assert(bounds.width<=390&&bounds.height<=844);await p.screenshot({path:path.join(__dirname,'out','pickpocket-minigame-mobile.png')});
+ const before=await snapshot();await p.evaluate(()=>Math.random=()=>.99);await accurate();const stolen=await snapshot();assert(stolen.gold>before.gold);assert.equal(stolen.last.roll,20);assert.equal(stolen.last.verdict,true);assert.match(await p.locator('#theft-result').innerText(),/точность мини-игры/);
+ // Explicit ordinary tabletop roll remains available (no extra modifier).
+ await p.locator('#lock-tier').selectOption('0');await lock.click();await box.waitFor();await p.locator('#skill-challenge-plain').click();assert.doesNotMatch(await p.locator('#lock-result').innerText(),/точность мини-игры/);
+ assert.equal(await p.evaluate(()=>MareSkillChallenge.active()),false);assert.deepEqual(H.issues,[]);
+ console.log('PASS hybrid lock and pocket timing UI, character skill scales window, actual d20 and bounded precision, failed expert breaks one pick, cancellation no change, ordinary check, mobile fit');
+ }finally{await H.close()}})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -29,7 +29,8 @@
  }
  async function step(code,observed){
   const db=GmBridge.db(),ref=refFor(code),metaRef=ref.collection('npcEconomyMeta').doc('world'),uid=firebase.auth().currentUser?.uid;
-  return db.runTransaction(async tx=>{
+  for(let attempt=0;attempt<5;attempt++){
+   try{return await db.runTransaction(async tx=>{
    const pd=await tx.get(ref),md=await tx.get(metaRef),party=pd.data(),now=GameClock.now(party);
    if(!validParty(party,uid)||now===null)return {done:true,meta:null};
    const meta=md.exists?md.data():blank(Math.min(observed,now));
@@ -39,7 +40,7 @@
    const minute=E().nextSlot(meta.cursor);
    if(minute>now){const next={...meta,cursor:now};tx.set(metaRef,next);return {done:true,meta:next};}
    const eventRef=ref.collection('npcWorldEvents').doc('slot-'+minute),eventDoc=await tx.get(eventRef);
-   if(eventDoc.exists)throw Error('Найдена квитанция при несовпадающей отметке времени. Нужна проверка мастера.');
+   if(eventDoc.exists){const err=Error('Найдена квитанция при несовпадающей отметке времени. Нужна проверка мастера.');err.receiptMinute=minute;throw err;}
    const world=await tx.get(ref.collection('npcState').doc('world')),overrides=MareNpcSchedule.read(world.data());
    const candidates=E().plan(party,overrides,minute),records=[],pendingOrders=new Set(meta.orderMerchants||[]);
    // Each resident and merchant appears at most once in a slot.
@@ -83,7 +84,15 @@
    for(const r of records){if(r.resident)tx.set(r.rr,r.resident);if(r.stock)tx.update(r.sr,r.stock);}
    tx.set(eventRef,{version:1,minute,events});tx.set(metaRef,next);
    return {done:minute>=now,meta:next};
-  });
+   });}catch(err){
+    // Optimistic web transactions can observe a newer receipt after reading
+    // an older cursor. Verify the fresh server cursor and retry without writes;
+    // a genuinely orphaned receipt must still halt for master review.
+    if(!Number.isSafeInteger(err.receiptMinute)||attempt===4)throw err;
+    const fresh=await metaRef.get({source:'server'});
+    if(!fresh.exists||fresh.data().cursor<err.receiptMinute)throw err;
+   }
+  }
  }
  async function pump(){
   if(!active||lastTime===null||busy)return;

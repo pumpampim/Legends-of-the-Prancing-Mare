@@ -44,6 +44,48 @@
         const stamp=tick(d),used=t.mv?.tick===stamp?Math.max(0,num(t.mv.ft)):0;
         return {key,t,speed,used,left:Math.max(0,speed-used),tick:stamp};
     }
+    // A summon has its own token and budget. The master's selected actor is
+    // the only eligible token; the owner is never inferred from the request.
+    function summonActor(d,key) {
+        if(d?.worldMode!=='individual'||d.gmUid==='solo-master'||!d.sceneControl?.enabled||d.sceneControl.mode==='city'||!validGrid(d.grid)||typeof key!=='string')return null;
+        const t=d.grid.tokens?.[key];if(t?.kind!=='s'||key!==G().tokenKey('s',t.ref,t.owner)||!isMember(d,t.owner)||!Number.isInteger(t.x)||!Number.isInteger(t.y))return null;
+        const p=d.participants[t.owner],sm=(p.summons||[]).find(s=>s.id===t.ref);
+        if(!sm||['weapon','armor'].includes(sm.category)||Number(sm.curHp)<=0||sm.turnsRemaining===0)return null;
+        // Match the existing GM token-speed override and summon default.
+        const base=Number.isFinite(t.speed)?t.speed:parseInt(sm.speed)||30,speed=Math.max(0,Math.min(200,base)),stamp=tick(d),used=t.mv?.tick===stamp?Math.max(0,num(t.mv.ft)):0;
+        return {key,t,sm,speed,used,left:Math.max(0,speed-used),tick:stamp};
+    }
+    function selectedSummon(d,uid) {
+        const c=d?.sceneControl;if(!c?.activeSummonKey||c.activeUid!==uid)return null;
+        const m=summonActor(d,c.activeSummonKey);return m?.t.owner===uid?m:null;
+    }
+    function planSummonMove(d,uid,command) {
+        if(!isMember(d,uid))throw Error('Нет доступа к активной сессии.');
+        const m=selectedSummon(d,uid);if(!m)throw Error('Мастер не выбрал твоё существо.');
+        const {id,rev,tick:expected,x,y,fromX,fromY,used,expectedCost,summonKey}=command||{};
+        if(summonKey!==m.key||id!==d.sceneControl.id||rev!==num(d.sceneControl.rev)||expected!==m.tick||fromX!==m.t.x||fromY!==m.t.y||used!==m.used)throw Error('Ход или положение существа изменились.');
+        if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=d.grid.w||y>=d.grid.h)throw Error('Клетка вне карты.');
+        // Do not invent remote scouting: use the owner's existing visibility.
+        const hero=movement(d,uid),fog=visibility(d,uid,hero?.t),busy=occupied(d,m.key);
+        if(fog&&!hero?.t)throw Error('Герой не размещён.');
+        const cost=G().pathFeet(d.grid,m.t,{x,y},(x,y)=>busy(x,y)||!!fog&&!fog.visible.has(G().key(x,y)),m.left);
+        if(cost===null||cost<=0||cost>m.left||cost!==expectedCost)throw Error('Нет прохода или не хватает движения существа.');
+        return {key:m.key,token:{...m.t,x,y,mv:{tick:m.tick,ft:m.used+cost}},cost};
+    }
+    function assertSummonTarget(d,uid,m,targetId){
+        const target=G().tokenOf(d.grid,'e',targetId),info=tokenInfo(d,target),hero=movement(d,uid),fog=visibility(d,uid,hero?.t);
+        if(!target||!info||info.dead||fog&&!G().footprint(target).some(q=>fog.visible.has(G().key(q.x,q.y))))throw Error('Цель недоступна на карте.');
+        const ranged=/лучник|снайпер|маг|атронах/i.test(m.sm.name||'')||m.sm.dmgType&&m.sm.dmgType!=='physical'&&!/физ/i.test(m.sm.dmgType);
+        const check=G().attackCheck(d.grid,m.t,target,ranged?'ranged':'melee',5);if(!check?.ok)throw Error(check?.reason||'Цель вне дальности существа.');
+    }
+    function planSummonAttack(d,uid,c) {
+        const m=selectedSummon(d,uid);if(!m||m.key!==c?.summonKey||c.id!==d.sceneControl.id||c.rev!==num(d.sceneControl.rev)||c.tick!==m.tick||c.x!==m.t.x||c.y!==m.t.y)throw Error('Ход или позиция существа изменились.');
+        if(typeof c.attemptId!=='string'||!/^summon-attack-[a-zA-Z0-9-]{12,100}$/.test(c.attemptId))throw Error('Некорректная попытка атаки.');
+        if(m.t.attackReceipt?.tick===m.tick)throw Error('Существо уже атаковало в этом ходу.');
+        assertSummonTarget(d,uid,m,c.targetId);
+        return {key:m.key,receipt:{tick:m.tick,id:c.attemptId,targetId:c.targetId,applied:false}};
+    }
+    function verifySummonAttack(d,uid,receipt,targetId){const m=selectedSummon(d,uid),r=m?.t.attackReceipt;if(!m||m.key!==receipt?.key||m.tick!==receipt.tick||d.sceneControl.rev!==receipt.rev||d.sceneControl.id!==receipt.sceneId||m.t.x!==receipt.x||m.t.y!==receipt.y||!r||r.id!==receipt.id||r.targetId!==targetId||r.tick!==m.tick||r.applied)throw Error('Атака существа уже применена или ход изменился.');assertSummonTarget(d,uid,m,targetId);return {key:m.key,receipt:{...r,applied:true}};}
     const VISION={normal:15,light:30,night:60};
     function lightProfile(sheet){
         const active=(sheet?.activeTimedEffects||[]).filter(e=>e&&e.turnsRemaining!==0&&(e.turnsRemaining==null||Number(e.turnsRemaining)>0));
@@ -110,6 +152,27 @@
         for(const uid of Object.keys(fresh.byUid))if(!isMember(d,uid))delete fresh.byUid[uid];
         return fresh;
     }
+    function corpseReach(d,uid,enemyId){
+        if(!isMember(d,uid)||!d.sceneControl?.enabled||d.sceneControl.mode==='city'||d.sceneControl.activeSummonKey||!validGrid(d.grid))return false;
+        const p=G().tokenOf(d.grid,'p',uid),t=G().tokenOf(d.grid,'e',enemyId),member=d.participants[uid];
+        if(!p||!t||member.fallen||Number(member.curHp)<=0||G().feet(p,t)>5||!G().losFigures(d.grid,p,t))return false;
+        const fog=visibility(d,uid,p);return !fog||G().footprint(t).some(c=>fog.visible.has(G().key(c.x,c.y)));
+    }
+    function enemyTheftReach(d,uid,enemyId){
+        if(!isMember(d,uid)||!d.sceneControl?.enabled||d.sceneControl.mode==='city'||d.sceneControl.activeSummonKey||d.sceneControl.activeUid!==uid||!validGrid(d.grid))return false;
+        const p=G().tokenOf(d.grid,'p',uid),t=G().tokenOf(d.grid,'e',enemyId),member=d.participants[uid],e=(d.enemies||[]).find(x=>x.id===enemyId);
+        if(!p||!t||!e||Number(e.curHp)<=0||member.fallen||Number(member.curHp)<=0||G().feet(p,t)>5||!G().losFigures(d.grid,p,t))return false;
+        const fog=visibility(d,uid,p);return !fog||G().footprint(t).some(c=>fog.visible.has(G().key(c.x,c.y)));
+    }
+    function mapTrapPlacement(d,tr){const loc=tr?.sceneMap,c=d?.sceneControl,g=d?.grid;return c?.enabled&&c.mode!=='city'&&validGrid(g)&&loc?.sceneId===c.id&&Number.isInteger(loc.x)&&Number.isInteger(loc.y)&&loc.x>=0&&loc.y>=0&&loc.x<g.w&&loc.y<g.h?loc:null;}
+    function mapTrapReach(d,uid,trapId,requestId){
+        if(!isMember(d,uid)||d.sceneControl?.activeSummonKey)return false;
+        const tr=(d.placedTraps||[]).find(t=>t.id===trapId),loc=mapTrapPlacement(d,tr),p=G().tokenOf(d.grid,'p',uid),member=d.participants[uid];
+        if(!loc?.revealed||['off','disarmed'].includes(tr.state)||loc.pending&&loc.pending.id!==requestId||!p||member.fallen||Number(member.curHp)<=0||G().feet(p,loc)>5||!G().losFigures(d.grid,p,loc))return false;
+        if((d.enemies||[]).some(e=>Number(e.curHp)>0)&&d.sceneControl.activeUid!==uid)return false;
+        const fog=visibility(d,uid,p);return !fog||fog.visible.has(G().key(loc.x,loc.y));
+    }
+    function mapTrapView(d,uid,visible){return (d.placedTraps||[]).flatMap(tr=>{const loc=mapTrapPlacement(d,tr);if(!loc?.revealed||visible&&!visible.has(G().key(loc.x,loc.y)))return [];const t=(window.TRAP_TYPES||[]).find(t=>t.id===tr.type);return [{id:tr.id,x:loc.x,y:loc.y,name:String(t?.name||'Ловушка').slice(0,100),icon:t?.icon||'🪤',state:tr.state,inRange:mapTrapReach(d,uid,tr.id),pending:!!loc.pending}];});}
     function status(d,uid) {
         if(!isMember(d,uid)||!d.sceneControl?.enabled||d.sceneControl.mode==='city'||!validGrid(d.grid))return null;
         const m=movement(d,uid),p=d.participants[uid],control=d.sceneControl;
@@ -120,16 +183,18 @@
             const actor=t.kind==='p'?window.MareSharedActor?.sanitize(d.participants?.[t.ref]?.sceneActorProfile):null;
             return [{key,kind:t.kind,x:t.x,y:t.y,size:G().size(t),name:String(en.name).slice(0,100),dead:en.dead,own:key===m?.key,...(actor?{actor}:{})}];
         });
-        const canMove=!!(m&&control.activeUid===uid&&!p.fallen&&Number(p.curHp)>0);
+        const sm=selectedSummon(d,uid),summonVisible=sm&&(!fog||G().footprint(sm.t).some(q=>fog.visible.has(G().key(q.x,q.y))));
+        const canMove=!!(m&&control.activeUid===uid&&!control.activeSummonKey&&!p.fallen&&Number(p.curHp)>0);
         const cells={...d.grid.cells};
         // Unknown cells are impassable in the player projection; never expose
         // hostile token coordinates before vision. GM retains the full grid.
         if(fog)for(let y=0;y<d.grid.h;y++)for(let x=0;x<d.grid.w;x++){const k=G().key(x,y);if(!seen.has(k))cells[k]='wall';}
         return {
             id:String(control.id||''),rev:num(control.rev),templateId:String(control.templateId||''),turn:Number(d.sessionTurnCounter)||0,tick:tick(d),
-            activeName:control.activeUid?String(d.participants?.[control.activeUid]?.name||'Игрок'):null,
-            canMove,reason:!m?'Мастер ещё не поставил героя на поле.':p.fallen||Number(p.curHp)<=0?'Герой не может двигаться.':control.activeUid!==uid?'Сейчас не твой ход.':'',
-            grid:{w:d.grid.w,h:d.grid.h,cells},tokens,combatFx:window.MareCombatFX?.project(d,tokens,fog?.visible||null),spellZones:window.MareCombatFX?.projectZones(d,uid,fog?.visible||null),containers:window.MareMapContainers?.visible(d,uid,seen,fog?.visible||seen)||[],fog:fog?{radius:fog.radius,visible:[...fog.visible],explored:[...seen],
+            activeName:control.activeSummonKey?(summonActor(d,control.activeSummonKey)?.sm.name||'Существо'):control.activeUid?String(d.participants?.[control.activeUid]?.name||'Игрок'):null,
+            summonTurn:summonVisible?{key:sm.key,id:sm.t.ref,name:sm.sm.name,attacked:sm.t.attackReceipt?.tick===sm.tick,pos:{x:sm.t.x,y:sm.t.y,size:G().size(sm.t)},speed:sm.speed,left:sm.left,used:sm.used}:null,
+            canMove,reason:!m?'Мастер ещё не поставил героя на поле.':p.fallen||Number(p.curHp)<=0?'Герой не может двигаться.':control.activeSummonKey?'Ход призванного существа.':control.activeUid!==uid?'Сейчас не твой ход.':'',
+            grid:{w:d.grid.w,h:d.grid.h,cells},tokens,mapTraps:mapTrapView(d,uid,fog?.visible),trapRequest:d.trapRequests?.[uid]?.sceneId===control.id?d.trapRequests[uid]:null,corpseActions:(d.enemies||[]).filter(e=>Number(e.curHp)<=0&&!e.looted&&(e.corpseLoot||e.loot)&&corpseReach(d,uid,e.id)).map(e=>({id:e.id,name:String(e.name||'Противник').slice(0,100)})),combatFx:window.MareCombatFX?.project(d,tokens,fog?.visible||null),spellZones:window.MareCombatFX?.projectZones(d,uid,fog?.visible||null),containers:window.MareMapContainers?.visible(d,uid,seen,fog?.visible||seen)||[],doors:window.MareMapContainers?.doorView(d,uid,seen,fog?.visible||seen)||[],fog:fog?{radius:fog.radius,visible:[...fog.visible],explored:[...seen],
               lights:lights(d).filter(l=>fog.visible.has(G().key(l.x,l.y)))}:null,
             lightActions:fog?{torchAvailable:!!p.sceneLightProfile?.torchPresent,torchLit:!!p.sceneTorch&&!!p.sceneLightProfile?.torchPresent,magelightReady:!!p.sceneLightProfile?.magelightId&&d.grid.lights?.['magic-'+uid]?.spellEffectId!==p.sceneLightProfile.magelightId}:null,
             pos:m?{x:m.t.x,y:m.t.y,size:G().size(m.t)}:null,speed:m?.speed||0,left:m?.left||0,used:m?.used||0,
@@ -138,7 +203,7 @@
     }
     function planMove(d,uid,command) {
         if(!isMember(d,uid))throw new Error('Нет доступа к активной сессии.');
-        if(!d.sceneControl?.enabled||d.sceneControl.mode==='city'||!validGrid(d.grid)||d.sceneControl.activeUid!==uid)throw new Error('Мастер не разрешил движение в этот ход.');
+        if(!d.sceneControl?.enabled||d.sceneControl.mode==='city'||!validGrid(d.grid)||d.sceneControl.activeUid!==uid||d.sceneControl.activeSummonKey)throw new Error('Мастер не разрешил движение в этот ход.');
         const m=movement(d,uid),p=d.participants[uid];
         if(!m||p.fallen||Number(p.curHp)<=0)throw new Error('Герой не размещён или не может двигаться.');
         const {id,rev,tick:expected,x,y,fromX,fromY,used,expectedCost}=command||{};
@@ -151,7 +216,7 @@
         const token={...m.t,x,y,mv:{tick:m.tick,ft:m.used+cost}},g={...d.grid,tokens:{...d.grid.tokens,[m.key]:token}};return {key:m.key,token,cost,explored:recordFog(d,g)};
     }
     function planLight(d,uid,sheet,c){
-        if(!isMember(d,uid)||!d.sceneControl?.enabled||d.sceneControl.mode==='city'||!d.sceneControl.fog||!validGrid(d.grid))throw Error('Нет активного поля с туманом войны.');
+        if(!isMember(d,uid)||!d.sceneControl?.enabled||d.sceneControl.mode==='city'||d.sceneControl.activeSummonKey||!d.sceneControl.fog||!validGrid(d.grid))throw Error('Нет активного поля с туманом войны.');
         if(c.id!==d.sceneControl.id||c.rev!==num(d.sceneControl.rev))throw Error('Сцена изменилась.');
         const g={...d.grid,lights:{...(d.grid.lights||{})}},p={...d.participants[uid]},profile=lightProfile(sheet);
         if(p.fallen||Number(p.curHp)<=0)throw Error('Герой не может пользоваться светом.');
@@ -177,5 +242,5 @@
         if(Array.isArray(value))return '['+value.map(fingerprint).join(',')+']';
         return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+fingerprint(value[k])).join(',')+'}';
     }
-    window.MareSceneSession={VISION,lightProfile,lights,planLight,visibility,fogDecode,fogEncode,recordFog,playerSpeed,isMember,validGrid,tokenInfo,occupied,movement,status,planMove,fingerprint};
+    window.MareSceneSession={VISION,lightProfile,lights,planLight,visibility,fogDecode,fogEncode,recordFog,playerSpeed,isMember,validGrid,tokenInfo,occupied,movement,summonActor,selectedSummon,planSummonMove,planSummonAttack,verifySummonAttack,corpseReach,enemyTheftReach,mapTrapPlacement,mapTrapReach,mapTrapView,status,planMove,fingerprint};
 })();

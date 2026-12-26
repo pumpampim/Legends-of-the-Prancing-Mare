@@ -15,6 +15,8 @@
     if(!chest)return 'cloth';
     if(/тяж[её]л|^heavy$/i.test(chest.armorType||''))return 'heavy';
     if(/л[её]гк|^light$/i.test(chest.armorType||''))return 'light';
+    // Legacy unique cuirasses may have no mechanical armorType. Only choose a cosmetic silhouette.
+    if(chest.variant?.endsWith('-chest')||chest.material&&chest.material!=='cloth')return ['leather','hide','fur','elven','glass','dragonscale','chitin','lamellar','stormcloak','forsworn','nightingale'].includes(chest.material)?'light':'heavy';
     return 'cloth';
   }
   function artKind(g){
@@ -35,8 +37,8 @@
     // Civilian child placeholders are their own proportions. This flag
     // is supplied only by the NPC presentation projection, not mechanics.
     const bodyKey=(hero.child===true?'child-'+(race==='redguard'?'redguard':'human')+'-cloth':bodyRace+'-'+armor)+(hero.gender==='female'?'-female':'');
-    return {race,armor,bodyKey,body:root+bodyKey+'.webp',head:head?(/капюшон|маск/i.test(head.name)?'hood':'helm'):circlet?'circlet':null,
-      headPiece:piece(head,'helmet'),chestPiece:armor!=='robe'?piece(chest,'chest'):null,robePiece:piece(robe,'robe'),gloves:piece(gloves,'gloves'),boots:piece(boots,'boots'),
+    return {race,armor,bodyKey,body:root+bodyKey+'.webp',head:head?(/^named-priest-/.test(head.variant||'')?'helm':/капюшон|маск/i.test(head.name)?'hood':'helm'):circlet?'circlet':null,
+      headPiece:piece(head||circlet,head?'helmet':'circlet'),chestPiece:armor!=='robe'?piece(chest,'chest'):null,robePiece:piece(robe,'robe'),gloves:piece(gloves,'gloves'),boots:piece(boots,'boots'),
       hands:held.flatMap(g=>{const k=artKind(g);return k?[{id:g.id,kind:k,subtype:g.visualKind,bound:g.bound===true,material:window.MareItemVisual?.safeMaterial(g.material),variant:window.MareItemVisual?.safeIcon(g.variant)}]:[];})};
   }
   // The SVG player view and GM canvas use identical image positions.
@@ -48,7 +50,7 @@
     if(s.chestPiece?.variant?.endsWith('-chest'))out.push({href:imageFor(s.chestPiece),x:9,y:16,width:46,height:36,'data-actor-worn':'chest','data-actor-material':s.chestPiece.material||''});
     for(const [part,coords,fallback] of [[s.gloves,[[5,31],[46,31]],'steel-gloves'],[s.boots,[[19,48],[34,48]],'steel-boots']]){
       if(!part)continue;
-      const key=part.variant&&/(?:gloves|boots)$/.test(part.variant)?part.variant:part.id==='gloves'?'steel-gloves':s.armor==='heavy'?'steel-boots':'leather-boots';
+      const key=part.variant&&/(?:gloves|boots)$/.test(part.variant)?part.variant:part.id==='gloves'?(s.armor==='heavy'?'steel-gloves':'leather-gloves'):(s.armor==='heavy'?'steel-boots':'leather-boots');
       for(const [i,[x,y]] of coords.entries())out.push({href:'img/items/gear/'+key+'-'+(i?'right':'left')+'.webp',x,y,width:13,height:14,'data-actor-worn':part.id,'data-actor-material':part.material||''});
     }
     if(s.head){
@@ -64,8 +66,9 @@
       if(hand.kind==='gauntlets'){x=left?41:10;y=30;}
       if(hand.subtype==='spear'||hand.subtype==='pike'){x=10;y=18;}
       let href=imageFor(hand,root+'gear-'+hand.kind+'.webp');
-      if(hand.kind==='spear'||hand.kind==='pike')href='img/items/gear/'+hand.kind+'.webp';
-      if(hand.kind==='gauntlets')href='img/items/gear/kastet-'+(left?'right':'left')+'.webp';
+      if(hand.kind==='staff'&&!/^artifact-(?:table|relic)-/.test(hand.variant||''))href='img/items/gear/clean-staff.webp';
+      if((hand.kind==='spear'||hand.kind==='pike')&&!/^artifact-(?:table|relic)-/.test(hand.variant||''))href='img/items/gear/'+hand.kind+'.webp';
+      if(hand.kind==='gauntlets')href='img/items/gear/'+(/^artifact-(?:table|relic)-/.test(hand.variant||'')?hand.variant:'kastet')+'-'+(left?'right':'left')+'.webp';
       out.push({href,x,y,width:size,height:size,'data-actor-held':hand.id,'data-actor-gear':hand.kind,'data-actor-material':hand.material||'',...(hand.bound?{'data-actor-bound':'true'}:{})});
     }
     return out;

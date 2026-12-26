@@ -92,6 +92,33 @@
       "to": true,
       "reference": "https://tamrielsaga.com/characters/xander/",
       "comparison": "Pre-existing, individually reviewed original portrait, checked against vanilla appearance before and after generation; converted to 320px WebP without visual redesign."
+    },
+    {
+      "id": "npc-feab70b0d8e6",
+      "name": "Фрейра",
+      "version": "10.24",
+      "from": false,
+      "to": true,
+      "comparison": "Individually source-checked original portrait in the existing project asset set; new 320px WebP, only hasPortrait flag changed.",
+      "reference": "https://tamrielsaga.com/wp-content/uploads/2026/10/freir-skyrim.webp"
+    },
+    {
+      "id": "npc-ce7102ad0d06",
+      "name": "Генерал Туллий",
+      "version": "10.24",
+      "from": false,
+      "to": true,
+      "comparison": "Individually source-checked original portrait in the existing project asset set; new 320px WebP, only hasPortrait flag changed.",
+      "reference": "https://tamrielsaga.com/wp-content/uploads/2026/10/general-tullius-skyrim.webp"
+    },
+    {
+      "id": "npc-ec9e66d9fd4d",
+      "name": "Легат Рикке",
+      "version": "10.24",
+      "from": false,
+      "to": true,
+      "comparison": "Individually source-checked original portrait in the existing project asset set; new 320px WebP, only hasPortrait flag changed.",
+      "reference": "https://tamrielsaga.com/wp-content/uploads/2026/10/legate-rikke-skyrim.webp"
     }
   ]
 }

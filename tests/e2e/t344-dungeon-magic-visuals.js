@@ -47,7 +47,8 @@ try{
  const attack=await S.gmAttack(gm,'fx-mage','p1','spell:0',{tries:20});assert.ok(attack.some(x=>x.hit));
  await S.until('ward consumed',()=>Number(H.store['characters/p1'].doc.activeTimedEffects?.find(e=>e.ward)?.ward?.left||0)<wardStart);
  assert.equal(Number(H.store['characters/p1'].doc.vitals[0]),oldHp);
- assert.ok(d().combatLog.some(l=>l.fxList?.some(x=>x.kind==='ward')));
+ // HP/effect receipt and scene log update can reach subscribers independently.
+ await S.until('ward animation logged',()=>d().combatLog.some(l=>l.fxList?.some(x=>x.kind==='ward')));
  // Real fire hit with a persistent active zone, canonical art and fog.
  await f.locator('#scene-zoom-in').click();await f.locator('#scene-zoom-in').click();await f.locator('#scene-center').click();
  await p.evaluate(()=>CloudSync.applyDamageToEnemy('fx-mage',32,'Астрид','Пламя: подтвержденный удар','fire',0));

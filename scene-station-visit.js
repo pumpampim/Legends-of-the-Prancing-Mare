@@ -16,20 +16,27 @@
   if(station.type==='tanning'||station.type==='smelter')document.getElementById('smelting-box').open=true;
   p.scrollIntoView({block:'start'});
  }
- function leave(returnToMap){if(busy)return;current=null;panel().hidden=true;if(returnToMap)document.getElementById('scene-entry').click();}
+ function leave(returnToMap){if(busy)return;current=null;panel().hidden=true;if(window.MareSceneDock?.isOpen('station')){window.MareSceneDock.restore('station');if(!returnToMap)window.MareSceneDock.closeScene();return;}if(returnToMap)document.getElementById('scene-entry').click();}
  function allowed(action,args,station){
   if(action==='smeltItem')return window.smeltingRecipes?.[args[0]]?.place===station.type;
   if(action==='temperItem'){
    const it=playerInventory.find(i=>i.itemId===document.getElementById('temper-item-select')?.value);
    return station.type===(it&&isWeaponSlot(it.slot)?'grindstone':'workbench');
   }
-  const map={cookFood:['hearth','cooking-pot'],brewPotion:['alchemy'],craftSmithingItem:['forge','anvil'],enchantItem:['enchanter'],disenchantItem:['enchanter'],createStaff:['enchanter']};
+  const map={cookFood:['hearth','cooking-pot'],brewPotion:['alchemy'],queueBrew:['alchemy'],craftSmithingItem:['forge','anvil'],enchantItem:['enchanter'],disenchantItem:['enchanter'],createStaff:['enchanter'],createMagicStaff:['enchanter']};
   return map[action]?.includes(station.type);
  }
  function wrap(name){
   const original=window[name];if(typeof original!=='function')return;
   window[name]=function(...args){
-   if(!current)return original.apply(this,args);
+   if(!current){
+    const C=window.CloudSync,party=C?.getSessionData?.(),view=C?.sceneSnapshot?.();
+    if(C?.isInSession?.()&&party?.roadByUid?.[C.getCurrentUid?.()]){alert('В пути нет станка. Сначала остановитесь.');return false;}
+    if(C?.isInSession?.()&&party?.status==='active'&&party.worldMode==='individual'&&view?.mode==='city'){
+     alert('Подойди к подходящему станку на карте и открой профессию через него.');return false;
+    }
+    return original.apply(this,args);
+   }
    if(busy)return;
    const visit=current;
    if(!allowed(name,args,visit.station)){message('Для этого действия нужен другой станок. Вернись на карту.');return false;}
@@ -41,6 +48,6 @@
    }).catch(e=>{message(e.message||'Нет подтверждения позиции.');return false;}).finally(()=>{busy=false;});
   };
  }
- for(const name of ['cookFood','brewPotion','craftSmithingItem','smeltItem','temperItem','enchantItem','disenchantItem','createStaff'])wrap(name);
+ for(const name of ['cookFood','brewPotion','queueBrew','craftSmithingItem','smeltItem','temperItem','enchantItem','disenchantItem','createStaff','createMagicStaff'])wrap(name);
  window.MareStationVisit={open,leave,get:()=>current};
 })();

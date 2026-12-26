@@ -44,9 +44,11 @@
         const cap = v.maxPrice !== undefined ? v.maxPrice : Infinity; // у нищего не бывает самоцветов
         return out.filter(i => (i.price || 0) >= tier.minPrice && (i.price || 0) <= Math.min(tier.maxPrice, cap));
     }
+    function mappedEnemyTheft(){const p=window.CloudSync?.getSessionData?.();return p?.worldMode==='individual'&&p.gmUid!=='solo-master'&&p.sceneControl?.enabled&&p.sceneControl.mode!=='city'&&window.CloudSync?.sceneSnapshot?.()?.mode!=='city';}
+    function theftEnemyNear(e){return !mappedEnemyTheft()||!!window.MareSceneSession?.enemyTheftReach(window.CloudSync.getSessionData(),window.CloudSync.getCurrentUid(),e.id);}
     function theftSessionEnemies() {
         const s = window.CloudSync && window.CloudSync.isInSession && window.CloudSync.isInSession() ? window.CloudSync.getSessionData() : null;
-        return s ? (s.enemies || []).filter(e => (e.curHp || 0) > 0) : [];
+        return s ? (s.enemies || []).filter(e => (e.curHp || 0) > 0&&theftEnemyNear(e)) : [];
     }
     // Вещи врага, которые можно вытащить из карманов: из заранее брошенной добычи (corpseLoot), без надетого (у надетого есть slot).
     function theftEnemyPocket(en, tier) {
@@ -108,7 +110,7 @@
         const sel = document.getElementById('theft-victim'); if (!sel) return;
         const cur = sel.value;
         const ens = theftSessionEnemies();
-        sel.innerHTML = Object.keys(THEFT_VICTIMS).map(k => `<option value="${k}">${escHtml(THEFT_VICTIMS[k].name)}</option>`).join('') +
+        sel.innerHTML = (mappedEnemyTheft()?'<option value="">— выбери противника рядом —</option>':Object.keys(THEFT_VICTIMS).map(k => `<option value="${k}">${escHtml(THEFT_VICTIMS[k].name)}</option>`).join('')) +
             (ens.length ? '<optgroup label="Противники в сцене">' + ens.map(e => `<option value="enemy:${escHtml(e.id)}">${escHtml(e.name || 'противник')}</option>`).join('') + '</optgroup>' : '');
         if (cur && Array.from(sel.options).some(o => o.value === cur)) sel.value = cur;
         updateTheftInfo();
@@ -149,11 +151,27 @@
     };
     function theftRollD20() { return Math.floor(Math.random() * 20) + 1; }
 
-    window.attemptTheft = function () {
+    function mappedPurseOnly(c){
+        const party=window.CloudSync?.getSessionData?.(),v=window.CloudSync?.sceneSnapshot?.();
+        return ['purse','trinket','valuable','precious'].includes(c.what)&&!c.isEnemy&&party?.worldMode==='individual'&&party.gmUid!=='solo-master'&&v?.mode==='city';
+    }
+    window.stOpenTheftChallenge = function () {
+        const c = theftCalc();
+        if (mappedPurseOnly(c) || mappedEnemyTheft()&&(!c.isEnemy||!theftSessionEnemies().some(e=>'enemy:'+e.id===c.vSel)) || !c.vk || theftState().alert[c.vk] || (typeof inJailNow === 'function' && inJailNow())) { window.attemptTheft(); return; }
+        window.MareSkillChallenge.open('theft', {
+            label: theftVictimLabel() + ' · ' + c.tier.name + ' · сложность ' + c.tier.dc,
+            skill: getSkillRawValue('Карманные кражи'),
+            dex: calcAbilityMod(parseInt(document.getElementById('stat-dex').value) || 10),
+            difficulty: Math.max(0, Math.round((c.tier.dc - 9) / 3))
+        }, score => {const after=theftCalc();if(after.vSel!==c.vSel||after.what!==c.what||after.tierKey!==c.tierKey){document.getElementById('theft-result').textContent='Цель или действие изменились. Повтори попытку.';return;}window.attemptTheft(score);});
+    };
+    window.attemptTheft = function (precision = 0) {
         const resultEl = document.getElementById('theft-result');
         const c = theftCalc();
         const pb = window.perkBonuses || {};
         const say = (html) => { resultEl.innerHTML = html; };
+        if(mappedEnemyTheft()&&(!c.isEnemy||!theftSessionEnemies().some(e=>'enemy:'+e.id===c.vSel))){say('Подойди к противнику на 5 фт. в свой ход.');return;}
+        if(mappedPurseOnly(c)){say('В городе выбери жителя на карте и нажми «Карманная кража». Добыча теперь берётся из настоящего имущества жителя.');return;}
         if (!c.vk) { say('<span style="color:#e67e22;">Впиши имя жертвы — так сайт помнит, кто настороже.</span>'); return; }
         const st = theftState();
         if (st.alert[c.vk]) { say('<span style="color:#e67e22;">Эта жертва настороже до конца дня.</span>'); return; }
@@ -178,7 +196,8 @@
         if (inCombatNow()) { if (!combatActionAllowed('attack')) return; markCombatAction('attack'); }
 
         const sb = getSessionRollBonus(true);
-        const mod = c.mod + sb.value;
+        const accuracy = window.MareSkillChallenge?.modifier(precision) || 0;
+        const mod = c.mod + sb.value + accuracy;
         const myName = (document.getElementById('char-name') || {}).value || 'Игрок';
         const victimLabel = theftVictimLabel();
         const town = !c.isEnemy && !!(document.getElementById('theft-town') || {}).checked;
@@ -201,7 +220,7 @@
         const total = roll + mod + boost;
         const keyAuto = c.what === 'key' && pb.keyThiefAuto && roll !== 1;
         const success = roll !== 1 && (roll === 20 || total >= c.tier.dc || keyAuto);
-        html += `к20: ${roll}${boost ? ` +${boost} (усиление ${c.boostPct}%)` : ''} ${mod >= 0 ? '+' : ''}${mod} = <strong>${total}</strong> (нужно ${c.tier.dc})${sb.notes.length ? ' · ' + escHtml(sb.notes.join(', ')) : ''}<br>`;
+        html += `к20: ${roll}${boost ? ` +${boost} (усиление ${c.boostPct}%)` : ''} ${mod >= 0 ? '+' : ''}${mod} = <strong>${total}</strong> (нужно ${c.tier.dc})${sb.notes.length ? ' · ' + escHtml(sb.notes.join(', ')) : ''}${accuracy ? ' · точность мини-игры ' + (accuracy > 0 ? '+' : '') + accuracy : ''}<br>`;
         diceHistory.unshift({ roll, dieSize: 20, statLabel: 'Ловкость', statMod: mod, skillLabel: `Карманные кражи (${c.tier.name})`, total, dc: c.tier.dc, verdict: success });
         diceHistory = diceHistory.slice(0, 20); renderDiceHistory();
 
@@ -227,8 +246,8 @@
                 }
                 return;
             }
-            if (c.what === 'key') { giveStolen({ name: 'Ключ: ' + (((document.getElementById('theft-victim-name') || {}).value || '').trim() || victimLabel), weight: 0, category: 'Ключи', price: 0 }); finish('Ключ у тебя.'); return; }
-            if (c.what === 'named' || c.what === 'weapon') {
+            if (c.what === 'key' && !(mappedEnemyTheft()&&c.isEnemy)) { giveStolen({ name: 'Ключ: ' + (((document.getElementById('theft-victim-name') || {}).value || '').trim() || victimLabel), weight: 0, category: 'Ключи', price: 0 }); finish('Ключ у тебя.'); return; }
+            if ((c.what === 'named' && !(mappedEnemyTheft()&&c.isEnemy)) || c.what === 'weapon') {
                 const db0 = (window.allItems || []).find(i => i.name.toLowerCase() === pickName.toLowerCase());
                 giveStolen(db0 || { name: pickName, weight: c.what === 'weapon' ? 5 : 0.5, category: c.what === 'weapon' ? 'Оружие (краденое)' : 'Краденое' });
                 if (!db0 && window.CloudSync && window.CloudSync.sendWhisperToGm) window.CloudSync.sendWhisperToGm(`🤏 ${myName} украл(а) «${pickName}» (${victimLabel}) — вещи нет в базе, поправь характеристики, если нужно.`, myName);
@@ -236,7 +255,7 @@
                 return;
             }
             if (c.isEnemy) {
-                const want = c.what === 'purse' ? null : pocket ? pocket[Math.floor(Math.random() * pocket.length)].name : { min: c.tier.minPrice, max: c.tier.maxPrice };
+                const want = c.what === 'purse' ? null : c.what==='named'&&mappedEnemyTheft()?pickName:c.what==='key'&&mappedEnemyTheft()?{kind:'key'}:pocket ? pocket[Math.floor(Math.random() * pocket.length)].name : { min: c.tier.minPrice, max: c.tier.maxPrice };
                 window.CloudSync.pickpocketEnemy(enemy.id, want).then(got => {
                     if (got.gold) { finish(`Вытащил(а) ${got.gold} септимов.`); }
                     else if (got.item) { finish(`Вытащил(а) «${escHtml(got.item.name)}».`); }
@@ -571,7 +590,8 @@
         const select = document.getElementById('temper-item-select');
         if (!select) return;
         const prev = select.value;
-        const items = getTemperableItems().slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'ru', { sensitivity: 'base' }));
+        const station=window.MareSceneDock?.isOpen('station')?window.MareStationVisit?.get()?.station?.type:null;
+        const items = getTemperableItems().filter(i=>station==='grindstone'?isWeaponSlot(i.slot):station==='workbench'?!isWeaponSlot(i.slot):true).sort((a, b) => String(a.name).localeCompare(String(b.name), 'ru', { sensitivity: 'base' }));
         select.innerHTML = items.length
             ? items.map(i => `<option value="${escHtml(i.itemId)}">${escHtml(i.name)}${i.count > 1 ? ' ×' + i.count : ''}</option>`).join('')
             : '<option value="">Нет подходящих предметов (нужна вещь с материалом для улучшения)</option>';
@@ -783,6 +803,7 @@
         let staffTarget='self';
         if(spN==='Очистка камней'){staffTarget=pickFilledSoulGem();if(!selectedSoulGemKey(staffTarget))return;}
         if(spN==='Захват душ'){const cz=pickSoulCorpseByPrompt(),ch=precheckSoulTrap(cz); if(!ch.ok){alert(ch.msg+' Заряд не потрачен.');return;} staffTarget='corpse:'+cz.id;}
+        const raise=precheckRaise(findSummonTemplateBySpellName(spN));if(!raise.ok){alert(raise.msg+' Заряд не потрачен.');return;}
         const targetReason=spellTargetModeReason(spN,staffTarget);
         if(targetReason){alert(targetReason+' Заряд не потрачен.');return;}
 
@@ -1601,7 +1622,7 @@
         if (hold === 'Винтерхолд' || hold === 'Белый берег (Данстар)') return ['freezing'];
         const r = HOLD_TYPICAL_REGION[hold];
         if (r === 'Горы') return ['freezing'];
-        const coldCoast = FISHING_COLD_HOLDS.indexOf(hold) !== -1;
+        const coldCoast = window.MareWildernessRules.isColdHold(hold);
         if (r === 'Болото') return coldCoast ? ['lake', 'freezing'] : ['lake'];
         return coldCoast ? ['lake', 'stream', 'freezing'] : ['lake', 'stream'];
     }
@@ -1610,7 +1631,7 @@
         if (!playerMapHold) { box.innerHTML = ''; return; }
         const hold = playerMapHold;
         const fauna = holdFaunaList(hold);
-        const plants = (typeof INGREDIENT_HOLD_TAGS !== 'undefined' && INGREDIENT_HOLD_TAGS[hold]) || [];
+        const plants = window.MareWildernessRules.INGREDIENT_HOLD_TAGS[hold] || [];
         box.innerHTML = `<div style="border:1px solid var(--border-color); border-radius:6px; padding:8px 10px; margin-top:8px; font-size:14px;">
             <strong>🌲 Здесь водятся (${escHtml(hold)}):</strong> ${fauna.length ? fauna.map(f => escHtml(f.name)).join(', ') : 'дичи нет'}
             ${plants.length ? `<div style="margin-top:4px;"><strong>🌿 Растут:</strong> ${plants.map(escHtml).join(', ')}</div>` : ''}
@@ -1759,9 +1780,9 @@
         if (!panel || !infoEl || !btn) return;
         const session = window.CloudSync ? window.CloudSync.getSessionData() : null;
         const gc = session && session.groupCheck;
-        if (!gc) { panel.style.display = 'none'; return; }
+        const myUid=window.CloudSync?.getCurrentUid?.();
+        if (!gc||!myUid||Array.isArray(gc.targets)&&!gc.targets.includes(myUid)) { panel.style.display = 'none'; return; }
         panel.style.display = 'block';
-        const myUid = window.CloudSync && window.CloudSync.getCurrentUid ? window.CloudSync.getCurrentUid() : null;
         const myResult = myUid && gc.results ? gc.results[myUid] : null;
         if (myResult) {
             infoEl.textContent = `«${gc.skill}»${gc.dc ? ' (порог ' + gc.dc + ')' : ''} — твой бросок: ${myResult.total} (уже отправлен).`;
@@ -1774,10 +1795,12 @@
         }
     };
 
+    let groupCheckSending=false;
     window.rollGroupCheckResponse = function () {
         const session = window.CloudSync ? window.CloudSync.getSessionData() : null;
         const gc = session && session.groupCheck;
-        if (!gc) return;
+        const who=window.CloudSync?.getCurrentUid?.();
+        if (!gc||!who||groupCheckSending||Array.isArray(gc.targets)&&!gc.targets.includes(who)||gc.results?.[who]) return Promise.resolve(false);
         const skillIdx = skillNames.indexOf(gc.skill);
         const statKey = skillIdx !== -1 ? SKILL_TO_STAT[gc.skill] : null;
         let mod = 0;
@@ -1789,8 +1812,9 @@
         // Задача I.3: если есть неиспользованная помощь союзника — прибавляем и снимаем её.
         const myUid = window.CloudSync && window.CloudSync.getCurrentUid ? window.CloudSync.getCurrentUid() : null;
         const helpBuff = myUid && session.buffs ? session.buffs[myUid] : null;
-        if (helpBuff && helpBuff.value) { mod += helpBuff.value; window.CloudSync.clearHelpBuff(myUid); }
-        { const sb = getSessionRollBonus(true); if (sb.value) mod += sb.value; }
+        if (helpBuff && helpBuff.value) mod += helpBuff.value;
+        const insp=session.inspire?.[myUid]||null;
+        { const sb = getSessionRollBonus(false); if (sb.value) mod += sb.value; }
         // Те же модификаторы, что у обычной проверки кубов: ошеломление, голод, снаряжение/болезни/погода к навыку, перки.
         mod += getActiveRollPenalty() + hungerRollPenalty() + getActiveSkillRollBonus(gc.skill);
         { const pbG = window.perkBonuses || {}, kG = canonSkillKey(gc.skill);
@@ -1802,10 +1826,12 @@
         mod += boostDiceFlat(gBoostPct);
         const total = roll + mod;
         if (!myUid || !window.CloudSync || typeof window.CloudSync.submitGroupCheckResult !== 'function') { alert('Нет соединения с сессией.'); return; }
-        window.CloudSync.submitGroupCheckResult(myUid, roll, mod, total).then(() => {
+        groupCheckSending=true;
+        return window.CloudSync.submitGroupCheckResult(myUid, roll, mod, total,gc.requestedAt,{help:helpBuff||null,insp}).then(() => {
             const myName = document.getElementById('char-name').value;
             if (window.CloudSync.postCombatLog) window.CloudSync.postCombatLog(`🎲 ${myName} бросает «${gc.skill}»: ${total} (к20 ${roll}${mod >= 0 ? '+' : ''}${mod}${helpBuff ? ', учтена помощь союзника' : ''}).`, myName);
-        }).catch(e => alert('Ошибка: ' + e.message));
+            return true;
+        }).catch(e => {alert('Ошибка: ' + e.message);return false;}).finally(()=>{groupCheckSending=false;});
     };
 
     window.renderHelpAllySelect = function () {
@@ -1814,12 +1840,16 @@
         const session = window.CloudSync ? window.CloudSync.getSessionData() : null;
         const myUid = window.CloudSync && window.CloudSync.getCurrentUid ? window.CloudSync.getCurrentUid() : null;
         const participants = (session && session.participants) || {};
-        const others = Object.entries(participants).filter(([uid]) => uid !== myUid);
-        const prev = sel.value;
-        sel.innerHTML = others.length
-            ? others.map(([uid, p]) => `<option value="${uid}">${escHtml(p.name || uid)}</option>`).join('')
-            : '<option value="">Нет других игроков в сессии</option>';
-        if (others.some(([uid]) => uid === prev)) sel.value = prev;
+        const spatial=session?.worldMode==='individual', rows=Object.entries(participants).filter(([uid])=>uid!==myUid&&!Object.hasOwn(session?.kicked||{},uid)).map(([uid,p])=>{
+            const check=spatial?(window.MareScenePlayerTrade?.helpProximity(session,myUid,uid)||{ok:false,reason:'Сцена загружается.'}):{ok:true};
+            return {uid,name:p.name||uid,reason:check.reason||(spatial&&session.buffs?.[uid]?.value?'У союзника уже есть помощь.':'')};
+        });
+        const prev=sel.value;sel.replaceChildren();
+        for(const row of rows){const o=document.createElement('option');o.value=row.uid;o.textContent=row.name+(row.reason?' — '+row.reason:'');o.disabled=!!row.reason;sel.append(o);}
+        if(!rows.length){const o=document.createElement('option');o.value='';o.textContent='Нет других игроков в сессии';sel.append(o);}
+        const picked=rows.find(r=>r.uid===prev&&!r.reason)||rows.find(r=>!r.reason);sel.value=picked?.uid||'';
+        const btn=document.getElementById('help-ally-btn'),reason=document.getElementById('help-ally-reason');if(btn)btn.disabled=!picked;
+        if(reason){reason.textContent=!picked&&rows.length?'Нет доступных союзников: подойди на 5 футов, дождись подходящего момента.':'';reason.hidden=!reason.textContent;}
     };
 
     window.helpAlly = function () {

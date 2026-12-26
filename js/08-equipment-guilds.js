@@ -686,7 +686,7 @@
                 ${q.resolution ? `<div style="font-size:13px; opacity:.8;">${escHtml(q.resolution)}</div>` : ''}
                 ${q.guild ? `<div style="font-size:13px; opacity:.8;">🏛️ Гильдия: ${escHtml(q.guild)}</div>` : ''}
                 ${q.kind === 'resident' ? '<div style="font-size:13px; opacity:.8;">🤝 Помощь жителю</div>' : ''}
-                ${q.kind==='story'?'<div style="font-size:13px; opacity:.8;">Сюжетное поручение · подтверждает мастер</div>':''}
+                ${q.kind==='story'?'<div style="font-size:13px; opacity:.8;">'+(q.sharedStory?'Общее поручение мира · ':'Сюжетное поручение · ')+'подтверждает мастер</div>':''}
                 ${window.MareNpcDialogue?.workKind(q.kind)?`<div style="font-size:13px; opacity:.8;">${q.kind==='apprenticeship'?'🍲 Ученичество':'Подработка · '+escHtml(q.workWage)+' зол. (сюжетная выплата мастером)'} · ${q.workMinutes?escHtml(q.workMinutes)+' игровых мин.':'длительность определяет мастер'} · подтверждает мастер</div>`:''}
                 ${q.status === 'active' ? `<div style="display:flex; gap:6px; margin-top:4px;">${q.worldOrder?'<span>Завершается при продаже товара.</span>':`<button style="flex:1;" onclick="markQuestDone('${jsq(q.id)}')">${window.MareNpcDialogue?.reviewKind(q.kind)?'Отправить мастеру':'Отметить выполненным'}</button>`}<button class="btn-danger" style="width:auto;" onclick="abandonQuest('${jsq(q.id)}')" title="Отменить квест">✕ Отменить</button></div>` : ''}
             </div>`;
@@ -694,6 +694,7 @@
     window.abandonQuest = function (id) {
         const q = playerQuests.find(x => x.id === id); if (!q || q.status !== 'active') return;
         if (!confirm('Отменить квест «' + q.title + '»? Он уйдёт в отдельную группу «Отменённые».')) return;
+        if(q.sharedStory){return window.CloudSync.abandonSharedStory(id).then(()=>renderQuestList()).catch(e=>alert(e.message));}
         q.status = 'abandoned'; renderQuestList(); saveLocalStorage();
     };
     window.refreshWorldQuestList=async function(){

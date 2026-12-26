@@ -1390,7 +1390,7 @@
     };
     function gmPostLogEntryText(text, visual={}) {
         if (!text || !currentCode) return;
-        db.collection('sessions').doc(currentCode).update({
+        return db.collection('sessions').doc(currentCode).update({
             combatLog: firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: 'Мастер', text: text, ...visual })
         }).catch(e => console.error(e));
     }

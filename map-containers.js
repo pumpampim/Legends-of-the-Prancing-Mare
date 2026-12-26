@@ -42,9 +42,51 @@
  if(!!p.ground===!!on)return g;const next={...g,cells:{...g.cells},mapContainers:{...g.mapContainers,positions:list}},k=key(p.x,p.y);
  if(on){delete next.cells[k];p.ground=true;}else{const a=anchor(d,next);delete p.ground;next.mapContainers.positions=list.filter(q=>q.id!==p.id);if(!tryPlace(d,next,p,a,reachable(next,a,true),reachable(next,a)))throw Error('Здесь контейнер перекроет проход.');next.mapContainers.positions=list;}
  return next;}
- function canSearch(d,uid,id){const ctl=d.sceneControl||{},dg=d.currentDungeon;if(!ctl.enabled||!dg)return {ok:true};if(!mapActive(d))return {ok:false,reason:'Сейчас открыта другая сцена. Вернись в карту данжа.'};const p=positions(d).find(v=>v.id===String(id));if(!p)return {ok:false,reason:'Мастер ещё не разместил контейнер на карте.'};const t=d.grid?.tokens?.[G().tokenKey('p',uid)],hero=d.participants?.[uid];if(!t||!hero||hero.fallen||Number(hero.curHp)<=0)return {ok:false,reason:'Герой не находится на поле.'};if(G().feet(t,p)>5||!G().losFigures(d.grid,t,p))return {ok:false,reason:'Подойди к контейнеру на расстояние до 5 фт в прямой видимости.'};if(window.MareSceneSession&&!window.MareSceneSession.isMember(d,uid))return {ok:false,reason:'Нет доступа к активной сессии.'};if(ctl.fog&&window.MareSceneSession&&!window.MareSceneSession.visibility(d,uid,t)?.visible.has(key(p.x,p.y)))return {ok:false,reason:'Контейнер вне текущей видимости.'};return {ok:true};}
- function assertSearch(d,uid,id){const a=canSearch(d,uid,id);if(!a.ok)throw Error(a.reason);}
- function visible(d,uid,seen,current=seen){if(!mapActive(d))return [];const dg=d.currentDungeon,taken=new Set((dg.lootTaken||[]).map(String)),byId=new Map(items(dg).map(c=>[String(c.id),c]));return positions(d).flatMap(p=>{const k=key(p.x,p.y),c=byId.get(p.id),searched=taken.has(p.id);if(seen&&!seen.has(k))return [];if(p.ground){const it=groundItem(c);if(!it||searched||current&&!current.has(k))return [];return [{...p,label:String(it.name).slice(0,100),art:groundArt(it),searched:false,inRange:uid?canSearch(d,uid,p.id).ok:false}];}return [{...p,label:String(c?.label||'Контейнер').slice(0,100),searched,inRange:uid?canSearch(d,uid,p.id).ok:false}];});}
+ function canSearch(d,uid,id){const ctl=d.sceneControl||{},dg=d.currentDungeon;if(!ctl.enabled||!dg)return {ok:true};if(!mapActive(d))return {ok:false,reason:'Сейчас открыта другая сцена. Вернись в карту данжа.'};const p=door(d,id)||positions(d).find(v=>v.id===String(id));if(!p)return {ok:false,reason:'Мастер ещё не разместил контейнер на карте.'};const t=d.grid?.tokens?.[G().tokenKey('p',uid)],hero=d.participants?.[uid];if(!t||!hero||hero.fallen||Number(hero.curHp)<=0)return {ok:false,reason:'Герой не находится на поле.'};if(G().feet(t,p)>5||!G().losFigures(d.grid,t,p))return {ok:false,reason:'Подойди к контейнеру на расстояние до 5 фт в прямой видимости.'};if(window.MareSceneSession&&!window.MareSceneSession.isMember(d,uid))return {ok:false,reason:'Нет доступа к активной сессии.'};if(ctl.fog&&window.MareSceneSession&&!window.MareSceneSession.visibility(d,uid,t)?.visible.has(key(p.x,p.y)))return {ok:false,reason:'Контейнер вне текущей видимости.'};return {ok:true};}
+ const lockNames=['Новичок','Ученик','Адепт','Эксперт'];
+ function door(d,id){const match=/^door:(\d+)_(\d+)$/.exec(String(id));if(!match||!mapActive(d)||!d.grid)return null;
+  const x=Number(match[1]),y=Number(match[2]),k=key(x,y),type=d.grid.cells?.[k];
+  if(!inBounds(d.grid,{x,y})||!['door','openDoor'].includes(type))return null;
+  return {id:String(id),door:true,x,y,k,opened:type==='openDoor',label:'Дверь ('+(x+1)+', '+(y+1)+')'};
+ }
+ function doorState(d){const raw=d.grid?.doorLocks;return raw?.dungeonKey===identity(d.currentDungeon)?{...raw,doors:{...(raw.doors||{})}}:{dungeonKey:identity(d.currentDungeon),doors:{}};}
+ function doorLock(d,id){const p=door(d,id),l=p&&doorState(d).doors[p.k];if(!l||!Number.isInteger(l.tier)||l.tier<0||l.tier>3)return null;return {tier:l.tier,name:lockNames[l.tier],dc:[9,12,15,17][l.tier],locked:l.locked===true&&!p.opened};}
+ function doorView(d,uid,seen,current=seen){
+  if(!mapActive(d)||!d.grid)return [];
+  return Object.entries(d.grid.cells||{}).flatMap(([k,type])=>{if(!['door','openDoor'].includes(type)||current&&!current.has(k))return [];const p=door(d,'door:'+k);if(!p)return [];const l=doorLock(d,p.id);return [{...p,inRange:uid?canSearch(d,uid,p.id).ok:false,...(l?{locked:l.locked,lockTier:l.tier,lockName:l.name}:{})}];});
+ }
+ function doorChange(d,id,open,{master=false,tier,unlock=false}={}){
+  const p=door(d,id);if(!p)throw Error('Дверь не найдена.');
+  const locks=doorState(d),l=doorLock(d,id);
+  if(!master&&l?.locked&&!unlock)throw Error('Дверь заперта.');
+  if(!open&&occupied(d.grid,p))throw Error('Нельзя закрывать дверь на фигуре.');
+  if(tier!==undefined){if(!master||tier!==null&&(!Number.isInteger(tier)||tier<0||tier>3))throw Error('Некорректный замок.');if(tier===null)delete locks.doors[p.k];else locks.doors[p.k]={tier,locked:!open};}
+  if(unlock&&l)locks.doors[p.k]={tier:l.tier,locked:false};
+  const g={...d.grid,cells:{...d.grid.cells,[p.k]:open?'openDoor':'door'},doorLocks:locks};
+  const patch={'grid.cells':g.cells,'grid.doorLocks':locks};if(d.sceneControl?.fog)patch['grid.explored']=window.MareSceneSession.recordFog(d,g);
+  return patch;
+ }
+ function unlockPatch(d,id){return door(d,id)?doorChange(d,id,true,{unlock:true}):{'currentDungeon.unlocked':[...new Set([...(d.currentDungeon.unlocked||[]).map(String),String(id)])]};}
+ function lockLabel(d,id){return door(d,id)?.label||items(d.currentDungeon).find(c=>String(c.id)===String(id))?.label||'замок';}
 
- window.MareMapContainers={identity,mapActive,positions,clear,reconcile,needsInit,move,setGround,groundItem,kind,sprite,canSearch,assertSearch,visible};
+ function lockTier(container){
+  if(!container)return null;
+  if(Object.hasOwn(container,'lockTier'))return Number.isInteger(container.lockTier)&&container.lockTier>=0&&container.lockTier<4?container.lockTier:null;
+  // Only an explicit tier on the authored label. Never infer a lock
+  // from a generic chest or from unrelated words in a monster's loot.
+  const text=String(container.label||'').toLowerCase().replace(/ё/g,'е');
+  const match=/\(\s*(новичок|ученик|адепт|эксперт)\s*\)|замок\s+(?:уровня\s+)?(?:«|")?(новичок|ученик|адепт|эксперт)/.exec(text);
+  return match?lockNames.findIndex(name=>name.toLowerCase()===(match[1]||match[2])):null;
+ }
+ function lock(d,id){
+  if(door(d,id))return doorLock(d,id);
+  const c=items(d?.currentDungeon).find(c=>String(c.id)===String(id)),tier=lockTier(c);
+  if(!mapActive(d)||tier===null||!c||groundItem(c)&&positions(d).find(p=>p.id===String(id))?.ground|| (d.currentDungeon.lootTaken||[]).map(String).includes(String(id)))return null;
+  return {tier,name:lockNames[tier],dc:[9,12,15,17][tier],locked:!(d.currentDungeon.unlocked||[]).map(String).includes(String(id))};
+ }
+ function assertApproach(d,uid,id){const a=canSearch(d,uid,id);if(!a.ok)throw Error(a.reason);}
+ function assertSearch(d,uid,id){if(door(d,id))throw Error('Дверь нельзя обыскать.');assertApproach(d,uid,id);if(lock(d,id)?.locked)throw Error('Контейнер заперт. Сначала вскрой замок.');}
+ function visible(d,uid,seen,current=seen){if(!mapActive(d))return [];const dg=d.currentDungeon,taken=new Set((dg.lootTaken||[]).map(String)),byId=new Map(items(dg).map(c=>[String(c.id),c]));return positions(d).flatMap(p=>{const k=key(p.x,p.y),c=byId.get(p.id),searched=taken.has(p.id);if(seen&&!seen.has(k))return [];if(p.ground){const it=groundItem(c);if(!it||searched||current&&!current.has(k))return [];return [{...p,label:String(it.name).slice(0,100),art:groundArt(it),searched:false,inRange:uid?canSearch(d,uid,p.id).ok:false}];}const l=lock(d,p.id);return [{...p,label:String(c?.label||'Контейнер').slice(0,100),searched,inRange:uid?canSearch(d,uid,p.id).ok:false,...(l?{locked:l.locked,lockTier:l.tier,lockName:l.name}:{})}];});}
+
+ window.MareMapContainers={identity,mapActive,positions,clear,reconcile,needsInit,move,setGround,groundItem,kind,sprite,lockTier,lock,door,doorView,doorChange,unlockPatch,lockLabel,canSearch,assertApproach,assertSearch,visible};
 })();

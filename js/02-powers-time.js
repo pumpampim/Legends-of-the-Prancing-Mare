@@ -61,10 +61,34 @@
         if ((parseInt(curEl.value) || 0) > limit) { curEl.value = limit; updateVitalBars(); }
     }
 
+    // Individual tactical scenes share one target list between the map and
+    // original sheet. Don't expose actors outside the published view, and
+    // refuse stale or out-of-range explicit targets before any expenditure.
+    function individualPowerScene() {
+        const cs=window.CloudSync, party=cs?.getSessionData?.();
+        if(party?.worldMode!=='individual'||!party.sceneControl?.enabled||party.sceneControl.mode==='city')return null;
+        return {view:cs.sceneSnapshot?.(),clockPending:cs.clockPending?.()||navigator.onLine===false};
+    }
+    function powerSceneTargets(p, list, scene) {
+        if(!scene)return list;
+        const v=scene.view,G=window.GridCore;if(!v?.pos||!G)return [];
+        const range=p.id==='ritual_word'?30:['lover_kiss','zmey_poison'].includes(p.id)?5:null;
+        return list.filter(e=>{const t=v.tokens?.find(t=>t.key===G.tokenKey('e',e.id)&&!!t.dead===!!p.needsCorpse);return t&&G.losFigures(v.grid,v.pos,t)&&(range==null||G.feet(v.pos,t)<=range);});
+    }
+    function powerSceneReason(p,scene) {
+        if(!scene)return '';
+        const v=scene.view;
+        if(scene.clockPending||!v?.pos||!(Number(v.hero?.hp)>0))return 'Дождись подтверждённой позиции героя.';
+        // Explicit beginning-of-battle reactions retain their existing timing.
+        if(!v.canMove&&p.id!=='adrenaline')return 'Сейчас ход другого участника.';
+        if(p.needsTarget||p.needsCorpse){const list=p.needsCorpse?(p.id==='vamp_lord_raise'?snLordCorpses():snRaisableCorpses()):snAliveEnemies(),id=snTargetValue(p);if(!id||!powerSceneTargets(p,list,scene).some(e=>e.id===id))return 'Выбери доступную цель в пределах видимости и дальности способности.';}
+        return '';
+    }
+
     function renderPowersPanel() {
         const box = document.getElementById('powers-panel');
         if (!box) return;
-        const powers = getAvailablePowers();
+        const powers = getAvailablePowers(),scene=individualPowerScene();
         const sign = (document.getElementById('char-sign') || {}).value;
         const race = (document.getElementById('char-race') || {}).value;
         const s = playerSupernaturalState || {};
@@ -107,12 +131,16 @@
             else if (lordL) status = `<span style="color:#2ecc71;">запас очков: ${lordL.own}/${LORD_POOL_MAX}${lordL.bonus ? ' + ' + lordL.bonus + ' бонус.' : ''}</span>`;
             else if (needLow) status = '<span style="color:#e67e22;">только когда ХП ниже половины</span>';
             if (active) status = `<span style="color:var(--accent-color);">действует: ещё ${active.turnsRemaining === Infinity ? '∞' : active.turnsRemaining} ход.</span>`;
+            const enemies=p.needsTarget?powerSceneTargets(p,snAliveEnemies(),scene):[],corpses=p.needsCorpse?powerSceneTargets(p,p.id==='vamp_lord_raise'?snLordCorpses():snRaisableCorpses(),scene):[];
+            const noTargets=!!scene&&(p.needsTarget&&!enemies.length||p.needsCorpse&&!corpses.length),outOfTurn=!!scene&&(!scene.view?.canMove&&p.id!=='adrenaline'||!scene.view?.pos||scene.clockPending);
+            if(noTargets&&!used&&!needForm&&!needLord&&!noCharges&&!needLow)status='<span style="color:#e67e22;">нет видимой цели в пределах дальности</span>';
+            else if(outOfTurn&&!used&&!needForm&&!needLord&&!noCharges&&!needLow)status='<span style="color:#e67e22;">дождись своего хода</span>';
             return `<div class="party-row" style="display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; padding:5px 8px;">
                 <span style="flex:1 1 260px; min-width:0;"><strong>${escHtml(p.name)}</strong> <span style="font-size:12px; opacity:.6;">${titles[p.source] || ''}${p.perDay ? ' · раз за отдых' : ''}</span><br><span style="font-size:13px; opacity:.85;">${escHtml(p.desc)}</span></span>
                 <span style="font-size:13px; min-width:110px;">${status}</span>
-                ${p.needsTarget ? `<select id="pow-tgt-${p.id}" style="width:auto; min-width:130px; margin:0;">${snAliveEnemies().map(e => `<option value="${escHtml(e.id)}" ${prevTargets['pow-tgt-' + p.id] === e.id ? 'selected' : ''}>${escHtml(e.name)} (${e.curHp}/${e.maxHp})</option>`).join('') || '<option value="">— нет целей —</option>'}</select>` : ''}
-                ${p.needsCorpse ? `<select id="pow-tgt-${p.id}" style="width:auto; min-width:130px; margin:0;">${(p.id === 'vamp_lord_raise' ? snLordCorpses() : snRaisableCorpses()).map(e => `<option value="${escHtml(e.id)}" ${prevTargets['pow-tgt-' + p.id] === e.id ? 'selected' : ''}>${escHtml(e.name)}</option>`).join('') || '<option value="">— нет трупов —</option>'}</select>` : ''}
-                <button class="btn-success" style="width:auto; padding:3px 14px; margin:0;" ${(used || needForm || needLow || needLord || noCharges) ? 'disabled' : ''} onclick="usePower('${jsq(p.id)}')">Применить</button>
+                ${p.needsTarget ? `<select id="pow-tgt-${p.id}" style="width:auto; min-width:130px; margin:0;">${scene?'<option value="">— выбери цель —</option>':''}${enemies.map(e => `<option value="${escHtml(e.id)}" ${prevTargets['pow-tgt-' + p.id] === e.id ? 'selected' : ''}>${escHtml(e.name)} (${e.curHp}/${e.maxHp})</option>`).join('') || '<option value="">— нет целей —</option>'}</select>` : ''}
+                ${p.needsCorpse ? `<select id="pow-tgt-${p.id}" style="width:auto; min-width:130px; margin:0;">${scene?'<option value="">— выбери труп —</option>':''}${corpses.map(e => `<option value="${escHtml(e.id)}" ${prevTargets['pow-tgt-' + p.id] === e.id ? 'selected' : ''}>${escHtml(e.name)}</option>`).join('') || '<option value="">— нет трупов —</option>'}</select>` : ''}
+                <button class="btn-success" style="width:auto; padding:3px 14px; margin:0;" ${(used || needForm || needLow || needLord || noCharges || noTargets || outOfTurn) ? 'disabled' : ''} onclick="usePower('${jsq(p.id)}')">Применить</button>
             </div>`;
         }).join('');
         box.innerHTML = html;
@@ -144,6 +172,7 @@
     window.usePower = function (id) {
         const p = (window.powersData || []).find(x => x.id === id);
         if (!p) return;
+        const scene=individualPowerScene();if(scene&&!getAvailablePowers().some(a=>a.id===id)){alert('Эта способность недоступна герою.');return;}const sceneReason=powerSceneReason(p,scene);if(sceneReason){alert(sceneReason);return;}
         const group = p.group || p.id;
         const s = playerSupernaturalState || {};
         if (p.perDay && powersUsedToday[group]) { alert('Эта способность уже использована — вернётся после длительного отдыха (кнопка «Следующий день»).'); return; }
@@ -285,62 +314,16 @@
     };
 
     // Ингредиенты, которых нет в дикой природе — только с трупов/добычи существ.
-    const INGREDIENT_CORPSE_ONLY = new Set([
-        'Глаз саблезуба', 'Жир тролля', 'Зубы ледяного привидения', 'Икра рыбы-убийцы',
-        'Клешня грязевого краба', 'Клык саблезуба', 'Коготь ворожеи', 'Кровавый венец',
-        'Медвежьи когти', 'Паучье яйцо', 'Перья ворожеи', 'Прах вампира', 'Сердце даэдра',
-        'Ухо фалмера', 'Хвост злокрыса', 'Человеческое сердце', 'Человечье мясо',
-        'Эльфийское ухо', 'Язык дракона', 'Чешуя рыбы-убийцы', 'Толчёный бивень мамонта',
-        'Эктоплазма', 'Прах Берита', 'Жареная злокрысья кожа',
-        // Дополнено: эти ингредиенты падают с существ (в луте врагов они уже прописаны: Великан, атронахи,
-        // Корус, двемерские механизмы, Горелый сприган, Изгои-«вересковые сердца», скелеты/драугры) и
-        // продаются алхимиками, но раньше ещё и «находились» кнопкой сбора — в том числе, например,
-        // древесина горелого сприггана в Вайтране.
-        'Палец великана', 'Огненная соль', 'Морозная соль', 'Соль пустоты', 'Яйцо коруса', 'Двемерское масло',
-        'Древесина горелого сприггана', 'Живица сприггана', 'Костная мука', 'Вересковое сердце',
-        'Клюв ястреба', 'Перья ястреба', 'Большие рога', 'Маленькие рога',
-        // Новые по таблице алхимии: добыча с существ (рыба-икра, корус, пепельные твари, кабан).
-        'Лососевая икра', 'Усик коруса-охотника', 'Желе пепельного прыгуна', 'Кабаний клык', 'Пепел порождения'
-    ]);
+    const INGREDIENT_CORPSE_ONLY = window.MareWildernessRules.INGREDIENT_CORPSE_ONLY;
     // Ингредиенты, которые логично находить чаще в определённом регионе (доп. вес при сборе).
-    const INGREDIENT_REGION_TAGS = {
-        'Лес': ['Лаванда', 'Пчела', 'Медовые соты', 'Пчелиное гнездо', 'Ягоды можжевельника', 'Чеснок',
-                 'Голубой горноцвет', 'Красный горноцвет', 'Лиловый горноцвет', 'Большие рога', 'Маленькие рога',
-                 'Клюв ястреба', 'Перья ястреба', 'Древесина горелого сприггана', 'Живица сприггана'],
-        'Болото': ['Болотный стручок', 'Бесовский гриб', 'Мора тапинелла', 'Гниль Намиры', 'Ядовитый колокольчик',
-                    'Паслён', 'Бородатый мох', 'Стержневой корень', 'Собачий корень', 'Ползучая лоза', 'Травяной стручок'],
-        'Горы': ['Морозная мириам', 'Морозная соль', 'Снежные ягоды', 'Огненная соль', 'Соль пустоты'],
-        'Побережье': ['Морской жёлудь', 'Сиродильский лопатохвост', 'Хисткарп', 'Абесинский окунь',
-                       'Серебристый окунь', 'Бойцовая рыбка', 'Жемчужина', 'Маленькая жемчужина'],
-        'Равнина': ['Пшеница', 'Соль', 'Куриное яйцо', 'Вересковое сердце']
-    };
+    const INGREDIENT_REGION_TAGS = window.MareWildernessRules.INGREDIENT_REGION_TAGS;
     // Доп. вес по конкретному владению (поверх регионального) — реальные данные с вики
     // (распределение ингредиентов у алхимиков по владениям в ванильном Skyrim: взяты только
     // ингредиенты уровня "Guaranteed"/"Common" для каждого конкретного владения — раньше список
     // был выдуман на глаз, часть названий даже не совпадала с реальными именами в базе).
-    const INGREDIENT_HOLD_TAGS = {
-        'Вайтран': ['Большие рога', 'Маленькие рога', 'Лаванда', 'Голубой горноцвет', 'Лиловый горноцвет',
-                     'Пушица', 'Торакс светлячка', 'Крыло синей бабочки', 'Крыло монарха', 'Пшеница'],
-        'Винтерхолд': ['Снежные ягоды', 'Травяной стручок'],
-        'Белый берег (Данстар)': ['Травяной стручок', 'Снежные ягоды'],
-        'Рифт': ['Пчелиное гнездо', 'Медовые соты', 'Яйцо соснового дрозда', 'Собачий корень', 'Пчела',
-                  'Хисткарп', 'Сиродильский лопатохвост', 'Серебристый окунь', 'Абесинский окунь', 'Бойцовая рыбка',
-                  'Голубой горноцвет', 'Лиловый горноцвет', 'Красный горноцвет', 'Чешуйчатка', 'Пшеница'],
-        'Фолкрит': ['Яйцо соснового дрозда', 'Голубой горноцвет', 'Лиловый горноцвет', 'Красный горноцвет',
-                     'Паслён', 'Ветка чертополоха', 'Торакс светлячка', 'Крыло синей бабочки'],
-        'Истмарк (Виндхельм)': ['Виноград джазби', 'Голубой горноцвет', 'Лиловый горноцвет', 'Красный горноцвет',
-                                  'Снежные ягоды', 'Ветка чертополоха', 'Пшеница'],
-        'Солитьюд (Хаафингар)': ['Клюв ястреба', 'Перья ястреба', 'Собачий корень', 'Ядовитый колокольчик',
-                                   'Лаванда', 'Травяной стручок', 'Ветка чертополоха', 'Пшеница'],
-        'Хьялмарк (Морфал)': ['Собачий корень', 'Ядовитый колокольчик', 'Оранжевая стрекоза', 'Синяя стрекоза',
-                                'Гигантский лишайник', 'Лаванда', 'Крыло синей бабочки', 'Торакс светлячка', 'Травяной стручок'],
-        'Маркарт (Предел)': ['Бородатый мох', 'Ягоды можжевельника', 'Лаванда', 'Двемерское масло'],
-        'Схолстейм': ['Древесина горелого сприггана']
-    };
+    const INGREDIENT_HOLD_TAGS = window.MareWildernessRules.INGREDIENT_HOLD_TAGS;
     // Собираются только ночью.
-    const NIGHT_ONLY_INGREDIENTS = new Set([
-        'Мухомор', 'Светящийся гриб', 'Лунный сахар', 'Крыло лунного мотылька', 'Паслён', 'Светящаяся пыль'
-    ]);
+    const NIGHT_ONLY_INGREDIENTS = window.MareWildernessRules.NIGHT_ONLY_INGREDIENTS;
 
     let characterLevel = 1;
     let levelUpProgress = 0; // очков навыков накоплено к следующему уровню
@@ -371,12 +354,7 @@ function mealDayKey() { return [gameYear, gameMonth, gameDayNum].join("-"); }
     }
     // Ингредиенты недоступны для сбора зимой (травы вымерзли) — часть того, что раньше
     // считалось доступным круглый год.
-    const WINTER_UNAVAILABLE_INGREDIENTS = new Set([
-        'Голубой горноцвет', 'Красный горноцвет', 'Лиловый горноцвет', 'Ягоды можжевельника',
-        'Лаванда', 'Пчела', 'Медовые соты', 'Пчелиное гнездо', 'Крыло синей бабочки',
-        'Крыло монарха', 'Оранжевая стрекоза', 'Синяя стрекоза', 'Виноград джазби',
-        'Ветка чертополоха', 'Паслён', 'Ядовитый колокольчик'
-    ]);
+    const WINTER_UNAVAILABLE_INGREDIENTS = window.MareWildernessRules.WINTER_UNAVAILABLE_INGREDIENTS;
 
     // Динамический рендеринг 19 навыков и генерация многоступенчатых чекбоксов перков
    function initSkills() {

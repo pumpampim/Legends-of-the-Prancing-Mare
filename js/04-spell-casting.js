@@ -92,10 +92,28 @@
         soulSizeAnswered[enemy.id] = size;
         return size;
     }
+    function mappedSpellEnemyReason(enemy,session=window.CloudSync?.getSessionData?.()){
+        if(!window.CloudSync?.isInSession?.()||!session?.sceneControl?.enabled)return '';
+        if(session.sceneControl.mode==='city')return 'Цель не находится на текущей боевой сцене.';
+        const G=window.GridCore,uid=window.CloudSync.getCurrentUid(),from=G?.tokenOf(session.grid,'p',uid),to=G?.tokenOf(session.grid,'e',enemy?.id);
+        if(!from||!to||!G.losFigures(session.grid,from,to)||!window.sceneCanSee(from,to))return 'Цель вне прямой видимости заклинателя на карте.';
+        return '';
+    }
+    function precheckRaise(template,session=window.CloudSync?.isInSession?.()?window.CloudSync.getSessionData():null){
+        if(template?.category!=='corpse'||!session)return {ok:true,corpse:null};
+        const turn=session.sessionTurnCounter||0,max=+(String(template.name||'').match(/\(ур\.\s*(\d+)\)/)?.[1]||0);
+        const all=(session.enemies||[]).filter(e=>e.isRaisable&&!e.soulTaken&&Number(e.curHp)<=0&&!e.raised&&(e.diedAtTurn===undefined||turn-e.diedAtTurn<=5));
+        const allowed=all.filter(e=>{const lv=getEnemyMeta(e).level;return (!max||lv===null||lv<=max)&&!mappedSpellEnemyReason(e,session);});
+        const pick=document.getElementById('corpse-raise-target-select')?.value;
+        const corpse=pick?allowed.find(e=>e.id===pick):allowed[0];
+        if(!corpse)return {ok:false,msg:pick?'Выбранный труп недоступен: срок, уровень или прямая видимость.':'Нет подходящего доступного трупа (срок, уровень и прямая видимость).'};
+        return {ok:true,corpse};
+    }
     // Проверка ДО траты маны. {ok, msg}
     function precheckSoulTrap(enemy) {
         if (!enemy) return { ok: false, msg: 'Захват душ: выбери цель — врага (метка: если умрёт за ' + SOUL_WINDOW_TURNS + ' ходов, душа уйдёт в камень) или труп не старше ' + SOUL_WINDOW_TURNS + ' ходов («Цель: душа …»).' };
         const session = window.CloudSync ? window.CloudSync.getSessionData() : null;
+        const mapReason=mappedSpellEnemyReason(enemy,session);if(mapReason)return {ok:false,msg:mapReason};
         const currentTurn = (session && session.sessionTurnCounter) || 0;
         const living = soulLivingEligible(enemy);
         if (!living && !soulCorpseEligible(enemy, currentTurn)) return { ok: false, msg: `Душа «${enemy.name}» недоступна: существо умерло больше ${SOUL_WINDOW_TURNS} ходов назад, не имеет души или она уже захвачена.` };
@@ -854,23 +872,11 @@
             // сгенерированный бандит) — поднимаем именно его, с его настоящими ХП/уроном,
             // а не общий шаблон по рангу заклинания. Игрок может явно выбрать труп в панели
             // призыва (corpse-raise-target-select); если не выбрал — берём первый подходящий.
-            const currentTurn = (session && session.sessionTurnCounter) || 0;
-            // Предел уровня из таблицы: «уровнем 7 / 13 / 17 и ниже» (в названии шаблона «(ур.N)»).
-            // «Оживление зомби» предела не имеет, но всегда поднимает «слабого мертвеца» по таблице, а не труп с его силой.
             const lvlM = String(template.name || '').match(/\(ур\.\s*(\d+)\)/);
             const maxRaiseLevel = lvlM ? parseInt(lvlM[1], 10) : null;
-            const allCorpses = session ? (session.enemies || []).filter(e =>
-                e.isRaisable && !e.soulTaken && (e.curHp || 0) <= 0 && !e.raised &&
-                (e.diedAtTurn === undefined || currentTurn - e.diedAtTurn <= 5)
-            ) : [];
-            const eligible = allCorpses.filter(e => { const lv = getEnemyMeta(e).level; return maxRaiseLevel === null || lv === null || lv <= maxRaiseLevel; });
-            const pickerEl = document.getElementById('corpse-raise-target-select');
-            const pickedId = pickerEl ? pickerEl.value : '';
-            const corpse = (pickedId && eligible.find(e => e.id === pickedId)) || eligible[0];
-            const pickedTooStrong = pickedId && !eligible.find(e => e.id === pickedId) && allCorpses.find(e => e.id === pickedId);
-            if (pickedTooStrong) {
-                extraMsg = ` ⚠ «${pickedTooStrong.name}» выше ${maxRaiseLevel} уровня — «${spellName}» его не поднимет.`;
-            } else if (corpse && maxRaiseLevel !== null) {
+            const checked=precheckRaise(template,window.CloudSync?.isInSession?.()?session:null),corpse=checked.corpse;
+            if(!checked.ok){extraMsg=' ⚠ '+checked.msg;}
+            else if (corpse && maxRaiseLevel !== null) {
                 // Усиленный каст даёт ту же прибавку, что и в таблице (отношение усиленных ХП/урона к обычным).
                 const hpK = enhanced && template.hpBase ? (template.hpEnh || template.hpBase) / template.hpBase : 1;
                 const dmgK = enhanced && template.dmgBase ? (template.dmgEnh || template.dmgBase) / template.dmgBase : 1;
@@ -1174,6 +1180,7 @@
         if (!combatActionAllowed('cast')) return;
         if (enhanced) { const why = cardEnhancedReason(id); if (why) { alert(why); return; } }
         const info = spellCardInfo(id);
+        if(/^Стук [1-4]$/.test(info?.name||'')&&window.MareMapLockUi?.redirectKnock())return;
         if (info) {
             const why = spellCardTargetReason(info, enhanced);
             if (why) { alert(why); return; }
@@ -1375,9 +1382,7 @@
             const tplR = (typeof findSummonTemplateBySpellName === 'function') ? findSummonTemplateBySpellName(nmZ) : null;
             const sessR = (window.CloudSync && window.CloudSync.isInSession && window.CloudSync.isInSession()) ? window.CloudSync.getSessionData() : null;
             if (tplR && tplR.category === 'corpse' && sessR) {
-                const turnR = sessR.sessionTurnCounter || 0;
-                const anyCorpse = (sessR.enemies || []).some(e => e.isRaisable && !e.soulTaken && (e.curHp || 0) <= 0 && !e.raised && (e.diedAtTurn === undefined || turnR - e.diedAtTurn <= 5));
-                if (!anyCorpse) { alert(`Рядом нет трупа, который можно поднять (труп должен быть не старше 5 ходов). «${nmZ}» не сработает — мана не потрачена.`); return; }
+                const checked=precheckRaise(tplR,sessR);if(!checked.ok){alert(checked.msg+' Мана не потрачена.');return;}
             }
         }
         lastSpellCastCost = finalCost; // поддержание не получает разовую скидку
@@ -1525,6 +1530,7 @@
         }
         { // Свиток призыва скелета требует «Кучку костей», как и заклинание; без неё свиток не тратится.
             const tS = findSummonTemplateBySpellName(spellName);
+            const raise=precheckRaise(tS);if(!raise.ok){alert(raise.msg+' Свиток не потрачен.');return;}
             if (tS && tS.requiresItem && countInInventory(tS.requiresItem) <= 0) { alert('Для «' + spellName + '» нужна «' + tS.requiresItem + '» в инвентаре. Свиток не потрачен.'); return; }
         }
         const targetReason=spellTargetModeReason(spellName,scrollTarget);

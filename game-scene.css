@@ -730,3 +730,104 @@ footer { text-align:center; font-size:11px; color:#aaa99e; padding:2px 0; }
 .paperdoll-slot{width:39px;height:39px;display:grid;place-items:center;background:linear-gradient(135deg,#3b372d,#18201e);border:1px solid #9a844f;box-shadow:inset 0 0 0 2px #151b18,0 2px 6px #0006;pointer-events:auto}
 .paperdoll-slot img{width:34px;height:34px;object-fit:contain}
 @media(max-width:760px){.paperdoll-slots{inset:4px}.paperdoll-col{gap:4px}.paperdoll-slot{width:28px;height:28px}.paperdoll-slot img{width:24px;height:24px}}
+
+/* Only shown for an exact, available voice clip; subtitles remain visible. */
+.npc-voice-controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+.npc-voice-controls[hidden],.npc-voice-controls button[hidden]{display:none}
+.npc-voice-controls button{font:12px Georgia,serif;background:#352d20;color:#e4cf9f;border:1px solid #867448;border-radius:4px;padding:8px;cursor:pointer}
+.npc-voice-controls button[aria-pressed="true"]{border-color:#d6b678;color:#fff0c8}
+.npc-voice-controls span{font-size:11px;color:#c5b58f}
+
+/* Context panels retain the Skyrim palette while separating friendly, risky
+   and time-consuming actions. Controls stay readable at phone widths. */
+.npc-access-note{margin:8px 0 0;padding:6px 8px;border-left:2px solid #bc9c60;background:#131916b8;color:#ead6a9;font-size:12px;line-height:1.35}
+.npc-access-note.npc-access-ok{border-color:#769a66;color:#c6dab6}
+.npc-card-actions,.dialogue-active .npc-card-actions,.service-active .npc-card-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:5px;margin:9px 0 0}
+.npc-card-actions button,#scene-npc-talk,#scene-npc-trade,#scene-npc-service{margin:0;min-width:0;width:100%;min-height:44px;font-size:12px;white-space:normal;overflow-wrap:anywhere}
+.npc-theft-controls{border-top:1px solid #826e45;margin-top:10px;padding-top:8px}
+.npc-theft-controls>label{display:block;color:#cfba8b;font-size:12px;margin:0 0 6px}
+.npc-theft-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(84px,auto);gap:5px}
+.npc-theft-row select,.npc-theft-row button{min-width:0;min-height:44px;font-size:12px;width:100%;margin:0}
+.npc-theft-row button{color:#e8c1a4;border-color:#967754}
+#scene-npc-theft-note{margin-top:7px;padding-top:6px}
+#scene-npc-choices button{display:flex;align-items:center;justify-content:space-between;gap:7px;min-height:44px;white-space:normal}
+#scene-npc-choices button>span{min-width:0;overflow-wrap:anywhere}
+.npc-choice-tag{font-size:10px;flex:none;color:#c8b27f;border:1px solid #7d6a43;padding:2px 5px;max-width:38%;overflow-wrap:anywhere;text-align:center}
+.wilderness-card{flex:1 1 100%;min-width:0;display:grid;gap:6px;padding:8px;border:1px solid #8a744c;background:linear-gradient(145deg,#2c3027,#16201c);box-shadow:inset 0 0 0 1px #101710}
+.wilderness-header{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;align-items:baseline;color:#ead3a3}
+.wilderness-header small{color:#b9bca8;font-size:11px}
+.wilderness-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.wilderness-pool{flex:1;font-size:13px;font-weight:600;color:#f0d7a1}
+.wilderness-controls label{display:flex;gap:5px;align-items:center;font-size:12px;color:#c8bea5;flex-wrap:wrap}
+.wilderness-controls input{width:62px;min-height:38px;max-width:100%;border:1px solid #8a744c;color:#f0d7a1;background:#1a211e;padding:4px;font:inherit}
+.wilderness-activities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.wilderness-activities button{min-width:0;min-height:44px;padding:5px;font-size:12px;overflow-wrap:anywhere}
+.wilderness-result{margin:0;padding:6px 8px;border-left:2px solid #bc9c60;background:#121915;color:#e5d0a6;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+@media(max-width:760px){.wilderness-card{padding:6px}.wilderness-activities button,.wilderness-controls button{min-height:44px}.wilderness-pool{min-width:100px}.npc-card-actions button,#scene-npc-talk,#scene-npc-trade,#scene-npc-service{min-height:44px}.npc-theft-row{grid-template-columns:minmax(0,1fr) minmax(86px,auto)}}
+@media(max-height:440px) and (pointer:coarse){.wilderness-controls,.wilderness-header{display:grid;grid-template-columns:1fr}.wilderness-activities{grid-template-columns:1fr}.wilderness-card{padding:4px}.wilderness-controls label{display:block}.wilderness-controls input{width:100%}}
+.dialogue-active .npc-theft-controls,.service-active .npc-theft-controls{display:none}
+@media(max-width:760px) and (min-height:441px){
+ .scene-npc-card:not(.dialogue-active):not(.service-active){width:min(340px,calc(100% - 20px));top:7%;right:10px;padding:10px;max-height:calc(100dvh - 76px)}
+ .scene-npc-card:not(.dialogue-active):not(.service-active) .npc-card-identity{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:center;margin-top:8px}
+ .scene-npc-card:not(.dialogue-active):not(.service-active) .scene-npc-portrait{height:104px;margin:0}
+ .scene-npc-card:not(.dialogue-active):not(.service-active) h2{font-size:21px}
+ .scene-npc-card .npc-schedule-explanation{display:none}
+ .wilderness-controls{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px;align-items:center}
+ .wilderness-pool{min-width:0;font-size:12px;line-height:1.2}
+ .wilderness-controls label{display:grid;gap:1px;font-size:10px;text-align:center;min-width:0}
+ .wilderness-controls label input{width:53px;min-height:32px;justify-self:center;padding:2px}
+ .wilderness-header{gap:2px}.wilderness-header small{font-size:10px}
+}
+
+/* A joined individual session never falls silently into the demo map. */
+.session-waiting .scene-app>:not(#scene-awaiting){display:none!important}
+.scene-awaiting{margin:auto;max-width:560px;width:100%;padding:clamp(20px,5vw,36px);text-align:center;border:1px solid #827256;background:linear-gradient(180deg,#242928,#171c1c);box-shadow:0 10px 24px #0008;color:#e5d7b8}
+.scene-awaiting h1{font-size:clamp(23px,5vw,34px);margin:14px 0}.scene-awaiting p{line-height:1.55}.scene-awaiting button{margin-top:16px;width:auto;padding:10px 20px}
+
+/* 10.29: unified game chrome. Keep the existing interaction targets and
+   responsive map measurements; only restyle the presentation. */
+:root{--surface-deep:#101513;--surface-raised:#202620;--edge-soft:#5e523b;--edge-lit:#b69a62;--text-gold:#e7d4a4;--mana:#a9c5e1}
+[data-scene-label][data-label-suppressed]{visibility:hidden}
+[data-scene-label]{font-family:system-ui,"Segoe UI",sans-serif;letter-spacing:.015em;font-weight:650}
+.cell.current{border:1px solid #e8c98b;box-shadow:inset 0 0 0 1px #e8c98b55,inset 0 0 11px #d5b87933}
+.cell.reachable:not(.current){border-color:#a6c2a52b;background-color:#8cb38d0a}
+.cell.reachable:hover,.cell.reachable:focus-visible{border-color:#b9d1a588;background-color:#9bbf9050}
+.world,.side-card,.scene-hud,.scene-look-panel,.scene-npc-card{border-color:var(--edge-soft);box-shadow:inset 0 0 0 1px #141914,0 5px 14px #0005}
+.world-toolbar,.panel-heading,.look-header{border-bottom:1px solid #6c5a374d}
+.actionbar button[data-action]{border:1px solid #706044;background:linear-gradient(155deg,#292c25,#17201b 76%);color:var(--text-gold);box-shadow:inset 0 0 0 1px #141a16;min-width:0}
+.actionbar button[data-action]:not(:disabled):hover,.actionbar button[aria-expanded=true]{border-color:#c3a56a;background:radial-gradient(ellipse at 50% 0,#70543150,#232b22 70%)}
+.actionbar button[data-action]:disabled{opacity:.48;filter:saturate(.6)}
+.actionbar button[data-action] img{filter:drop-shadow(0 1px 2px #0008)}
+.look-row,.look-inventory .look-row{border:1px solid #6c5a3a!important;border-radius:4px;background:linear-gradient(110deg,#2c3028,#181e1a)!important;box-shadow:inset 0 0 0 1px #141a16;min-height:54px}
+.look-row[aria-pressed=true]{border-color:#b99b62!important;background:linear-gradient(110deg,#453a29,#202920)!important;box-shadow:inset 3px 0 #c7a86c,inset 0 0 0 1px #27291d}
+.look-row .look-icon{width:42px;height:42px;padding:2px;background:#111713;border:1px solid #6b5b40;border-radius:3px;box-shadow:inset 0 0 4px #0008;object-fit:contain}
+.look-row .look-tail{font-size:12px;line-height:1.2;font-variant-numeric:tabular-nums;white-space:normal;text-align:right;max-width:90px;flex-shrink:0}
+.look-spell-row,.look-spell-detail{--school:#ad956b}
+[data-school=destr]{--school:#b66e55}[data-school=restor]{--school:#d0b779}[data-school=alter]{--school:#91ac84}[data-school=illus]{--school:#a190c2}[data-school=conj]{--school:#819bb4}
+.look-spell-row .look-icon,.look-spell-heading .look-icon{border-color:var(--school);background:#121914}
+.look-spell-row .look-row-body small,.look-spell-heading small{color:var(--school);font-weight:600;letter-spacing:.015em}
+.look-mana-current{display:block;color:var(--mana);font-weight:700;white-space:nowrap;letter-spacing:.01em}
+.look-mana-base{display:block;color:#b1b2a6;font-size:10px;font-weight:400;line-height:1.3}
+.look-spell-detail{padding:14px;background:linear-gradient(140deg,#282e26,#18201b);border:1px solid #806c48;box-shadow:inset 0 0 0 2px #141b16;border-radius:4px}
+.look-spell-heading{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid #695a3b;min-width:0}
+.look-spell-heading .look-icon{width:64px;height:64px;border:1px solid var(--school);padding:3px;box-shadow:0 4px 10px #0006;object-fit:contain}
+.look-spell-heading-text{min-width:0}.look-spell-heading h4{margin:4px 0 0;line-height:1.15;overflow-wrap:anywhere;font-size:20px}
+.look-spell-costs{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:5px;margin-bottom:9px}
+.look-spell-cost{display:flex;flex-direction:column;gap:3px;padding:8px 10px;border:1px solid #4b5a5a;background:#141d1c;border-radius:3px;min-width:0}
+.look-spell-cost span{font-size:11px;color:#aab8bc;line-height:1.2}.look-spell-cost b{color:var(--mana);font-size:16px;line-height:1.25;font-variant-numeric:tabular-nums}
+.look-detail-text{line-height:1.65;color:#e3ddcd;font-size:13px}
+.look-actions button,.look-action{border:1px solid #8e754a!important;background:linear-gradient(#3a3427,#1d241b)!important;border-radius:4px!important;color:#f0dfb6!important;min-height:44px}
+.look-actions button:disabled,.look-action:disabled{opacity:.55!important}
+.look-status:not(:empty){border-left:2px solid #bca16b;padding:6px 9px;background:#242a22;color:#e9d8ae}
+.paperdoll-slot{background:linear-gradient(145deg,#2a3028,#151d19);border-color:#8f7950;border-radius:3px}
+@media(max-width:760px){.actionbar button[data-action] img{width:24px;height:24px}.actionbar button[data-action]{gap:3px}.look-row .look-icon{width:39px;height:39px}.look-spell-heading .look-icon{width:54px;height:54px}.look-spell-heading h4{font-size:18px}.look-spell-detail{padding:10px}.look-spell-cost{padding:7px}.look-spell-cost b{font-size:15px}.look-detail-text{font-size:13px}.look-row .look-tail{max-width:70px}.look-row .look-row-body strong{font-size:14px}.look-row .look-row-body small{font-size:11px}}
+.look-action-reason{flex:1 1 100%;min-width:0;padding:7px 9px;margin:4px 0;border-left:2px solid #bd9262;background:#352d1e80;color:#e3c9a0;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+
+/* Layered armor: the mail texture follows the actual sleeve silhouette. */
+.full-armor-mail { mix-blend-mode: screen; }
+
+/* Foot travel is a wilderness action: use the same accessible touch target. */
+#scene-foot-request{min-height:44px}
+.other-token.active-summon{outline:2px solid #d5ba69;outline-offset:3px;border-radius:20%;box-shadow:0 0 16px #cfb66f99}
+
+.scene-hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}.scene-hero-actions[hidden]{display:none}.scene-hero-actions button{padding:9px 5px;width:100%;margin:0}.scene-hero-actions [data-hero-reference="hero"],#scene-hero-nav-status{grid-column:1/-1}#scene-hero-nav-status:empty{display:none}

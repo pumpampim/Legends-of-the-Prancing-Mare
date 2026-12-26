@@ -119,33 +119,19 @@
     // Вода по региону/владению сессии: 'Подземелье' — подземные водоёмы; 'Горы' и север — ледяные воды;
     // остальное — тёплые озёра/реки (регион задаёт, что вероятнее). Погода: дождь/гроза = rain, иначе clear.
     // Удочки (аликрская/аргонианская) в системе пока нет — рыбалка идёт «голыми руками» без бонусов к размеру рыбы.
-    const FISHING_COLD_HOLDS = ['Винтерхолд', 'Белый берег (Данстар)', 'Истмарк (Виндхельм)', 'Хьялмарк (Морфал)'];
-    function resolveFishingWater(region, hold) {
-        if (region === 'Подземелье') return 'underground';
-        if (region === 'Горы') return 'freezing';
-        if (region === 'Побережье' && FISHING_COLD_HOLDS.indexOf(hold) !== -1) return 'freezing';
-        if (hold === 'Винтерхолд' || hold === 'Белый берег (Данстар)') return 'freezing';
-        if (region === 'Болото') return 'lake';
-        if (region === 'Равнина') return Math.random() < 0.6 ? 'stream' : 'lake';
-        return Math.random() < 0.5 ? 'lake' : 'stream';
-    }
-
-    // Список (рыба, вес) для данной воды и погоды: редкость 6/3/1.
-    function getFishingPool(water, weatherBucket) {
-        const RW = { common: 6, uncommon: 3, rare: 1 };
-        const pool = [];
-        (window.fishData || []).forEach(f => {
-            let w = 0;
-            f.habitats.forEach(([hw, hweather, rarity]) => {
-                if (hw === water && (hweather === 'any' || hweather === weatherBucket)) w = Math.max(w, RW[rarity] || 1);
-            });
-            if (w) pool.push({ fish: f, weight: w });
-        });
-        return pool;
+    function resolveFishingWater(region,hold){return window.MareWildernessRules.water(region,hold);}
+    function getFishingPool(water,weatherBucket){return window.MareWildernessRules.fishPool(water,weatherBucket);}
+    function mappedForageOnly(resultEl){
+        const party=window.CloudSync?.getSessionData?.(),v=window.CloudSync?.sceneSnapshot?.();
+        if(window.CloudSync?.isInSession?.()&&party?.roadByUid?.[window.CloudSync.getCurrentUid?.()]){resultEl.textContent='Попроси мастера остановить путешествие перед вылазкой.';return true;}
+        if(party?.worldMode!=='individual'||party.gmUid==='solo-master'||v?.mode!=='city')return false;
+        resultEl.textContent='Для вылазки подойди к выходу города на карте и выбери занятие. Мастер подтвердит время и добычу.';
+        return true;
     }
 
     window.goFishing = function () {
         const resultEl = document.getElementById('fishing-result');
+        if(mappedForageOnly(resultEl))return;
         if (!useDailyAction('fish', resultEl)) return;
         const session = window.CloudSync ? window.CloudSync.getSessionData() : null;
         const region = (session && session.currentRegion) || null;
@@ -173,6 +159,7 @@
     // ---------- Охота (hunt-data.js: небоевая дичь владения) ----------
     window.goHunting = function () {
         const resultEl = document.getElementById('hunting-result');
+        if(mappedForageOnly(resultEl))return;
         if (!useDailyAction('hunt', resultEl)) return;
         const session = window.CloudSync ? window.CloudSync.getSessionData() : null;
         const region = (session && session.currentRegion) || null;
@@ -199,28 +186,13 @@
 
     window.gatherIngredients = function () {
         const resultEl = document.getElementById('gather-result');
+        if(mappedForageOnly(resultEl))return;
         if (!useDailyAction('gather', resultEl)) return;
         const session = window.CloudSync ? window.CloudSync.getSessionData() : null;
         const region = (session && session.currentRegion) || null;
         const hold = (session && session.currentHold) || null;
         const period = (session && session.timePeriod) || 'День';
-        const regionTags = region ? (INGREDIENT_REGION_TAGS[region] || []) : [];
-        const holdTags = hold ? (INGREDIENT_HOLD_TAGS[hold] || []) : [];
-
-        // Рыба — отдельным занятием (🎣 Рыбалка, с учётом воды/погоды); в сборе трав и грибов её быть не должно.
-        const allNames = Object.keys(window.alchemyIngredients || {}).filter(n => !INGREDIENT_CORPSE_ONLY.has(n) && !(window.fishNames && window.fishNames.has(n)));
-        const isWinter = getCurrentSeason().name === 'Зима';
-        const weighted = [];
-        allNames.forEach(n => {
-            if (NIGHT_ONLY_INGREDIENTS.has(n) && period !== 'Ночь') return; // ночные не попадаются днём
-            if (isWinter && WINTER_UNAVAILABLE_INGREDIENTS.has(n)) return; // Задача H: трава вымерзла
-            // Вес от региона и владения складывается — "фирменный" ингредиент своего владения
-            // в подходящем регионе попадается ещё чаще.
-            let weight = 1;
-            if (regionTags.includes(n)) weight += 2;
-            if (holdTags.includes(n)) weight += 2;
-            for (let i = 0; i < weight; i++) weighted.push(n);
-        });
+        const weighted=window.MareWildernessRules.herbPool(region,hold,period,getCurrentSeason().name==='Зима');
         if (!weighted.length) { resultEl.innerHTML = '<span style="color:#e74c3c;">Нет доступных ингредиентов для сбора сейчас.</span>'; return; }
 
         const count = Math.floor(Math.random() * 3) + 1; // 1-3
@@ -804,6 +776,7 @@
     // выше): Стук 1→только Новичок(0), Стук 2→Новичок+Ученик(0-1), и т.д. Берём САМЫЙ СИЛЬНЫЙ
     // "Стук", который знает игрок — нет смысла нарочно кастовать более слабый вариант.
     window.castKnockSpell = function () {
+        if(window.MareMapLockUi?.redirectKnock())return;
         const lockTierIdx = parseInt(document.getElementById('lock-tier').value);
         const resultEl = document.getElementById('knock-result');
         const knownKnocks = (customSpells || []).filter(s => /^Стук \d$/.test(s.name));
@@ -839,14 +812,20 @@
         }
     };
 
-    window.attemptLockpick = function () {
-        const tier = LOCK_TIERS[parseInt(document.getElementById('lock-tier').value)];
-        const resultEl = document.getElementById('lock-result');
-        const lockpickCount = countInInventory('Отмычка');
-        if (lockpickCount <= 0) {
-            resultEl.innerHTML = '<span style="color:#e74c3c;">Нет отмычек в инвентаре.</span>';
-            return;
-        }
+    window.stOpenLockChallenge = function () {
+        const idx = parseInt(document.getElementById('lock-tier').value);
+        const tier = LOCK_TIERS[idx];
+        if (!tier || countInInventory('Отмычка') <= 0 || (typeof inJailNow === 'function' && inJailNow())) { window.attemptLockpick(); return; }
+        window.MareSkillChallenge.open('lock', {
+            label: tier.name + ' · сложность ' + tier.dc,
+            skill: getSkillRawValue('Взлом'),
+            dex: calcAbilityMod(parseInt(document.getElementById('stat-dex').value) || 10),
+            difficulty: idx
+        }, score => window.attemptLockpick(score));
+    };
+    function rollLockCheck(tierIdx, precision = 0, consumeBonus = true) {
+        const tier = LOCK_TIERS[tierIdx];
+        if (!tier) throw Error('Некорректная сложность замка.');
         const perks = window.perkBonuses || {};
         const lockpickSkill = getSkillRawValue('Взлом');
         const dexInput = document.getElementById('stat-dex');
@@ -867,11 +846,25 @@
         addL(getActiveSkillRollBonus('Взлом'), 'снаряжение/зелья/болезни');
         addL(getActiveRollPenalty(), 'ошеломление/ослабление');
         addL(hungerRollPenalty(), 'голод');
-        { const sbL = getSessionRollBonus(true); addL(sbL.value, sbL.notes.join(', ')); }
+        addL(window.MareSkillChallenge?.modifier(precision) || 0, 'точность мини-игры');
+        const sbL = getSessionRollBonus(consumeBonus); addL(sbL.value, sbL.notes.join(', '));
         const total = roll + lockBoost + dexMod + penalty + lockMods;
         const success = total >= tier.dc;
 
-        let html = `к20: ${roll}${lockBoost ? ` (+${lockBoost} усиление «Взлом» ${lockBoostPct}%)` : ''} + Ловкость ${dexMod >= 0 ? '+' : ''}${dexMod}${penalty ? ' − ' + Math.abs(penalty) + ' (штраф)' : ''}${lockParts.join('')} = ${total} против Сложности ${tier.dc}<br>`;
+        const html = `к20: ${roll}${lockBoost ? ` (+${lockBoost} усиление «Взлом» ${lockBoostPct}%)` : ''} + Ловкость ${dexMod >= 0 ? '+' : ''}${dexMod}${penalty ? ' − ' + Math.abs(penalty) + ' (штраф)' : ''}${lockParts.join('')} = ${total} против Сложности ${tier.dc}<br>`;
+        return {roll,lockBoost,dexMod,penalty,lockMods,total,dc:tier.dc,success,html,precision:window.MareSkillChallenge?.modifier(precision)||0};
+    }
+    window.stMapLockRoll = (tier, precision) => rollLockCheck(tier, precision, false);
+    window.attemptLockpick = function (precision = 0) {
+        const tierIdx = parseInt(document.getElementById('lock-tier').value), tier = LOCK_TIERS[tierIdx];
+        const resultEl = document.getElementById('lock-result');
+        const lockpickCount = countInInventory('Отмычка');
+        if (lockpickCount <= 0) {
+            resultEl.innerHTML = '<span style="color:#e74c3c;">Нет отмычек в инвентаре.</span>';
+            return;
+        }
+        const {roll,dexMod,penalty,lockMods,total,success,html:formula} = rollLockCheck(tierIdx, precision, true);
+        let html = formula;
         if (success) {
             html += `<span style="color:#2ecc71;">✅ Замок взломан! Отмычка цела.</span>`;
             if (practiceXpAllowed('Взлом')) logSkillSuccessByName('Взлом');

@@ -1,0 +1,30 @@
+'use strict';
+const assert=require('node:assert/strict');const {opener,run}=require('./site.cjs');
+async function scenario(browser){
+ const errors=[],open=opener(browser,errors),gm=await open('gm.html');await gm.waitForSelector('#no-session-block');await gm.evaluate(()=>{document.getElementById('gm-world-mode').value='individual';createSession();});
+ await gm.waitForFunction(()=>localStorage.getItem('ttrpg_gm_session_code'));const code=await gm.evaluate(()=>localStorage.getItem('ttrpg_gm_session_code')),path='sessions/'+code,read=p=>gm.evaluate(async p=>(await firebase.firestore().doc(p).get({source:'server'})).data(),p);
+ const wait=async(label,check)=>{const end=Date.now()+60000;for(;;){if(await check())return;if(Date.now()>end)assert.fail(label);await new Promise(r=>setTimeout(r,200));}};
+ const p=await open('index.html');await p.waitForFunction(()=>CloudSync.isDataReady());
+ await p.evaluate(()=>{document.getElementById('char-name').value='Путник';finishCreation();document.getElementById('char-gold').value=100;updateAll();saveLocalStorage(true);});await p.waitForFunction(()=>document.querySelector('#st-save-badge.st-save-saved'));await p.evaluate(code=>{document.getElementById('session-code-input').value=code;joinSession();},code);await p.waitForFunction(()=>CloudSync.getSessionData()?.status==='active');
+ const uid=await p.evaluate(()=>firebase.auth().currentUser.uid),sheet=()=>read('characters/'+uid),arc='npc-4bfef109ad68',resident=()=>read(path+'/npcWorldResidents/'+arc);
+ await gm.evaluate(()=>{document.getElementById('gg-city-select').value='whiterun';return GmGrid.openCity();});await gm.evaluate(()=>{document.getElementById('clock-start').value='12:00';return gmStartClock();});await wait('clock',async()=>(await read(path)).clockMinute===720);
+ const positions=await gm.evaluate(id=>{const n=MareNpcSchedule.effective(MareNpcCatalog.get(id),720),g=MareCityMaps.grid(n.sceneId),G=GridCore,used=new Set(MareNpcSchedule.forScene(n.sceneId,720).map(n=>G.key(n.x,n.y)));let near;for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++)if(!near&&G.passable(g,x,y)&&!used.has(G.key(x,y))&&G.feet({x,y},n)===5&&G.losFigures(g,{x,y},n))near={sceneId:n.sceneId,mapVersion:MareCityMaps.sceneVersion(n.sceneId),x,y,rev:1};const city=MareCitySession.validCity('whiterun'),s=MareCityMaps.get(city.root),pt=s.points.find(q=>q.id===s.entry);return {near,gate:{sceneId:s.id,mapVersion:MareCityMaps.sceneVersion(s.id),x:pt.x,y:pt.y,rev:2}};},arc);assert(positions.near);
+ const item=await p.evaluate(id=>(window.allItems||[]).find(i=>MareNpcTheft.allowedItem(MareNpcCatalog.get(id),i,'trinket'))?.name,arc);assert(item);
+ await gm.evaluate(([path,uid,q,id,it])=>{const ref=firebase.firestore().doc(path);return Promise.all([ref.update({['cityScenes.whiterun.positions.'+uid]:q.near}),ref.collection('npcWorldResidents').doc(id).set({...MareNpcEconomy.state(MareNpcCatalog.get(id)),budget:7,pantry:{[it]:1}})]);},[path,uid,positions,arc,item]);
+ await p.waitForFunction(()=>CloudSync.sceneSnapshot()?.positionRev===1);
+ const attempt=(kind,id)=>p.evaluate(([kind,id,npcId])=>{const v=CloudSync.sceneSnapshot();return CloudSync.requestNpcTheft({npcId,sessionKey:v.sessionKey,id:v.id,rev:v.rev,positionRev:v.positionRev,sceneId:v.sceneId,attemptId:id,kind},{roll:20,mod:0,boost:0,precision:0,rolls:kind==='purse'?[10,10,10]:[]});},[kind,id,arc]);
+ const a=await attempt('purse','pocket-real-purse-12345');assert.equal(a.status,'pending');
+ assert.equal(await gm.evaluate(id=>resolveNpcTheft(id,'success'),a.id),true);await wait('purse',async()=>(await sheet()).gold===107&&(await resident()).budget===0);
+ const b=await attempt('trinket','pocket-real-item-12345');assert.equal(b.status,'pending');
+ const results=await gm.evaluate(id=>Promise.all([resolveNpcTheft(id,'success'),resolveNpcTheft(id,'success')]),b.id);assert.equal(results.filter(Boolean).length,1);await wait('item and XP',async()=>{const s=await sheet();return s.inventory?.some(i=>i.name===item&&i.stolen&&i.count===1)&&s.skillProgress?._practice?.c?.['Карманные кражи']===2&&!(await resident()).pantry[item];});
+ const denied=await p.evaluate(async path=>{try{await firebase.firestore().doc(path).get({source:'server'});return false;}catch(e){return e.code==='permission-denied';}},path+'/npcWorldResidents/'+arc);assert(denied);
+ await gm.evaluate(([path,uid,q])=>firebase.firestore().doc(path).update({['cityScenes.whiterun.positions.'+uid]:q.gate}),[path,uid,positions]);await p.waitForFunction(()=>CloudSync.sceneSnapshot()?.positionRev===2);
+ const command=await p.evaluate(()=>{const v=CloudSync.sceneSnapshot();return {sessionKey:v.sessionKey,id:v.id,rev:v.rev,positionRev:v.positionRev,sceneId:v.sceneId,cityId:v.cityId};});
+ await p.evaluate(()=>Math.random=()=>.99);const die=await p.evaluate(c=>CloudSync.rollWildernessDie(c),{...command,attemptId:'forage-real-roll-12345'});assert.equal(die.roll,12);
+ const r=await p.evaluate(c=>CloudSync.requestWilderness(c),{...command,attemptId:'outing-real-gather-12345',kind:'gather',count:2});assert.equal(r.status,'pending');
+ const done=await gm.evaluate(id=>Promise.all([resolveWilderness(id,true,30),resolveWilderness(id,true,30)]),r.id);assert.equal(done.filter(Boolean).length,1);
+ await wait('real world clock and pool',async()=>{const d=await read(path),s=await sheet();return d.clockMinute===750&&s.restState?.forage?.pool===10&&d.wildernessRequests[0].status==='done';});
+ assert((await read(path)).wildernessRequests[0].loot.length>0);await p.reload();await p.waitForFunction(()=>CloudSync.getSessionData()?.clockMinute===750&&restState.forage?.pool===10);assert.deepEqual(errors,[]);
+ console.log('OK real Firebase: private resident budget and item, exact once XP and stolen tag, pool and shared clock atomic, reconnect');
+}
+run(scenario).catch(e=>{console.error(e);process.exitCode=1;});

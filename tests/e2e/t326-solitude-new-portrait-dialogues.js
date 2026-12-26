@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),path=require('node:path'),S=require('./setup');
 (async()=>{
  const {gm,players:[p],H,code}=await S.setupSession(),read=()=>H.store['sessions/'+code].doc;
- const ids=['npc-90f2cc50a5f7','npc-2f53f63f1d20','npc-1ee92fece5af','npc-7aa07cf210d6'];
+ const ids=['npc-90f2cc50a5f7','npc-2f53f63f1d20','npc-1ee92fece5af','npc-7aa07cf210d6','npc-feab70b0d8e6','npc-ce7102ad0d06','npc-ec9e66d9fd4d'];
  try{
   await p.evaluate(()=>{finishCreation();updateAll();saveLocalStorage(true);});
   await gm.evaluate(()=>{gmMapPickSettle('Солитьюд (Хаафингар)|Солитьюд');gmMapSetParty();});await S.until('arrived',()=>read().partyPos?.name==='Солитьюд');
@@ -20,6 +20,6 @@ const assert=require('node:assert/strict'),path=require('node:path'),S=require('
    await f.locator('#scene-npc-talk:enabled').click();await f.locator('[data-choice]').first().waitFor();await f.locator('[data-choice]').first().click();await f.locator('#scene-npc-reply').waitFor();
    await p.screenshot({path:path.join(__dirname,'out','portrait1019-'+ids[i]+'.png')});
   }
-  assert.equal(JSON.stringify(H.store['characters/p1'].doc),baseline);assert.deepEqual(H.issues,[]);console.log('PASS four real dialog portrait assets, 320x320 and no character modifications');
+  assert.equal(JSON.stringify(H.store['characters/p1'].doc),baseline);assert.deepEqual(H.issues,[]);console.log('PASS seven real dialog portrait assets, 320x320 and no character modifications');
  }finally{await H.close()}
 })().catch(e=>{console.error(e);process.exitCode=1;});

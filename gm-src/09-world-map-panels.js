@@ -449,7 +449,7 @@
             el('gm-map-result').innerHTML = `<span style="color:#2ecc71;">✅ Партия: ${escapeHtml(pos.name || 'точка на карте')}${pos.hold ? ' (' + escapeHtml(pos.hold) + ')' : ''}.</span>`;
             gmPostLogEntryText(`🗺️ Партия прибывает: ${pos.name || 'новое место'}${pos.hold ? ' (' + pos.hold + ')' : ''}.`);
             gmMapSel = null;
-            if ((el('travel-encounter-on') || {}).checked) window.gmRollTravelEncounter();
+            if (lastData?.worldMode!=='individual'&&(el('travel-encounter-on') || {}).checked) window.gmRollTravelEncounter();
         }).catch(e => alert('Ошибка: ' + e.message));
     };
     window.gmMapClearParty = function () {
@@ -675,31 +675,35 @@
         sel.innerHTML = SKILL_NAMES_BY_IDX.map((name, i) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
     }
 
-    window.requestGroupCheck = function () {
-        const skill = el('group-check-skill-select').value;
-        const dc = parseInt(el('group-check-dc').value) || null;
-        db.collection('sessions').doc(currentCode).update({
-            groupCheck: { skill, dc, requestedAt: Date.now(), results: {} }
-        }).then(() => {
-            gmPostLogEntryText(`📣 Мастер просит групповой бросок: «${skill}»${dc ? ' (порог ' + dc + ')' : ''}!`);
-        }).catch(e => alert('Ошибка: ' + e.message));
+    function groupCheckMembers(d){return Object.keys(d?.participants||{}).filter(uid=>!Object.hasOwn(d?.kicked||{},uid));}
+    function groupCheckAudience(d,gc){const members=groupCheckMembers(d);return Array.isArray(gc?.targets)?members.filter(uid=>gc.targets.includes(uid)):members;}
+    window.renderGroupCheckTargets=function(){
+        const box=el('group-check-targets'),mode=el('group-check-scope'),btn=el('group-check-request');if(!box||!mode||!btn)return;
+        const selected=new Set([...box.querySelectorAll('input:checked')].map(e=>e.value)),ids=groupCheckMembers(lastData),sig=JSON.stringify(ids.map(uid=>[uid,lastData.participants[uid].name]));
+        if(box.dataset.sig!==sig){box.dataset.sig=sig;box.replaceChildren(...ids.map(uid=>{const label=document.createElement('label'),input=document.createElement('input');label.style.cssText='display:flex;align-items:center;gap:8px;min-height:36px;margin:0';input.type='checkbox';input.value=uid;input.checked=selected.has(uid);label.append(input,document.createTextNode(lastData.participants[uid].name||uid));return label;}));}
+        box.hidden=mode.value==='all';box.style.display=box.hidden?'none':'grid';btn.textContent=box.hidden?'📣 Запросить у всех':'🎲 Запросить у выбранных';
     };
+    window.requestGroupCheck = function () {
+        if(!currentCode)return Promise.resolve(false);
+        const skill=el('group-check-skill-select').value,dc=parseInt(el('group-check-dc').value)||null,mode=el('group-check-scope')?.value||'all',selected=[...el('group-check-targets')?.querySelectorAll('input:checked')||[]].map(n=>n.value),ref=db.collection('sessions').doc(currentCode);
+        if(!SKILL_NAMES_BY_IDX.includes(skill)){alert('Выбери навык.');return Promise.resolve(false);}
+        if(mode==='selected'&&!selected.length){alert('Выбери хотя бы одного героя.');return Promise.resolve(false);}
+        return db.runTransaction(async tx=>{const d=(await tx.get(ref)).data(),members=groupCheckMembers(d),targets=mode==='all'?members:members.filter(uid=>selected.includes(uid));
+            if(!d||d.status!=='active'||!targets.length||mode==='selected'&&targets.length!==selected.length)throw Error('Состав партии изменился. Выбери героев снова.');
+            const requestedAt=Math.max(Date.now(),(Number(d.groupCheck?.requestedAt)||0)+1);tx.update(ref,{groupCheck:{skill,dc,requestedAt,targets,results:{}}});return targets.map(uid=>d.participants[uid].name||uid);
+        }).then(names=>{gmPostLogEntryText(`🎲 Мастер просит бросок «${skill}»${dc?' (порог '+dc+')':''}: ${names.join(', ')}.`);return true;}).catch(e=>{alert('Ошибка: '+e.message);return false;});
+    };
+    window.cancelGroupCheck=function(){if(!currentCode)return Promise.resolve(false);return db.collection('sessions').doc(currentCode).update({groupCheck:null}).then(()=>true).catch(e=>{alert('Ошибка: '+e.message);return false;});};
 
     function renderGroupCheckResults() {
-        const el2 = el('group-check-results');
-        if (!el2) return;
-        const gc = lastData.groupCheck;
+        const el2 = el('group-check-results'); if(!el2)return;
+        window.renderGroupCheckTargets();const gc=lastData.groupCheck,btn=el('group-check-cancel');if(btn)btn.hidden=!gc;
         if (!gc) { el2.innerHTML = '<p style="opacity:.6; font-size:13px;">Запросов не было.</p>'; return; }
-        const results = gc.results || {};
-        const uids = Object.keys(lastData.participants || {});
-        el2.innerHTML = `<strong>«${escapeHtml(gc.skill)}»${gc.dc ? ' (порог ' + gc.dc + ')' : ''}:</strong><br>` +
-            uids.map(uid => {
-                const pname = (lastData.participants[uid] || {}).name || uid;
-                const r = results[uid];
-                if (!r) return `<div>⏳ ${escapeHtml(pname)}: ждём бросок...</div>`;
-                const passed = gc.dc ? (r.total >= gc.dc ? '✅' : '❌') : '🎲';
-                return `<div>${passed} ${escapeHtml(pname)}: ${r.total} (к20 ${r.roll}${r.mod >= 0 ? '+' : ''}${r.mod})</div>`;
-            }).join('');
+        const results=gc.results||{},uids=groupCheckAudience(lastData,gc),done=uids.filter(uid=>results[uid]).length;
+        el2.innerHTML=`<strong>«${escapeHtml(gc.skill)}»${gc.dc?' (порог '+gc.dc+')':''} · ${done}/${uids.length}:</strong><br>`+uids.map(uid=>{
+            const pname=(lastData.participants[uid]||{}).name||uid,r=results[uid];if(!r)return `<div>⏳ ${escapeHtml(pname)}: ждём бросок...</div>`;
+            const passed=gc.dc?(r.total>=gc.dc?'✅':'❌'):'🎲';return `<div>${passed} ${escapeHtml(pname)}: ${r.total} (к20 ${r.roll}${r.mod>=0?'+':''}${r.mod})</div>`;
+        }).join('');
     }
 
     // ---------- Задача I.2: кооперативная атака ----------

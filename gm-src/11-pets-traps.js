@@ -145,7 +145,7 @@
         const label = (el('gm-trap-label').value || '').trim();
         const list = trapsArr().concat([{ id: 'trap-' + Date.now().toString(36), type: t.id, label, state: 'ready', left: 0, victims: [], ignited: false, axes: t.defaultAxes || null }]);
         el('gm-trap-label').value = '';
-        gmSaveTraps(list).then(() => gmPostLogEntryText(`🪤 Мастер ставит ловушку: ${t.icon} ${t.name}${label ? ' (' + label + ')' : ''}.`));
+        gmSaveTraps(list).then(() => {if(lastData?.worldMode!=='individual')gmPostLogEntryText(`🪤 Мастер ставит ловушку: ${t.icon} ${t.name}${label ? ' (' + label + ')' : ''}.`);});
     };
     window.gmRemoveTrap = function (id) { gmSaveTraps(trapsArr().filter(x => x.id !== id)); };
     window.gmTrapSetField = function (id, field, value) {
@@ -163,6 +163,7 @@
     window.gmTriggerTrap = function (id) {
         const tr = trapsArr().find(x => x.id === id); if (!tr) return;
         const t = trapType(tr.type); if (!t) return;
+        if(tr.sceneMap?.pending){alert('Попытка с карты уже ожидает результата.');return;}
         if (tr.state === 'disarmed' || tr.state === 'off') { alert('Эта ловушка уже обезврежена/выключена.'); return; }
         if (tr.state === 'cooldown') { alert(`Ловушка перезаряжается: ещё ${tr.left} ход(ов).`); return; }
         const victims = gmTrapVictims(id), around = t.id === 'lamp' ? gmTrapVictims(id, 'radius') : [];
@@ -185,6 +186,17 @@
     window.gmTrapClearZone = function (id) { gmTrapSetField(id, 'victims', []); };
     window.gmTrapRearm = function (id) { gmSaveTraps(trapsArr().map(x => x.id === id ? Object.assign({}, x, { state: 'ready', left: 0, victims: [] }) : x)); };
     // Игрок пытается обезвредить: бросок на его листе (d20 + мод. Ловкости против сложности), провал — срабатывает на нём.
+    window.gmResolveMapTrapRequest=function(uid,requestId,accept){
+        if(!currentCode)return Promise.resolve(false);const ref=db.collection('sessions').doc(currentCode),ch=db.collection('characters').doc(uid);
+        return db.runTransaction(async tx=>{const d=(await tx.get(ref)).data(),r=d?.trapRequests?.[uid];if(!r||r.id!==requestId||r.status!=='pending')throw Error('Запрос уже обработан.');
+            if(!accept){tx.update(ref,{['trapRequests.'+uid]:{...r,status:'rejected',reason:'Мастер не разрешил попытку.'}});return false;}
+            const tr=(d.placedTraps||[]).find(t=>t.id===r.trapId),loc=window.MareSceneSession.mapTrapPlacement(d,tr);
+            if(!loc||loc.sceneId!==r.sceneId||loc.x!==r.x||loc.y!==r.y||d.sceneControl.rev!==r.rev||!window.MareSceneSession.mapTrapReach(d,uid,r.trapId)){tx.update(ref,{['trapRequests.'+uid]:{...r,status:'rejected',reason:'Сцена, ход или положение изменились.'}});return false;}
+            const t=trapType(tr.type);if(!t)throw Error('Неизвестная ловушка.');const sheet=await tx.get(ch);if(!sheet.exists)throw Error('Лист игрока недоступен.');const dc=t.disarmDc||parseInt(el('gm-trap-dc-'+tr.id)?.value)||15;
+            const cmd={id:'gmc-trapmap-'+requestId,ts:Date.now(),type:'trapDisarm',trapId:tr.id,mapRequestId:requestId,trapName:t.name,icon:t.icon,dc,onFail:gmTrapCmdFor(t,{axes:tr.axes,ignite:tr.ignited}),failState:gmTrapStateAfterTrigger(t,tr)};
+            tx.update(ch,{gmCmds:firebase.firestore.FieldValue.arrayUnion(stripUndefinedDeep(cmd))});tx.update(ref,{placedTraps:d.placedTraps.map(x=>x.id===tr.id?{...x,sceneMap:{...loc,pending:{id:requestId,uid}}}:x),['trapRequests.'+uid]:{...r,status:'approved'},combatLog:firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author:'Мастер',text:'🪤 '+(d.participants[uid].name||'Игрок')+' пытается обезвредить «'+t.name+'» (сл. '+dc+').' })});return true;
+        }).catch(e=>{alert('Ошибка: '+e.message);return false;});
+    };
     window.gmTrapDisarmBy = function (id) {
         const tr = trapsArr().find(x => x.id === id); if (!tr) return;
         if (tr.state === 'disarmed' || tr.state === 'off') { alert('Эта ловушка уже обезврежена или разряжена — обезвреживать нечего.'); return; }
@@ -210,6 +222,7 @@
         if (!sel.options.length) { sel.innerHTML = (window.TRAP_TYPES || []).map(t => `<option value="${t.id}">${t.icon} ${escapeHtml(t.name)}</option>`).join(''); window.gmTrapTypeInfo(); }
         const parts = (lastData && lastData.participants) || {};
         const uids = Object.keys(parts);
+        const keepSelects=new Map([...box.querySelectorAll('select[id^=gm-trap-]')].map(n=>[n.id,n.value]));
         const keepChecks = {}; box.querySelectorAll('input[data-trap]:checked').forEach(c => { keepChecks[c.dataset.trap + '|' + c.dataset.kind + '|' + c.value] = true; });
         const STATE = { ready: '🟢 готова', active: '🔴 бьёт', cooldown: '⏳ перезарядка', disarmed: '✔ обезврежена', off: '⚪ разряжена' };
         const list = trapsArr();
@@ -235,6 +248,7 @@
                     <button class="btn-danger" style="width:auto; padding:2px 8px;" onclick="gmRemoveTrap('${tr.id}')">✕</button>
                 </div></div>`;
         }).join('') : '<p style="opacity:.6; font-size:13px;">Ловушек в сцене нет.</p>';
+        for(const [id,value] of keepSelects){const n=el(id);if(n&&[...n.options].some(o=>o.value===value))n.value=value;}
     }
     // Ход ловушек: бьющие каждый ход ловушки бьют стоящих в зоне; огненный столб после 4 ходов — 10 ходов перезарядки.
     let _gmTrapTickBusy = false, queuedTrapTick = null;

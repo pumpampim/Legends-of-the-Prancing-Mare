@@ -138,6 +138,11 @@
     function updateStatusBar() {
         const info = el('cloud-user-info');
         const btn = el('btn-logout');
+        if (window.MareSoloActive === true) {
+            info.textContent = cloudDataReady ? 'Локальное приключение · данные на устройстве' : '⏳ Загрузка локального сохранения...';
+            btn.style.display = 'none';
+            return;
+        }
         if (currentUser) {
             // cloudDataReady становится true только ПОСЛЕ первой загрузки персонажа из облака —
             // до этого saveCharacter молча ничего не сохраняет (её собственная защита: if
@@ -669,6 +674,24 @@
         return names;
     }
 
+    // Apply the same daily practice cap and skill progression as the
+    // ordinary sheet, in the same transaction as a spatial lock attempt.
+    function practiceRewardPatch(sheet,party,name){
+        const idx=skillNames.indexOf(name),skills=(sheet.skills||[]).slice(),raw=Number(skills[idx]);
+        if(idx<0||!Number.isFinite(raw))return {};
+        const progress={...(sheet.skillProgress||{})},key=[sheet.gameYear,sheet.gameMonth,sheet.gameDayNum].join('-');
+        const prior=progress._practice,counts=prior?.key===key?{...(prior.c||{})}:{};
+        const cap=typeof party.playerLimits?.practice==='number'&&party.playerLimits.practice>=0?party.playerLimits.practice:5;
+        if(cap>0&&(Number(counts[name])||0)>=cap)return {};
+        counts[name]=(Number(counts[name])||0)+1;progress._practice={key,c:counts};
+        const bonus=(raceSkillBonuses[sheet.race]?.[name]||0),needed=getSuccessesNeededForSkill(Math.min(100,raw+bonus));
+        const amount=(sheet.activeTimedEffects||[]).some(e=>e?.id==='eff-wellrested')?1.1:1;
+        progress[idx]=Math.round(((Number(progress[idx])||0)+amount)*100)/100;
+        let level=Number(sheet.levelUpProgress)||0;
+        if(progress[idx]>=needed){progress[idx]=Math.round((progress[idx]-needed)*100)/100;if(raw<100){skills[idx]=Math.min(100,raw+1);level++;}}
+        return {skillProgress:progress,skills,levelUpProgress:level};
+    }
+
     // Цена и результат операции фиксируются вместе. Поле золота в форме
     // обновляет обычная подписка листа, в том числе при закрытии до ответа.
     async function sessionPayment(cost, patchFor, withItems = false, npcTrade = null, cartReceipt = null, serviceBooking = null, sceneTradeReceipt = null) {
@@ -740,7 +763,7 @@
                 const questPatch=window.MareNpcDialogue.worldProgress(sheet,individualStock,code,patch.merchantStocks[npcTrade.key]);
                 if(questPatch)Object.assign(draft.patch,questPatch);
             }
-            if(draft.patch.craftOrders||draft.patch.merchantCartReceipts||draft.patch.sceneTradeReceipts||draft.patch.playerQuests){
+            if(draft.patch.craftOrders||draft.patch.merchantCartReceipts||draft.patch.sceneTradeReceipts||draft.patch.playerQuests||draft.patch.skillProgress){
                 Object.assign(draft.patch,{saveBy:'effect:'+TAB_ID,saveSeq:(parseInt(sheet.saveSeq)||0)+1,saveBase:saveStampOf(sheet)});
                 draft.patch.saveHash=sheetHash({...sheet,...draft.patch});
             }
@@ -1045,6 +1068,32 @@
                 tx.update(ref,{restRequest:req});return true;
             });
         },
+        requestNpcTheft: async function(command,check){
+            const code=currentSessionCode,uid=currentUser?.uid,id=String(command?.attemptId||''),T=window.MareNpcTheft;
+            if(!code||!uid||!db||!cloudDataReady||sheetIsStale||awaitingOwnDoc||waitingForClock||navigator.onLine===false||command.sessionKey!==code||!/^pocket-[a-zA-Z0-9-]{12,96}$/.test(id)||!Number.isInteger(check?.roll)||check.roll<1||check.roll>20||!Number.isInteger(check.precision)||Math.abs(check.precision)>2||![check.mod,check.boost].every(Number.isFinite))throw Error('Некорректная попытка кражи.');
+            if(saveInFlight)await sheetWrite;
+            if(pendingSave||window._dirty){window.stForceSave();await sheetWrite;}
+            const ref=db.collection('sessions').doc(code);
+            return db.runTransaction(async tx=>{
+                const pd=await tx.get(ref),wd=await tx.get(ref.collection('npcState').doc('world')),sd=await tx.get(db.collection('characters').doc(uid)),party=pd.data(),sheet=sd.data();
+                if(!party||!sheet||currentSessionCode!==code||currentUser?.uid!==uid||!party.participants?.[uid]||party.kicked?.[uid]||party.status!=='active')throw Error('Сессия изменилась.');
+                const all=(party.npcTheftRequests||[]),old=all.find(r=>r.id===id);
+                if(old){if(old.uid!==uid||old.npcId!==command.npcId||(old.kind||'purse')!==(command.kind||'purse'))throw Error('Другая попытка.');return old;}
+                const {n,v,s,witnesses,profile,asleep}=T.visit(party,uid,command,wd.data());
+                const inspire=party.inspire?.[uid]||null;if(JSON.stringify(inspire)!==JSON.stringify(command.inspire||null))throw Error('Бонус к броску изменился.');
+                if(all.filter(r=>r.status==='pending').length>=60)throw Error('Мастеру нужно обработать ожидающие кражи.');
+                const kind=command.kind||'purse',tier=T.TIERS[kind];if(!tier)throw Error('Неизвестный вид кражи.');
+                const total=check.roll+check.mod+check.boost+profile.mod-2*s.wins-(witnesses.length?5:0),success=check.roll!==1&&(check.roll===20||total>=tier.dc),caught=!success&&(check.roll===1||total<=tier.dc-5);
+                const outcome=success?'success':caught?'caught':'failed',gold=kind==='purse'?T.purse(n,check.rolls):0,hold=MareNpcDialogue.region(v);
+                if(!hold)throw Error('Владение не определено.');
+                const r={id,uid,npcId:n.id,victim:n.name,name:sheet.name||'Игрок',hold,day:s.day,sceneId:v.sceneId,kind,dc:tier.dc,roll:check.roll,total,precision:check.precision,outcome,status:success?'pending':outcome,witnesses,requestedGold:gold,sleeperKeeps:asleep&&check.sleeperKeeps===true};
+                const requests=[...all.filter(x=>x.status==='pending'),...all.filter(x=>x.status!=='pending').slice(-100),r],patch={npcTheftRequests:requests};
+                if(!success)patch.npcTheftState=T.updateDaily(party,r,outcome);
+                if(caught)patch.theftCases=[...(party.theftCases||[]),{id,uid,name:r.name,victim:n.name,what:tier.name+' (на карте)',fine:T.fine(profile,kind),hold}];
+                if(inspire)patch['inspire.'+uid]=firebase.firestore.FieldValue.delete();
+                tx.update(ref,patch);return r;
+            });
+        },
         npcDialogue: async function(command,select=false){
             const code=currentSessionCode,uid=currentUser?.uid;
             if(!code||!uid||!db||!cloudDataReady||sheetIsStale||waitingForClock||navigator.onLine===false||command.sessionKey!==code||!window.MareNpcCatalog.get(command.npcId))throw Error('Нет активного разговора.');
@@ -1064,19 +1113,26 @@
                     if(sd.exists&&sd.data().npcId===visit.n.id&&sd.data().cityId===visit.v.cityId)stock=sd.data();
                 }
                 const enabled=!!stock&&S.visit(visit.v,visit.n,S.bindings(S.stockIndex(data))[visit.n.id],'ready').ok;
-                if(!select&&!stock&&!D.hasConditions(content))return {dialogue:D.projection(content)};
+                if(!select&&!stock&&!D.hasConditions(content)&&!window.MareNpcWorkOffers?.eligible(visit.n,{party:data,uid}))return {dialogue:D.projection(content)};
                 const characterDoc=await tx.get(character);if(!characterDoc.exists)throw Error('Лист недоступен.');
                 const sheet=characterDoc.data(),progress=stock?D.worldProgress(sheet,stock,code):null,updated={...sheet,...progress};
-                let result,patch=progress;
-                if(!select)result={dialogue:D.worldProjection(content,stock,updated,code,enabled,visit.n.id,visit.v,GameClock.now(data))};
+                let result,patch=progress,worldContext={party:data,uid,npc:visit.n};
+                if(!select)result={dialogue:D.worldProjection(content,stock,updated,code,enabled,visit.n.id,visit.v,GameClock.now(data),worldContext)};
+                else if(String(command.choiceId).startsWith(window.MareNpcWorkOffers.PREFIX)){
+                    const chosen=window.MareNpcWorkOffers.choose(content,visit.n,updated,code,worldContext,GameClock.now(data),command.choiceId,command.dialogueRev,command.choicePath??[]);
+                    if(chosen.patch)patch={...patch,...chosen.patch};
+                    if(chosen.partyRequests){tx.update(ref,{npcJobRequests:chosen.partyRequests});worldContext={...worldContext,party:{...worldContext.party,npcJobRequests:chosen.partyRequests}};}
+                    result={...chosen.result,worldRefresh:D.worldProjection(content,stock,{...sheet,...patch},code,enabled,visit.n.id,visit.v,GameClock.now(data),worldContext)};
+                }
                 else if(String(command.choiceId).startsWith(D.worldPrefix)){
                     const chosen=D.worldChoice(content,stock,updated,code,visit.n,command.choiceId,command.dialogueRev,command.choicePath??[],enabled);
                     if(chosen.patch)patch={...patch,...chosen.patch};
-                    result={...chosen.result,worldRefresh:D.worldProjection(content,stock,{...sheet,...patch},code,enabled,visit.n.id,visit.v,GameClock.now(data))};
+                    result={...chosen.result,worldRefresh:D.worldProjection(content,stock,{...sheet,...patch},code,enabled,visit.n.id,visit.v,GameClock.now(data),worldContext)};
                 }else{
-                    const chosen=D.choice(content,command.choiceId,command.dialogueRev,updated,command.npcId,visit.v,code,command.choicePath??[],GameClock.now(data));
+                    const chosen=D.choice(content,command.choiceId,command.dialogueRev,updated,command.npcId,visit.v,code,command.choicePath??[],GameClock.now(data),worldContext);
                     result=chosen.result;if(chosen.patch)patch={...patch,...chosen.patch};
-                    if(result.refreshChoices)result.worldRefresh=D.worldProjection(content,stock,{...sheet,...patch},code,enabled,visit.n.id,visit.v,GameClock.now(data));
+                    if(chosen.reservation){const {key,record}=chosen.reservation,next={...(data.npcStoryState||{}),[key]:record};tx.update(ref,{npcStoryState:next});worldContext={...worldContext,party:{...worldContext.party,npcStoryState:next}};}
+                    if(result.refreshChoices)result.worldRefresh=D.worldProjection(content,stock,{...sheet,...patch},code,enabled,visit.n.id,visit.v,GameClock.now(data),worldContext);
                 }
                 if(patch){
                     const write={...patch,saveBy:'effect:'+TAB_ID,saveSeq:(parseInt(sheet.saveSeq)||0)+1,saveBase:saveStampOf(sheet)};
@@ -1179,7 +1235,49 @@
             if (!currentSessionCode || lastSceneDataCode !== currentSessionCode || !currentUser || !cloudDataReady || !window.MareSceneSession) return null;
             const view = window.MareCitySession?.view(lastSessionData,currentUser.uid) || window.MareSceneSession.status(lastSessionData,currentUser.uid);
             if (!view) return null;
-            return { ...view, sessionKey: currentSessionCode, clockMinute:Number.isInteger(lastSessionData?.clockMinute)?lastSessionData.clockMinute:null, lightPeriod: Number.isInteger(lastSessionData?.clockMinute)?window.GameClock.period(lastSessionData.clockMinute):lastSessionData?.timePeriod||'День', clockLabel:window.GameClock.label(lastSessionData||{}), weather:lastSessionData?.currentWeather||'clear', ...(waitingForClock || navigator.onLine===false ? {canMove:false,canEnter:false,portals:[],lightActions:null,reason:'Нет подтверждённого соединения с сессией.'}: {}) };
+            return { ...view, sessionKey: currentSessionCode, clockMinute:Number.isInteger(lastSessionData?.clockMinute)?lastSessionData.clockMinute:null, lightPeriod: Number.isInteger(lastSessionData?.clockMinute)?window.GameClock.period(lastSessionData.clockMinute):lastSessionData?.timePeriod||'День', clockLabel:window.GameClock.label(lastSessionData||{}), weather:lastSessionData?.currentWeather||'clear', ...(waitingForClock || navigator.onLine===false ? {canMove:false,summonTurn:null,canEnter:false,portals:[],lightActions:null,reason:'Нет подтверждённого соединения с сессией.'}: {}) };
+        },
+        watchFootRequest: function(callback){
+            const code=currentSessionCode,uid=currentUser?.uid;if(!code||!uid||!db)return ()=>{};
+            return db.collection('sessions').doc(code).collection('roadFootRequests').doc(uid).onSnapshot(s=>{if(code===currentSessionCode&&uid===currentUser?.uid)callback(s.exists?s.data():null);},()=>callback(null));
+        },
+        requestFootTravel: async function(command){
+            const code=currentSessionCode,uid=currentUser?.uid;if(!code||!uid||!db||!cloudDataReady||sheetIsStale||awaitingOwnDoc||waitingForClock||navigator.onLine===false||command.sessionKey!==code)throw Error('Нет подтверждённого соединения.');
+            const session=db.collection('sessions').doc(code),ref=session.collection('roadFootRequests').doc(uid);
+            return db.runTransaction(async tx=>{const party=(await tx.get(session)).data(),old=await tx.get(ref);if(currentSessionCode!==code||currentUser?.uid!==uid)throw Error('Сессия изменилась.');if(old.exists&&old.data().journeyId===command.attemptId)return old.data();if(old.exists&&old.data().status==='pending')throw Error('Уже есть запрос на путь. Дождись мастера.');const req=window.MareFootTravel.request(party,uid,command);tx.set(ref,req);return req;});
+        },
+        rollWildernessDie: async function(command){
+            const code=currentSessionCode,uid=currentUser?.uid,id=String(command?.attemptId||'');
+            if(!code||!uid||!db||!cloudDataReady||sheetIsStale||awaitingOwnDoc||waitingForClock||navigator.onLine===false||command.sessionKey!==code||!/^forage-[a-zA-Z0-9-]{12,100}$/.test(id))throw Error('Нет подтверждённого соединения.');
+            if(window._dirty)window.stForceSave();window.CloudSync.flushSave();if(saveInFlight)await sheetWrite;
+            const ref=db.collection('sessions').doc(code),character=db.collection('characters').doc(uid),W=window.MareWildernessRules,roll=1+Math.floor(Math.random()*12);
+            return db.runTransaction(async tx=>{
+                const party=(await tx.get(ref)).data(),sheet=(await tx.get(character)).data();
+                if(!party||!sheet||currentSessionCode!==code||currentUser?.uid!==uid)throw Error('Сессия или лист изменились.');
+                W.verify(party,uid,command);const date=GameClock.partyDate(party);if(date&&(Number(sheet.gameYear)!==date.year||Number(sheet.gameMonth)!==date.month||Number(sheet.gameDayNum)!==date.date))throw Error('Дождись синхронизации даты.');
+                const b=W.budget(sheet,party),old=(b.state.forage.receipts||[]).find(r=>r.id===id);
+                if(old)return old;
+                if(b.max>0&&b.rolls>=b.max)throw Error('На сегодня все броски добычи сделаны.');
+                const r={id,roll,pool:b.pool+roll};b.state.forage={...b.state.forage,rolls:b.rolls+1,pool:r.pool,receipts:[...(b.state.forage.receipts||[]).slice(-35),r]};
+                const write={restState:b.state,saveBy:'effect:'+TAB_ID,saveSeq:(Number(sheet.saveSeq)||0)+1,saveBase:saveStampOf(sheet)};write.saveHash=sheetHash({...sheet,...write});tx.update(character,write);return r;
+            });
+        },
+        requestWilderness: async function(command){
+            const code=currentSessionCode,uid=currentUser?.uid,id=String(command?.attemptId||'');
+            if(!code||!uid||!db||!cloudDataReady||sheetIsStale||awaitingOwnDoc||waitingForClock||navigator.onLine===false||command.sessionKey!==code||!/^outing-[a-zA-Z0-9-]{12,100}$/.test(id))throw Error('Нет подтверждённого соединения.');
+            if(window._dirty)window.stForceSave();window.CloudSync.flushSave();if(saveInFlight)await sheetWrite;
+            const ref=db.collection('sessions').doc(code),character=db.collection('characters').doc(uid),W=window.MareWildernessRules;
+            return db.runTransaction(async tx=>{
+                const party=(await tx.get(ref)).data(),sheet=(await tx.get(character)).data();
+                if(!party||!sheet||currentSessionCode!==code||currentUser?.uid!==uid||!MareSceneSession.isMember(party,uid))throw Error('Сессия или лист изменились.');
+                const all=party.wildernessRequests||[],old=all.find(r=>r.id===id);
+                if(old){if(old.uid!==uid||old.kind!==command.kind||old.count!==command.count)throw Error('Другая вылазка.');return old;}
+                const g=W.verify(party,uid,command),date=GameClock.partyDate(party);if(date&&(Number(sheet.gameYear)!==date.year||Number(sheet.gameMonth)!==date.month||Number(sheet.gameDayNum)!==date.date))throw Error('Дождись синхронизации даты.');W.spend(sheet,party,command.kind,command.count);
+                if(all.some(r=>r.status==='pending'&&r.uid===uid))throw Error('Предыдущая вылазка ещё ждёт мастера.');
+                if(all.filter(r=>r.status==='pending').length>=60)throw Error('Мастеру нужно обработать ожидающие вылазки.');
+                const r={id,uid,name:sheet.name||'Игрок',kind:command.kind,count:command.count,cityId:g.cityId,sceneId:g.sceneId,controlId:g.sessionId,rev:g.rev,positionRev:g.positionRev,hold:g.hold,region:g.region,status:'pending'};
+                tx.update(ref,{wildernessRequests:[...all.filter(x=>x.status==='pending'),...all.filter(x=>x.status!=='pending').slice(-20),r]});return r;
+            });
         },
         actCityScene: async function(command) {
             const code=currentSessionCode,uid=currentUser?.uid;
@@ -1203,6 +1301,17 @@
                 tx.update(ref,window.MareSceneSession.planLight(doc.data(),uid,sheet.data(),command));return {ok:true};
             });
         },
+        reserveSceneSummonAttack: async function(command){
+            const code=currentSessionCode,uid=currentUser?.uid;
+            if(!code||!uid||!db||!cloudDataReady||waitingForClock||navigator.onLine===false||lastSceneDataCode!==code||command?.sessionKey!==code)throw Error('Нет активной сцены.');
+            const ref=db.collection('sessions').doc(code);return db.runTransaction(async tx=>{const doc=await tx.get(ref);if(!doc.exists||currentSessionCode!==code||currentUser?.uid!==uid||waitingForClock||navigator.onLine===false)throw Error('Сессия изменилась.');const plan=window.MareSceneSession.planSummonAttack(doc.data(),uid,command);tx.update(ref,{['grid.tokens.'+plan.key+'.attackReceipt']:plan.receipt});return {key:plan.key,id:plan.receipt.id,tick:plan.receipt.tick,rev:command.rev,sceneId:command.id,x:command.x,y:command.y};});
+        },
+        moveSceneSummon: async function(command){
+            const code=currentSessionCode,uid=currentUser?.uid;
+            if(!code||!uid||!db||!cloudDataReady||waitingForClock||navigator.onLine===false||lastSceneDataCode!==code||command?.sessionKey!==code)throw Error('Нет активной сцены.');
+            const ref=db.collection('sessions').doc(code);
+            return db.runTransaction(async tx=>{const doc=await tx.get(ref);if(!doc.exists||currentSessionCode!==code||currentUser?.uid!==uid||!cloudDataReady||waitingForClock||navigator.onLine===false)throw Error('Сессия изменилась.');const move=window.MareSceneSession.planSummonMove(doc.data(),uid,command);tx.update(ref,{['grid.tokens.'+move.key]:move.token});return {cost:move.cost};});
+        },
         moveSceneHero: async function (command) {
             const code = currentSessionCode, uid = currentUser?.uid;
             if (!code || !uid || !db || !cloudDataReady || waitingForClock || navigator.onLine===false || lastSceneDataCode !== code || command?.sessionKey !== code) throw new Error('Нет активной сцены.');
@@ -1222,7 +1331,7 @@
         // dmgType (необязательно): 'physical'/'fire'/'frost'/'shock'/'poison'/'magic' — если у врага
         // есть resist[dmgType], урон уменьшается (или увеличивается, если там отрицательное число —
         // это уязвимость, как у тролля к огню).
-        applyDamageToEnemy: function (enemyId, dmgAmount, authorName, logText, dmgType, penetrationPct, intrinsicHit, { weaponSlows, novaPenalty, weaponWave, fxWeapon } = {}) {
+        applyDamageToEnemy: function (enemyId, dmgAmount, authorName, logText, dmgType, penetrationPct, intrinsicHit, { weaponSlows, novaPenalty, weaponWave, fxWeapon, summonReceipt } = {}) {
             if (!currentSessionCode || !db) return Promise.reject(new Error('Не в сессии.'));
             const ref = db.collection('sessions').doc(currentSessionCode);
             const novaStatusId = novaPenalty ? 'nova-' + Date.now() + Math.random().toString(36).slice(2, 8) : null;
@@ -1231,7 +1340,7 @@
             let __txRes; // транзакция: два игрока бьют одного врага одновременно — ни один удар не теряется
             return db.runTransaction(tx => tx.get(ref).then(doc => {
                 if (!doc.exists) throw new Error('Сессия не найдена.');
-                const data = doc.data();
+                const data = doc.data(),summonPlan=summonReceipt?window.MareSceneSession.verifySummonAttack(data,currentUser?.uid,summonReceipt,enemyId):null;
                 const enemies = Array.isArray(data.enemies) ? data.enemies.slice() : [];
                 const idx = enemies.findIndex(e => e.id === enemyId);
                 if (idx === -1) throw new Error('Противник не найден (возможно, уже убран).');
@@ -1318,7 +1427,7 @@
                         }
                     }
                 }
-                const update = { enemies: enemies };
+                const update = { enemies: enemies };if(summonPlan)update['grid.tokens.'+summonPlan.key+'.attackReceipt']=summonPlan.receipt;
                 let finalLogText = logText;
                 if(weaponWave && finalLogText) finalLogText+=' · Бладскал: '+(waveHits.length?waveHits.join('; '):'дополнительных целей в радиусе нет или сетка не задана')+'.';
                 if (logText && intrinsicHit) {
@@ -1335,7 +1444,7 @@
                 if (finalLogText) {
                     const F=window.MareCombatFX,G=window.GridCore;
                     update.combatLog = firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: authorName || 'Игрок', text: finalLogText,
-                        ...(wasAlive&&F&&G?F.log(data,fxWeapon==='area'?'':G.tokenKey('p',currentUser?.uid),G.tokenKey('e',enemyId),F.kind(dmgType,fxWeapon),Math.max(0,Math.min(finalDmg,Number(data.enemies[idx].curHp)||0))):{}) });
+                        ...(wasAlive&&F&&G?F.log(data,fxWeapon==='area'?'':summonPlan?.key||G.tokenKey('p',currentUser?.uid),G.tokenKey('e',enemyId),F.kind(dmgType,fxWeapon),Math.max(0,Math.min(finalDmg,Number(data.enemies[idx].curHp)||0)),fxWeapon):{}) });
                 }
                 tx.update(ref, update); __txRes = ({ newHp, enemyName: enemies[idx].name, finalDmg, resist, lifeStolen, manaStolen, killed: wasAlive && newHp <= 0, enemy: enemies[idx] });
             })).then(() => __txRes);
@@ -1903,39 +2012,43 @@
         // Обыскивает труп самим игроком (раньше это умел делать только мастер) — забирает
         // добычу себе и помечает труп обысканным в сессии, чтобы никто не забрал её дважды.
         // Каннибализм (Намира): помечает труп съеденным (транзакция — один труп едят один раз).
-        eatCorpseForSelf: function (enemyId) {
-            if (!currentSessionCode || !db) return Promise.reject(new Error('Не в сессии.'));
-            const ref = db.collection('sessions').doc(currentSessionCode);
-            return db.runTransaction(tx => tx.get(ref).then(doc => {
-                if (!doc.exists) throw new Error('Сессия не найдена.');
-                const enemies = Array.isArray(doc.data().enemies) ? doc.data().enemies.slice() : [];
-                const idx = enemies.findIndex(e => e.id === enemyId);
-                if (idx === -1) throw new Error('Противник не найден.');
-                if (enemies[idx].eaten) throw new Error('Труп уже съеден.');
-                enemies[idx] = Object.assign({}, enemies[idx], { eaten: true });
-                tx.update(ref, { enemies: enemies });
-            }));
+        eatCorpseForSelf: async function(enemyId,command){
+            const code=currentSessionCode,uid=currentUser?.uid;
+            if(!code||!uid||!db||!cloudDataReady||sheetIsStale||awaitingOwnDoc||waitingForClock||navigator.onLine===false)throw Error('Дождись подтверждённого соединения.');
+            if(window._dirty)window.stForceSave();window.CloudSync.flushSave();if(saveInFlight)await sheetWrite;
+            if(currentSessionCode!==code||currentUser?.uid!==uid||sheetIsStale||awaitingOwnDoc||saveInFlight||pendingSave||window._dirty)throw Error('Дождись сохранения листа.');
+            const ref=db.collection('sessions').doc(code),character=db.collection('characters').doc(uid),stamp=syncedStamp;
+            return db.runTransaction(async tx=>{const party=(await tx.get(ref)).data(),sheet=(await tx.get(character)).data();
+                if(!party||party.status!=='active'||!Object.hasOwn(party.participants||{},uid)||Object.hasOwn(party.kicked||{},uid)||!sheet||currentSessionCode!==code||currentUser?.uid!==uid||saveStampOf(sheet)!==stamp)throw Error('Лист или сессия изменились.');
+                const e=(party.enemies||[]).find(x=>x.id===enemyId);if(!e||e.curHp==null||!Number.isFinite(Number(e.curHp))||Number(e.curHp)>0||e.eaten||e.raised)throw Error('Труп недоступен или уже съеден.');
+                const ctl=party.sceneControl||{},mapped=ctl.enabled&&ctl.mode!=='city'&&window.MareSceneSession?.validGrid(party.grid);
+                if(command&&(!mapped||command.sessionKey!==code||command.id!==ctl.id||command.rev!==ctl.rev))throw Error('Сцена изменилась.');
+                if((mapped||party.worldMode==='individual')&&(!mapped||!window.MareSceneSession.corpseReach(party,uid,enemyId)))throw Error('Подойди к трупу на 5 фт. в прямой видимости.');
+                if(sheet.crimeState?.inJail)throw Error('Герой находится в тюрьме.');
+                const meal=window.planCorpseMeal(sheet,party,e),write={...meal.patch,saveBy:'effect:'+TAB_ID,saveSeq:(Number(sheet.saveSeq)||0)+1,saveBase:saveStampOf(sheet)};write.saveHash=sheetHash({...sheet,...write});
+                const update={enemies:party.enemies.map(x=>x.id===enemyId?{...x,eaten:true,eatenBy:uid}:x),combatLog:firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author:sheet.name||'Игрок',text:'🍖 '+(sheet.name||'Игрок')+' пожирает труп «'+(e.name||'существо')+'»: '+meal.messages.join('; ')+'.'})};
+                for(const [i,name] of ['curHp','curMp','maxHp','maxMp'].entries())update['participants.'+uid+'.'+name]=Number(meal.patch.vitals[i]);
+                tx.update(character,stripUndefinedForCloud(write));tx.update(ref,update);return {messages:meal.messages,wolfHeal:meal.wolfHeal};
+            });
         },
 
         // Ловушку обезвредил сам игрок (бросок на его листе) — отмечаем в сессии, чтобы мастер видел.
         // Обезвредить не вышло — ловушка сработала на игроке: состояние как после «Сработала» у мастера (failState считает мастер).
-        setTrapTriggered: function (trapId, failState) {
+        requestMapTrapDisarm: async function(c){const code=currentSessionCode,uid=currentUser?.uid;if(!code||!uid||!db||!cloudDataReady||waitingForClock||navigator.onLine===false||c?.sessionKey!==code||!/^trapreq-[a-zA-Z0-9-]{12,100}$/.test(c.requestId||''))throw Error('Нет подтверждённой сцены.');const ref=db.collection('sessions').doc(code);return db.runTransaction(async tx=>{const d=(await tx.get(ref)).data(),ctl=d?.sceneControl;if(!d||ctl.id!==c.id||ctl.rev!==c.rev||!window.MareSceneSession.mapTrapReach(d,uid,c.trapId))throw Error('Подойди к обнаруженной ловушке на 5 фт. в свой ход.');const old=d.trapRequests?.[uid];if(old?.id===c.requestId)return old;if(old?.status==='approved'||old?.status==='pending'&&old.sceneId===ctl.id&&old.rev===ctl.rev)throw Error('У тебя уже есть ожидающая попытка.');const tr=d.placedTraps.find(t=>t.id===c.trapId),loc=tr.sceneMap,r={id:c.requestId,trapId:c.trapId,sceneId:ctl.id,rev:ctl.rev,x:loc.x,y:loc.y,status:'pending'};tx.update(ref,{['trapRequests.'+uid]:r});return r;});},
+        cancelMapTrapAttempt: async function(trapId,requestId){const code=currentSessionCode,uid=currentUser?.uid;if(!code||!uid||!db||!requestId)return false;const ref=db.collection('sessions').doc(code);return db.runTransaction(async tx=>{const d=(await tx.get(ref)).data(),r=d?.trapRequests?.[uid];if(!r||r.id!==requestId||r.status!=='approved')return false;tx.update(ref,{placedTraps:(d.placedTraps||[]).map(t=>t.id===trapId&&t.sceneMap?.pending?.id===requestId?{...t,sceneMap:{...t.sceneMap,pending:null}}:t),['trapRequests.'+uid]:{...r,status:'rejected',reason:'Ход или положение героя изменились.'}});return true;});},
+        setTrapTriggered: function (trapId, failState, mapRequestId) {
             if (!currentSessionCode || !db || !currentUser || !failState) return Promise.resolve();
             const ref = db.collection('sessions').doc(currentSessionCode);
             const uid = currentUser.uid;
             return db.runTransaction(tx => tx.get(ref).then(doc => {
-                const list = ((doc.data() || {}).placedTraps || []).map(t => t && t.id === trapId && t.state === 'ready'
-                    ? Object.assign({}, t, { state: failState.state || 'off', left: failState.left || 0, victims: failState.state === 'active' ? [uid] : [] }) : t);
-                tx.update(ref, { placedTraps: list });
+                const d=doc.data()||{},tr=(d.placedTraps||[]).find(t=>t.id===trapId);if(mapRequestId&&(tr?.sceneMap?.pending?.id!==mapRequestId||tr.sceneMap.pending.uid!==uid||d.trapRequests?.[uid]?.id!==mapRequestId||d.trapRequests[uid].status!=='approved'))throw Error('Попытка ловушки изменилась.');
+                const list=(d.placedTraps||[]).map(t=>t&&t.id===trapId&&(mapRequestId||t.state==='ready')?{...t,state:failState.state||'off',left:failState.left||0,victims:failState.state==='active'?[uid]:[],...(mapRequestId?{sceneMap:{...t.sceneMap,pending:null}}:{})}:t);const patch={placedTraps:list};if(mapRequestId)patch['trapRequests.'+uid]={...d.trapRequests[uid],status:'resolved',result:'failure'};tx.update(ref,patch);
             }));
         },
-        setTrapDisarmed: function (trapId) {
-            if (!currentSessionCode || !db) return Promise.resolve();
-            const ref = db.collection('sessions').doc(currentSessionCode);
-            return db.runTransaction(tx => tx.get(ref).then(doc => {
-                const list = ((doc.data() || {}).placedTraps || []).map(t => t && t.id === trapId ? Object.assign({}, t, { state: 'disarmed', victims: [] }) : t);
-                tx.update(ref, { placedTraps: list });
-            }));
+        setTrapDisarmed: function (trapId,mapRequestId) {
+            if (!currentSessionCode || !db || !currentUser) return Promise.resolve();
+            const ref=db.collection('sessions').doc(currentSessionCode),uid=currentUser.uid;
+            return db.runTransaction(tx=>tx.get(ref).then(doc=>{const d=doc.data()||{},tr=(d.placedTraps||[]).find(t=>t.id===trapId);if(mapRequestId&&(tr?.sceneMap?.pending?.id!==mapRequestId||tr.sceneMap.pending.uid!==uid||d.trapRequests?.[uid]?.id!==mapRequestId||d.trapRequests[uid].status!=='approved'))throw Error('Попытка ловушки изменилась.');const list=(d.placedTraps||[]).map(t=>t&&t.id===trapId?{...t,state:'disarmed',victims:[],...(mapRequestId?{sceneMap:{...t.sceneMap,pending:null}}:{})}:t),patch={placedTraps:list};if(mapRequestId)patch['trapRequests.'+uid]={...d.trapRequests[uid],status:'resolved',result:'success'};tx.update(ref,patch); }));
         },
         // Подтверждение после фиксации листа, а не после изменения DOM.
         // Закрытие страницы между изменением игрока и сохранением не должно
@@ -1949,6 +2062,88 @@
                 const removable=(d.gmCmds||[]).filter(c=>!c?.id||confirmed.has(c.id));
                 if(removable.length)tx.update(ref,{gmCmds:firebase.firestore.FieldValue.arrayRemove(...removable)});
             });
+        },
+
+        actMapDoor: async function(command){
+            const code=currentSessionCode,uid=currentUser?.uid,id=String(command?.containerId||'');
+            if(!code||!uid||!db||!cloudDataReady||waitingForClock||navigator.onLine===false||command.sessionKey!==code||typeof command.open!=='boolean')throw Error('Нет подтверждённой сцены.');
+            const ref=db.collection('sessions').doc(code);return db.runTransaction(async tx=>{
+                const party=(await tx.get(ref)).data(),M=window.MareMapContainers,d=party&&M.door(party,id),ctl=party?.sceneControl;
+                if(currentSessionCode!==code||currentUser?.uid!==uid||!d||ctl.id!==command.id||ctl.rev!==command.rev||!window.MareSceneSession.isMember(party,uid))throw Error('Дверь или сцена изменилась.');
+                M.assertApproach(party,uid,id);
+                if(M.lock(party,id)?.locked)throw Error('Дверь заперта.');
+                if(d.opened===command.open)return {opened:d.opened};
+                if((party.enemies||[]).some(e=>Number(e.curHp)>0)&&ctl.activeUid!==uid)throw Error('Открывать дверь можно в свой ход.');
+                tx.update(ref,M.doorChange(party,id,command.open));return {opened:command.open};
+            });
+        },
+
+        // The spell charge, shared unlock, turn mark and receipt are one
+        // transaction. Failed rank still pays; a missing target never pays.
+        castMapKnock: async function(command){
+            const code=currentSessionCode,uid=currentUser?.uid,id=String(command?.containerId||''),attempt=String(command?.attemptId||'');
+            if(!code||!uid||!db||!cloudDataReady||sheetIsStale||awaitingOwnDoc||waitingForClock||navigator.onLine===false||command.sessionKey!==code||!/^knock-[a-zA-Z0-9-]{12,100}$/.test(attempt))throw Error('Нет подтверждённой сцены.');
+            if(window._dirty)window.stForceSave();window.CloudSync.flushSave();if(saveInFlight)await sheetWrite;
+            if(currentSessionCode!==code||currentUser?.uid!==uid||sheetIsStale||awaitingOwnDoc||pendingSave||window._dirty||saveInFlight)throw Error('Дождись сохранения листа.');
+            const ref=db.collection('sessions').doc(code),character=db.collection('characters').doc(uid),stamp=syncedStamp;
+            return db.runTransaction(async tx=>{
+                const party=(await tx.get(ref)).data(),sheet=(await tx.get(character)).data(),dg=party?.currentDungeon;
+                if(!party||party.status!=='active'||!party.participants?.[uid]||party.kicked?.[uid]||!sheet||currentSessionCode!==code||currentUser?.uid!==uid)throw Error('Сессия или лист изменились.');
+                const receipts=dg?.lockAttempts||[],old=receipts.find(r=>r.id===attempt);
+                if(old){if(old.uid!==uid||old.containerId!==id||old.dungeonKey!==command.dungeonKey||old.method!=='knock')throw Error('Другая попытка.');return old;}
+                const M=window.MareMapContainers,ctl=party.sceneControl||{},l=M.lock(party,id);
+                if(!M.mapActive(party)||ctl.id!==command.id||ctl.rev!==command.rev||M.identity(dg)!==command.dungeonKey||!l?.locked||l.tier!==command.tier)throw Error('Замок или сцена изменились.');
+                M.assertApproach(party,uid,id);
+                if(saveStampOf(sheet)!==stamp)throw Error('Лист обновился. Выбери действие снова.');
+                const quote=window.MareMapLockUi.knockQuote(),block=castBlockReason()||combatActionReason('cast');
+                if(block)throw Error(block);
+                if(!quote||quote.spellId!==command.spellId||quote.cost!==command.cost||quote.rank!==command.rank||quote.freeReason!==command.freeReason||!sheet.customSpells?.some(s=>s.id===quote.spellId&&s.name===quote.name&&s.school==='alter'&&!s.isCustom))throw Error('Заклинание или стоимость изменились.');
+                const combat=(party.enemies||[]).some(e=>Number(e.curHp)>0),turn=(Number(party.sessionRoundCounter)||0)+':'+(Number(party.sessionTurnCounter)||0);
+                if(combat&&(command.turnKey!==turn||sheet.combatMarks?.attack===turn||sheet.combatMarks?.swap===turn))throw Error('Ход изменился или действие уже потрачено.');
+                const effects=(sheet.activeTimedEffects||[]).slice(),live=e=>e&&(e.turnsRemaining>0||e.turnsRemaining===Infinity);
+                if(effects.some(e=>live(e)&&(e.statusFlag==='mute'||e.effectName==='Немота'||combat&&(['paralysis','fear'].includes(e.statusFlag)||['Паралич','Страх','Успокоение'].includes(e.effectName)))))throw Error('Активный эффект не позволяет колдовать.');
+                const vitals=Array.isArray(sheet.vitals)?sheet.vitals.slice():null,current=Number(vitals?.[1]);if(!vitals||!Number.isFinite(current)||current<quote.cost)throw Error('Не хватает маны.');
+                const nextSpell=effects.findIndex(e=>live(e)&&e.cuEff&&e.cuNextSpell&&!e.cuSpent),write={};
+                if(quote.freeReason==='mage'){if(sheet.sign!=='mage'||sheet.mageSignFreeUsed||quote.rank!==1||quote.cost!==0)throw Error('Бесплатный каст уже недоступен.');write.mageSignFreeUsed=true;}
+                if(nextSpell>=0){effects.splice(nextSpell,1);write.activeTimedEffects=effects;}
+                vitals[1]=String(current-quote.cost);write.vitals=vitals;
+                if(combat)write.combatMarks={...(sheet.combatMarks||{}),attack:turn};
+                Object.assign(write,{saveBy:'effect:'+TAB_ID,saveSeq:(Number(sheet.saveSeq)||0)+1,saveBase:saveStampOf(sheet)});write.saveHash=sheetHash({...sheet,...write});
+                const success=quote.rank>=l.tier+1,result={id:attempt,uid,containerId:id,dungeonKey:command.dungeonKey,tier:l.tier,method:'knock',spell:quote.name,cost:quote.cost,success};
+                const patch={'currentDungeon.lockAttempts':receipts.concat(result).slice(-200),['participants.'+uid+'.curMp']:current-quote.cost,
+                    combatLog:firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author:sheet.name||'Игрок',text:(sheet.name||'Игрок')+' · '+quote.name+' на «'+M.lockLabel(party,id)+'» · −'+quote.cost+' маны'+(success?' · открыт':' · недостаточный ранг')})};
+                if(success)Object.assign(patch,M.unlockPatch(party,id));
+                tx.update(character,stripUndefinedForCloud(write));tx.update(ref,patch);return result;
+            });
+        },
+
+        // Map locks are a real shared state, not an extra source of loot.
+        // The d20 is rolled once in the sheet, before Firestore retries.
+        attemptMapLock: async function(command,check){
+            const code=currentSessionCode,uid=currentUser?.uid,id=String(command?.containerId||''),attempt=String(command?.attemptId||'');
+            if(!code||!uid||command.sessionKey!==code||!/^[a-zA-Z0-9-]{12,100}$/.test(attempt)||!Number.isInteger(check?.roll)||check.roll<1||check.roll>20||!Number.isInteger(check.precision)||Math.abs(check.precision)>2||![check.total,check.lockBoost,check.dexMod,check.penalty,check.lockMods].every(Number.isFinite)||check.total!==check.roll+check.lockBoost+check.dexMod+check.penalty+check.lockMods)throw Error('Некорректная попытка взлома.');
+            let result;
+            await sessionPayment(0,(party,draft,sheet,who)=>{
+                const dungeon=party.currentDungeon,receipt=(dungeon?.lockAttempts||[]).find(r=>r.id===attempt);
+                if(receipt){if(receipt.uid!==who||receipt.containerId!==id||receipt.dungeonKey!==command.dungeonKey)throw Error('Другая попытка с этим идентификатором.');result=receipt;return;}
+                const M=window.MareMapContainers,ctl=party.sceneControl||{},l=M.lock(party,id);
+                if(currentSessionCode!==code||who!==uid||!M.mapActive(party)||ctl.id!==command.id||ctl.rev!==command.rev||M.identity(dungeon)!==command.dungeonKey||!l?.locked||l.tier!==command.tier||l.dc!==check.dc)throw Error('Замок или сцена изменились.');
+                M.assertApproach(party,who,id);
+                const pick=(sheet.inventory||[]).find(i=>i.name==='Отмычка'&&Number(i.count)>0);if(!pick)throw Error('Нет отмычек в инвентаре.');
+                const inspire=party.inspire?.[who]||null;if(JSON.stringify(inspire)!==JSON.stringify(command.inspire||null))throw Error('Бонус к броску изменился. Повтори попытку.');
+                const success=check.total>=l.dc;
+                let xp=false;
+                if(success){const award=practiceRewardPatch(sheet,party,'Взлом');xp=!!Object.keys(award).length;Object.assign(draft.patch,award);}
+                else draft.take(pick.itemId,1);
+                result={id:attempt,uid:who,containerId:id,dungeonKey:command.dungeonKey,tier:l.tier,roll:check.roll,total:check.total,dc:l.dc,precision:check.precision,success,xp};
+                const patch={'currentDungeon.lockAttempts':(dungeon.lockAttempts||[]).concat(result).slice(-200)};
+                if(success)Object.assign(patch,M.unlockPatch(party,id));
+                if(inspire)patch['inspire.'+who]=firebase.firestore.FieldValue.delete();
+                const author=sheet.name||'Игрок';
+                patch.combatLog=firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author,text:author+' · Взлом «'+M.lockLabel(party,id)+'»: к20 '+check.roll+' → '+check.total+'/'+l.dc+(success?' · открыт':' · отмычка сломалась')});
+                return patch;
+            },true);
+            return result;
         },
 
         // Обыск контейнера и выдачу его вещей/золота фиксируем вместе.
@@ -1969,7 +2164,7 @@
             return got;
         },
 
-        lootCorpseForSelf: async function(enemyId){
+        lootCorpseForSelf: async function(enemyId,expected=null){
             let got;
             const lootKey='loot-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
             const doubleArrows=!!window.perkBonuses?.arrowRecoverDouble;
@@ -1982,6 +2177,9 @@
                 const enemy=enemies[idx];
                 if(Number(enemy.curHp)>0)throw new Error('Противник ещё жив.');
                 if(enemy.looted)throw new Error('Труп уже обыскан или добычи нет.');
+                if(window.MareSoloActive&&data.soloAdventure&&!['combat','victory','recovered','enemy'].includes(data.soloAdventure.phase))throw new Error('Встреча уже завершена.');
+                if(expected&&(expected.sessionKey!==currentSessionCode||expected.id!==data.sceneControl?.id||expected.rev!==(Number(data.sceneControl?.rev)||0)))throw Error('Сцена изменилась.');
+                if(data.worldMode==='individual'||data.sceneControl?.enabled){if(!window.MareSceneSession?.corpseReach(data,uid,enemyId))throw new Error('Подойди к трупу на расстояние до 5 фт в прямой видимости.');}
                 let corpseLoot=enemy.corpseLoot;
                 if(!corpseLoot&&enemy.loot&&window.EnemyLoot)corpseLoot=JSON.parse(JSON.stringify(window.EnemyLoot.rollFromText(enemies[idx].loot, { pool: lootPool(), level: enemies[idx].level || 1, enemy: enemies[idx] })||{gold:0,items:[]}));
                 if(corpseLoot&&enemy.ammo&&window.EnemyLoot?.withQuiver)corpseLoot=JSON.parse(JSON.stringify(window.EnemyLoot.withQuiver(corpseLoot,enemy,lootPool())));
@@ -1998,19 +2196,20 @@
         // want: null — кошелёк; строка — конкретная вещь; { min, max } — случайная вещь этой цены (добыча ещё не брошена).
         pickpocketEnemy: async function (enemyId,want){
             let got;
-            await sessionPayment(0,(party,draft)=>{
+            await sessionPayment(0,(party,draft,sheet,uid)=>{
                 got={gold:0,item:null}; // свежий черновик при повторе транзакции
                 const enemies=(party.enemies||[]).slice(),idx=enemies.findIndex(e=>e.id===enemyId);
                 if(idx===-1)throw new Error('Противник не найден.');
                 const enemy=enemies[idx];
                 if(Number(enemy.curHp)<=0||enemy.looted)throw new Error('Противник уже мёртв.');
+                if(party.worldMode==='individual'&&party.gmUid!=='solo-master'&&!window.MareSceneSession.enemyTheftReach(party,uid,enemyId))throw Error('Карманная кража возможна в свой ход на расстоянии 5 футов в прямой видимости.');
                 let loot=enemy.corpseLoot;
                 if(!loot&&enemy.loot&&window.EnemyLoot)loot=window.EnemyLoot.rollFromText(enemies[idx].loot, { pool: lootPool(), level: enemies[idx].level || 1, enemy: enemies[idx] });
                 if(!loot)throw new Error('Карманы оказались пусты.');
                 const nl=JSON.parse(JSON.stringify({gold:loot.gold||0,items:loot.items||[]}));
                 if(!want){got.gold=parseInt(nl.gold)||0;nl.gold=0;draft.cost=-got.gold;}
                 else{
-                    const fit=it=>it&&!it.slot&&(typeof want==='string'?it.name===want:((it.price||0)>=want.min&&(it.price||0)<=want.max));
+                    const fit=it=>it&&!it.slot&&(typeof want==='string'?String(it.name).trim().toLowerCase()===want.trim().toLowerCase():want.kind==='key'?(/ключ/i.test(String(it.category||''))||/^ключ/i.test(String(it.name||''))):((it.price||0)>=want.min&&(it.price||0)<=want.max));
                     const cand=nl.items.map((it,k)=>fit(it)?k:-1).filter(k=>k>=0);
                     const i=cand.length?cand[Math.floor(Math.random()*cand.length)]:-1;
                     if(i===-1&&typeof want==='string')throw new Error('Этой вещи в карманах уже нет.');
@@ -2169,20 +2368,38 @@
             if (unsubWatchedCharacter) { unsubWatchedCharacter(); unsubWatchedCharacter = null; }
         },
 
-        submitGroupCheckResult: function (uid, roll, mod, total) {
-            if (!currentSessionCode || !db) return Promise.reject(new Error('Не в сессии.'));
-            const patch = {};
-            patch['groupCheck.results.' + uid] = { roll, mod, total };
-            return db.collection('sessions').doc(currentSessionCode).update(patch);
+        submitGroupCheckResult: function (uid, roll, mod, total, requestedAt, expectedBonuses) {
+            const code=currentSessionCode;
+            if (!code || !db || currentUser?.uid!==uid || !Number.isInteger(roll) || roll<1 || roll>20 || !Number.isFinite(mod) || total!==roll+mod) return Promise.reject(new Error('Нет действительного броска.'));
+            const ref=db.collection('sessions').doc(code);
+            return db.runTransaction(async tx=>{
+                const d=(await tx.get(ref)).data(),gc=d?.groupCheck;
+                if(currentSessionCode!==code||currentUser?.uid!==uid||d?.status!=='active'||!Object.hasOwn(d.participants||{},uid)||Object.hasOwn(d.kicked||{},uid)||!gc||gc.requestedAt!==requestedAt||Array.isArray(gc.targets)&&!gc.targets.includes(uid)||gc.results?.[uid])throw Error('Проверка не назначена вам, уже выполнена или изменилась.');
+                const patch={['groupCheck.results.'+uid]:{roll,mod,total}};
+                if(expectedBonuses){const fp=window.MareSceneSession?.fingerprint||JSON.stringify,help=d.buffs?.[uid]||null,insp=d.inspire?.[uid]||null;if(fp(help)!==fp(expectedBonuses.help||null)||fp(insp)!==fp(expectedBonuses.insp||null))throw Error('Бонусы к броску изменились. Повтори проверку.');if(help?.value)patch['buffs.'+uid]=firebase.firestore.FieldValue.delete();if(insp?.value)patch['inspire.'+uid]=firebase.firestore.FieldValue.delete();}
+                tx.update(ref,patch);
+            });
         },
 
         // Задача I.3: "Помочь союзнику" — пишет +1 бафф на следующий бросок цели в общий пул
         // sessions/{code}.buffs. Цель сама снимает и обнуляет бафф при следующем своём броске.
-        helpAlly: function (targetUid, fromName) {
-            if (!currentSessionCode || !db) return Promise.reject(new Error('Не в сессии.'));
-            const patch = {};
-            patch['buffs.' + targetUid] = { value: 1, fromName: fromName, grantedAt: Date.now() };
-            return db.collection('sessions').doc(currentSessionCode).update(patch);
+        helpAlly: function (targetUid, fromName, requestedScene = null) {
+            if (!currentSessionCode || !db || !currentUser || navigator.onLine===false) return Promise.reject(new Error('Нет соединения с сессией.'));
+            const code=currentSessionCode,ref=db.collection('sessions').doc(code),uid=currentUser.uid;
+            return db.runTransaction(async tx=>{
+                const d=(await tx.get(ref)).data(), member=window.MareSceneSession?.isMember;
+                if(currentSessionCode!==code||currentUser?.uid!==uid)throw Error('Сессия изменилась.');
+                if(!member?.(d,uid)||!member(d,targetUid)||uid===targetUid)throw Error('Союзник недоступен.');
+                // The old classic table retains non-spatial cooperation. An
+                // individual mapped party cannot bypass position via the sheet.
+                if(requestedScene||d.worldMode==='individual'){
+                    const pos=window.MareScenePlayerTrade.helpProximity(d,uid,targetUid);
+                    if(!pos.ok)throw Error(pos.reason);
+                    if(requestedScene&&(pos.controlId!==requestedScene.controlId||pos.rev!==requestedScene.rev||pos.sceneId!==requestedScene.sceneId))throw Error('Сцена изменилась. Выбери союзника заново.');
+                    if(d.buffs?.[targetUid]?.value)throw Error('У союзника уже есть помощь к следующему броску.');
+                }
+                tx.update(ref,{['buffs.'+targetUid]:{value:1,fromName:String(d.participants[uid].name||fromName||'Игрок').slice(0,40),grantedAt:Date.now()}});
+            });
         },
 
         // Снимает (обнуляет) бафф помощи после того, как игрок его использовал в своём броске.
@@ -2284,6 +2501,21 @@
             return completed;
         },
 
+        abandonSharedStory: async function(questId){
+            const code=currentSessionCode,uid=currentUser?.uid,D=window.MareNpcDialogue;
+            if(!code||!uid||!db||!cloudDataReady||sheetIsStale||awaitingOwnDoc||navigator.onLine===false)throw Error('Для отказа нужна синхронизированная сессия.');
+            if(window._dirty)window.stForceSave();window.CloudSync.flushSave();if(saveInFlight)await sheetWrite;
+            const ref=db.collection('sessions').doc(code),character=db.collection('characters').doc(uid);
+            return db.runTransaction(async tx=>{
+                const party=(await tx.get(ref)).data(),sheet=(await tx.get(character)).data();
+                if(!party||!sheet||currentSessionCode!==code||currentUser?.uid!==uid||!MareSceneSession.isMember(party,uid))throw Error('Сессия изменилась.');
+                const quests=sheet.playerQuests||[],q=quests.find(x=>x.id===questId);
+                if(!q||q.sharedStory?.sessionKey!==code||q.status!=='active'||!D.sharedOwner(party,uid,q))throw Error('Поручение уже изменилось.');
+                const w=q.sharedStory,state={...party.npcStoryState,[w.key]:{state:'available',npcId:w.npcId,optionId:w.optionId}};
+                const write={playerQuests:quests.map(x=>x.id===questId?{...x,status:'abandoned',resolution:'Ты отказался от общего поручения. Оно снова доступно другим героям.'}:x),saveBy:'effect:'+TAB_ID,saveSeq:(Number(sheet.saveSeq)||0)+1,saveBase:saveStampOf(sheet)};write.saveHash=sheetHash({...sheet,...write});
+                tx.update(character,write);tx.update(ref,{npcStoryState:state});return true;
+            });
+        },
         requestWorkQuestClaim: async function(questId){
             const code=currentSessionCode,uid=currentUser?.uid;
             if(!code||!uid||!db||!cloudDataReady||sheetIsStale||awaitingOwnDoc||navigator.onLine===false)throw Error('Для заявки нужна активная синхронизированная сессия.');
@@ -2296,12 +2528,13 @@
                 if(currentSessionCode!==code||currentUser?.uid!==uid||sheet?.sessionCode!==code||party?.status!=='active'||!Object.hasOwn(party.participants||{},uid)||Object.hasOwn(party.kicked||{},uid))throw Error('Герой больше не подключён к этой сессии.');
                 const quests=sheet.playerQuests||[],q=quests.find(x=>x.id===questId),claims=party.questClaims||[];
                 if(!q||!window.MareNpcDialogue.reviewKind(q.kind)||window.MareNpcDialogue.reviewSession(q)!==code)throw Error('Нет такого поручения в этой сессии.');
+                if(q.sharedStory&&!window.MareNpcDialogue.sharedOwner(party,uid,q))throw Error('Общее поручение больше не принадлежит герою.');
                 if(q.status==='review'&&claims.some(c=>c.uid===uid&&c.questId===questId))return true;
                 if(q.status!=='active')throw Error('Это поручение уже обработано.');
                 const minutes=Number(q.workMinutes)||0,now=GameClock.now(party);
                 if(minutes>0&&(!Number.isSafeInteger(now)||!Number.isSafeInteger(q.workStartedMinute)||now-q.workStartedMinute<minutes))throw Error('Смена ещё не закончилась по общим игровым часам.');
                 const write={playerQuests:quests.map(x=>x.id===questId?{...x,status:'review'}:x),saveBy:'effect:'+TAB_ID,saveSeq:(parseInt(sheet.saveSeq)||0)+1,saveBase:saveStampOf(sheet)};write.saveHash=sheetHash({...sheet,...write});
-                const claim={id:'qc-work-'+(crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2)),uid,name:party.participants[uid].name||'Игрок',questId,title:q.title,guild:q.kind==='story'?'Сюжетное поручение':q.kind==='paidWork'?'Подработка · '+q.workWage+' зол. (сюжетная выплата)':'Ученичество',ts:Date.now()};
+                const claim={id:'qc-work-'+(crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2)),uid,name:party.participants[uid].name||'Игрок',questId,title:q.title,...(q.sharedStory?{sharedStoryKey:q.sharedStory.key}:{}),guild:q.kind==='story'?'Сюжетное поручение':q.kind==='paidWork'?'Подработка · '+q.workWage+' зол. (сюжетная выплата)':'Ученичество',ts:Date.now()};
                 tx.update(character,write);tx.update(ref,{questClaims:[...claims,claim]});return true;
             });
         },
@@ -2458,10 +2691,10 @@
         },
 
         // Пишет произвольную запись в общий боевой журнал сессии от имени игрока.
-        postCombatLog: function (text, authorName, missTargetId) {
+        postCombatLog: function (text, authorName, missTargetId, fxWeapon, summonKey) {
             if (!currentSessionCode || !db || !text) return Promise.resolve();
             return db.collection('sessions').doc(currentSessionCode).update({
-                combatLog: firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: authorName || 'Игрок', text: text, ...(missTargetId&&window.MareCombatFX&&window.GridCore?window.MareCombatFX.log(lastSessionData,window.GridCore.tokenKey('p',currentUser?.uid),window.GridCore.tokenKey('e',missTargetId),'miss'): {}) })
+                combatLog: firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: authorName || 'Игрок', text: text, ...(missTargetId&&window.MareCombatFX&&window.GridCore?window.MareCombatFX.log(lastSessionData,summonKey&&window.MareSceneSession?.selectedSummon(lastSessionData,currentUser?.uid)?.key===summonKey?summonKey:window.GridCore.tokenKey('p',currentUser?.uid),window.GridCore.tokenKey('e',missTargetId),'miss',undefined,fxWeapon): {}) })
             });
         },
 
@@ -2473,9 +2706,27 @@
         // интерфейс игрока эти записи не показывает вообще, только интерфейс мастера.
         // Состояние похода/лагеря — общее на сессию (не per-player), т.к. отряд разбивает один
         // лагерь на всех, не каждый себе отдельно.
+        deployRoadCamp: async function(command,quote=null){
+            const code=currentSessionCode,uid=currentUser?.uid;if(!code||!uid||!command?.roadJourneyId||!command.nightId)throw Error('Нет подтверждённой остановки.');
+            return sessionPayment(0,(party,draft,sheet,who)=>{
+                const road=party.roadByUid?.[who];if(currentSessionCode!==code||who!==uid||!road||road.id!==command.roadJourneyId||road.waiting||party.campState?.active||party.participants?.[who]?.fallen)throw Error('Сначала заверши встречу и дождись свободной остановки.');
+                if(party.sceneControl?.mode==='battle'&&(party.enemies||[]).some(e=>Number(e.curHp)>0)&&GridCore.tokenOf(party.grid,'p',who))throw Error('Нельзя разбивать лагерь в бою.');
+                const camp={roadJourneyId:road.id,nightId:command.nightId,active:true,hasTent:!quote,isMagicallySafe:!!quote?.enhanced,deployedBy:party.participants[who].name||'Игрок',deployedByUid:who,ambushResolved:false};
+                if(!quote){const find=name=>(sheet.inventory||[]).find(i=>i.name===name&&i.count>0);if(!find('Палатка (15x15 футов)'))throw Error('Нужна палатка.');for(const name of ['Набор для костра','Полено']){const item=find(name);if(!item)throw Error('Не хватает: '+name);draft.take(item.itemId,1);}}
+                else{
+                    const spell=(sheet.customSpells||[]).find(s=>s.id===quote.spellId&&s.name==='Создание предмета'),v=(sheet.vitals||[]).slice(),mp=Number(v[1]);
+                    if(!spell||v.length!==4||!Number.isSafeInteger(quote.cost)||quote.cost<0||mp!==quote.expectedMana||mp<quote.cost)throw Error('Мана или заклинание изменились.');
+                    const effects=(sheet.activeTimedEffects||[]).slice(),next=effects.findIndex(e=>e.cuEff&&e.cuNextSpell&&!e.cuSpent&&(e.turnsRemaining==null||e.turnsRemaining>0));if(next>=0){effects.splice(next,1);draft.patch.activeTimedEffects=effects;}
+                    if(quote.freeReason==='mage'&&!quote.enhanced){if(sheet.sign!=='mage'||sheet.mageSignFreeUsed||quote.cost!==0)throw Error('Бесплатный каст уже недоступен.');draft.patch.mageSignFreeUsed=true;}
+                    v[1]=String(mp-quote.cost);draft.patch.vitals=v;Object.assign(draft.patch,{saveBy:'effect:'+TAB_ID,saveSeq:(Number(sheet.saveSeq)||0)+1,saveBase:saveStampOf(sheet)});draft.patch.saveHash=sheetHash({...sheet,...draft.patch});
+                }
+                return {campState:camp,...(quote?{['participants.'+who+'.curMp']:Number(draft.patch.vitals[1])}:{}),combatLog:firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author:camp.deployedBy,text:'⛺ '+camp.deployedBy+' разбил(а) лагерь в дороге'+(quote?' магией':'')+'.'})};
+            },true);
+        },
         setCampState: function (state) {
             if (!currentSessionCode || !db) return Promise.reject(new Error('Не в сессии.'));
-            return db.collection('sessions').doc(currentSessionCode).update({ campState: state });
+            const ref=db.collection('sessions').doc(currentSessionCode),uid=currentUser?.uid;
+            return db.runTransaction(async tx=>{const d=(await tx.get(ref)).data(),camp=d?.campState,road=d?.roadByUid?.[uid];if(camp?.roadJourneyId&&camp.active){if(state.active||road?.id!==camp.roadJourneyId)throw Error('Лагерь другой группы.');tx.update(ref,{'campState.active':false});return;}if(road&&state.active)throw Error('В дороге используй кнопку разбивки лагеря.');tx.update(ref,{campState:state});});
         },
 
         // Шёпот другому игроку: sessions/{code}.playerWhispers {id, ts, fromUid, fromName, toUid, toName, text}.
@@ -3094,14 +3345,18 @@
     document.addEventListener('DOMContentLoaded', stUpdateSoundBtn);
     setTimeout(stUpdateSoundBtn, 0);
 
-    let calendarSyncBusy=false,calendarSyncKey='',calendarRetryKey='',calendarRetryCount=0,calendarRetryTimer=null;
+    let calendarSyncBusy=false,calendarSyncKey='',calendarActiveKey='',calendarPendingKey='',calendarRetryKey='',calendarRetryCount=0,calendarRetryTimer=null;
+    const calendarKey=(data,uid,code)=>uid+'|'+code+'|'+(Number(data.gameDayCounter)||0)+'|'+JSON.stringify(data.partyDateAnchor||null);
     async function syncWorldCalendar(data){
         const code=currentSessionCode,uid=currentUser?.uid;
-        if(!code||!uid||!cloudDataReady||awaitingOwnDoc||sheetIsStale||waitingForClock||data?.worldMode!=='individual'||calendarSyncBusy)return;
-        const key=uid+'|'+code+'|'+(Number(data.gameDayCounter)||0)+'|'+JSON.stringify(data.partyDateAnchor||null);
+        if(!code||!uid||!cloudDataReady||awaitingOwnDoc||sheetIsStale||waitingForClock||data?.worldMode!=='individual')return;
+        const key=calendarKey(data,uid,code);
+        // A newer date may arrive while the previous write's acknowledgement
+        // is pending. Remember it instead of relying on an unrelated snapshot.
+        if(calendarSyncBusy){if(key!==calendarActiveKey)calendarPendingKey=key;return;}
         if(calendarSyncKey===key)return;
         if(calendarRetryKey!==key){calendarRetryKey=key;calendarRetryCount=0;clearTimeout(calendarRetryTimer);calendarRetryTimer=null;}
-        calendarSyncBusy=true;
+        calendarSyncBusy=true;calendarActiveKey=key;
         try{
             if(saveInFlight)await sheetWrite;
             if(pendingSave||window._dirty){window.stForceSave();await sheetWrite;}
@@ -3110,9 +3365,9 @@
                 const party=(await tx.get(session)).data(),sheet=(await tx.get(ref)).data();
                 if(currentSessionCode!==code||currentUser?.uid!==uid||!MareSceneSession.isMember(party,uid)||party.worldMode!=='individual'||!sheet?.creationState?.done)return false;
                 const patch=MareCalendar.plan(sheet,party,code,uid);if(patch)tx.update(ref,Object.keys(patch).length===1?patch:MareRest.stamped(sheet,patch,'calendar-'+code+'-'+(party.gameDayCounter||0)));
-                return true;
+                return calendarKey(party,uid,code);
             });
-            if(done&&currentSessionCode===code&&currentUser?.uid===uid){calendarSyncKey=key;calendarRetryCount=0;clearTimeout(calendarRetryTimer);calendarRetryTimer=null;}
+            if(done&&currentSessionCode===code&&currentUser?.uid===uid){calendarSyncKey=done;calendarRetryCount=0;clearTimeout(calendarRetryTimer);calendarRetryTimer=null;}
         }catch(e){
             // The SDK can exhaust all its optimistic transaction retries while
             // several tabs are saving. A fresh read can safely catch up the
@@ -3124,7 +3379,15 @@
                 calendarRetryTimer=setTimeout(()=>{calendarRetryTimer=null;if(currentSessionCode===code&&currentUser?.uid===uid&&lastSessionData?.worldMode==='individual')syncWorldCalendar(lastSessionData);},delay);
             }else console.error('Не удалось синхронизировать общий календарь:',e);
         }
-        finally{calendarSyncBusy=false;}
+        finally{
+            calendarSyncBusy=false;calendarActiveKey='';
+            const pending=calendarPendingKey;calendarPendingKey='';
+            const latest=lastSessionData,latestCode=currentSessionCode,latestUid=currentUser?.uid;
+            if(pending&&latest?.worldMode==='individual'&&latestCode&&latestUid&&lastSceneDataCode===latestCode){
+                const nextKey=calendarKey(latest,latestUid,latestCode);
+                if(nextKey!==calendarSyncKey&&!(calendarRetryTimer&&calendarRetryKey===nextKey))queueMicrotask(()=>syncWorldCalendar(lastSessionData));
+            }
+        }
     }
     function renderSession(data, resumed) {
         // Выгнанных мастером не показываем в отряде, даже если запоздавшая запись снова создала их строку.
@@ -3868,16 +4131,17 @@
     };
     window.dismissPoll = function () { const modal = el('poll-modal'); pollDismissed[modal.dataset.pollId] = true; modal.style.display = 'none'; };
 
+    let journalSending=false;
     window.postJournalEntry = function (type) {
         type = (type === 'decision') ? 'decision' : 'note'; // эпик 3.5; 'rumor-log' зарезервирован под записи слухов
-        const input = el('journal-new');
-        const text = (input.value || '').trim();
-        if (!text) return;
-        if (!currentSessionCode || !currentUser) { alert('Запись партии доступна только внутри сессии.'); return; }
+        const input = el('journal-new'), draft=input?.value||'',text=draft.trim();
+        if (!text||journalSending) return Promise.resolve(false);
+        if (!currentSessionCode || !currentUser || navigator.onLine===false) { alert('Запись партии доступна только при соединении с сессией.'); return Promise.resolve(false); }
         const author = (el('char-name') || {}).value || currentUser.email || 'Игрок';
-        db.collection('sessions').doc(currentSessionCode).update({
+        const buttons=[...document.querySelectorAll('#tab14 button[onclick^="postJournalEntry("]')];journalSending=true;buttons.forEach(b=>b.disabled=true);
+        return db.collection('sessions').doc(currentSessionCode).update({
             'journal.entries': firebase.firestore.FieldValue.arrayUnion({ id: 'j' + Date.now() + Math.random().toString(36).slice(2, 5), ts: Date.now(), author: author, text: text, type: type })
-        }).then(() => { input.value = ''; }).catch(e => alert('Не удалось записать: ' + e.message));
+        }).then(() => { if(input.value===draft)input.value = '';return true; }).catch(e => {alert('Не удалось записать: ' + e.message);return false;}).finally(()=>{journalSending=false;buttons.forEach(b=>b.disabled=false);});
     };
 
     function renderParty(participants) {

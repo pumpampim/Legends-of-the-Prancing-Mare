@@ -5,7 +5,7 @@ const assert=require('node:assert/strict'),S=require('./setup');
  try{
   for(const a of [p,k])await a.evaluate(()=>{finishCreation();updateAll();saveLocalStorage(true);});
   await gm.evaluate(code=>firebase.firestore().doc('sessions/'+code).update({gameDayCounter:0,clockMinute:1430,timePeriod:'Ночь',partyDateAnchor:{counter:0,year:201,month:11,date:30}}),code);
-  await S.until('calendar initialized',()=>['p1','p2'].every(u=>sheet(u).worldCalendar?.counter===0));
+  await S.until('calendar initialized',()=>['p1','p2'].every(u=>sheet(u).worldCalendar?.counter===0&&Number(sheet(u).gameDayNum)===30&&Number(sheet(u).gameMonth)===11&&JSON.parse(sheet(u).worldCalendar.anchorSig||'null')?.date===30));
   await p.evaluate(()=>{const db=firebase.firestore(),original=db.runTransaction.bind(db);window.calendarContention=0;db.runTransaction=fn=>{if(fn.toString().includes('MareCalendar.plan')&&window.calendarContention<1){window.calendarContention++;return Promise.reject(new Error('transaction contention'));}return original(fn);};});
   await gm.evaluate(code=>firebase.firestore().doc('sessions/'+code).update({gameDayCounter:1,clockMinute:5,timePeriod:'Ночь'}),code);
   await S.until('calendar caught up without another master event',()=>['p1','p2'].every(u=>sheet(u).worldCalendar?.counter===1&&Number(sheet(u).gameDayNum)===1&&Number(sheet(u).gameYear)===202));

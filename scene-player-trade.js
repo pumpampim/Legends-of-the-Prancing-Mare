@@ -25,6 +25,11 @@
   if(G().feet(a,b)>5||!G().losFigures(grid,a,b))return fail('Подойдите друг к другу на 5 футов в прямой видимости.');
   return {ok:true,sceneId,controlId,rev};
  }
+ // The existing cooperation bonus uses the same physical adjacency as an exchange.
+ function helpProximity(d,from,to){
+  if(d?.sceneControl?.activeSummonKey)return fail('Сейчас ход призванного существа.');
+  const r=proximity(d,from,to);return r.ok?r:{...r,reason:r.reason.replace('не может обмениваться','не может помогать')};
+ }
  function lockedItem(sheet,id){
   return Object.values(sheet?.equippedSlots||{}).includes(id)||Object.values(sheet?.sheathSlots||{}).some(s=>s.id===id||s.holds===id);
  }
@@ -42,5 +47,5 @@
   }
   return pos;
  }
- window.MareScenePlayerTrade={proximity,lockedItem,validateOffer};
+ window.MareScenePlayerTrade={proximity,helpProximity,lockedItem,validateOffer};
 })();

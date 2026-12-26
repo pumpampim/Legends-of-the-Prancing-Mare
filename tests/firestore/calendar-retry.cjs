@@ -8,6 +8,7 @@ async function scenario(browser){
  const uid=await a.evaluate(()=>firebase.auth().currentUser.uid);
  await gm.evaluate(path=>firebase.firestore().doc(path).update({gameDayCounter:0,clockMinute:1430,timePeriod:'Ночь',partyDateAnchor:{counter:0,year:201,month:11,date:30}}),path);
  await a.waitForFunction(()=>gameDayNum===30&&gameMonth===11);
+ const anchored=await read('characters/'+uid);assert.equal(JSON.parse(anchored.worldCalendar.anchorSig).date,30);assert.equal(anchored.worldCalendar.counter,0);
  await a.evaluate(()=>{const db=firebase.firestore(),original=db.runTransaction.bind(db);window.calendarContention=0;db.runTransaction=fn=>{if(fn.toString().includes('MareCalendar.plan')&&window.calendarContention<1){window.calendarContention++;const e=new Error('Synthetic final SDK contention');e.code='aborted';return Promise.reject(e);}return original(fn);};});
  await gm.evaluate(path=>firebase.firestore().doc(path).update({gameDayCounter:1,clockMinute:5,timePeriod:'Ночь'}),path);
  await a.waitForFunction(()=>gameDayNum===1&&gameYear===202);

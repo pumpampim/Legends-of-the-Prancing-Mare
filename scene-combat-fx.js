@@ -4,16 +4,17 @@
  'use strict';
  const G=()=>window.GridCore,types=new Set(['melee','ranged','fire','frost','shock','poison','magic','pure','miss','heal','ward','control','summon']);
  const colors={melee:['#e8c19a','#fff2c9'],ranged:['#e0c591','#fff0bc'],fire:['#ff8434','#fff0a0'],frost:['#81d8ff','#e1faff'],shock:['#a4a8ff','#f4e3ff'],poison:['#93bd4b','#ddf8a5'],magic:['#c895ed','#f5e1ff'],pure:['#eee0d5','#fff5dc'],miss:['#c9c4b8','#f2eee7'],heal:['#f5d477','#fff8c4'],ward:['#86cce9','#e9faff'],control:['#b9a2ff','#f3e7ff'],summon:['#af92e3','#e5d8ff']};
+ const deliveries=new Set(['melee','ranged','spell','area']);
  const validPoint=(g,p)=>p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.y>=0&&p.x<g.w&&p.y<g.h;
  const kind=(damage,weapon)=>({'fire':'fire','frost':'frost','shock':'shock','poison':'poison','magic':'magic','true':'pure','pure':'pure'}[damage]||(weapon==='ranged'?'ranged':['area','spell'].includes(weapon)?'magic':'melee'));
- function record(d,from,to,k,amount){
+ function record(d,from,to,k,amount,delivery){
    const c=d?.sceneControl,g=d?.grid;if(!c?.enabled||c.mode==='city'||!g||!types.has(k)||!validPoint(g,g.tokens?.[to]))return null;
    // IDs are only keys already present on the grid, no extra coordinates,
    // raw spell descriptions or names. A hidden origin is discarded in view.
-   return {scene:String(c.id||''),from:validPoint(g,g.tokens?.[from])?String(from):'',to:String(to),kind:k,...(Number.isFinite(amount)?{amount:Math.max(0,Math.min(99999,Math.round(amount)))}:{})};
+   return {scene:String(c.id||''),from:validPoint(g,g.tokens?.[from])?String(from):'',to:String(to),kind:k,...(deliveries.has(delivery)?{delivery}:{}),...(Number.isFinite(amount)?{amount:Math.max(0,Math.min(99999,Math.round(amount)))}:{})};
  }
- function log(d,from,to,k,amount){const fx=record(d,from,to,k,amount);return fx?{fx}:{};}
- function list(d,events){const fxList=events.slice(0,12).map(e=>record(d,e.from,e.to,e.kind,e.amount)).filter(Boolean);return fxList.length?{fxList}:{};}
+ function log(d,from,to,k,amount,delivery){const fx=record(d,from,to,k,amount,delivery);return fx?{fx}:{};}
+ function list(d,events){const fxList=events.slice(0,12).map(e=>record(d,e.from,e.to,e.kind,e.amount,e.delivery)).filter(Boolean);return fxList.length?{fxList}:{};}
  function point(t,g,visible){
    if(!validPoint(g,t))return null;
    return G().footprint(t).find(p=>validPoint(g,p)&&(!visible||visible.has(G().key(p.x,p.y))))||null;
@@ -36,7 +37,7 @@
      const target=point(g.tokens?.[v.to],g,visible);if(!target)continue;
      const source=(!allowedKeys||allowedKeys.has(v.from))?point(g.tokens?.[v.from],g,visible):null;
      const amount=Number.isFinite(v.amount)?Math.max(0,Math.min(99999,Math.round(v.amount))):undefined;
-     out.events.push({i,kind:v.kind,target,...(source&&safeLine(g,source,target,visible)?{source}:{}),...(amount===undefined?{}:{amount})});
+     out.events.push({i,kind:v.kind,target,...(deliveries.has(v.delivery)?{delivery:v.delivery}:{}),...(source&&safeLine(g,source,target,visible)?{source}:{}),...(amount===undefined?{}:{amount})});
      }
    }
    return out;
@@ -79,13 +80,33 @@
  const S=48,xy=p=>[(p.x+.5)*S,(p.y+.5)*S];let seq=0;
  const sprites=new Set(['fire','frost','shock','poison','magic','heal','ward','summon']);let preloaded=false;
  function preload(){if(preloaded)return;preloaded=true;for(const k of sprites){const i=new Image();i.src='img/scenes/fx/'+k+'.webp';}}
+ const flying=new Set(['ranged','fire','frost','poison','magic']);
+ const travelKind=e=>e.delivery==='ranged'?'ranged':e.delivery==='melee'||e.delivery==='area'?null:flying.has(e.kind)?e.kind:null;
+ function travelDelay(event){return event.source&&travelKind(event)&&(event.source.x!==event.target.x||event.source.y!==event.target.y)?Math.min(390,Math.max(145,Math.hypot(event.source.x-event.target.x,event.source.y-event.target.y)*50)):0;}
+ function projectile(layer,event,color,light,delay){
+   if(!delay)return;
+   const [a,b]=xy(event.source),[x,y]=xy(event.target),angle=Math.atan2(y-b,x-a)*180/Math.PI;
+   const travel=travelKind(event),flight=el('g',{'data-fx-projectile':travel,class:'fx-projectile'},layer);flight.style.setProperty('--from-x',a+'px');flight.style.setProperty('--from-y',b+'px');flight.style.setProperty('--to-x',x+'px');flight.style.setProperty('--to-y',y+'px');flight.style.setProperty('--travel',delay+'ms');
+   const arrow=el('g',{transform:'rotate('+angle+')'},flight);
+   if(travel==='ranged'){
+     el('path',{d:'M -22 0 L 10 0',stroke:'#9a7548','stroke-width':2,'stroke-linecap':'round'},arrow);
+     el('path',{d:'M 10 -3 L 16 0 L 10 3Z',fill:light,stroke:'#736b59','stroke-width':.5},arrow);
+     el('path',{d:'M -22 -3 L -14 0 -22 3 -18 0Z',fill:'#e5d7bd'},arrow);
+   }else{
+     const trail=el('path',{d:'M -29 0 Q -13 -9 0 -5 Q 11 -3 13 0 Q 11 3 0 5 Q -13 9 -29 0Z',fill:color,opacity:.58},arrow);
+     el('ellipse',{cx:3,cy:0,rx:10,ry:7,fill:color,opacity:.85},arrow);el('ellipse',{cx:5,cy:0,rx:5,ry:4,fill:light},arrow);
+     if(event.kind==='frost')el('path',{d:'M -9 0 L 1 -6 12 0 1 6Z',fill:light,stroke:color,'stroke-width':1},arrow);
+     if(event.kind==='poison')for(let i=0;i<3;i++)el('circle',{cx:-16-i*5,cy:(i%2?1:-1)*3,r:2,fill:color,opacity:.7},arrow);
+   }
+ }
  function burst(layer,event){
    const [x,y]=xy(event.target),[color,light]=colors[event.kind],g=el('g',{'data-combat-fx':event.kind,'data-fx-index':String(event.i),class:'fx-event'},layer);
    const id='combat-glow-'+(++seq),defs=el('defs',{},g),grad=el('radialGradient',{id},defs);
    el('stop',{offset:'0%', 'stop-color':light,'stop-opacity':'.76'},grad);el('stop',{offset:'48%', 'stop-color':color,'stop-opacity':'.46'},grad);el('stop',{offset:'100%', 'stop-color':color,'stop-opacity':'0'},grad);
-   const inner=el('g',{transform:'translate('+x+' '+y+')'},g);
+   const delay=travelDelay(event);if(delay)projectile(g,event,color,light,delay);
+   const inner=el('g',{transform:'translate('+x+' '+y+')',class:'fx-impact'},g);inner.style.setProperty('--impact-delay',delay+'ms');
    const isMiss=event.kind==='miss',soft=['heal','ward','summon','control'].includes(event.kind),physical=['melee','ranged','pure','miss'].includes(event.kind);
-   if(event.source&&['ranged','fire','frost','shock','poison','magic','pure','miss'].includes(event.kind)){
+   if(event.source&&!['melee','ranged','area'].includes(event.delivery)&&['shock','pure'].includes(event.kind)){
      const [a,b]=xy(event.source);if(a!==x||b!==y){
        let path='M '+a+' '+b+' L '+x+' '+y;
        if(event.kind==='shock'){
@@ -107,7 +128,7 @@
    if(event.kind==='control'){
      for(let i=0;i<3;i++)el('path',{d:'M -20 -6 Q -10 -24 7 -15 Q 26 -6 15 13 Q 5 24 -9 16',stroke:light,'stroke-width':1.6,fill:'none',transform:'rotate('+(i*120)+')',class:'fx-cut'},inner);
    }
-   if(event.kind==='melee'||event.kind==='pure'){el('path',{d:'M -22 9 Q -2 -23 20 -13 M -13 16 Q 5 -11 23 -6',stroke:light,'stroke-width':'3.3','stroke-linecap':'round',fill:'none',class:'fx-cut'},inner);}
+   if(event.delivery==='melee'||event.kind==='melee'||event.kind==='pure'){el('path',{d:'M -22 9 Q -2 -23 20 -13 M -13 16 Q 5 -11 23 -6',stroke:light,'stroke-width':'3.3','stroke-linecap':'round',fill:'none',class:'fx-cut'},inner);}
    if(!isMiss)for(let i=0;i<(physical?5:9);i++){
      const a=i*Math.PI*2/(physical?5:9)+.25,r=soft?19:15+3*(i%3);
      const dot=el('circle',{cx:Math.cos(a)*r,cy:Math.sin(a)*r,r:physical?1.4:2,fill:i%3===0?light:color,class:'fx-spark'},inner);
@@ -120,7 +141,7 @@
    const label=isMiss?'Промах':event.kind==='heal'&&event.amount!=null?'+'+event.amount:event.amount!=null?event.amount===0?'0':'−'+event.amount:({ward:'Оберег',control:'Эффект',summon:'Призыв'}[event.kind]||'');
    if(label){const t=el('text',{x:0,y:-23,'text-anchor':'middle',fill:light,class:'fx-label','data-fx-label':label},inner);t.textContent=label;}
    while(layer.children.length>8)layer.firstElementChild.remove();
-   setTimeout(()=>g.remove(),1150);
+   setTimeout(()=>g.remove(),1150+delay);
  }
  function zonesRenderer(layer){
    let signature='';
@@ -153,7 +174,7 @@
      }
    }};
  }
- function tracker(layer){
+ function tracker(layer,onEvent){
    let key='',cursor=null;return {
      reset(){key='';cursor=null;layer.replaceChildren();},
      update(identity,grid,projection){
@@ -163,10 +184,10 @@
        if(key!==identity||cursor===null||!Number.isSafeInteger(n)||n<cursor){key=identity;cursor=Number.isSafeInteger(n)?n:0;layer.replaceChildren();return;}
        const previous=cursor;cursor=n;
        for(const event of (projection.events||[]).filter(e=>e.i>=previous&&e.i<n).slice(-8)){
-         if(types.has(event.kind)&&validPoint(grid,event.target))burst(layer,{...event,...(!validPoint(grid,event.source)?{source:null}:{})});
+         if(types.has(event.kind)&&validPoint(grid,event.target)){const safe={...event,...(!validPoint(grid,event.source)?{source:null}:{})};burst(layer,safe);onEvent?.(safe);}
        }
      }
    };
  }
- window.MareCombatFX={record,log,list,kind,project,tracker,zoneCells,projectZones,zonesRenderer};
+ window.MareCombatFX={record,log,list,kind,project,tracker,travelDelay,zoneCells,projectZones,zonesRenderer};
 })();

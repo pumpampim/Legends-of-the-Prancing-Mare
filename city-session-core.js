@@ -21,6 +21,7 @@
         // A selected hero placed on an actual battle grid participates in
         // that battle. The other assigned heroes keep their own city.
         if(ctl.mode==='battle'&&d.grid?.tokens?.[G().tokenKey('p',uid)])return null;
+        if(d.roadByUid?.[uid])return null;
         const cityId=a?.cityId,city=validCity(cityId);
         if(!city||a&&(!Number.isInteger(a.rev)||a.rev<1))return null;
 
@@ -127,6 +128,7 @@
     }
     function transfer(d,cityId,uid,sceneId,pointId){
         if(!individual(d)||!window.MareSceneSession.isMember(d,uid)||!validCity(cityId))throw Error('Герой или город недоступны.');
+        if(d.roadByUid?.[uid])throw Error('Герой находится в пути. Сначала заверши путешествие.');
         const old=assigned(d,uid),assignment={cityId,rev:(Number(old?.rev)||0)+1};
         d.cityAssignments={...(d.cityAssignments||{}),[uid]:assignment};
         const pos=masterPlace(d,cityId,uid,sceneId,pointId);

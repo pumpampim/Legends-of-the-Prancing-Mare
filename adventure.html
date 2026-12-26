@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="same-origin">
+<title>Гарцующая кобыла — локальное приключение</title>
+<link rel="stylesheet" href="solo-adventure.css?v=ca9bc131">
+<script src="solo-adventures-data.js?v=e5113443"></script>
+<script src="solo-director.js?v=11f876d5"></script>
+<script src="solo-store.js?v=74c9c178"></script>
+</head>
+<body>
+<header class="solo-header"><div><p>ЛЕГЕНДЫ ГАРЦУЮЩЕЙ КОБЫЛЫ</p><h1>Одиночное приключение</h1></div><a href="index.html">Обычная игра</a></header>
+<main id="solo-menu" class="solo-menu">
+ <h2>Локальный режим</h2><p>Отдельное сохранение на этом устройстве. Обычный аккаунт и персонаж в онлайне не изменяются.</p>
+ <p id="solo-status" role="status">Подготовка локального режима…</p>
+ <label id="solo-save-label" hidden>Локальные сохранения <select id="solo-save-select"></select></label><button id="solo-resume" hidden>Продолжить</button><button id="solo-new">Новый герой</button>
+ <label>Сценарий <select id="solo-adventure-select"></select></label><p>Выбери историю, исследуй настоящие карты, выбирай подход и действуй по обычным правилам.</p>
+</main>
+<section id="solo-play" hidden><div class="solo-ribbon"><span id="solo-play-status" role="status">Загрузка…</span><div class="solo-ribbon-actions"><button id="solo-start-story" hidden>Начать историю</button><label id="solo-approach-label" hidden>Подход <select id="solo-approach"></select></label><button id="solo-begin" hidden>Подойти к руинам</button><button id="solo-city" hidden>Город</button><label id="solo-travel-label" hidden>Пешком <select id="solo-city-destination"></select></label><button id="solo-travel" hidden>Отправиться</button><label id="solo-wait-label" hidden>Ожидание <select id="solo-wait-duration"><option value="60">1 ч</option><option value="120">2 ч</option><option value="240">4 ч</option><option value="480">8 ч</option></select></label><button id="solo-wait" hidden>Подождать</button><button id="solo-roll-check" hidden>Бросить к20</button><button id="solo-end-turn" hidden>Завершить ход</button><button id="solo-retreat" hidden>Отступить</button><button id="solo-corpse" hidden>Обыскать труп</button><button id="solo-finish" hidden>Завершить поручение</button><label id="solo-next-label" hidden>Следующее поручение <select id="solo-next-select"></select></label><button id="solo-next-story" hidden>Продолжить историю</button><button id="solo-back">Приостановить</button></div></div><div id="solo-story" class="solo-story" hidden></div><iframe id="solo-player" title="Игрок" referrerpolicy="same-origin"></iframe></section>
+<iframe id="solo-master" title="Локальный мастер" hidden referrerpolicy="same-origin"></iframe>
+<script src="solo-host.js?v=87eee256"></script>
+</body></html>

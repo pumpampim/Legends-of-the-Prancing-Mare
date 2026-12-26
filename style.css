@@ -2154,7 +2154,7 @@ body.st-game-ui .st-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-in
 /* ===== Рисованные иконки вместо эмодзи (js/17-icons.js, 2026-10-30) =====
    Сам эмодзи остаётся в тексте для кода и экранных читалок, но визуально скрыт. */
 .sk-ic { display: inline-flex; align-items: center; justify-content: center; width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin: 0 .12em; color: var(--accent-color, #c8a566); flex: 0 0 auto; }
-.sk-ic img.sk-pic { width: 100%; height: 100%; object-fit: cover; border-radius: 22%; box-shadow: 0 0 0 1px rgba(200,165,102,.55), 0 1px 3px rgba(0,0,0,.6); }
+.sk-ic img.sk-pic { width: 100%; height: 100%; object-fit: contain; border-radius: 0; filter: drop-shadow(0 1px 1px #0008); }
 .sk-ic svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 2px rgba(0,0,0,.6)); }
 .sk-ic-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .btn-danger .sk-ic, button.btn-danger .sk-ic { color: #f0b8a8; }
@@ -2599,3 +2599,60 @@ body.st-newview .st-newview-btn-top { position: fixed; top: 8px; right: 12px; z-
 #gg-dialogue-choices .npc-dialogue-conditions select{display:block;width:100%;max-width:100%;box-sizing:border-box;}
 #gg-dialogue-choices .npc-dialogue-conditions input[type=number]{width:8em;max-width:100%;}
 .npc-dialogue-children{padding-left:6px;}
+
+/* Live requests: one master panel; actual inbox links point at these groups. */
+.gm-world-requests .gm-request-summary{padding:9px 10px;border:1px solid var(--border-color);border-radius:4px;color:var(--accent-bright,#ead3a0);line-height:1.45}
+.gm-world-requests .gm-request-group:empty{display:none}
+.gm-world-requests .gm-request-group:not(:empty){border-top:1px solid var(--border-color);padding:10px 0;margin-top:8px;scroll-margin-top:90px}
+.gm-world-requests .gm-request-card{margin:7px 0;padding:10px;border:1px solid var(--border-color);border-radius:4px;overflow-wrap:anywhere}
+.gm-world-requests .gm-request-card label{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}
+.gm-world-requests .gm-request-card label input:not([type=number]),.gm-world-requests .gm-request-card label select{flex:1;min-width:110px;max-width:100%}
+.gm-world-requests .gm-request-card input[type=number]{width:100px;max-width:100%}
+.gm-world-requests .gm-request-card button{min-height:44px;width:auto;max-width:100%;margin:4px 4px 0 0;white-space:normal}
+@media(max-width:480px){.gm-world-requests .gm-request-card label{display:block}.gm-world-requests .gm-request-card label input:not([type=number]),.gm-world-requests .gm-request-card label select{width:100%;display:block}.gm-world-requests .gm-request-card button{width:100%}}
+
+/* 10.29: one material palette across sheet, master and in-map spellbook. */
+.spell-card{border:1px solid #776644;border-radius:4px;background:linear-gradient(140deg,rgba(44,49,39,.96),rgba(22,28,23,.96));box-shadow:inset 0 0 0 1px #151b17;padding:10px}
+:is(body.st-game-ui,body.st-pc-cards) .spell-card{border-radius:4px;border:1px solid #746243;border-left:3px solid var(--st-school,#b6a070);background:linear-gradient(135deg,#252c24,#17201b);box-shadow:inset 0 0 0 1px #131913}
+:is(body.st-game-ui,body.st-pc-cards) #spells-destr-list{--st-school:#b66e55}
+:is(body.st-game-ui,body.st-pc-cards) #spells-restor-list{--st-school:#d0b779}
+:is(body.st-game-ui,body.st-pc-cards) #spells-alter-list{--st-school:#91ac84}
+:is(body.st-game-ui,body.st-pc-cards) #spells-illus-list{--st-school:#a190c2}
+:is(body.st-game-ui,body.st-pc-cards) #spells-conj-list{--st-school:#819bb4}
+.spell-card .st-spell-art{border-radius:3px;border:1px solid var(--st-school,#8e7850);background:#121914;padding:1px;object-fit:contain;box-shadow:0 2px 6px #0006}
+:is(body.st-game-ui,body.st-pc-cards) .spell-card .spell-final-cost{border:1px solid #526a72!important;border-radius:4px;background:#172522!important;color:#aecde6!important;box-shadow:inset 0 0 4px #0f1916}
+:is(body.st-game-ui,body.st-pc-cards) .spell-card .spell-target-select{border-radius:4px;border:1px solid #7d6a46;background-color:#17201b;color:#eadcc0;min-height:42px}
+:is(body.st-game-ui,body.st-pc-cards) .spell-card > div:last-child > button{border-radius:4px;border:1px solid #8d7449;background:linear-gradient(150deg,#3b3426,#1a231b);color:#e9d8ae}
+:is(body.st-game-ui,body.st-pc-cards) .spell-card > div:last-child > button:disabled{opacity:.52}
+#gm-first-checklist.panel{padding:7px 11px;margin:6px 0}
+#gm-first-checklist summary{font-size:14px;color:#d9c397;line-height:1.4}
+#gm-first-checklist label{font-size:13px;margin:4px 0}
+#gm-checklist-count{font-variant-numeric:tabular-nums;margin-left:6px;color:#b9a784}
+#gm-now{background:linear-gradient(145deg,#252b23e8,#141b16ef);border-color:#806b47;border-radius:4px;box-shadow:inset 0 0 0 1px #151c16}
+#gm-now .gm-frequent button,.gm-scene-shortcuts button{background:linear-gradient(150deg,#352f25,#19221c);border:1px solid #85704b;border-radius:4px;color:#e8d5ae;box-shadow:inset 0 0 0 1px #111913;min-height:44px}
+#gm-now .gm-frequent button:hover,.gm-scene-shortcuts button:hover{border-color:#c6a568;background:#423b28}
+#gm-now>details{border-top:1px solid #74613f50;margin-top:3px}#gm-now>details>summary{min-height:35px;font-size:13px;padding:4px;color:#d9c49c}
+.gm-scene-workspace{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(248px,1fr);gap:10px;align-items:start;min-width:0}
+.gm-scene-map-column,.gm-scene-sidebar{min-width:0;background:#141c17;border:1px solid #66583c;padding:8px;box-shadow:inset 0 0 0 1px #101610}
+.gm-scene-map-column canvas{max-width:100%!important;width:auto!important;height:auto!important;display:block;margin:8px auto!important}
+.gm-scene-commands{gap:5px}.gm-scene-commands button,.gm-scene-commands select{min-height:36px;font-size:13px}
+.gm-scene-sidebar{position:sticky;top:64px;max-height:calc(100vh - 85px);overflow:auto;scrollbar-color:#826b46 #151c17}
+.gm-scene-sidebar h3{margin:0 0 8px;color:#decc9c;font-size:16px;font-weight:600;letter-spacing:.035em}
+.gm-scene-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-bottom:8px}
+.gm-scene-shortcuts button{font-size:12px;padding:5px;line-height:1.25;margin:0}
+.gm-scene-sidebar>details{border:1px solid #615339;background:#222a21;padding:6px;margin:5px 0;overflow-wrap:anywhere;min-width:0}
+.gm-scene-sidebar>details summary{color:#e0cca1;cursor:pointer;line-height:1.4;padding:5px 1px}
+.gm-scene-sidebar .gg-note{font-size:12px}.gm-scene-sidebar .grid-2{min-width:0;gap:4px}
+.gm-scene-sidebar input,.gm-scene-sidebar select,.gm-scene-sidebar textarea{min-width:0;max-width:100%}
+@media(max-width:850px){.gm-scene-workspace{grid-template-columns:minmax(0,1fr)}.gm-scene-sidebar{position:static;max-height:none;overflow:visible}.gm-scene-shortcuts{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}}
+.gm-map-view-controls{display:flex;align-items:center;gap:4px;padding-top:5px;color:#cdbb92;font-size:12px}
+.gm-map-view-controls button{width:auto;min-width:40px;min-height:36px;margin:0;padding:4px 10px;background:linear-gradient(145deg,#322f25,#19221c);border:1px solid #776443;color:#e2d0aa;border-radius:4px}
+.gm-map-view-controls span{font-variant-numeric:tabular-nums;margin-left:4px}
+.gm-map-scroll{overflow:auto;max-width:100%;min-width:0;scrollbar-color:#826b46 #151c17;background:#111713;border:1px solid #544831;margin-top:3px}
+.gm-map-scroll canvas{width:100%!important;max-width:none!important;margin:0!important;border:none!important;display:block}
+.gm-map-scroll.is-zoomed{max-height:70vh;overscroll-behavior:contain}.gm-map-scroll.is-zoomed canvas{width:calc(100% * var(--gm-map-zoom,1))!important}
+
+/* Layered armor: the mail texture follows the actual sleeve silhouette. */
+.full-armor-mail { mix-blend-mode: screen; }
+
+#gg-trap-controls[hidden]{display:none!important}

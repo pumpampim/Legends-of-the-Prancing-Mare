@@ -11,7 +11,7 @@
         if (!title && !text) return;
         playerDiary.unshift({ id: 'd' + Date.now() + Math.random().toString(36).slice(2, 5), ts: Date.now(), title: title, text: text, pinned: false });
         t.value = ''; x.value = '';
-        renderDiary(); saveLocalStorage();
+        renderDiary(); saveLocalStorage(true);
     };
     // Эпик 4.4. Мастер сдвинул партию → у каждого игрока в личном дневнике появляется запись «📍 Прибыли в …».
     // Сравниваем с последней известной позицией (localStorage, по коду сессии); первый снимок после входа только запоминаем — старые прибытия не дублируем.
@@ -37,7 +37,7 @@
         // казалось, что кнопка не работает, и повторные нажатия плодили дубли.
         if (window.isRumorInDiary(r)) { alchToast('📌 Этот слух уже в «Моих записях».'); return false; }
         playerDiary.unshift({ id: 'd' + Date.now() + Math.random().toString(36).slice(2, 5), ts: Date.now(), title: '🗣 Слух' + (r.hold ? ' · ' + r.hold : ''), text: r.text || '', pinned: false, rumorId: r.id || '' });
-        renderDiary(); saveLocalStorage();
+        renderDiary(); saveLocalStorage(true);
         alchToast('📌 Слух записан в «Мои записи» (внизу вкладки «Дневник»).');
         return true;
     };
@@ -45,16 +45,16 @@
         const e = playerDiary.find(d => d.id === id);
         if (!e || !confirm('Удалить запись' + (e.title ? ' «' + e.title + '»' : '') + '?')) return;
         playerDiary = playerDiary.filter(d => d.id !== id);
-        renderDiary(); saveLocalStorage();
+        renderDiary(); saveLocalStorage(true);
         if (e.rumorId && typeof window.refreshJournalView === 'function') window.refreshJournalView();
     };
     window.toggleDiaryPin = function (id) {
         const e = playerDiary.find(d => d.id === id); if (!e) return;
-        e.pinned = !e.pinned; renderDiary(); saveLocalStorage();
+        e.pinned = !e.pinned; renderDiary(); saveLocalStorage(true);
     };
     window.editDiaryEntry = function (id, field, value) {
         const e = playerDiary.find(d => d.id === id); if (!e) return;
-        e[field] = value; saveLocalStorage();
+        e[field] = value; saveLocalStorage(true);
     };
     window.renderDiary = function () {
         const box = document.getElementById('diary-list'); if (!box) return;
@@ -856,7 +856,9 @@
         if (kind === 'cast') { e = has(['mute'], ['Немота']); if (e) return e; }
         return null;
     }
+    function sceneSummonTurnActive(){const d=window.CloudSync?.getSessionData?.();return d?.worldMode==='individual'&&d.sceneControl?.enabled&&!!d.sceneControl.activeSummonKey&&window.CloudSync?.sceneSnapshot?.()?.mode!=='city';}
     function combatActionReason(kind) {
+        if(sceneSummonTurnActive())return 'Сейчас ход призванного существа.';
         if (boneSpiritCastPending) return 'Дождись завершения Костяного духа.';
         if (!inCombatNow()) return '';
         { const b = blockingStatusFor(kind); if (b) { return `Сейчас на тебе «${b.effectName || b.name}» — ${kind === 'cast' ? 'колдовать' : kind === 'swap' ? 'менять оружие' : kind === 'item' ? 'действовать' : 'атаковать'} в этом ходу нельзя.`; } }
@@ -1251,6 +1253,7 @@
     };
     // Бонусное действие (ножны, подсумок): одно за ход в бою. Не мешает атаке/касту.
     function bonusActionAllowed(what) {
+        if(sceneSummonTurnActive()){alert('Сейчас ход призванного существа.');return false;}
         if (boneSpiritCastPending) {alert('Дождись завершения Костяного духа.');return false;}
         if (!inCombatNow()) return true;
         if (combatMarks.bonus === turnKeyNow()) { alert(`Бонусное действие в этом ходу уже потрачено — ${what} можно в следующем ходу.`); return false; }
@@ -1452,9 +1455,10 @@
                 } else if (c.type === 'trap') {
                     msgs.push(applyTrapToSelf(c));
                 } else if (c.type === 'trapDisarm') {
+                    if(c.mapRequestId&&!window.MareSceneSession?.mapTrapReach(window.CloudSync.getSessionData(),window.CloudSync.getCurrentUid(),c.trapId,c.mapRequestId)){window.CloudSync.cancelMapTrapAttempt(c.trapId,c.mapRequestId).catch(()=>{});msgs.push('Ловушка: ход или положение изменились, попытка отменена.');gmCmdsApplied.push(c.id);return;}
                     // В бою обезвредить ловушку — основное действие хода (как зелье или атака); занят ход — команда не выполняется, мастер шлёт заново.
                     if (inCombatNow()) {
-                        if (!combatActionAllowed('item')) { msgs.push(`«${c.trapName}»: обезвредить не вышло — основное действие хода уже потрачено, мастеру нужно повторить в следующем ходу`); try { window.CloudSync.postCombatLog(`🪤 «${c.trapName}»: ${(document.getElementById('char-name') || {}).value || 'Игрок'} не может обезвредить — основное действие хода уже потрачено. Повтори команду в следующем ходу.`, (document.getElementById('char-name') || {}).value || 'Игрок'); } catch (e) { } gmCmdsApplied.push(c.id); return; }
+                        if (!combatActionAllowed('item')) { if(c.mapRequestId)window.CloudSync.cancelMapTrapAttempt(c.trapId,c.mapRequestId).catch(()=>{});msgs.push(`«${c.trapName}»: обезвредить не вышло — основное действие хода уже потрачено, мастеру нужно повторить в следующем ходу`); try { window.CloudSync.postCombatLog(`🪤 «${c.trapName}»: ${(document.getElementById('char-name') || {}).value || 'Игрок'} не может обезвредить — основное действие хода уже потрачено. Повтори команду в следующем ходу.`, (document.getElementById('char-name') || {}).value || 'Игрок'); } catch (e) { } gmCmdsApplied.push(c.id); return; }
                         markCombatAction('attack');
                     }
                     msgs.push(tryDisarmTrap(c));

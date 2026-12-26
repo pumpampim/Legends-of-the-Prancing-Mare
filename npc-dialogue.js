@@ -18,12 +18,20 @@
  }
  const workKind=k=>k==='apprenticeship'||k==='paidWork';
  const reviewKind=k=>workKind(k)||k==='story';
+ const sharedStory=c=>c?.quest?.kind==='story'&&c.quest.scope==='world';
+ const sharedKey=(npcId,optionId)=>npcId+'|'+optionId;
+ function sharedRecord(party,npcId,optionId){return party?.npcStoryState?.[sharedKey(npcId,optionId)]||null;}
+ function sharedAvailable(c,npcId,context){if(!sharedStory(c))return true;if(!context?.party||!context?.uid)return false;const r=sharedRecord(context.party,npcId,c.id);return !r||r.state==='available';}
+ function sharedOwner(party,uid,q){const w=q?.sharedStory,r=w&&party?.npcStoryState?.[w.key];return !!(w&&r&&r.state==='claimed'&&r.uid===uid&&r.questId===q.id);}
+ function sharedOptions(doc){const out=[];function scan(rows){for(const c of rows||[]){if(sharedStory(c))out.push(c);scan(c.children);}}scan(doc?.choices);return out;}
+
  const reviewSession=q=>q?.kind==='story'?q.storySessionKey:q?.workSessionKey;
  const daily=c=>c?.quest?.kind==='paidWork'&&c.quest.workRepeat==='daily';
  const dayOf=m=>Number.isSafeInteger(m)&&m>=0?Math.floor(m/1440):null;
  const optionKey=(c,m)=>daily(c)?c.id+'~day-'+dayOf(m):c.id;
- function hasConditions(doc){return !!doc?.choices?.some(function scan(c){return !!c.when||workKind(c.quest?.kind)||c.children?.some(scan);});}
- function allowed(c,sheet,npcId,view,sessionKey,worldMinute=null){
+ function hasConditions(doc){return !!doc?.choices?.some(function scan(c){return !!c.when||workKind(c.quest?.kind)||sharedStory(c)||c.children?.some(scan);});}
+ function allowed(c,sheet,npcId,view,sessionKey,worldMinute=null,context=null){
+  if(!sharedAvailable(c,npcId,context))return false;
   const w=c?.when,work=workKind(c?.quest?.kind);if(!w&&!work)return true;if(!sheet)return false;
   if(work){const quests=sheet.playerQuests||[];
    if(quests.some(q=>workKind(q?.kind)&&q.workSessionKey===sessionKey&&['active','review'].includes(q.status)))return false;
@@ -52,7 +60,7 @@
     if(!label||!reply||!Number.isSafeInteger(delta)||Math.abs(delta)>100)throw Error('Заполните реплику, ответ и целое изменение репутации.');
     let quest=null;
     if(c.quest?.title){quest={title:clean(c.quest.title,180),desc:clean(c.quest.desc,1600),requirement:clean(c.quest.requirement,1000),reward:clean(c.quest.reward,500)};if(!quest.title)throw Error('Укажите название задания.');
-     if(c.quest.kind==='story'){if(!quest.requirement)throw Error('Укажите условие сюжетного задания.');quest.kind='story';}
+     if(c.quest.kind==='story'){if(!quest.requirement)throw Error('Укажите условие сюжетного задания.');quest.kind='story';if(c.quest.scope!=null&&!['personal','world'].includes(c.quest.scope))throw Error('Неизвестная область поручения.');if(c.quest.scope==='world')quest.scope='world';}else if(c.quest.scope!=null)throw Error('Общее поручение мира доступно только сюжетным заданиям.');
      else if(c.quest.kind!=null){if(!workKind(c.quest.kind))throw Error('Неизвестный вид поручения.');const minutes=c.quest.workMinutes??0;if(!Number.isSafeInteger(minutes)||minutes<0||minutes>43200)throw Error('Укажите длительность работы в целых игровых минутах (0 — решает мастер).');quest.kind=c.quest.kind;quest.workMinutes=minutes;
       if(quest.kind==='paidWork'){const wage=c.quest.workWage,repeat=c.quest.workRepeat;if(!Number.isSafeInteger(wage)||wage<=0||wage>100000||!['once','daily'].includes(repeat))throw Error('Явно укажите положительную оплату и повторяемость работы.');quest.workWage=wage;quest.workRepeat=repeat;}
      }
@@ -76,8 +84,8 @@
   if(choices[1]&&followUps?.length)choices[1].children=followUps.map(([label,reply],i)=>({id:'opt-base-'+id+'-2-'+i,label,reply,delta:0,quest:null}));
   return {...sanitize({version:1,rev:1,greeting,choices}),rev:0};
  }
- function projectChoices(rows,sheet,npcId,view,sessionKey,worldMinute=null){return rows.filter(c=>allowed(c,sheet,npcId,view,sessionKey,worldMinute)).map(c=>({id:optionKey(c,worldMinute),label:c.label+(c.quest?.kind==='paidWork'?' · '+c.quest.workWage+' зол. / '+(c.quest.workMinutes?c.quest.workMinutes+' мин.':'решает мастер'):''),...(c.children?.length?{hasNext:true}:{})}));}
- function projection(doc,sheet,npcId,view,sessionKey,worldMinute=null){return doc?{rev:doc.rev,greeting:doc.greeting,choices:projectChoices(doc.choices,sheet,npcId,view,sessionKey,worldMinute)}:null;}
+ function projectChoices(rows,sheet,npcId,view,sessionKey,worldMinute=null,context=null){return rows.filter(c=>allowed(c,sheet,npcId,view,sessionKey,worldMinute,context)).map(c=>({id:optionKey(c,worldMinute),label:c.label+(c.quest?.kind==='paidWork'?' · '+c.quest.workWage+' зол. / '+(c.quest.workMinutes?c.quest.workMinutes+' мин.':'решает мастер'):''),...(c.children?.length?{hasNext:true}:{}),...(c.quest?{questOffer:true}:{}),...(sharedStory(c)?{sharedOffer:true}:{}),...(!c.quest&&(c.delta||c.teachRecipe)?{meaningful:true}:{})}));}
+ function projection(doc,sheet,npcId,view,sessionKey,worldMinute=null,context=null){return doc?{rev:doc.rev,greeting:doc.greeting,choices:projectChoices(doc.choices,sheet,npcId,view,sessionKey,worldMinute,context)}:null;}
  function adjacent(v,n){
   return !!(v?.pos&&v.hero?.hp>0&&v.mode==='city'&&n&&!n.hidden&&v.sceneId===n.sceneId&&GridCore.feet(v.pos,n)<=5&&GridCore.losFigures(v.grid,v.pos,n));
  }
@@ -93,7 +101,7 @@
   const hold=MareCityMaps.cities.find(c=>c.id===v.cityId)?.hold?.toLowerCase();
   return regionKeys.find(k=>hold?.includes(k.toLowerCase()))||null;
  }
- function choice(doc,choiceId,rev,sheet,npcId,view,sessionKey,path=[],worldMinute=null){
+ function choice(doc,choiceId,rev,sheet,npcId,view,sessionKey,path=[],worldMinute=null,context=null){
   if(!doc||doc.rev!==rev)throw Error('Мастер изменил разговор. Открой его заново.');
   if(!Array.isArray(path)||path.length>2||path.some(id=>typeof id!=='string'))throw Error('Некорректная ветка диалога.');
   const receipts=Array.isArray(sheet.npcDialogueReceipts)?sheet.npcDialogueReceipts:[],receiptFor=id=>sessionKey+':'+npcId+':'+id;
@@ -102,21 +110,22 @@
   // from a deeper node. Consequential ancestors must have been accepted.
   for(const id of path){
    const parent=rows.find(x=>x.id===id);if(!parent?.children?.length)throw Error('Ветка диалога больше недоступна.');
-   if(!allowed(parent,sheet,npcId,view,sessionKey,worldMinute))throw Error('Условия разговора изменились. Вернись к началу.');
+   if(!allowed(parent,sheet,npcId,view,sessionKey,worldMinute,context))throw Error('Условия разговора изменились. Вернись к началу.');
    ancestors.push(parent);
    if((parent.delta||parent.quest||parent.teachRecipe)&&!receipts.includes(receiptFor(parent.id)))throw Error('Сначала прими предыдущее решение в диалоге.');
    rows=parent.children;
   }
   const c=rows.find(x=>optionKey(x,worldMinute)===choiceId);if(!c)throw Error('Выбор или игровой день изменился. Открой разговор заново.');
-  if(!allowed(c,sheet,npcId,view,sessionKey,worldMinute))throw Error('Условия разговора изменились. Заверши прежнюю смену или вернись к началу.');
+  if(!allowed(c,sheet,npcId,view,sessionKey,worldMinute,context))throw Error('Условия разговора изменились. Заверши прежнюю смену или вернись к началу.');
   const receipt=receiptFor(optionKey(c,worldMinute));
   const result={reply:c.reply,questTitle:null,repeat:false};
+  let reservation=null;
   function finish(patch){
-   const next={...sheet,...patch},stillAllowed=[...ancestors,c].every(x=>allowed(x,next,npcId,view,sessionKey,worldMinute));
-   const choices=stillAllowed?projectChoices(c.children||[],next,npcId,view,sessionKey,worldMinute):[];
+   const next={...sheet,...patch},ctx=reservation?{...context,party:{...context.party,npcStoryState:{...context.party.npcStoryState,[reservation.key]:reservation.record}}}:context,stillAllowed=[...ancestors,c].every(x=>allowed(x,next,npcId,view,sessionKey,worldMinute,ctx));
+   const choices=stillAllowed?projectChoices(c.children||[],next,npcId,view,sessionKey,worldMinute,ctx):[];
    if(choices.length)result.followUp={greeting:c.reply,choices,path:[...path,c.id]};
    else if(hasConditions(doc)&&(patch||c.children?.length||!stillAllowed))result.refreshChoices=true;
-   return {result,patch};
+   return {result,patch,reservation};
   }
   if(!c.delta&&!c.quest&&!c.teachRecipe)return finish(null);
   if(receipts.includes(receipt)){result.repeat=true;return finish(null);}
@@ -130,7 +139,9 @@
    const id='npcquest:'+receipt,quests=Array.isArray(sheet.playerQuests)?sheet.playerQuests:[];
    if(!quests.some(q=>q.id===id)){
     const work=workKind(c.quest.kind);if(work&&c.quest.workMinutes>0&&!Number.isSafeInteger(worldMinute))throw Error('Попроси мастера запустить общие игровые часы перед началом смены.');
-    patch.playerQuests=[...quests,{...c.quest,id,status:'active',guild:null,kind:reviewKind(c.quest.kind)?c.quest.kind:null,...(c.quest.kind==='story'?{storySessionKey:sessionKey,storyNpcId:npcId}:{}),...(work?{workSessionKey:sessionKey,workNpcId:npcId,workOfferId:c.id,workStartedMinute:Number.isSafeInteger(worldMinute)?worldMinute:null,...(daily(c)?{workDay:dayOf(worldMinute)}:{})}:{})}];result.questTitle=c.quest.title;
+    let shared=null;
+    if(sharedStory(c)){const key=sharedKey(npcId,c.id);if(!context?.party?.npcStoryState?.[key]&&Object.keys(context?.party?.npcStoryState||{}).length>=1000)throw Error('Лимит общих поручений мира. Попроси мастера проверить журнал.');if(!sharedAvailable(c,npcId,context))throw Error('Это поручение уже взял другой герой или мир его завершил.');shared={key,npcId,optionId:c.id,sessionKey};reservation={key,record:{state:'claimed',uid:context.uid,questId:id,npcId,optionId:c.id}};}
+    patch.playerQuests=[...quests,{...c.quest,id,status:'active',guild:null,kind:reviewKind(c.quest.kind)?c.quest.kind:null,...(shared?{sharedStory:shared}:{}),...(c.quest.kind==='story'?{storySessionKey:sessionKey,storyNpcId:npcId}:{}),...(work?{workSessionKey:sessionKey,workNpcId:npcId,workOfferId:c.id,workStartedMinute:Number.isSafeInteger(worldMinute)?worldMinute:null,...(daily(c)?{workDay:dayOf(worldMinute)}:{})}:{})}];result.questTitle=c.quest.title;
    }
   }
   if(c.teachRecipe){
@@ -171,14 +182,15 @@
   });
   return changed?{playerQuests:next}:null;
  }
- function worldProjection(doc,stock,sheet,code,enabled,npcId,view,worldMinute=null){
-  const base=projection(doc,sheet,npcId||stock?.npcId,view,code,worldMinute),quests=sheet.playerQuests||[];
+ function worldProjection(doc,stock,sheet,code,enabled,npcId,view,worldMinute=null,context=null){
+  const base=projection(doc,sheet,npcId||stock?.npcId,view,code,worldMinute,context),quests=sheet.playerQuests||[];
   const extra=enabled?worldRows(stock).filter(o=>o.need>0&&!quests.some(q=>sameWorld(q,code,stock.npcId,o))).map(o=>({id:o.key,label:'Могу поставить: '+o.item+' (ещё '+o.need+' шт.)',worldOrder:true})):[];
   const active=quests.filter(q=>q.status==='active'&&ownWorld(q,code,stock?.npcId));
   const recentlyClosed=quests.filter(q=>q.status==='abandoned'&&ownWorld(q,code,stock?.npcId)&&q.resolution).slice(-1);
-  const notes=[...active.map(q=>q.requirement),...recentlyClosed.map(q=>q.title+': '+q.resolution)];
-  if(!base&&!extra.length&&!notes.length)return null;
-  return {...(base||{rev:0,greeting:'Что привело тебя сюда?',choices:[]}),choices:[...(base?.choices||[]),...extra],...(notes.length?{worldNotice:notes.join(' · ')}:{})};
+  const jobs=window.MareNpcWorkOffers?.projection(doc,context?.npc,sheet,code,context,worldMinute)||{choices:[],notes:[]};
+  const notes=[...active.map(q=>q.requirement),...recentlyClosed.map(q=>q.title+': '+q.resolution),...jobs.notes];
+  if(!base&&!extra.length&&!jobs.choices.length&&!notes.length)return null;
+  return {...(base||{rev:0,greeting:'Что привело тебя сюда?',choices:[]}),choices:[...(base?.choices||[]),...extra,...jobs.choices],...(notes.length?{worldNotice:notes.join(' · ')}:{})};
  }
  function worldChoice(doc,stock,sheet,code,npc,choiceId,rev,path,enabled){
   if(!Array.isArray(path)||path.length||rev!==(doc?.rev??0))throw Error('Разговор изменился. Открой его заново.');
@@ -188,5 +200,5 @@
   const quest={id:worldQuestId(code,npc.id,row),title:'Поставка для '+npc.name+': '+row.item,desc:'Житель ищет товар для своей лавки. Другие поставщики могут выполнить запрос раньше тебя.',requirement:'Поставить '+row.item+' · ещё '+row.need+' шт.',reward:'Обычная оплата при продаже; отдельной награды нет.',guild:null,kind:null,status:'active',worldOrder:{sessionKey:code,npcId:npc.id,item:row.item,target:row.target,createdMinute:row.createdMinute,need:row.need}};
   return {result:{reply:'Принеси нужный товар и продай его мне как обычно. Если раньше его поставит кто-то другой, запрос будет снят.',questTitle:quest.title,repeat:false,refreshChoices:true},patch:{playerQuests:[...quests,quest]}};
  }
- window.MareNpcDialogue={sanitize,read,baseline,projection,hasConditions,allowed,workKind,reviewKind,reviewSession,adjacent,visit,choice,worldPrefix,worldRows,worldProgress,worldProjection,worldChoice};
+ window.MareNpcDialogue={sanitize,read,baseline,projection,hasConditions,allowed,workKind,reviewKind,reviewSession,sharedStory,sharedKey,sharedRecord,sharedOwner,sharedOptions,adjacent,visit,region,choice,worldPrefix,worldRows,worldProgress,worldProjection,worldChoice};
 })();

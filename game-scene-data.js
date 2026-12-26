@@ -114,9 +114,9 @@
     const hero = {
         id: 'demo-hero', name: 'Путник', race: 'Норд', level: 1,
         equipment: [
-            { id:'helmet', slot: 'Голова', name: 'Железный шлем', icon: 'helm' },
-            { id:'chest', armorType:'Лёгкая', slot: 'Тело', name: 'Кожаная броня', icon: 'tunic' },
-            { id:'meleeWeapon', visualKind:'sword', slot: 'Правая рука', name: 'Железный меч', icon: 'sword' },
+            { id:'helmet', slot: 'Голова', name: 'Железный шлем', icon: 'helm', material:'iron', variant:'iron-helm' },
+            { id:'chest', armorType:'Лёгкая', slot: 'Тело', name: 'Кожаная броня', icon: 'tunic', material:'leather', variant:'leather-chest' },
+            { id:'meleeWeapon', visualKind:'sword', slot: 'Правая рука', name: 'Железный меч', icon: 'sword', material:'iron', variant:'iron-sword' },
             { id:'shield', visualKind:'shield', slot: 'Левая рука', name: 'Деревянный щит', icon: 'shield' }
         ]
     };

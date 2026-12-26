@@ -28,3 +28,63 @@ body:has(#scene-shell[open]) { overflow:hidden; }
 .creation-actor-art{aspect-ratio:3/5;min-height:220px;overflow:hidden}
 .creation-actor-art .full-actor-figure{width:100%;height:100%;display:block}
 @media(max-width:480px){.creation-actor-preview{grid-template-columns:minmax(90px,130px) minmax(0,1fr)}.creation-actor-art{min-height:180px}}
+
+.scene-entry-row{gap:10px;flex-wrap:wrap}.solo-entry{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:8px 18px;border:1px solid #a68a54;color:#f1dbab;text-decoration:none;background:linear-gradient(180deg,#38352a,#1d2020)}.solo-entry:hover,.solo-entry:focus-visible{border-color:#f1dbab;background:#494233}.solo-auth-entry{display:flex;margin-top:10px;width:100%}html[data-solo-embedded=true] .solo-entry{display:none!important}
+
+#scene-check-toggle{width:auto;min-height:44px;margin:0;padding:5px 10px;color:#eddbb6;background:#353227;border:1px solid #9c8253}
+#scene-check-box{position:fixed;z-index:8900;top:64px;left:50%;transform:translateX(-50%);width:min(420px,calc(100% - 24px));padding:14px;background:#1a2221;color:#eadabc;border:1px solid #ac925c;border-radius:4px;box-shadow:0 6px 24px #000b}
+#scene-check-box[hidden],#scene-check-toggle[hidden]{display:none!important}
+#scene-check-box button{min-height:44px}
+
+#scene-road-info{flex:none;padding:10px 14px;text-align:center;background:#313326;border-bottom:1px solid #a68a54;color:#eddbb6}#scene-road-info[hidden]{display:none!important}
+
+#scene-road-info button{width:auto;margin:4px;padding:8px;min-height:44px}
+
+/* Live sheet panels, not copied HTML: they retain every existing action,
+   filter, price calculation, recipe and accessibility label. */
+#scene-sheet-dock{position:absolute;inset:56px 0 0;z-index:8000;overflow:auto;background:radial-gradient(ellipse at 50% 0,#383a31,#151b1c 75%);padding:0 12px 24px;color:var(--text-color,#eadbc0);overscroll-behavior:contain}
+#scene-sheet-dock[hidden]{display:none!important}
+#scene-sheet-dock>header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;justify-content:space-between;margin:0 auto 10px;padding:10px 0;border-bottom:1px solid #8e7850;background:#191e1e;max-width:1180px}
+#scene-sheet-dock-title{font:500 19px Georgia,serif;color:#e3c88a;margin:0;text-align:center;overflow-wrap:anywhere;letter-spacing:.04em}
+#scene-sheet-dock>header button{width:auto;min-height:44px;margin:0;padding:8px 12px;flex-shrink:0;border-color:#938158}
+#scene-sheet-dock-body{max-width:1180px;margin:0 auto}
+#scene-sheet-dock-body>.tab-content{display:block;padding:12px 14px;background:rgba(13,17,18,.89);border-color:#655737;box-shadow:none}
+@media(max-width:600px){#scene-sheet-dock{padding:0 4px 12px}#scene-sheet-dock>header{gap:4px;padding:6px 0}#scene-sheet-dock-title{font-size:15px;letter-spacing:0}#scene-sheet-dock>header button{font-size:12px;padding:6px}#scene-sheet-dock-body>.tab-content{padding:8px 4px}}
+
+#scene-shell:has(#scene-sheet-dock:not([hidden]))>.scene-shell-bar{display:none}
+#scene-sheet-dock{inset:0}
+#scene-sheet-dock [data-scene-dock-hide]{display:none!important}
+#scene-sheet-dock #station-visit>h2,#scene-sheet-dock #station-visit>button,#scene-sheet-dock #npc-trade-visit>h2,#scene-sheet-dock #npc-trade-visit-name,#scene-sheet-dock #npc-trade-visit>button{display:none!important}
+#scene-sheet-dock #station-visit,#scene-sheet-dock #npc-trade-visit{padding:10px 12px;margin:0 0 8px}
+#scene-sheet-dock #station-visit-message{margin:0;font-size:13px;color:#c1bba8;text-align:center}
+#scene-sheet-dock[data-station-type=tanning] [data-smelt-place=smelter],#scene-sheet-dock[data-station-type=smelter] [data-smelt-place=tanning]{display:none!important}
+#scene-sheet-dock #tab12 label:has(#in-town-check){display:none!important}
+#scene-dock-trade-tabs{display:none;max-width:1180px;margin:0 auto 8px;gap:6px}
+#scene-dock-trade-tabs button{flex:1;margin:0;min-height:44px;background:#282c29;color:#d9c7a2;border-color:#85734c}
+#scene-dock-trade-tabs button[aria-pressed=true]{background:#494333;color:#fff4d8;border-color:#d6ba76}
+#scene-sheet-dock[data-dock-kind=trade] #tab12{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+#scene-sheet-dock[data-dock-kind=trade] #npc-trade-visit{grid-column:1/-1;order:-2}
+#scene-sheet-dock[data-dock-kind=trade] [data-dock-market=buy]{order:-1}
+@media(max-width:760px){#scene-dock-trade-tabs:not([hidden]){display:flex}#scene-sheet-dock[data-dock-kind=trade] #tab12{display:block}#scene-sheet-dock[data-market=buy] [data-dock-market=sell],#scene-sheet-dock[data-market=sell] [data-dock-market=buy]{display:none!important}}
+
+#scene-sheet-dock[data-dock-kind=trade] #buy-merchant-type,#scene-sheet-dock[data-dock-kind=trade] #sell-merchant-type,#scene-sheet-dock[data-dock-kind=trade] label:has(+ #buy-merchant-type),#scene-sheet-dock[data-dock-kind=trade] label:has(+ #sell-stock-note){display:none!important}
+#scene-sheet-dock .scene-shop-item-art{float:left;display:block;margin:0 8px 3px 0;width:42px;height:42px;object-fit:contain;border:1px solid #6c5a36;border-radius:4px;background:radial-gradient(ellipse,#38372b,#151a19)}
+
+#scene-sheet-dock[data-station-type=tanning] #smelting-box>summary,#scene-sheet-dock[data-station-type=smelter] #smelting-box>summary,#scene-sheet-dock[data-station-type=tanning] #smelting-box>p,#scene-sheet-dock[data-station-type=smelter] #smelting-box>p{display:none!important}
+
+#scene-dock-intro{display:flex;align-items:center;gap:12px;max-width:1180px;margin:0 auto 10px;padding:8px 12px;border:1px solid #6f5d3d;background:radial-gradient(ellipse at 9% 50%,#444332,#252b29 58%,#1b211f);border-radius:4px;color:#e3d4b6}
+#scene-dock-intro[hidden]{display:none!important}
+#scene-dock-intro img{width:72px;height:72px;object-fit:contain;flex:0 0 72px;background:#1a2221;border:1px solid #81704c;border-radius:4px}
+#scene-dock-intro strong{font:500 19px Georgia,serif;color:#e8c98b}
+#scene-dock-intro p{margin:5px 0 0;color:#b9b8ac;font-size:13px}
+@media(max-width:600px){#scene-dock-intro{margin:0 0 6px;padding:6px;gap:8px}#scene-dock-intro img{width:58px;height:58px;flex-basis:58px}#scene-dock-intro strong{font-size:16px}#scene-dock-intro p{font-size:12px}}
+/* The original mobile bag uses an icon-grid outside the row list. Inside the
+   focused detail dock retain the actionable rows and their normal filter. */
+body.st-game-ui #scene-sheet-dock[data-dock-kind=inventory] #player-inventory-list > .stat-block{display:flex!important;flex-wrap:wrap;gap:8px}
+body.st-game-ui #scene-sheet-dock[data-dock-kind=inventory] #inv-category-filter{display:block}
+body.st-game-ui #scene-sheet-dock[data-dock-kind=inventory] .st-bag-grid,body.st-game-ui #scene-sheet-dock[data-dock-kind=inventory] .st-bag-chips{display:none}
+
+#scene-check-roll[hidden]{display:none!important}
+
+/* Hero dock contains the existing stats card and editable fields; keep navigation through the map. */
+#scene-sheet-dock[data-dock-kind="hero"] #st-hero .st-hero-acts{display:none!important}

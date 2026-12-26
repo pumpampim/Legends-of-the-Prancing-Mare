@@ -21,7 +21,7 @@ const drivers=require('../../tools/art/npc-carriage-revisions.json');
   assert.equal(relocated.size,31);
   for(const entry of relocations.changes){const n=data.shape.find(n=>n.id===entry.id);assert.equal(n.sceneId,entry.sceneId);assert.deepEqual({x:n.x,y:n.y},entry.to,entry.id);}
   const added=new Map(portraits.additions.map(n=>[n.id,n]));
-  assert.equal(added.size,10);
+  assert.equal(added.size,13);
   for(const entry of portraits.additions){const n=data.shape.find(n=>n.id===entry.id);assert.equal(n.hasPortrait,entry.to);assert.equal(n.name,entry.name);}
   const relocatedSites=new Map(paleLocations.changes.map(n=>[n.id,n]));for(const c of paleLocations.changes)assert.deepEqual(data.shape.find(n=>n.id===c.id).locations,c.to);
   const driverMoves=new Map(drivers.moves.map(d=>[d.id,d]));assert.equal(driverMoves.size,4);

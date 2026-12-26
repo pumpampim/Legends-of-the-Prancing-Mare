@@ -9,11 +9,11 @@
  const schoolIcons={destr:'flame',restor:'heart',alter:'shield',illus:'moon',conj:'fang'};
  let active=null,data=null,live=false,signature='',tabIndex=0,search='',sort='name',descending=false,selected=null,requestId=null,statusText='',attackChoice=null,attackTarget=null,powerChoice=false,enhancedChoice=false;
  const spellTargets=new Map();let handDraft=null;
- const chatDrafts=new Map();let peerChoice='',pendingSocial=null,socialRefresh=null;
+ const chatDrafts=new Map();let peerChoice='',pendingSocial=null,socialRefresh=null,heroReferencePending=false;
  const tradeDrafts=new Map();let tradePeerChoice='',pendingTrade=null;
  const el=(tag,cls,text)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(text!=null)a.textContent=text;return a;};
  const money=n=>n==null?'—':Number(n).toLocaleString('ru-RU',{maximumFractionDigits:2});
- function icon(name,art=''){const im=el('img','look-icon');im.src=/^img\/(items(?:\/gear)?|spells)\/[a-z0-9-]+\.webp$/.test(art)?art:'img/ui/'+name+'.webp';im.alt='';return im;}
+ function icon(name,art=''){const im=el('img','look-icon');im.src=/^img\/(items(?:\/gear)?|spells)\/[a-z0-9-]+\.webp(?:\?v=icons-1030)?$/.test(art)?art:'img/ui/'+name+'.webp?v=icons-1030';im.alt='';return im;}
  function section(name,desc){const a=el('section','look-section');a.append(el('h3','',name));if(desc)a.append(el('p','muted',desc));return a;}
  function empty(c,msg='Ничего не найдено.'){c.append(el('p','look-empty',msg));}
  function actionButton(label,fn,disabled=false){const b=el('button','look-action',label);b.type='button';b.disabled=disabled||!!requestId;b.onclick=fn;return b;}
@@ -27,7 +27,7 @@
  function navigate(destination){submit('navigate',{destination});}
  window.addEventListener('message',e=>{
   if(e.source!==parent||e.origin!==new URL(location.href).origin||e.data?.requestId!==requestId||!['mare-scene-sheet-result','mare-scene-result'].includes(e.data?.type))return;
-  requestId=null;if(pendingSocial){if(e.data.ok&&chatDrafts.get(pendingSocial.key)===pendingSocial.message)chatDrafts.delete(pendingSocial.key);pendingSocial=null;}if(pendingTrade){if(e.data.ok&&tradeDrafts.get(pendingTrade.key)?.id===pendingTrade.id)tradeDrafts.delete(pendingTrade.key);pendingTrade=null;}if(e.data.closed){close(false);return;}statusText=e.data.ok?e.data.text||'Готово.':e.data.error||'Действие отклонено.';
+  requestId=null;if(heroReferencePending){heroReferencePending=false;const heroStatus=$('scene-hero-nav-status');if(heroStatus)heroStatus.textContent=e.data.ok?'':e.data.error||'Действие отклонено.';}if(pendingSocial){if(e.data.ok&&chatDrafts.get(pendingSocial.key)===pendingSocial.message)chatDrafts.delete(pendingSocial.key);pendingSocial=null;}if(pendingTrade){if(e.data.ok&&tradeDrafts.get(pendingTrade.key)?.id===pendingTrade.id)tradeDrafts.delete(pendingTrade.key);pendingTrade=null;}if(e.data.closed){close(false);return;}statusText=e.data.ok?e.data.text||'Готово.':e.data.error||'Действие отклонено.';
   if(active)draw();
  });
  function targetSelect(options,value,onChange,label){const sel=el('select','look-target');sel.setAttribute('aria-label',label);
@@ -44,26 +44,29 @@
  }
  function prepareAttack(action=null){active='attack';attackChoice=action||data?.combat?.active||'melee';attackTarget=data?.combat?.target||null;powerChoice=false;enhancedChoice=false;const p=$('scene-power-choice');if(p)p.checked=false;draw();for(const b of buttons)b.setAttribute('aria-expanded',String(b.dataset.action==='attack'));}
  function actionsFor(item,kind){
-  const a=el('div','look-actions');if(!live)return a;
+  const a=el('div','look-actions');if(!live)return a;const reason=t=>{if(t){const note=el('p','look-action-reason',t);note.setAttribute('role','status');a.append(note);}};
   if(kind==='item'&&item.itemId){
    const req={itemId:item.itemId,name:item.name,pouch:!!item.pouch};
    const labels={food:'Поесть',potion:'Использовать зелье',book:'Прочитать книгу',pouchDrink:'Выпить из подсумка'};
-   if(item.itemAction&&labels[item.itemAction])a.append(actionButton(labels[item.itemAction],()=>submit('item',{...req,itemAction:item.itemAction}),!data?.combat?.canUse));
+   if(item.itemAction&&labels[item.itemAction]){reason(data?.combat?.itemReason);a.append(actionButton(labels[item.itemAction],()=>submit('item',{...req,itemAction:item.itemAction}),!data?.combat?.canUse));}
    a.append(actionButton(item.pouch?'Открыть подсумок в листе':'Открыть предмет в листе',()=>submit('itemSheet',req)));
    if(item.equipment){
     const g=item.equipment,stamp=data.hands?.stamp;
     if(!g.worn&&g.previous)a.append(el('small','muted','Сейчас в слоте: '+g.previous));
-    a.append(actionButton(g.worn?'Снять снаряжение':'Надеть · '+g.label,()=>submit('equipment',{...req,slot:g.slot,worn:g.worn,stamp}),!g.allowed));
+    if(!g.allowed)reason(g.reason);a.append(actionButton(g.worn?'Снять снаряжение':'Надеть · '+g.label,()=>submit('equipment',{...req,slot:g.slot,worn:g.worn,stamp}),!g.allowed));
    }
    if(!item.pouch)a.append(actionButton('Снаряжение в листе',()=>navigate('equipment')));
 
   }else if(kind==='spell'&&item.mode){
-   const req={spellId:item.key,name:item.name};
+   const req={spellId:item.key,name:item.name};reason(item.reason);
    if(item.direct&&item.targets?.length){
     const sel=targetSelect(item.targets,spellTargets.get(item.key),v=>spellTargets.set(item.key,v),'Цель заклинания');spellTargets.set(item.key,sel.value);a.append(sel);
     a.append(actionButton('Каст',()=>submit('cast',{...req,target:sel.value,enhanced:false}),!item.canAct));
     if(item.enhanced)a.append(actionButton('Усиленный каст',()=>submit('cast',{...req,target:sel.value,enhanced:true}),!item.canAct));
-   }else if(item.attackAction)a.append(actionButton('Выбрать противника',()=>prepareAttack(item.attackAction)));
+    else if(item.enhancedReason&&!item.enhancedReason.includes('нет усиленной версии'))reason(item.enhancedReason);
+   }else if(item.direct&&!item.targets?.length)reason('Сейчас нет подходящей цели для этого заклинания.');
+   else if(item.attackAction)a.append(actionButton('Выбрать противника',()=>prepareAttack(item.attackAction)));
+   if(!item.direct&&!item.attackAction)reason('Это заклинание требует дополнительного выбора в исходном листе.');
    a.append(actionButton('Открыть заклинание в листе',()=>submit('spellSheet',req)));
   }else if(kind==='quest'){
     if(live&&(item.apprenticeship||item.paidWork||item.story)&&item.status==='active')a.append(actionButton(item.story?'Отправить мастеру сюжетное поручение':item.paidWork?'Отправить мастеру завершение смены':'Отправить мастеру завершение ученичества',()=>submit('workQuestClaim',{questId:item.key})));
@@ -71,7 +74,7 @@
   }
   return a;
  }
- function details(item,tail,kind){const a=el('article','look-detail');a.append(el('h4','',item.name));if(item.category)a.append(el('p','look-detail-kicker',item.category));if(tail)a.append(el('p','look-detail-kicker',tail));
+ function details(item,tail,kind){const a=el('article','look-detail');if(kind==='spell'){a.classList.add('look-spell-detail');a.dataset.school=item.school||'other';const head=el('div','look-spell-heading'),meta=el('div','look-spell-heading-text');head.append(icon(item.icon||schoolIcons[item.school]||'moon',item.art),meta);meta.append(el('small','',schools[item.school]||'Особый путь'),el('h4','',item.name));a.append(head);if(item.cost!=null||item.base!=null){const costs=el('div','look-spell-costs');for(const [label,value] of [['Базовая мана',item.base],['Текущая мана',item.cost]])if(value!=null){const cell=el('div','look-spell-cost');cell.append(el('span','',label),el('b','',money(value)+' МП'));costs.append(cell);}a.append(costs);}}else a.append(el('h4','',item.name));if(item.category)a.append(el('p','look-detail-kicker',item.category));if(tail&&kind!=='spell')a.append(el('p','look-detail-kicker',tail));
    if(item.desc)a.append(el('p','look-detail-text',item.desc));if(item.why)a.append(el('p','look-detail-text muted',item.why));
    if(item.requirement)a.append(el('p','look-detail-text','Условие: '+item.requirement));if(item.reward)a.append(el('p','look-detail-text','Награда: '+item.reward));
    if(item.story)a.append(el('p','look-detail-text muted','Сюжетное поручение · подтверждает мастер'));
@@ -83,8 +86,8 @@
    if(!items.length){empty(list,emptyText);return;}
    function activate(item,row){selected=item.key;for(const b of list.querySelectorAll('[data-look-key]'))b.setAttribute('aria-pressed',String(b===row));detail.replaceChildren(details(item,tail(item),kind));if(matchMedia('(max-width:760px)').matches)row.after(detail);else root.append(detail);}
    let first=null;
-   for(const item of items){const row=el('button','look-row'),mid=el('span','look-row-body');row.type='button';row.dataset.lookKey=item.key;
-      mid.append(el('strong','',item.name),el('small','',subtitle(item)));row.append(icon(ic(item),item.art),mid,el('b','look-tail',tail(item)));list.append(row);
+   for(const item of items){const row=el('button','look-row'),mid=el('span','look-row-body');row.type='button';row.dataset.lookKey=item.key;if(kind==='spell'){row.classList.add('look-spell-row');row.dataset.school=item.school||'other';}
+      mid.append(el('strong','',item.name),el('small','',subtitle(item)));const value=el('b','look-tail',tail(item));if(kind==='spell'&&item.cost!=null){value.replaceChildren(el('span','look-mana-current','МП '+money(item.cost)));if(item.base!=null&&item.base!==item.cost)value.append(el('small','look-mana-base','База '+money(item.base)));}row.append(icon(ic(item),item.art),mid,value);list.append(row);
       row.onclick=()=>activate(item,row);if(!first)first=[item,row];if(item.key===selected)first=[item,row];
    }activate(...first);
  }
@@ -103,6 +106,7 @@
  }
  function filtered(items){const q=search.toLocaleLowerCase('ru').trim();return items.filter(i=>!q||(i.name+' '+(i.category||'')).toLocaleLowerCase('ru').includes(q));}
  function book(root,favorites=false){const a=section(favorites?'Избранное':'Гримуар',live?'Выбери заклинание, чтобы увидеть эффект и текущий расчёт маны.':'Демонстрация книги; здесь нет игровых действий.');a.classList.add('look-book');
+  if(live&&!favorites){const actions=el('div','look-actions');actions.append(actionButton('Особые способности',()=>navigate('powers')),actionButton('Ветви судьбы · управление',()=>navigate('fate')));a.append(actions);}
   const all=live?(data?.spells||[]):demoSpells,labels=favorites?['Избранное']:['Все',...Object.values(schools),'Ветви судьбы'];
   tabs(a,labels,(i,c)=>{
     const selectedSpells=favorites?all.filter(s=>s.favorite):i===0?all:i===labels.length-1?(live?data?.fate||[]:[]):all.filter(s=>s.school===Object.keys(schools)[i-1]);
@@ -251,8 +255,9 @@
  }
  function social(root){
   const a=section('Связь с группой','Календарь, сообщения партии и личные каналы.');
-  tabs(a,['Календарь','Группа','Журнал','Мастеру','Игроку'],(i,c)=>{
-   if(i===0){socialRefresh=null;c.append(el('p','look-note','Общее время: '+(data?.clockLabel||$('scene-clock')?.textContent||'День')),el('p','look-detail-text',live&&data?.calendar||'Календарь будет доступен из текущего листа.'));if(live)c.append(actionButton('Открыть календарь',()=>navigate('calendar')));}
+  tabs(a,['Календарь','Группа','Журнал','Мастеру','Игроку','Помощь'],(i,c)=>{
+   if(i===0){socialRefresh=null;c.append(el('p','look-note','Общее время: '+(data?.clockLabel||$('scene-clock')?.textContent||'День')),el('p','look-detail-text',live&&data?.calendar||'Календарь будет доступен из текущего листа.'));if(live){c.append(actionButton('Открыть календарь',()=>navigate('calendar')));const r=data?.rest;if(r){c.append(el('h4','','Короткий отдых'),el('p','look-note','Использовано: '+r.used+' / '+r.max+'. Восстанавливает ману, но не здоровье. Пища: половина оставшегося времени. Эффекты зелий и ингредиентов прекращаются.'));if(r.reason)c.append(el('p','look-note',r.reason));c.append(actionButton('Короткий отдых',()=>submit('shortRest'),!!r.reason));}}}
+   else if(i===5){socialRefresh=null;c.append(el('p','look-note','Подойди к союзнику на 5 футов и помоги: +1 к его следующему броску.'));const peers=data?.social?.help||[];if(!peers.length){empty(c,'Поблизости нет видимых союзников.');return;}for(const p of peers){const row=el('div','look-detail');row.append(el('b','',p.label));if(p.reason)row.append(el('p','look-note',p.reason));const button=actionButton('Помочь',()=>submit('helpAlly',{toUid:p.value}),!p.available);button.dataset.helpAlly=p.value;row.append(button);c.append(row);}}
    else roomChat(c,['','group','log','gm','peer'][i]);
   });root.append(a);
  }
@@ -270,19 +275,21 @@
    }
    if(result?.phase==='done')a.append(el('p','look-note',result.text));
    const act=targetSelect(c.actions,attackChoice||c.active,v=>{attackChoice=v;enhancedChoice=false;draw();},'Боевое действие');attackChoice=act.value;
-   const target=targetSelect(c.targets,attackTarget||c.target,v=>{attackTarget=v;highlight();},'Противник');attackTarget=target.value;
+   const target=targetSelect(c.targets,attackTarget||c.target,v=>{attackTarget=v;highlight();draw();},'Противник');attackTarget=target.value;
    a.append(el('p','muted','Действие'),act,el('p','muted','Видимый противник'),target);
    if(attackChoice==='melee'){const label=el('label','look-power','Силовая атака '),input=el('input');input.type='checkbox';input.checked=powerChoice;input.onchange=()=>{powerChoice=input.checked;const p=$('scene-power-choice');if(p)p.checked=powerChoice;};label.append(input);a.append(label);}
    const chosen=c.actions.find(o=>o.value===attackChoice);
    if(chosen?.enhanced){const label=el('label','look-power','Усиленный каст '),input=el('input');input.type='checkbox';input.checked=enhancedChoice;input.onchange=()=>{enhancedChoice=input.checked;};label.append(input);a.append(label);}
-   if(!c.canAct)empty(a,'Ожидай своего боевого хода.');else if(!c.targets.length)empty(a,'Нет видимых живых противников.');
+   const blocked=/^(spell|control):/.test(attackChoice)?c.castReason:c.attackReason;
+   if(!c.canAct)empty(a,blocked||c.attackReason||'Ожидай своего боевого хода.');else if(!c.targets.length)empty(a,'Нет видимых живых противников.');else if(blocked)a.append(el('p','look-action-reason',blocked));
    const req=()=>({combatAction:act.value,actionLabel:chosen?.label,target:target.value,power:powerChoice,enhanced:!!chosen?.enhanced&&enhancedChoice});
    const disabled=!c.canAct||!act.value||!target.value;
    if(chosen?.direct)a.append(actionButton('Бросить кубы',()=>submit('combatRoll',req()),disabled));
-   a.append(actionButton('Перейти к броску',()=>submit('combatSheet',req()),disabled));root.append(a);
+   a.append(actionButton('Перейти к броску',()=>submit('combatSheet',req()),disabled));if(data?.theftTargets?.includes(target.value))a.append(actionButton('Карманная кража',()=>submit('enemyTheft',{enemyId:target.value}),!c.canUse));root.append(a);
  }
  function quests(root){const a=section('Журнал приключений',live?'Твои задания и их текущие статусы.':'Демонстрационная книга заданий.');
    const q=live?data?.quests||[]:[{key:'demo',name:'Задание мастера',desc:'Образец записи; не реальное задание.',status:'active'}];
+   if(live)a.append(actionButton('Полный журнал и гильдии',()=>navigate('quests')));
    if(live&&q.some(q=>q.worldOrder&&q.status==='active'))a.append(actionButton('Проверить поставки в этом городе',()=>submit('refreshWorldQuests')));
    tabs(a,['Активные','Заказы жителей','Завершённые','Отменённые'],(i,c)=>{const choices=i===0?q.filter(q=>!['done','abandoned'].includes(q.status)):i===2?q.filter(q=>q.status==='done'):i===3?q.filter(q=>q.status==='abandoned'):live?data?.orders||[]:[];
       makeList(c,choices,{kind:'quest',ic:()=> 'scroll',subtitle:q=>q.guild||'Задание',tail:q=>q.status==='done'?'Готово':q.status==='abandoned'?'Отменено':'',emptyText:i===1?'Заказов пока нет.':'Заданий нет.'});if(live&&i===1)c.append(actionButton('Открыть заказы',()=>navigate('orders')));});root.append(a);
@@ -305,5 +312,5 @@
  for(const b of buttons){b.disabled=false;b.title='Открыть панель';b.setAttribute('aria-controls','scene-look-panel');b.addEventListener('click',()=>show(b.dataset.action));}
  $('scene-look-close').addEventListener('click',()=>close());
  const power=$('scene-power-choice');if(power)power.onchange=()=>{powerChoice=power.checked;if(active==='attack')draw();};
- window.MareSceneLook={openTrade:uid=>{if(active!=='inventory')show('inventory');tradePeerChoice=uid||'';tabIndex=3;draw();},openHands:()=>{if(active!=='inventory')show('inventory');tabIndex=2;draw();},close,isOpen:()=>!panel.hidden,update,pickTarget,targetKey};
+ window.MareSceneLook={openReference:destination=>{if(submit('navigate',{destination})){heroReferencePending=true;const heroStatus=$('scene-hero-nav-status');if(heroStatus)heroStatus.textContent='Открываем раздел…';}},openTrade:uid=>{if(active!=='inventory')show('inventory');tradePeerChoice=uid||'';tabIndex=3;draw();},openHands:()=>{if(active!=='inventory')show('inventory');tabIndex=2;draw();},close,isOpen:()=>!panel.hidden,update,pickTarget,targetKey};
 })();

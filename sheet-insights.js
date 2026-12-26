@@ -88,7 +88,7 @@
             const rows = compare(prior.stats,stats);
             for (const [id,e] of effects) if (!prior.effects.has(id)) rows.push(source(e)+' · добавлено «'+title(e)+'»');
             for (const [id,e] of prior.effects) if (!effects.has(id)) rows.push('Снято «'+title(e)+'» · '+source(e));
-            if (rows.length) record((uid ? 'Сохранено в облаке' : 'Записано на устройстве') + ' · ' + rows.join(' · '));
+            if (rows.length) record((uid && window.MareSoloActive !== true ? 'Сохранено в облаке' : 'Записано на устройстве') + ' · ' + rows.join(' · '));
         }
         prior = { stats,effects };
     }

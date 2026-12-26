@@ -44,8 +44,8 @@
         if (!cost || !(enemy.maxMp > 0) || typeof enemy.curMp !== 'number') return { ok: true, tracked: false };
         if (enemy.curMp < cost) return { ok: false };
         const enemies = (lastData.enemies || []).map(e => e.id === enemy.id ? Object.assign({}, e, { curMp: e.curMp - cost }) : e);
-        gmUpdateEnemies(enemies).catch(e => console.error(e));
-        return { ok: true, tracked: true, left: enemy.curMp - cost };
+        const written=gmUpdateEnemies(enemies);written.catch(e => console.error(e));
+        return { ok: true, tracked: true, left: enemy.curMp - cost, written };
     }
     // Атакующее заклинание: при броске только проверяем, хватает ли маны; списываем при «Применить» (gmChargePendingMana) —
     // раньше каждый переброс той же атаки снова снимал МП.
@@ -57,8 +57,53 @@
     function gmChargePendingMana(pa) {
         if (!pa || !pa.manaDue) return;
         const en = (lastData.enemies || []).find(e => e.id === pa.enemyId);
-        if (en) gmEnemyPayMana(en, Math.min(pa.manaDue, typeof en.curMp === 'number' ? en.curMp : pa.manaDue));
-        pa.manaDue = 0;
+        const pay=en?gmEnemyPayMana(en, Math.min(pa.manaDue, typeof en.curMp === 'number' ? en.curMp : pa.manaDue)):null;
+        pa.manaDue = 0;return pay?.written;
+    }
+    // The local director may choose only a spell that this actual GM
+    // engine can roll and apply. Self-support is not a targeted attack.
+    window.gmSoloSpellOptions=function(enemy){
+        if(window.MareSoloActive!==true||!enemy||['two','both'].includes(gmEnemyHands(enemy)))return [];
+        return (enemy.spells||[]).flatMap((s,i)=>{
+            const cost=parseInt(s.cost)||0,control=gmEnemyControlStatus(s),damage=Number(s.dmg)||0;
+            if(gmEnemySupportSpell(s)||(!control&&damage<=0)||!gmEnemyManaCheck(enemy,cost).ok||(cost>0&&!(enemy.maxMp>0)))return [];
+            return [{value:'spell:'+i,cost,damage,control:control||'',name:s.name}];
+        });
+    };
+    function gmEnemyHealAmount(s){return parseInt(s?.dmg)||ENEMY_HEAL_DEFAULT[s?.name]||0;}
+    function gmEnemyHealAllowed(e,s){
+        const undead=e?.kind==='undead'||/скелет|драугр|нежить|привид|зомби|вампир|лич|гончая смерти|жрец.дракон/i.test(e?.name||'');
+        const undeadOnly=/нежит|некромант/i.test(s?.name||'');return undead===undeadOnly;
+    }
+    window.gmSoloHealingOption=function(enemy){
+        if(window.MareSoloActive!==true||!enemy||['two','both'].includes(gmEnemyHands(enemy))||Number(enemy.curHp)<=0||Number(enemy.curHp)>Number(enemy.maxHp)/2)return null;
+        return (enemy.spells||[]).flatMap((s,i)=>{const cost=parseInt(s.cost)||0,amount=gmEnemyHealAmount(s);return gmEnemySupportSpell(s)==='heal'&&gmEnemyHealAllowed(enemy,s)&&amount>0&&Number(enemy.maxHp)-Number(enemy.curHp)>=amount&&gmEnemyManaCheck(enemy,cost).ok&&(cost===0||enemy.maxMp>0)?[{value:'spell:'+i,cost,amount}]:[];}).sort((a,b)=>b.amount-a.amount||a.cost-b.cost)[0]||null;
+    };
+    // One transaction for a self spell: it is not an attack on the selected
+    // hero, and the same MP delta must not be submitted twice.
+    const gmSelfSpellInFlight=new Set();
+    async function gmApplyEnemySelfSpell(id,index,actionPenaltyIds,localAuto){
+        const code=currentCode,key=code+'|'+id;if(gmSelfSpellInFlight.has(key))return false;gmSelfSpellInFlight.add(key);
+        try{
+            const ref=db.collection('sessions').doc(code),stamp=Date.now();
+            const result=await db.runTransaction(async tx=>{
+                const snap=await tx.get(ref),d=snap.data()||{},enemies=(d.enemies||[]).slice(),i=enemies.findIndex(e=>e.id===id),enemy=enemies[i];
+                if(currentCode!==code||!enemy||Number(enemy.curHp)<=0)throw Error('Противник отсутствует или уже побеждён.');
+                const spell=enemy.spells?.[index],sup=gmEnemySupportSpell(spell),cost=parseInt(spell?.cost)||0;
+                if(!spell||!sup||['two','both'].includes(gmEnemyHands(enemy))||window.StCombat.statusFlags(enemy).noAttack)throw Error('Заклинание на себя сейчас недоступно.');
+                const pay=gmEnemyManaCheck(enemy,cost);if(!pay.ok)throw Error('Недостаточно маны.');
+                if(sup==='heal'&&!gmEnemyHealAllowed(enemy,spell))throw Error('Это лечение не действует на данного противника.');
+                const next={...enemy,...(pay.tracked?{curMp:pay.left}:{})};let text;
+                if(sup==='heal'){const healed=Math.max(0,Math.min((enemy.maxHp||0)-(enemy.curHp||0),gmEnemyHealAmount(spell)));next.curHp=(enemy.curHp||0)+healed;text='восстанавливает '+healed+' ХП';}
+                else if(sup==='invis'){next.statusEffects=(enemy.statusEffects||[]).filter(x=>x.name!=='Невидимость').concat([{id:'st'+stamp,name:'Невидимость',desc:'не виден, пока не атакует',turns:3}]);text='становится невидимым';}
+                else{text='колдует на себя';if(localAuto)throw Error('Эффект этого заклинания требует решения мастера.');}
+                enemies[i]=next;const logTextBase=`✨ ${enemy.name}: «${spell.name}» — ${text}${pay.tracked?` (−${cost} МП, осталось ${pay.left})`:''}.`;
+                tx.update(ref,{enemies:stripUndefinedDeep(enemies),combatLog:firebase.firestore.FieldValue.arrayUnion({ts:stamp,author:'Мастер',text:logTextBase})});
+                return {support:sup,enemyId:id,hp:next.curHp,mp:next.curMp,logTextBase,prev:d.enemies||[]};
+            });
+            if(!localAuto){window._gmUndo={ts:stamp,sessionCode:code,enemies:JSON.parse(JSON.stringify(result.prev))};gmUndoRefresh();}
+            await gmConsumeOwnActionPenalty(id,actionPenaltyIds,false,code);pendingGmAttack=null;el('gm-attack-roll-result').style.display='none';return result;
+        }finally{gmSelfSpellInFlight.delete(key);}
     }
     window.onGmAttackAttackerPicked = function () {
         const attackerId = el('gm-attack-attacker-select').value;
@@ -71,7 +116,7 @@
         (enemy.spells || []).forEach((s, i) => {
             const sup = gmEnemySupportSpell(s);
             const ctl = sup ? '' : gmEnemyControlStatus(s);
-            opts += `<option value="spell:${i}">${escapeHtml(s.name)} (${sup ? (sup === 'heal' ? 'на себя: лечит ' + (s.dmg || 0) : 'на себя') : ctl ? 'на цель: ' + GM_STATUS_EFFECTS[ctl].name : (s.dmg || 0) + ' урона'} / ${s.cost || 0} МП)</option>`;
+            opts += `<option value="spell:${i}">${escapeHtml(s.name)} (${sup ? (sup === 'heal' ? 'на себя: лечит ' + gmEnemyHealAmount(s) : 'на себя') : ctl ? 'на цель: ' + GM_STATUS_EFFECTS[ctl].name : (s.dmg || 0) + ' урона'} / ${s.cost || 0} МП)</option>`;
         });
         (enemy.shouts || []).forEach((s, i) => {
             opts += `<option value="shout:${i}">🗣️ ${escapeHtml(s.name)} (эффект, без прямого урона)</option>`;
@@ -158,7 +203,8 @@
             }
         });
     }
-    window.rollGmAttack = function () {
+    window.rollGmAttack = function (options) {
+        const localAuto=window.MareSoloActive===true&&options?.localAuto===true;
         if (pendingGmAttack?.wardApplying) return;
         const attackerId = el('gm-attack-attacker-select').value;
         const tgt = gmResolveAttackTarget(el('gm-attack-target-select').value);
@@ -168,8 +214,9 @@
         const textEl = el('gm-attack-roll-text');
         const enemy = (lastData.enemies || []).find(e => e.id === attackerId);
         const targetName = tgt.kind === 'player' ? tgt.name : tgt.name + ' (' + tgt.ownerName + ')';
-        if (!enemy || !targetUid || !actionVal) { alert('Выбери атакующего, цель и действие.'); return; }
-        if (tgt.kind !== 'player' && !tgt.comp) { alert('Этого существа уже нет — обнови список целей.'); populateGmAttackSelects(); return; }
+        const selfSupport=actionVal.startsWith('spell:')&&gmEnemySupportSpell(enemy?.spells?.[parseInt(actionVal.slice(6))]);
+        if (!enemy || (!targetUid&&!selfSupport) || !actionVal) { alert('Выбери атакующего, цель и действие.'); return; }
+        if (!selfSupport&&tgt.kind !== 'player' && !tgt.comp) { alert('Этого существа уже нет — обнови список целей.'); populateGmAttackSelects(); return; }
         if (actionVal.indexOf('spell:') === 0) {
             const hands = gmEnemyHands(enemy);
             if (hands === 'two' || hands === 'both') { alert(`«${enemy.name}» не может колдовать: в руках ${GM_HANDS_LABEL[hands].replace(/^\S+\s/, '')}. Смени у врага «В руках» на «руки свободны» или «одно одноручное» — это его действие в этом ходу.`); return; }
@@ -189,7 +236,7 @@
 
         // Боевая сетка: досягаемость/видимость врага и штраф за дальность (если оба стоят на сетке)
         let gridChk = null;
-        if (window.GridCore && lastData.grid) {
+        if (!selfSupport&&window.GridCore && lastData.grid) {
             const Gc = window.GridCore;
             const mode = actionVal === 'weapon' ? (shooter.isRanged ? 'ranged' : 'melee') : actionVal.indexOf('spell:') === 0 ? 'spell' : null;
             if (mode) {
@@ -233,25 +280,9 @@
             const s = enemy.spells[parseInt(actionVal.slice(6))];
             const costS = s ? (parseInt(s.cost) || 0) : 0;
             const sup = gmEnemySupportSpell(s);
-            const pay = sup ? gmEnemyPayMana(enemy, costS) : gmEnemyManaCheck(enemy, costS); // заклинание на себя срабатывает сразу
+            if(sup)return gmApplyEnemySelfSpell(enemy.id,parseInt(actionVal.slice(6)),actionPenaltyIds,localAuto).catch(e=>{if(localAuto)throw e;alert(e.message);});
+            const pay=gmEnemyManaCheck(enemy,costS);
             if (!pay.ok) { alert(`У «${enemy.name}» не хватает маны на «${s.name}»: нужно ${costS}, есть ${enemy.curMp}.`); return; }
-            if (sup) { // заклинание на себя — не атака по игроку
-                const parts = [];
-                if (sup === 'heal') {
-                    // У шаманов в таблице лечение без числа (0) — берём базовое значение заклинания игрока (spell-data: Лечение 20, Быстрое лечение 50).
-                    const healAmt = parseInt(s.dmg) || ENEMY_HEAL_DEFAULT[s.name] || 0;
-                    const healed = Math.max(0, Math.min((enemy.maxHp || 0) - (enemy.curHp || 0), healAmt));
-                    const after = (lastData.enemies || []).map(e => e.id === enemy.id ? Object.assign({}, e, { curHp: (e.curHp || 0) + healed, curMp: pay.tracked ? pay.left : e.curMp }) : e);
-                    gmUpdateEnemies(after).then(() => gmConsumeOwnActionPenalty(enemy.id, actionPenaltyIds, false, actionSessionCode)).catch(e => console.error(e));
-                    parts.push(`восстанавливает ${healed} ХП`);
-                } else if (sup === 'invis') {
-                    const after = (lastData.enemies || []).map(e => e.id === enemy.id ? Object.assign({}, e, { curMp: pay.tracked ? pay.left : e.curMp, statusEffects: (e.statusEffects || []).filter(x => x.name !== 'Невидимость').concat([{ id: 'st' + Date.now(), name: 'Невидимость', desc: 'не виден, пока не атакует', turns: 3 }]) }) : e);
-                    gmUpdateEnemies(after).then(() => gmConsumeOwnActionPenalty(enemy.id, actionPenaltyIds, false, actionSessionCode)).catch(e => console.error(e));
-                    parts.push('становится невидимым');
-                } else { parts.push('колдует на себя'); gmConsumeOwnActionPenalty(enemy.id, actionPenaltyIds, false, actionSessionCode).catch(e => console.error(e)); }
-                gmPostLogEntryText(`✨ ${enemy.name}: «${s.name}» — ${parts.join(', ')}${pay.tracked ? ` (−${costS} МП, осталось ${pay.left})` : ''}.`);
-                return;
-            }
             dmg = s ? s.dmg : 0;
             dmgType = mapEnemyDmgType(s ? s.name : '');
             // «Дальний выстрел» сферы — физический выстрел (болт), не заклинание: без поглощения магии и оберегов, мод. Ловкости.
@@ -300,6 +331,7 @@
             targetUid, enemyId: enemy.id, enemyLife: Number(enemy.deathSeq) || 0, actionPenaltyIds, dmg: hit ? dmg : 0, dmgType, statusKey: hit ? statusKey : '', enemyName: enemy.name, targetName, hit,
             targetKind: tgt.kind, compId: tgt.id || null, // существо игрока: урон идёт ему, а не хозяину
             isRangedAtk: (actionVal === 'weapon' && !!shooter.isRanged) || physShot,
+            fxDelivery:isSpellAttack?'spell':((actionVal==='weapon'&&!!shooter.isRanged)||physShot)?'ranged':'melee',
             enemyUndeadDaedra: (enemy.kind === 'undead' || enemy.kind === 'daedra' || /скелет|драугр|нежить|привед|зомби|вампир|гончая смерти|жрец-дракон|дремора|атронах|даэдр/i.test(enemy.name || '')),
             isSpell: !!(hit && isSpellAttack), spellCost,
             manaDue: (isSpellAttack && spellCost && enemy.maxMp > 0 && typeof enemy.curMp === 'number') ? spellCost : 0, // мана — при «Применить», и при промахе тоже
@@ -317,6 +349,7 @@
         if (typeof window.previewGmAttack === 'function') window.previewGmAttack();
         // Активный блок прямо в атаке: игрок закрывается щитом — второй встречный бросок режет урон (вместо отдельного инструмента).
         if (hit && dmg > 0 && tgt.kind === 'player' && (actionVal === 'weapon' || physShot) && gmShieldBlockChecked()) gmMergedActiveBlock(pendingGmAttack, enemy, enemyTotal, textEl);
+        return pendingGmAttack;
     };
 
     // Блок щитом внутри атаки НПС: враг (его итог атаки + прогрессия оружия) против 1d20 + мод. хар-ки щита + навык «Блокирование».
@@ -382,7 +415,7 @@
     // Вермина (2–3): если враг атакует последователя, с шансом 10/20% (д100) он в страхе на 3 хода.
     function gmVerminaFearCheck(targetUid, enemyId, enemyName) {
         if (!currentCode || !enemyId) return;
-        db.collection('characters').doc(targetUid).get().then(doc => {
+        return db.collection('characters').doc(targetUid).get().then(doc => {
             const chance = ((doc.exists && doc.data().godGM) || {}).fearChance || 0;
             if (!chance) return;
             const r = 1 + Math.floor(Math.random() * 100);
@@ -403,19 +436,20 @@
         const hpNow = comp ? (parseInt(isSummon ? comp.curHp : comp.hp) || 0) : 0;
         return { comp, isSummon, resist, finalDmg, hpNow, left: Math.max(0, hpNow - finalDmg), maxHp: comp ? comp.maxHp : 0, owner };
     }
-    function gmApplyAttackToCompanion() {
+    function gmApplyAttackToCompanion(localAuto=false) {
         const pa = pendingGmAttack;
         const cd = gmCompanionDamage(pa), visualScene=lastData;
         const done = logExtra => {
             const F=window.MareCombatFX,G=window.GridCore,kind=pa.hit?(pa.dmg?F?.kind(pa.dmgType,pa.isRangedAtk?'ranged':'melee'):null):'miss';
-            const visual=kind&&F?F.log(visualScene,G.tokenKey('e',pa.enemyId),G.tokenKey('s',pa.compId,pa.targetUid),kind):{};
-            gmPostLogEntryText(pa.logTextBase + logExtra + '.',visual);
-            alert('Применено.');
+            const visual=kind&&F?F.log(visualScene,G.tokenKey('e',pa.enemyId),G.tokenKey('s',pa.compId,pa.targetUid),kind,undefined,pa.fxDelivery||(pa.isSpell?'spell':pa.isRangedAtk?'ranged':'melee')):{};
+            const logged=gmPostLogEntryText(pa.logTextBase + logExtra + '.',visual);
+            if(!localAuto)alert('Применено.');
             pendingGmAttack = null;
             el('gm-attack-roll-result').style.display = 'none';
+            if(localAuto)return Promise.resolve(logged).then(()=>({compId:pa.compId,kind:pa.targetKind,left:cd.left}));
         };
-        if (!cd.comp) { alert('Этого существа уже нет в сессии.'); return; }
-        if (!pa.dmg) { done(pa.statusKey ? ` (статус «${(GM_STATUS_EFFECTS[pa.statusKey] || {}).name || pa.statusKey}» на существо не ложится — учти вручную)` : ''); return; }
+        if (!cd.comp) { if(localAuto)throw Error('Этого существа уже нет в сессии.');alert('Этого существа уже нет в сессии.'); return; }
+        if (!pa.dmg) { return done(pa.statusKey ? ` (статус «${(GM_STATUS_EFFECTS[pa.statusKey] || {}).name || pa.statusKey}» на существо не ложится — учти вручную)` : ''); }
         const patch = {};
         let logExtra = `, урон ${cd.finalDmg}${cd.resist ? ` (защита существа ${cd.resist}%, было бы ${pa.dmg})` : ''}`;
         if (cd.isSummon) {
@@ -432,7 +466,7 @@
         if (pa.statusKey) logExtra += ` (статус «${(GM_STATUS_EFFECTS[pa.statusKey] || {}).name || pa.statusKey}» на существо не ложится — учти вручную)`;
         const chores = [db.collection('sessions').doc(currentCode).update(patch)];
         if (!cd.isSummon) chores.push(db.collection('characters').doc(pa.targetUid).update({ gmCmds: firebase.firestore.FieldValue.arrayUnion({ id: 'gmc-pa' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(), type: 'petHp', petId: pa.compId, delta: -cd.finalDmg }) }));
-        Promise.all(chores).then(() => done(logExtra)).catch(e => alert('Ошибка: ' + e.message));
+        return Promise.all(chores).then(() => done(logExtra)).catch(e => {if(localAuto)throw e;alert('Ошибка: ' + e.message);});
     }
 
     // Запас оберега и возврат маны фиксируются в одном документе одной
@@ -466,31 +500,34 @@
             return { absorbed, left, gain, name: effect.effectName || effect.name, vitals, effects };
         });
     }
-    window.applyGmAttackDamage = function () {
+    window.applyGmAttackDamage = function (options) {
+        const localAuto=window.MareSoloActive===true&&options?.localAuto===true;
         if (!pendingGmAttack || pendingGmAttack.wardApplying) return;
         // Пока магический удар по игроку подтверждается, повторная кнопка
         // не должна расходовать оберег или начислять ману второй раз.
         const applyingWardAttack = !!pendingGmAttack.isSpell && (!pendingGmAttack.targetKind || pendingGmAttack.targetKind === 'player');
         if (applyingWardAttack) pendingGmAttack.wardApplying = true;
         const attackCode = currentCode;
-        gmChargePendingMana(pendingGmAttack);
+        const manaDone=gmChargePendingMana(pendingGmAttack);
         // Атака (даже промах) расходует штраф собственного действия и снимает невидимость.
+        let ownActionDone=Promise.resolve();
         { const atk = (lastData.enemies || []).find(e => e.id === pendingGmAttack.enemyId);
-          if (atk) gmConsumeOwnActionPenalty(atk.id, pendingGmAttack.actionPenaltyIds,
+          if (atk) ownActionDone=gmConsumeOwnActionPenalty(atk.id, pendingGmAttack.actionPenaltyIds,
               (atk.statusEffects || []).some(x => x && x.name === 'Невидимость')).catch(e => console.error(e)); }
-        if (pendingGmAttack.targetKind && pendingGmAttack.targetKind !== 'player') { gmApplyAttackToCompanion(); return; }
+        if (pendingGmAttack.targetKind && pendingGmAttack.targetKind !== 'player') { if(localAuto)return Promise.all([gmApplyAttackToCompanion(true),ownActionDone,manaDone]).then(([result])=>result);gmApplyAttackToCompanion(); return; }
         const { targetUid, dmg, dmgType, statusKey, logTextBase, targetName } = pendingGmAttack;
         const visualAttack={...pendingGmAttack}, visualScene=lastData, F=window.MareCombatFX, G=window.GridCore;
-        const paint=(kind,amount)=>F?.log(visualScene,G.tokenKey('e',visualAttack.enemyId),G.tokenKey('p',targetUid),kind,amount)||{}; // раньше targetName здесь не доставался — ниже, в ветке заражения болезнью, был ReferenceError
-        gmVerminaFearCheck(targetUid, pendingGmAttack.enemyId, pendingGmAttack.enemyName);
+        const paint=(kind,amount)=>F?.log(visualScene,G.tokenKey('e',visualAttack.enemyId),G.tokenKey('p',targetUid),kind,amount,visualAttack.fxDelivery)||{}; // раньше targetName здесь не доставался — ниже, в ветке заражения болезнью, был ReferenceError
+        const fearDone=gmVerminaFearCheck(targetUid, pendingGmAttack.enemyId, pendingGmAttack.enemyName);
         gmApplyBlockEffects(pendingGmAttack);
         if (!dmg && !statusKey) {
-            gmPostLogEntryText(logTextBase + '.',visualAttack.hit?{}:paint('miss'));
+            const logged=gmPostLogEntryText(logTextBase + '.',visualAttack.hit?{}:paint('miss'));
             pendingGmAttack = null;
             el('gm-attack-roll-result').style.display = 'none';
+            if(localAuto)return Promise.all([logged,ownActionDone,fearDone,manaDone]).then(()=>true);
             return;
         }
-        db.collection('characters').doc(targetUid).get().then(async doc => {
+        return db.collection('characters').doc(targetUid).get().then(async doc => {
             const data = doc.exists ? doc.data() : {};
             const ir = gmPlayerIncomingResist(data, dmgType, { shieldBlock: gmShieldBlockChecked() && !pendingGmAttack.blockRolled, isRangedAtk: pendingGmAttack.isRangedAtk });
             const resist = ir.resist;
@@ -764,7 +801,7 @@
             }
             const fxEvents=[];const from=G.tokenKey('e',visualAttack.enemyId),to=G.tokenKey('p',targetUid);
             if(wardAbsorbed>0)fxEvents.push({from,to,kind:'ward'});
-            if(dmg&&(!wardAbsorbed||finalDmg>0))fxEvents.push({from,to,kind:F?.kind(dmgType,visualAttack.isRangedAtk?'ranged':'melee')||'melee'});
+            if(dmg&&(!wardAbsorbed||finalDmg>0))fxEvents.push({from,to,kind:F?.kind(dmgType,visualAttack.isSpell?'spell':visualAttack.isRangedAtk?'ranged':'melee')||'melee',delivery:visualAttack.fxDelivery||(visualAttack.isSpell?'spell':visualAttack.isRangedAtk?'ranged':'melee')});
             const visual=F?.list(visualScene,fxEvents)||{};
             return Promise.all(chores).then(() => ({ newHp, newMp, logExtra, visual }));
         }).then(({ newHp, newMp, logExtra, visual }) => {
@@ -785,11 +822,13 @@
                 }) : session.update(mirror);
             return chain.then(() => ({logExtra,visual}));
         }).then(({logExtra,visual}) => {
-            gmPostLogEntryText(logTextBase + logExtra + '.',visual);
-            alert('Применено.');
+            const logged=gmPostLogEntryText(logTextBase + logExtra + '.',visual);
+            if(!localAuto)alert('Применено.');
             pendingGmAttack = null;
             el('gm-attack-roll-result').style.display = 'none';
+            if(localAuto)return Promise.all([logged,ownActionDone,fearDone,manaDone]).then(()=>true);
         }).catch(e => {
+            if(localAuto){pendingGmAttack=null;el('gm-attack-roll-result').style.display='none';throw e;}
             if (applyingWardAttack) {
                 pendingGmAttack = null;
                 el('gm-attack-roll-result').style.display = 'none';

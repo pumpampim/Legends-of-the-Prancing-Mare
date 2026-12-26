@@ -106,5 +106,5 @@
   if(result.key!==command.key)throw Error('Ассортимент торговца изменился.');
   return result;
  }
- window.MareNpcServices={identity,owner,bindings,visit,verify,profile,profiles,stockIndex,stockKey,directoryStock};
+ window.MareNpcServices={holdKey:hold,identity,owner,bindings,visit,verify,profile,profiles,stockIndex,stockKey,directoryStock};
 })();

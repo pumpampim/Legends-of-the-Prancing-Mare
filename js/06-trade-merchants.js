@@ -65,6 +65,7 @@
         const session = window.CloudSync ? window.CloudSync.getSessionData() : null;
         const uid = window.CloudSync && window.CloudSync.getCurrentUid ? window.CloudSync.getCurrentUid() : null;
         const me = session && session.participants && uid ? session.participants[uid] : null;
+        if(window.CloudSync?.isInSession?.()&&session?.roadByUid?.[uid])return false;
         const fromSession = !(me && me.inTown === false);
         if (typeof window.__inTownLocal === 'boolean') { // только что переключил сам — ждём подтверждения из сессии
             if (!me || fromSession === window.__inTownLocal) window.__inTownLocal = undefined; else return window.__inTownLocal;
@@ -80,6 +81,11 @@
         setTimeout(() => { window.__inTownLocal = undefined; }, 4000);
     };
 
+    function sceneShopArt(it){
+        if(!window.MareSceneDock?.isOpen('trade'))return '';
+        const art=window.itemArtUrl?.(it,classifyItemBroad(it));
+        return /^img\/items(?:\/gear)?\/[a-z0-9-]+\.webp(?:\?v=[a-z0-9-]+)?$/.test(art||'')?`<img class="scene-shop-item-art" src="${escHtml(art)}" loading="lazy" decoding="async" width="42" height="42" alt="">`:'';
+    }
     function renderBuyList() {
         renderBuyMerchantTypeSelect();
         const listEl = document.getElementById('buy-items-list');
@@ -123,7 +129,7 @@
             const qty = it.qty || 1;
             // Цена и кнопка "Купить" рядом с названием (как в списке продажи), а не на дальнем краю строки.
             return `<div class="stat-block" style="align-items:flex-start; justify-content:flex-start; gap:12px;">
-                <span style="flex:0 1 300px; min-width:0;"><strong>${escHtml(it.name)}</strong>${qty > 1 ? ` <span style="opacity:.6; font-size:12px;">(есть: ${qty})</span>` : ''}${it.effect ? `<br><span style="font-size:12px; color:#8a8171;">${escHtml(StBonuses.shownEffect(it))}</span>` : ''}</span>
+                <span style="flex:0 1 300px; min-width:0;">${sceneShopArt(it)}<strong>${escHtml(it.name)}</strong>${qty > 1 ? ` <span style="opacity:.6; font-size:12px;">(есть: ${qty})</span>` : ''}${it.effect ? `<br><span style="font-size:12px; color:#8a8171;">${escHtml(StBonuses.shownEffect(it))}</span>` : ''}</span>
                 <span style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
                     <span style="color:var(--accent-color);">${formatNumber(price)} септ.</span>
                     <button class="btn-success" style="width:auto; padding:2px 8px;" ${canAfford ? '' : 'disabled'} onclick="buyFromMerchant('${jsq(key)}', ${idx})">Купить</button>
@@ -256,6 +262,9 @@
     }
     window.renderForageBars = renderForageBars;
     window.rollForage = function () {
+        const C=window.CloudSync,party=C?.getSessionData?.();
+        if(C?.isInSession?.()&&party?.roadByUid?.[C.getCurrentUid?.()]){alert('Сначала попроси мастера остановить путешествие.');return;}
+        if(C?.isInSession?.()&&party?.status==='active'&&party.worldMode==='individual'&&party.gmUid!=='solo-master'&&C.sceneSnapshot?.()?.mode==='city'){alert('Бросок добычи доступен у выхода города на карте.');return;}
         const f = forageState(), max = gmLimit('forageRolls', FORAGE_ROLLS_DEFAULT);
         if (max > 0 && f.rolls >= max) { alert('На сегодня все броски добычи сделаны (' + max + ').'); return; }
         const r = 1 + Math.floor(Math.random() * FORAGE_DIE);
@@ -452,7 +461,7 @@
                 return `
             <div class="party-row">
                 <div class="row-name">
-                    <span>${escHtml(item.name)}${stolenTag} <span style="opacity:.6; font-size:13px;">(есть: ${item.count})</span></span>
+                    <span>${sceneShopArt(item)}${escHtml(item.name)}${stolenTag} <span style="opacity:.6; font-size:13px;">(есть: ${item.count})</span></span>
                 </div>
                 <div style="font-size:12px; color:#e74c3c; margin-top:2px;">Краденое — этот торговец его не купит, нужен скупщик.</div>
             </div>`;
@@ -462,7 +471,7 @@
             // строкой на всю ширину. Колонки фиксированной ширины — число и кнопка стоят ровным столбцом.
             return `
             <div class="party-row" style="display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; padding:4px 8px;">
-                <span style="flex:0 1 250px; min-width:0;">${escHtml(item.name)}${stolenTag} <span style="opacity:.6; font-size:13px;">(есть: ${item.count})</span></span>
+                <span style="flex:0 1 250px; min-width:0;">${sceneShopArt(item)}${escHtml(item.name)}${stolenTag} <span style="opacity:.6; font-size:13px;">(есть: ${item.count})</span></span>
                 <span style="flex:0 1 210px; min-width:0; font-size:14px;">${formatNumber(unitPrice)} септ./шт.${noteHtml}${poorNote}</span>
                 <span style="display:flex; gap:6px; align-items:center; margin-left:0;">
                     <input type="number" id="sell-qty-${escHtml(item.itemId)}" value="1" min="1" max="${item.count}" style="width:56px; min-width:0; padding:3px 4px;">
@@ -758,8 +767,8 @@
     function hasFreeCookHat() {
         return wearsItemNamed('Колпак повара') && (powersUsedToday.cook_hat_free || 0) < 2;
     }
-    window.cookHatRecipe = function(name) { cookFood(name); };
-    window.cookWithSubstitution = function(name) { cookFood('', name); };
+    window.cookHatRecipe = function(name) { return window.cookFood(name); };
+    window.cookWithSubstitution = function(name) { return window.cookFood('', name); };
     function cookFood(freeRecipeName = '', chosenSubstitution = '') {
         const resultEl = document.getElementById('kitchen-result');
         let freeRecipe = null;
@@ -1100,7 +1109,7 @@
                 return `<div class="party-row" style="padding:4px 0;"><div class="row-name"><span>${ing} → <strong>${escHtml(r.name)}</strong>${r.yieldCount > 1 ? ' ×' + r.yieldCount : ''}</span></div>
                     <button class="btn-success" style="width:100%; padding:4px;" ${can ? '' : 'disabled'} onclick="smeltItem(${idx})">${place === 'smelter' ? 'Переплавить' : 'Выделать'}</button></div>`;
             }).join('') : '<p style="font-size:13px; opacity:.6; margin:2px 0;">В инвентаре нет подходящего сырья.</p>';
-            return `<h4 style="margin:8px 0 2px;">${title}</h4>${body}`;
+            return `<section data-smelt-place="${place}"><h4 style="margin:8px 0 2px;">${title}</h4>${body}</section>`;
         }).join('');
     }
     window.renderSmeltingList = renderSmeltingList;

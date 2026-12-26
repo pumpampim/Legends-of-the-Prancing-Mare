@@ -45,6 +45,10 @@
   box.append(field('Вариант игрока','input',c.label,180,'label'),field('Ответ жителя','textarea',c.reply,1600,'reply'));
   const d=field('Изменение репутации (0 — обычный разговор)','input',c.delta||0,null,'delta');d.lastChild.type='number';d.lastChild.step=1;d.lastChild.min=-100;d.lastChild.max=100;box.append(d);
   const q=el('details');q.append(el('summary','Выдать задание при выборе (необязательно)'),field('Название','input',c.quest?.title,180,'title'),field('Описание','textarea',c.quest?.desc,1600,'desc'),field('Условие','textarea',c.quest?.requirement,1000,'requirement'),field('Награда (описание, не выплата)','input',c.quest?.reward,500,'reward'));q.append(selectField('Тип задания','questKind',c.quest?.kind||'',[['','Обычное поручение'],['story','Сюжетное поручение (мастер подтверждает)'],['apprenticeship','Ученичество (мастер подтверждает)'],['paidWork','Оплачиваемая подработка (мастер подтверждает)']]));
+  q.append(selectField('Доступность сюжетного поручения','questScope',c.quest?.scope||'personal',[['personal','Личное для каждого героя'],['world','Общее для мира — один исполнитель']]));
+  const storyState=el('p');storyState.className='npc-dialogue-story-state';storyState.dataset.storyState=box.dataset.optionId;q.append(storyState);
+  const close=el('button','Поручение уже выполнено миром');close.type='button';close.dataset.storyClose=box.dataset.optionId;close.onclick=()=>storyStateChange(box.dataset.optionId,'closed');
+  const reopen=el('button','Снова сделать доступным');reopen.type='button';reopen.dataset.storyReopen=box.dataset.optionId;reopen.onclick=()=>storyStateChange(box.dataset.optionId,'available');q.append(close,reopen);
   const duration=field('Длительность работы, игровых минут (0 — решает мастер)','input',c.quest?.workMinutes??'',null,'workMinutes');duration.lastChild.type='number';duration.lastChild.min=0;duration.lastChild.max=43200;duration.lastChild.step=1;q.append(duration);
   const wage=field('Оплата подработки (сюжетная выплата мастером, не из кассы)','input',c.quest?.workWage??'',null,'workWage');wage.lastChild.type='number';wage.lastChild.min=1;wage.lastChild.max=100000;wage.lastChild.step=1;q.append(wage,selectField('Повторяемость подработки','workRepeat',c.quest?.workRepeat||'',[['','— Выберите для оплаты —'],['once','Разовое поручение'],['daily','Раз в игровые сутки, без наложения смен']]));
   box.append(q,conditions(c));
@@ -67,10 +71,44 @@
   try{
    const ref=GmBridge.db().collection('sessions').doc(sel.code).collection('npcDialogues').doc(sel.npcId),snap=await ref.get({source:'server'}),doc=MareNpcDialogue.read(snap.exists?snap.data():null)||MareNpcDialogue.baseline(sel.npcId);
    if(selected()?.code!==sel.code||selected()?.npcId!==sel.npcId)throw Error('Выбор жителя изменился.');
-   $('gg-dialogue-quest-ids')?.replaceChildren();current={...sel,rev:doc?.rev||0,ref};$('gg-dialogue-greeting').value=doc?.greeting||'';$('gg-dialogue-choices').replaceChildren(...(doc?.choices||[]).map(c=>row(c,0)));$('gg-dialogue-form').hidden=false;refreshQuestOptions();
+   $('gg-dialogue-quest-ids')?.replaceChildren();current={...sel,rev:doc?.rev||0,ref};$('gg-dialogue-greeting').value=doc?.greeting||'';$('gg-dialogue-choices').replaceChildren(...(doc?.choices||[]).map(c=>row(c,0)));$('gg-dialogue-form').hidden=false;refreshQuestOptions();renderStoryStates();
    status(MareNpcCatalog.get(sel.npcId).name+(doc?.rev?' · опубликован диалог':doc?' · исходные авторские реплики':' · пока без диалога'));
   }catch(e){current=null;status('Не удалось загрузить: '+e.message);}finally{busy=false;}
  }
+ function renderStoryStates(){
+  if(!current)return;const party=GmBridge.data(),D=MareNpcDialogue;
+  for(const node of $('gg-dialogue-choices').querySelectorAll('[data-story-state]')){
+   const id=node.dataset.storyState,box=node.closest('fieldset'),scope=[...box.querySelectorAll('[data-field=questScope]')].find(e=>e.closest('fieldset')===box),kind=[...box.querySelectorAll('[data-field=questKind]')].find(e=>e.closest('fieldset')===box),available=scope?.value==='world'&&kind?.value==='story';
+   const r=D.sharedRecord(party,current.npcId,id),state=r?.state||'available';
+   node.hidden=!available;node.textContent=({available:'В мире: доступно',claimed:'В мире: взял '+(party?.participants?.[r?.uid]?.name||'герой'),done:'В мире: герой выполнил',closed:'В мире: уже решено без героя'})[state]||'';
+   const close=box.querySelector('[data-story-close="'+id+'"]'),reopen=box.querySelector('[data-story-reopen="'+id+'"]');close.hidden=reopen.hidden=!available;close.disabled=state==='done'||state==='closed';reopen.disabled=state!=='closed';
+  }
+ }
+ async function storyStateChange(optionId,state){
+  const ctx=current,sel=selected(),D=MareNpcDialogue;if(!ctx||ctx.code!==sel?.code||ctx.npcId!==sel?.npcId){status('Загрузите опубликованный диалог.');return false;}
+  if(state==='closed'&&!confirm('Отметить, что поручение уже решено в мире? Активное поручение героя, если есть, будет закрыто без награды.'))return false;
+  try{
+   const db=GmBridge.db(),ref=db.collection('sessions').doc(ctx.code),uid=firebase.auth().currentUser?.uid;
+   await db.runTransaction(async tx=>{
+    const pd=await tx.get(ref),dd=await tx.get(ctx.ref),party=pd.data(),doc=D.read(dd.data());
+    if(!party||party.status!=='active'||party.gmUid!==uid||GmBridge.code()!==ctx.code||selected()?.npcId!==ctx.npcId)throw Error('Нет прав мастера активной сессии.');
+    if(!doc||doc.rev!==ctx.rev||!D.sharedOptions(doc).some(c=>c.id===optionId))throw Error('Сначала опубликуйте общее сюжетное поручение.');
+    const key=D.sharedKey(ctx.npcId,optionId),old=party.npcStoryState?.[key],records={...(party.npcStoryState||{})};if(!old&&Object.keys(records).length>=1000)throw Error('Лимит общих поручений мира.');
+    if(old?.state==='done')throw Error('Герой уже выполнил это поручение. Для нового дела создайте новый вариант.');
+    if(state==='available'&&old?.state!=='closed')throw Error('Поручение не закрыто миром.');
+    if(state==='closed'&&old?.state==='claimed'){
+      const cref=db.collection('characters').doc(old.uid),cs=await tx.get(cref),sheet=cs.data(),q=sheet?.playerQuests?.find(x=>x.id===old.questId&&x.sharedStory?.key===key);
+      if(q&&['active','review'].includes(q.status)){const write={playerQuests:sheet.playerQuests.map(x=>x.id===q.id?{...x,status:'abandoned',resolution:'Поручение уже решено другими жителями мира. Награда не начислена.'}:x),saveBy:'effect:story-world:'+optionId,saveSeq:(Number(sheet.saveSeq)||0)+1,saveBase:sheet.saveBy?(Number(sheet.saveSeq)||0)+':'+sheet.saveBy:null,saveHash:null};tx.update(cref,write);}
+    }
+    records[key]={state,npcId:ctx.npcId,optionId};
+    const patch={npcStoryState:records};
+    if(state==='closed'&&old?.state==='claimed')patch.questClaims=(party.questClaims||[]).filter(c=>!(c.uid===old.uid&&c.questId===old.questId));
+    tx.update(ref,patch);
+   });
+   status(state==='closed'?'Поручение закрыто миром.':'Поручение снова доступно.');renderStoryStates();return true;
+  }catch(e){status(e.message);return false;}
+ }
+ window.MareNpcStoryManager={change:storyStateChange,render:renderStoryStates};
  async function publish(remove=false){
   if(busy||!current)return;const ctx=current,sel=selected();
   if(sel?.code!==ctx.code||sel?.npcId!==ctx.npcId){status('Выбран другой житель. Загрузите его диалог.');return;}
@@ -84,11 +122,11 @@
     if(min)when.minRep=Number(min);if(max)when.maxRep=Number(max);
     if(state){if(!!optionId===!!id)throw Error('Для условия выберите задание этого жителя или укажите точный ID другого.');when.quest={state,...(optionId?{optionId}:{id})};}
     else if(optionId||id)throw Error('Выберите состояние указанного задания.');
-    const kind=val('questKind'),duration=val('workMinutes').trim(),teachRecipe=val('teachRecipe'),wage=val('workWage').trim(),repeat=val('workRepeat');
+    const kind=val('questKind'),scope=val('questScope'),duration=val('workMinutes').trim(),teachRecipe=val('teachRecipe'),wage=val('workWage').trim(),repeat=val('workRepeat');
     if(box.dataset.templateRecipe&&!teachRecipe)throw Error('Выберите рецепт, который получит ученик.');
     if((kind||duration||wage||repeat)&&!val('title').trim())throw Error('Укажите название работы.');if(duration&&!MareNpcDialogue.workKind(kind))throw Error('Длительность задаётся только для работы.');
     if(kind==='paidWork'&&(!wage||!repeat))throw Error('Укажите сумму оплаты и повторяемость подработки.');if(kind!=='paidWork'&&(wage||repeat))throw Error('Оплата и повторяемость задаются для оплачиваемой подработки.');
-    return {id:box.dataset.optionId,label:val('label'),reply:val('reply'),delta:Number(val('delta')),quest:val('title').trim()?{title:val('title'),desc:val('desc'),requirement:val('requirement'),reward:val('reward'),...(kind?{kind,...(MareNpcDialogue.workKind(kind)?{workMinutes:duration?Number(duration):0}:{}),...(kind==='paidWork'?{workWage:Number(wage),workRepeat:repeat}:{})}:{})}:null,...(teachRecipe?{teachRecipe}:{}),...(Object.keys(when).length?{when}:{}),...(children.length?{children}:{})};
+    return {id:box.dataset.optionId,label:val('label'),reply:val('reply'),delta:Number(val('delta')),quest:val('title').trim()?{title:val('title'),desc:val('desc'),requirement:val('requirement'),reward:val('reward'),...(kind?{kind,...(kind==='story'&&scope==='world'?{scope:'world'}:{}),...(MareNpcDialogue.workKind(kind)?{workMinutes:duration?Number(duration):0}:{}),...(kind==='paidWork'?{workWage:Number(wage),workRepeat:repeat}:{})}:{})}:null,...(teachRecipe?{teachRecipe}:{}),...(Object.keys(when).length?{when}:{}),...(children.length?{children}:{})};
    });}
    const choices=collect($('gg-dialogue-choices'));
    const content=remove?null:MareNpcDialogue.sanitize({version:1,rev:ctx.rev+1,greeting:$('gg-dialogue-greeting').value,choices});
@@ -97,10 +135,11 @@
     const party=await tx.get(session),snap=await tx.get(ctx.ref);
     if(!party.exists||party.data().gmUid!==uid||party.data().status!=='active'||selected()?.code!==ctx.code||selected()?.npcId!==ctx.npcId)throw Error('Нет прав мастера активной сессии.');
     if((snap.exists?snap.data().rev:0)!==ctx.rev)throw Error('Диалог уже изменён. Загрузите заново.');
+    const claimed=Object.values(party.data().npcStoryState||{}).filter(r=>r.npcId===ctx.npcId&&r.state==='claimed'),kept=new Set(MareNpcDialogue.sharedOptions(content).map(c=>c.id));if(claimed.some(r=>!kept.has(r.optionId)))throw Error('Сначала завершите или закройте активное общее поручение; у героя оно ещё в журнале.');
     if(remove)tx.delete(ctx.ref);else tx.set(ctx.ref,content);
    });
    if(remove){current=null;$('gg-dialogue-form').hidden=true;status('Версия мастера снята; возвращены исходные реплики, если они есть.');}
-   else{ctx.rev=content.rev;status('Диалог опубликован.');}
+   else{ctx.rev=content.rev;status('Диалог опубликован.');renderStoryStates();}
   }catch(e){status('Не удалось сохранить: '+e.message);}finally{busy=false;}
  }
  $('gg-dialogue-load')?.addEventListener('click',load);
@@ -128,7 +167,7 @@
   refreshQuestOptions();status('Черновик из пяти реплик. Задайте реальное условие, историю и награду, при необходимости репутацию только в завершённом ответе. Готовый диалог публикует мастер.');
  });
  $('gg-dialogue-choices')?.addEventListener('input',e=>{if(e.target.dataset.field==='title')refreshQuestOptions();});
- $('gg-dialogue-choices')?.addEventListener('change',e=>{const key=e.target.dataset.field;if(!['conditionOption','conditionId','conditionState'].includes(key))return;const box=e.target.closest('fieldset');const own=k=>[...box.querySelectorAll('[data-field="'+k+'"]')].find(x=>x.closest('fieldset')===box);if(key==='conditionOption'&&e.target.value)own('conditionId').value='';if(key==='conditionId'&&e.target.value)own('conditionOption').value='';if(key==='conditionState'&&!e.target.value){own('conditionId').value='';own('conditionOption').value='';}});
+ $('gg-dialogue-choices')?.addEventListener('change',e=>{const key=e.target.dataset.field;if(['questScope','questKind'].includes(key))renderStoryStates();if(!['conditionOption','conditionId','conditionState'].includes(key))return;const box=e.target.closest('fieldset');const own=k=>[...box.querySelectorAll('[data-field="'+k+'"]')].find(x=>x.closest('fieldset')===box);if(key==='conditionOption'&&e.target.value)own('conditionId').value='';if(key==='conditionId'&&e.target.value)own('conditionOption').value='';if(key==='conditionState'&&!e.target.value){own('conditionId').value='';own('conditionOption').value='';}});
  $('gg-dialogue-save')?.addEventListener('click',()=>publish(false));
  $('gg-dialogue-unpublish')?.addEventListener('click',()=>{if(confirm('Снять этот диалог с публикации?'))publish(true);});
  $('gg-npc-select')?.addEventListener('change',()=>{current=null;$('gg-dialogue-form').hidden=true;status('Загрузите диалог выбранного жителя.');});

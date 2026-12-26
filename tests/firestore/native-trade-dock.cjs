@@ -1,0 +1,65 @@
+'use strict';
+// The production client scripts execute against real local Firebase/Auth,
+// not a mocked transaction. No production service is contacted.
+const assert=require('node:assert/strict');
+const {randomUUID}=require('node:crypto');
+const {opener,run}=require('./site.cjs');
+async function scenario(browser){
+ const errors=[],open=opener(browser,errors),gmLogin=randomUUID();
+ const gm=await open('gm.html',gmLogin);await gm.waitForSelector('#no-session-block');
+ await gm.evaluate(()=>{document.getElementById('gm-world-mode').value='individual';createSession();});
+ await gm.waitForFunction(()=>localStorage.getItem('ttrpg_gm_session_code'));
+ await gm.waitForFunction(()=>window.GmBridge?.data()?.worldMode==='individual'&&document.getElementById('merchant-hold-select').options.length>1);
+ const code=await gm.evaluate(()=>localStorage.getItem('ttrpg_gm_session_code')),path='sessions/'+code;
+ const read=p=>gm.evaluate(async p=>(await firebase.firestore().doc(p).get({source:'server'})).data(),p);
+ const wait=async(label,check)=>{const end=Date.now()+60000;for(;;){if(await check())return;if(Date.now()>end)assert.fail(label);await new Promise(r=>setTimeout(r,200));}};
+ // Publish exactly one known individual shop (not 103 emulator writes).
+ const p=await gm.evaluate(()=>MareNpcServices.profiles().find(p=>p.name==='Белетор'));
+ assert(p);
+ await gm.evaluate(p=>{document.getElementById('merchant-hold-select').value=p.hold;renderMerchantTypeSelect();return openHoldMerchants();},p);
+ const result=await gm.locator('#merchant-gen-result').textContent();console.log('Whiterun publication:',result);
+ assert(await read(path+'/npcMerchantStocks/'+p.npcId),result||'Stock not published');
+ await gm.evaluate(([path,id])=>firebase.firestore().doc(path+'/npcMerchantStocks/'+id).update({items:[{name:'Кожа',category:'Кузнечные ингредиенты',price:10,weight:2,qty:3}]}),[path,p.npcId]);
+ const initial=await read(path+'/npcMerchantStocks/'+p.npcId);
+ const a=await open('index.html'),b=await open('index.html');
+ const join=async (q,name)=>{await q.waitForFunction(()=>CloudSync.isDataReady());await q.evaluate(name=>{document.getElementById('char-name').value=name;finishCreation();document.getElementById('char-gold').value=1000;addToInventory('Кожа','Кожа',1,2,'Кузнечные ингредиенты','',{price:10});updateAll();saveLocalStorage(true);},name);await q.waitForFunction(()=>document.querySelector('#st-save-badge.st-save-saved'));await q.evaluate(code=>{document.getElementById('session-code-input').value=code;joinSession();},code);await q.waitForFunction(()=>CloudSync.isDataReady()&&CloudSync.getSessionData()?.status==='active');return q.evaluate(()=>firebase.auth().currentUser.uid);};
+ const uidA=await join(a,'Поставщик'),uidB=await join(b,'Путник');
+ await gm.evaluate(()=>{document.getElementById('gg-city-select').value='whiterun';return GmGrid.openCity();});
+ await gm.evaluate(()=>{document.getElementById('clock-start').value='11:00';return gmStartClock();});
+ await wait('economy initialized',async()=>(await read(path+'/npcEconomyMeta/world'))?.cursor===660);
+ const second=await open('gm.html',gmLogin,true);
+ await second.evaluate(code=>localStorage.setItem('ttrpg_gm_session_code',code),code);await second.reload();
+ await second.waitForFunction(code=>window.GmBridge?.code()===code,code);
+ await Promise.all([gm.evaluate(()=>gmAdvanceClock(75)),second.evaluate(code=>MareNpcEconomyController.step(code,660),code)]);
+ await wait('real clock receipt',async()=>(await read(path+'/npcEconomyMeta/world'))?.cursor===735);
+ const stock=await read(path+'/npcMerchantStocks/'+p.npcId),receipt=await read(path+'/npcWorldEvents/slot-735');
+ const event=receipt.events.find(e=>e.merchantId===p.npcId);
+ assert(event&&event.kind==='purchase');assert(stock.worldOrders.some(o=>o.item==='Кожа'));
+ assert.equal(stock.gold,initial.gold+event.gold);assert.equal(stock.items[0].qty,2);
+ assert.equal(event.budgetBefore+event.shopGoldBefore,event.budgetAfter+event.shopGoldAfter);
+ const saved=await read(path+'/npcWorldResidents/'+event.npcId);assert.equal(saved.budget,event.budgetAfter);
+ await Promise.all([gm.evaluate(code=>MareNpcEconomyController.step(code,660),code),second.evaluate(code=>MareNpcEconomyController.step(code,660),code)]);
+ assert.deepEqual(await read(path+'/npcWorldEvents/slot-735'),receipt);assert.equal((await read(path+'/npcMerchantStocks/'+p.npcId)).gold,stock.gold);
+ const positions=await gm.evaluate(id=>{const n=MareNpcSchedule.effective(MareNpcCatalog.get(id),735),g=MareCityMaps.grid(n.sceneId),G=GridCore,used=new Set(MareNpcSchedule.forScene(n.sceneId,735).map(n=>G.key(n.x,n.y))),out=[];for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++)if(G.passable(g,x,y)&&!used.has(G.key(x,y))&&G.feet({x,y},n)===5&&G.losFigures(g,{x,y},n))out.push({sceneId:n.sceneId,mapVersion:MareCityMaps.sceneVersion(n.sceneId),x,y,rev:1});return out;},p.npcId);
+ assert(positions.length>=2);
+ await gm.evaluate(([path,uidA,uidB,positions])=>firebase.firestore().doc(path).update({['cityScenes.whiterun.positions.'+uidA]:positions[0],['cityScenes.whiterun.positions.'+uidB]:positions[1]}),[path,uidA,uidB,positions]);
+ for(const q of [a,b])await q.waitForFunction(()=>CloudSync.sceneSnapshot()?.positionRev===1);
+ const talk=async(q,choiceId)=>q.evaluate(([id,code,choiceId])=>{const v=CloudSync.sceneSnapshot();return CloudSync.npcDialogue({npcId:id,sessionKey:code,id:v.id,rev:v.rev,positionRev:v.positionRev,sceneId:v.sceneId,...(choiceId?{choiceId,choicePath:[],dialogueRev:0}:{})},!!choiceId);},[p.npcId,code,choiceId]);
+ const d=(await talk(a)).dialogue,choice=d.choices.find(c=>c.id.startsWith('wq-'));assert(choice);
+ const resultA=await talk(a,choice.id),resultB=await talk(b,choice.id);assert(resultA.questTitle&&resultB.questTitle);
+ const qa=async(uid)=>(await read('characters/'+uid)).playerQuests.find(q=>q.worldOrder);
+ assert.equal((await qa(uidA)).status,'active');assert.equal((await qa(uidB)).status,'active');
+ const before=(await read('characters/'+uidA)).gold;
+ await a.setViewportSize({width:390,height:844});await a.locator('#scene-entry').click();const f=a.frameLocator('#scene-frame');await f.locator('[data-npc-id="'+p.npcId+'"]').waitFor();await f.locator('[data-npc-id="'+p.npcId+'"]').evaluate(e=>e.click());await f.locator('#scene-npc-trade:enabled').click();await a.locator('#scene-sheet-dock #npc-trade-visit').waitFor();assert.equal(await a.locator('#scene-shell').evaluate(e=>e.open),true);await a.locator('[data-market-tab=sell]').click();
+ await a.evaluate(key=>{document.getElementById('sell-merchant-type').value='stock:'+key;onSellMerchantChanged();MareCartUi.addSell(playerInventory.find(i=>i.name==='Кожа').itemId,1);},p.key);
+ assert.equal(await a.evaluate(()=>MareCartUi.submit('sell')),true);await a.locator('#scene-sheet-dock-back').click();await a.locator('#scene-sheet-dock').waitFor({state:'hidden'});assert.equal(await a.locator('#scene-shell').evaluate(e=>e.open),true);assert.equal(await a.locator('#tab12').evaluate(e=>!e.closest('#scene-shell')),true);
+ await wait('real sale and quest',async()=>(await qa(uidA)).status==='done');
+ const after=await read('characters/'+uidA),finalStock=await read(path+'/npcMerchantStocks/'+p.npcId);assert(after.gold>before);assert.equal(after.gold+finalStock.gold,before+stock.gold);
+ const checked=await b.evaluate(()=>CloudSync.refreshWorldQuests());assert.equal(checked.checked,1);
+ const d2=(await talk(b)).dialogue;assert.match(d2.worldNotice,/Запас пополнен/);assert.equal((await qa(uidB)).status,'abandoned');assert(!(await talk(b,choice.id)).questTitle);assert.equal((await read('characters/'+uidB)).gold,1000);
+ const outsider=await open('index.html');
+ const denied=await outsider.evaluate(async path=>{try{await firebase.firestore().doc(path+'/npcWorldEvents/slot-735').get({source:'server'});return false;}catch(e){return e.code==='permission-denied';}},path);
+ assert(denied);assert.deepEqual(errors,[]);
+ console.log('PASS real native mobile trade dock, actual atomic sale, quest completion, map remains open, private ledgers');
+}
+run(scenario).catch(e=>{console.error(e);process.exitCode=1;});

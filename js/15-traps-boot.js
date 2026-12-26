@@ -57,8 +57,8 @@
         const who = (document.getElementById('char-name') || {}).value || 'Игрок';
         const txt = `🛠 ${who} обезвреживает ${c.icon || ''} «${c.trapName}»: d20 ${r}${mod >= 0 ? '+' : ''}${mod} = ${total} против ${c.dc} — ${ok ? 'обезврежено' : 'не вышло'}.`;
         if (window.CloudSync && window.CloudSync.postCombatLog) window.CloudSync.postCombatLog(txt, who);
-        if (ok && c.trapId && window.CloudSync && window.CloudSync.setTrapDisarmed) window.CloudSync.setTrapDisarmed(c.trapId).catch(() => { });
-        if (!ok && c.trapId && c.failState && window.CloudSync && window.CloudSync.setTrapTriggered) window.CloudSync.setTrapTriggered(c.trapId, c.failState).catch(() => { });
+        if (ok && c.trapId && window.CloudSync && window.CloudSync.setTrapDisarmed) window.CloudSync.setTrapDisarmed(c.trapId,c.mapRequestId).catch(() => { });
+        if (!ok && c.trapId && c.failState && window.CloudSync && window.CloudSync.setTrapTriggered) window.CloudSync.setTrapTriggered(c.trapId,c.failState,c.mapRequestId).catch(() => { });
         const short = txt.slice(('🛠 ' + who + ' ').length); // без имени: оно уже в заголовке окна (имя может быть из нескольких слов)
         if (!ok && c.onFail) return short + ' ' + applyTrapToSelf(c.onFail);
         return short;

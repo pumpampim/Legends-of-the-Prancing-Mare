@@ -77,21 +77,27 @@
         const box = el('gm-first-checklist'); if (!box) return;
         const done = localStorage.getItem('gmFirstSessionDone');
         const state = lsGet('gmFirstChecklist', []);
+        const updateCount=()=>{const count=el('gm-checklist-count');if(count)count.textContent=Array.from(box.querySelectorAll('input[data-ck]')).filter(c=>c.checked).length+'/'+GM_CHECKLIST_LABELS;};
         box.style.display = done ? 'none' : 'block';
         box.querySelectorAll('input[data-ck]').forEach(cb => {
             cb.checked = !!state[+cb.dataset.ck];
             cb.onchange = () => {
                 const st = []; box.querySelectorAll('input[data-ck]').forEach(c => { st[+c.dataset.ck] = c.checked; });
-                lsSet('gmFirstChecklist', st);
+                lsSet('gmFirstChecklist', st);updateCount();
                 if (st.filter(Boolean).length >= GM_CHECKLIST_LABELS) { try { localStorage.setItem('gmFirstSessionDone', '1'); } catch (e) { } box.style.display = 'none'; }
             };
-        });
+        });updateCount();
     }
     function gmDashboardInit() {
         document.querySelectorAll('#gm-dashboard .dash-btn[data-gm-tab]').forEach(b => { b.onclick = () => window.openGmTab(b.dataset.gmTab); });
         const r = el('gm-checklist-reset');
-        if (r) r.onclick = () => { try { localStorage.removeItem('gmFirstSessionDone'); localStorage.removeItem('gmFirstChecklist'); } catch (e) { } gmChecklistInit(); };
+        if (r) r.onclick = () => { try { localStorage.removeItem('gmFirstSessionDone'); localStorage.removeItem('gmFirstChecklist'); } catch (e) { } gmChecklistInit();const box=el('gm-first-checklist');if(box)box.open=true; };
         gmChecklistInit();
+        const scroll=el('gm-map-scroll'),zoomLabel=el('gm-map-zoom-label');
+        if(scroll&&!scroll.dataset.zoomReady){scroll.dataset.zoomReady='1';let zoom=1;
+            const controls=[...document.querySelectorAll('[data-gm-map-zoom]')];
+            for(const b of controls)b.addEventListener('click',()=>{const delta=Number(b.dataset.gmMapZoom);zoom=delta?Math.max(1,Math.min(3,zoom+delta*.25)):1;scroll.style.setProperty('--gm-map-zoom',zoom);scroll.classList.toggle('is-zoomed',zoom>1);if(zoomLabel)zoomLabel.textContent=Math.round(zoom*100)+'%';if(zoom===1){scroll.scrollLeft=0;scroll.scrollTop=0;}for(const c of controls)c.disabled=Number(c.dataset.gmMapZoom)<0&&zoom<=1||Number(c.dataset.gmMapZoom)>0&&zoom>=3;});
+        }
         // Таб применяем сразу (панели лежат в скрытом session-block, на экране входа это ничего не ломает) —
         // тогда при входе в сессию не мелькают на миг все 47 панелей. enterSessionView применит его ещё раз.
         window.openGmTab(gmSavedTab(), { noScroll: true });
@@ -152,6 +158,11 @@
         const add = (count, label, targetId) => { if (count > 0) items.push({ count, label, action: () => gmJumpToPanel(targetId) }); };
         add(gmArr(d.questClaims).length, '📜 Заявки на квесты', 'quest-claims');
         add(gmArr(d.museumRequests).length, '🎼 Заявки в музей', 'museum-requests');
+        add(gmArr(d.npcJobRequests).filter(r=>r.status==='pending').length,'🤝 Просьбы о работе','gm-resident-job-requests');
+        add(gmArr(d.wildernessRequests).filter(r=>r.status==='pending').length,'🧭 Вылазки за город','gm-wilderness-requests');
+        add(gmArr(d.npcTheftRequests).filter(r=>r.status==='pending').length,'Карманные кражи','npc-theft-requests');
+        add(gmArr(d.theftCases).length,'🚨 Решения о штрафах','theft-cases');
+
         const seen = gmWhisperSeenTs();
         add(gmArr(d.whispers).filter(w => (w.ts || 0) > seen).length, '🤫 Шёпот от игроков', 'gm-whispers-list');
         add(gmArr(d.pendingRunes).length, '✴ Руны к установке', 'gg-panel');
@@ -173,7 +184,8 @@
         }
         gmInboxToggle(false);
         const dash = el('gm-dashboard');
-        const top = panel.getBoundingClientRect().top + window.scrollY - ((dash && dash.offsetHeight) || 0) - 10; // пульт липкий — не прятать заголовок под ним
+        const anchor=target.closest('.gm-request-group')||panel;
+        const top = anchor.getBoundingClientRect().top + window.scrollY - ((dash && dash.offsetHeight) || 0) - 10; // пульт липкий — не прятать заголовок под ним
         window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
         panel.classList.remove('st-flash'); void panel.offsetWidth; // перезапуск подсветки при повторном клике
         panel.classList.add('st-flash');

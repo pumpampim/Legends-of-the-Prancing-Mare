@@ -481,6 +481,7 @@
         try { if (window.GmGrid) window.GmGrid.onSnapshot(lastData); } catch (e) { console.error(e); }
         try { renderMuseumRequests(); renderQuestClaims(); renderPlayerLimits(); } catch (e) { console.error(e); }
         try { renderTheftCases(); } catch (e) { console.error(e); }
+        try { window.MareNpcStoryManager?.render(); } catch (e) { console.error(e); }
         try { renderEstates(); } catch (e) { console.error(e); }
         renderAll();
     });
@@ -499,7 +500,8 @@
         const box = el('gm-camp-status');
         if (!box) return;
         if (!campState || !campState.active) { box.innerHTML = '<span style="opacity:.6;">Лагерь не разбит.</span>'; return; }
-        box.innerHTML = `⛺ Разбит игроком «${escapeHtml(campState.deployedBy || '?')}»${campState.isMagicallySafe ? ' · 🔮 магически безопасен (засады не будет)' : ''}`;
+        const roadNames=campState.roadJourneyId?Object.entries(lastData?.roadByUid||{}).filter(([,r])=>r.id===campState.roadJourneyId).map(([uid])=>lastData.participants?.[uid]?.name||uid):[];
+        box.innerHTML = `⛺ Разбит игроком «${escapeHtml(campState.deployedBy || '?')}»${campState.isMagicallySafe ? ' · 🔮 магически безопасен (засады не будет)' : ''}${roadNames.length?' · путешественники: '+escapeHtml(roadNames.join(', ')):''}`;
     }
 
     // Бросок на ночную засаду + разрешение отдыха — ядро механики похода/лагеря. Магически
@@ -529,6 +531,7 @@
             if (!ambush) {
                 const uids = Object.keys(party.participants || {}).filter(uid => !Object.hasOwn(party.kicked || {}, uid)).filter(uid=>{
                     if(party.worldMode!=='individual')return true;
+                    if(camp.roadJourneyId)return party.roadByUid?.[uid]?.id===camp.roadJourneyId;
                     const loc=camp.location,v=window.MareCitySession?.view(party,uid);
                     if(!loc)return uid===camp.deployedByUid;
                     return v?.pos&&v.cityId===loc.cityId&&v.sceneId===loc.sceneId&&GridCore.feet(v.pos,loc)<=15&&GridCore.losFigures(v.grid,v.pos,loc);
@@ -2682,7 +2685,7 @@
     };
     function gmPostLogEntryText(text, visual={}) {
         if (!text || !currentCode) return;
-        db.collection('sessions').doc(currentCode).update({
+        return db.collection('sessions').doc(currentCode).update({
             combatLog: firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: 'Мастер', text: text, ...visual })
         }).catch(e => console.error(e));
     }
@@ -4158,18 +4161,28 @@
             if(count)tx.update(ref,patch);return count;
         });
     }
+    // Read-only preflight distinguishes a denied collection from a bad item
+    // or a write failure. Do not generate 103 identical permission errors.
+    async function verifyIndividualMerchants(code,profile){
+        if(!profile)return;
+        await db.collection('sessions').doc(code).collection('npcMerchantStocks').doc(profile.npcId).get({source:'server'});
+    }
+    function merchantPermission(e){return e?.code==='permission-denied'||/missing or insufficient permissions/i.test(e?.message||'');}
+    function merchantError(e){return merchantPermission(e)?'Нет доступа к индивидуальным лавкам Firebase. Сверьте опубликованные правила Firestore с firestore.rules из репозитория (раздел npcMerchantStocks) и права мастера этой сессии. Из GitHub правила автоматически не публикуются.':String(e?.message||e);}
     async function openIndividualHold(hold){
         const result=el('merchant-gen-result'),button=el('merchant-open-hold'),code=currentCode;
         if(button.disabled)return;button.disabled=true;
         const ps=MareNpcServices.profiles().filter(p=>p.hold===hold&&!p.conditional&&p.cityId);
         let added=0,skipped=0,failed=[];
-        try{for(const p of ps){
+        try{
+        await verifyIndividualMerchants(code,ps[0]);
+        for(const p of ps){
             if(currentCode!==code)break;
-            try{const r=await publishIndividual(p);if(r.skipped)skipped++;else added++;}catch(e){failed.push(p.name+': '+e.message);}
+            try{const r=await publishIndividual(p);if(r.skipped)skipped++;else added++;}catch(e){failed.push(p.name+': '+merchantError(e));}
             result.textContent='Выставляем индивидуальные лавки '+(added+skipped+failed.length)+' / '+ps.length+'…';
         }
         const pets=await publishIndividualPets(hold);result.textContent='Добавлено: '+added+'; торговцев животными: '+pets+'; сохранено без изменений: '+skipped+(failed.length?' · Пропущено: '+failed.join('; '):'')+'. Сюжетные и закрытые лавки выставляются вручную.';
-        }finally{button.disabled=false;}
+        }catch(e){if(currentCode===code)result.textContent='Не удалось выставить торговцев: '+merchantError(e);}finally{button.disabled=false;}
     }
 
     // One world bootstrap for the master. Already published shops, custom
@@ -4180,13 +4193,14 @@
         const profiles=MareNpcServices.profiles().filter(p=>p.cityId&&!p.conditional);
         button.disabled=true;let added=0,skipped=0,failed=[];
         try{
+            await verifyIndividualMerchants(code,profiles[0]);
             for(const p of profiles){
                 if(currentCode!==code)break;
-                try{const r=await publishIndividual(p);if(r.skipped)skipped++;else added++;}catch(e){failed.push(p.name+': '+e.message);}
+                try{const r=await publishIndividual(p);if(r.skipped)skipped++;else added++;}catch(e){failed.push(p.name+': '+merchantError(e));}
                 message.textContent='Подготовлено '+(added+skipped+failed.length)+' из '+profiles.length+' лавок…';
             }
             if(currentCode===code)message.textContent='Добавлено: '+added+'; сохранено: '+skipped+(failed.length?' · Пропущено: '+failed.join('; '):'')+'. Закрытые и сюжетные лавки не затронуты.';
-        }finally{button.disabled=false;}
+        }catch(e){if(currentCode===code)message.textContent='Не удалось выставить торговцев: '+merchantError(e);}finally{button.disabled=false;}
     };
 
     window.openHoldMerchants = async function () {
@@ -4569,43 +4583,197 @@
 
     // Пойманные на карманной краже (index.html attemptTheft → CloudSync.reportTheftCaught): штраф предложен по правилу
     // «25 + ½ цены вещи, у стражи и знати ×2»; мастер выписывает его одной кнопкой (сумма и владение правятся) или отпускает.
+    function gmQueueChanged(box,rows){
+        const sig=JSON.stringify(rows);if(box.dataset.queueSig===sig)return false;box.dataset.queueSig=sig;return true;
+    }
+    function renderWorldRequestSummary(){
+        const box=el('gm-world-requests-summary'),d=lastData||{};if(!box)return;
+        const pending=k=>(d[k]||[]).filter(r=>r.status==='pending').length;
+        const parts=[[pending('npcJobRequests'),'работа'],[pending('wildernessRequests'),'вылазки'],[pending('npcTheftRequests'),'кражи'],[(d.theftCases||[]).length,'штрафы'],[(d.questClaims||[]).length,'квесты'],[(d.museumRequests||[]).length,'музей']].filter(x=>x[0]>0),total=parts.reduce((n,x)=>n+x[0],0);
+        const text=total?'Ожидает решения: '+total+' · '+parts.map(([n,s])=>s+' '+n).join(' · '):'Нет ожидающих запросов.';if(box.textContent!==text)box.textContent=text;
+    }
+    function renderNpcTheftRequests(){
+        const box=el('npc-theft-requests');if(!box)return;
+        const rows=(lastData.npcTheftRequests||[]).filter(r=>r.status==='pending');if(!gmQueueChanged(box,rows))return;
+        box.innerHTML=rows.length?'<div style="margin-bottom:10px;"><strong>Карманные кражи на карте</strong>'+rows.map(r=>
+            '<div class="party-row" style="display:block;"><div>'+escapeHtml(r.name)+' → '+escapeHtml(r.victim)+' · к20 '+escapeHtml(String(r.roll))+' → '+escapeHtml(String(r.total))+'/'+escapeHtml(String(r.dc||12))+'</div><small>Свидетели рядом: '+escapeHtml((r.witnesses||[]).map(n=>n.name).join(', ')||'нет')+'</small><div style="display:flex;gap:6px;flex-wrap:wrap;"><button id="npc-theft-approve-'+escapeHtml(r.id)+'" onclick="resolveNpcTheft(\''+jsq(r.id)+'\',\'success\')">'+((r.kind||'purse')==='purse'?'Подтвердить кошелёк (до '+escapeHtml(String(r.requestedGold))+' зол.)':'Проверить: '+escapeHtml(window.MareNpcTheft.TIERS[r.kind]?.name||'предмет'))+'</button><button onclick="resolveNpcTheft(\''+jsq(r.id)+'\',\'caught\')">Заметили</button><button onclick="resolveNpcTheft(\''+jsq(r.id)+'\',\'cancelled\')">Отменить</button></div></div>').join('')+'</div>':'';
+    }
+    function npcTheftPractice(sheet,party){
+        const index=8,name='Карманные кражи',skills=(sheet.skills||[]).slice(),raw=Number(skills[index]);
+        if(!Number.isFinite(raw))return {};
+        const progress={...(sheet.skillProgress||{})},key=[sheet.gameYear,sheet.gameMonth,sheet.gameDayNum].join('-');
+        const prior=progress._practice,counts=prior?.key===key?{...(prior.c||{})}:{},cap=typeof party.playerLimits?.practice==='number'&&party.playerLimits.practice>=0?party.playerLimits.practice:5;
+        if(cap>0&&(Number(counts[name])||0)>=cap)return {};
+        counts[name]=(Number(counts[name])||0)+1;progress._practice={key,c:counts};
+        const needed=Math.max(1,Math.ceil(getEffectiveSkillFromData(sheet,index)/5)),amount=(sheet.activeTimedEffects||[]).some(e=>e?.id==='eff-wellrested')?1.1:1;
+        progress[index]=Math.round(((Number(progress[index])||0)+amount)*100)/100;
+        let level=Number(sheet.levelUpProgress)||0;
+        if(progress[index]>=needed){progress[index]=Math.round((progress[index]-needed)*100)/100;if(raw<100){skills[index]=Math.min(100,raw+1);level++;}}
+        return {skillProgress:progress,skills,levelUpProgress:level};
+    }
+    window.resolveNpcTheft=async function(id,status){
+        const code=currentCode,ref=db.collection('sessions').doc(code),T=window.MareNpcTheft;
+        if(!['success','caught','cancelled'].includes(status))return false;
+        try{
+            return await db.runTransaction(async tx=>{
+                const pd=await tx.get(ref),party=pd.data();
+                if(!party||party.status!=='active'||party.worldMode!=='individual'||party.gmUid!==firebase.auth().currentUser?.uid||currentCode!==code)throw Error('Нет прав мастера активной сессии.');
+                const rows=(party.npcTheftRequests||[]).slice(),i=rows.findIndex(r=>r.id===id);
+                if(i<0||rows[i].status!=='pending')return false;
+                const r=rows[i],npc=MareNpcCatalog.get(r.npcId);
+                if(!npc||!T.eligible(npc))throw Error('Житель недоступен.');
+                let given=0,givenItem=null,patch={},nextStatus=status;const kind=r.kind||'purse',tier=T.TIERS[kind];if(!tier)throw Error('Неизвестный вид кражи.');
+                if(status==='success'){
+                    if(!party.participants?.[r.uid]||party.kicked?.[r.uid])throw Error('Игрок уже покинул сессию.');
+                    const rr=ref.collection('npcWorldResidents').doc(r.npcId),cref=db.collection('characters').doc(r.uid),[rd,cd]=await Promise.all([tx.get(rr),tx.get(cref)]);
+                    if(!cd.exists)throw Error('Лист игрока недоступен. Попытка сохранена.');
+                    const resident=MareNpcEconomy.state(npc,rd.data()),sheet=cd.data();
+                    const write={...npcTheftPractice(sheet,party),saveBy:'effect:npc-theft:'+id,saveSeq:(Number(sheet.saveSeq)||0)+1,saveBase:sheet.saveBy?(Number(sheet.saveSeq)||0)+':'+sheet.saveBy:null,saveHash:null};
+                    if(kind==='purse'){
+                        const [count,sides,bonus]=T.TYPES[T.type(npc)].purse;
+                        given=Math.min(resident.budget,count*sides+bonus,Math.max(0,Math.floor(r.requestedGold||0)));
+                        if(given>0){write.gold=(parseInt(sheet.gold)||0)+given;resident.budget-=given;}
+                    }else{
+                        const candidates=T.pocketPool(npc,resident,(window.allItems?.length?window.allItems:gmAllItems)||[],kind),it=candidates.length?candidates[Math.max(0,Number(r.roll)||0)%candidates.length]:null;
+                        if(it){givenItem=it.name;const inv=(sheet.inventory||[]).map(i=>({...i})),itemId=it.name+'#stolen',old=inv.find(i=>i.itemId===itemId&&i.stolen===true);
+                            if(old)old.count=(Number(old.count)||0)+1;else inv.push({itemId,name:it.name,count:1,category:it.category||'',weight:it.weight||0,price:it.price||0,effect:it.effect||'',stolen:true,...(it.alchemyEffects?{alchemyEffects:it.alchemyEffects}:{})});
+                            write.inventory=stripUndefinedDeep(inv);
+                            if(--resident.pantry[it.name]<=0)delete resident.pantry[it.name];
+                        }
+                    }
+                    if(given>0||givenItem){tx.update(cref,write);tx.set(rr,resident);}else nextStatus='empty';
+                }else if(status==='caught'){
+                    patch.theftCases=[...(party.theftCases||[]),{id,uid:r.uid,name:r.name,victim:r.victim,what:tier.name+' (на карте)',fine:T.fine(T.TYPES[T.type(npc)],kind),hold:r.hold}];
+                }
+                if(T.day(party)===r.day&&['success','caught'].includes(nextStatus))patch.npcTheftState=T.updateDaily(party,r,nextStatus);
+                rows[i]={...r,status:nextStatus,gold:given,item:givenItem};patch.npcTheftRequests=rows;
+                tx.update(ref,patch);return true;
+            });
+        }catch(e){alert('Ошибка: '+e.message);return false;}
+    };
+    window.gmNpcPocket=async function(change=false){
+        const code=currentCode,npc=MareNpcCatalog.get(el('gg-npc-select')?.value),T=window.MareNpcTheft,box=el('gg-npc-pocket-status');
+        if(!code||!T.eligible(npc)){if(box)box.textContent='Выбери жителя.';return false;}
+        try{
+            const ref=db.collection('sessions').doc(code),rr=ref.collection('npcWorldResidents').doc(npc.id),itemName=el('gg-npc-pocket-item')?.value?.trim(),qty=Number(el('gg-npc-pocket-qty')?.value);
+            const result=await db.runTransaction(async tx=>{
+                const pd=await tx.get(ref),rd=await tx.get(rr),party=pd.data();
+                if(!party||party.status!=='active'||party.worldMode!=='individual'||party.gmUid!==firebase.auth().currentUser?.uid||code!==currentCode)throw Error('Нет прав мастера активного мира.');
+                const resident=MareNpcEconomy.state(npc,rd.data());
+                if(change){const it=((window.allItems?.length?window.allItems:gmAllItems)||[]).find(i=>i.name===itemName);
+                    if(!Number.isSafeInteger(qty)||qty<0||qty>100||!itemName)throw Error('Укажи название и количество от 0 до 100.');
+                    if(qty===0){delete resident.pantry[itemName];}
+                    else{if(!['trinket','valuable','precious'].some(k=>T.allowedItem(npc,it,k)))throw Error('Для этого жителя предмет не подходит по типу или весу.');if(!Object.hasOwn(resident.pantry,itemName)&&Object.keys(resident.pantry).length>=12)throw Error('Не больше 12 разных предметов в личном имуществе.');resident.pantry[itemName]=qty;}
+                    tx.set(rr,resident);
+                }
+                return resident;
+            });
+            if(el('gg-npc-select')?.value===npc.id&&code===currentCode)box.textContent=npc.name+' · '+result.budget+' зол. · '+(Object.entries(result.pantry).map(([name,n])=>name+' ×'+n).join(', ')||'вещей нет');
+            return true;
+        }catch(e){if(box)box.textContent=e.message;return false;}
+    };
+    function renderWildernessRequests(){
+        const box=el('gm-wilderness-requests');if(!box)return;
+        const rows=(lastData.wildernessRequests||[]).filter(r=>r.status==='pending'),previous=new Map([...box.querySelectorAll('input[data-outing]')].map(e=>[e.dataset.outing,e.value])),W=window.MareWildernessRules;
+        if(!gmQueueChanged(box,rows))return;box.replaceChildren();if(!rows.length)return;const title=document.createElement('strong');title.textContent='Вылазки за город';box.append(title);
+        for(const r of rows){const row=document.createElement('div');row.className='party-row gm-request-card';row.style.display='block';const text=document.createElement('div');text.textContent=(r.name||'Игрок')+' · '+(W.KINDS[r.kind]||r.kind)+' · '+r.count+' попыток · '+r.hold+' / '+r.region;const label=document.createElement('label');label.textContent='Игровых минут ';const input=document.createElement('input');input.type='number';input.min=1;input.max=1440;input.dataset.outing=r.id;input.value=previous.get(r.id)||String(r.kind==='hunt'?60:30);input.style.width='85px';label.append(input);
+            const yes=document.createElement('button');yes.type='button';yes.textContent='Подтвердить';yes.dataset.outingApprove=r.id;yes.onclick=()=>resolveWilderness(r.id,true,Number(input.value));
+            const no=document.createElement('button');no.type='button';no.textContent='Отменить';no.onclick=()=>resolveWilderness(r.id,false,0);row.append(text,label,yes,no);box.append(row);}
+    }
+    window.resolveWilderness=async function(id,approve,minutes){
+        const code=currentCode,ref=db.collection('sessions').doc(code),W=window.MareWildernessRules,seed=crypto.randomUUID?.()||Date.now().toString(36)+Math.random();
+        if(approve&&(!Number.isSafeInteger(minutes)||minutes<1||minutes>1440)){alert('Укажи длительность от 1 до 1440 минут.');return false;}
+        try{return await db.runTransaction(async tx=>{
+            const pd=await tx.get(ref),party=pd.data();if(!party||party.status!=='active'||party.worldMode!=='individual'||party.gmUid!==firebase.auth().currentUser?.uid||code!==currentCode)throw Error('Нет прав мастера активного мира.');
+            const all=(party.wildernessRequests||[]).slice(),i=all.findIndex(r=>r.id===id);if(i<0||all[i].status!=='pending')return false;
+            const r=all[i];if(!approve){all[i]={...r,status:'cancelled'};tx.update(ref,{wildernessRequests:all});return true;}
+            const cref=db.collection('characters').doc(r.uid),cd=await tx.get(cref);if(!cd.exists)throw Error('Лист игрока недоступен.');const sheet=cd.data();
+            const g=W.verify(party,r.uid,{...r,id:r.controlId}),calendar=GameClock.partyDate(party);
+            if(calendar&&(Number(sheet.gameYear)!==calendar.year||Number(sheet.gameMonth)!==calendar.month||Number(sheet.gameDayNum)!==calendar.date))throw Error('У игрока ещё не синхронизировалась дата.');
+            const restState=W.spend(sheet,party,r.kind,r.count),catalog=(window.allItems?.length?window.allItems:gmAllItems)||[];
+            if(!catalog.length)throw Error('База предметов ещё загружается.');
+            const result=W.draw(r.kind,g,sheet,r.count,catalog,W.rng(seed)),inv=(sheet.inventory||[]).map(x=>({...x}));
+            for(const it of result.loot){const old=inv.find(x=>x.itemId===it.name&&!x.stolen&&!x.enchantment&&!x.sig&&!x.unique);if(old)old.count=(Number(old.count)||0)+it.qty;else inv.push({itemId:it.name,name:it.name,count:it.qty,category:it.category,price:it.price,weight:it.weight,effect:it.effect||''});}
+            const write={restState,inventory:stripUndefinedDeep(inv),saveBy:'effect:outing:'+id,saveSeq:(Number(sheet.saveSeq)||0)+1,saveBase:sheet.saveBy?(Number(sheet.saveSeq)||0)+':'+sheet.saveBy:null,saveHash:null};
+            all[i]={...r,status:'done',minutes,loot:result.loot,animals:result.animals,empty:result.empty};
+            const patch={...GameClock.advance(party,minutes),wildernessRequests:all};
+            tx.update(cref,write);tx.update(ref,patch);return true;
+        });}catch(e){alert('Ошибка: '+e.message);return false;}
+    };
+    function renderResidentJobRequests(){
+        const box=el('gm-resident-job-requests');if(!box)return;
+        const W=window.MareNpcWorkOffers,rows=(lastData.npcJobRequests||[]).filter(r=>r.status==='pending'),prev=new Map([...box.querySelectorAll('[data-job-field]')].map(e=>[e.dataset.jobId+'|'+e.dataset.jobField,e.value]));
+        if(!gmQueueChanged(box,rows))return;box.replaceChildren();if(!rows.length)return;
+        const h=document.createElement('strong');h.textContent='Просьбы игроков о работе у жителей';box.append(h);
+        for(const r of rows){
+            const row=document.createElement('div');row.className='party-row gm-request-card';row.style.display='block';
+            const title=document.createElement('div');title.textContent=(lastData.participants?.[r.uid]?.name||'Игрок')+' → '+r.npcName+' · '+(W.kinds[r.kind]||r.kind);row.append(title);
+            const fields={};const field=(key,label,value,type='text')=>{const l=document.createElement('label'),e=document.createElement('input');l.textContent=label+' ';e.type=type;e.dataset.jobId=r.id;e.dataset.jobField=key;e.value=prev.get(r.id+'|'+key)??value;if(type==='number')e.min='1';l.append(e);row.append(l);fields[key]=e;return e;};
+            field('title','Название',r.title);field('task','Условия',r.task);field('minutes','Минут',r.kind==='apprenticeship'?60:120,'number');
+            if(r.kind==='paidWork')field('wage','Оплата, зол.','','number');else{
+                const l=document.createElement('label'),e=document.createElement('select');l.textContent='Рецепт ';e.dataset.jobId=r.id;e.dataset.jobField='recipe';e.append(new Option('— Выберите рецепт —',''),...(window.recipes||[]).map(x=>new Option(x.name,x.name)));e.value=prev.get(r.id+'|recipe')||'';l.append(e);row.append(l);fields.recipe=e;
+            }
+            const yes=document.createElement('button');yes.type='button';yes.textContent='Предложить условия';yes.dataset.jobOffer=r.id;yes.onclick=()=>resolveResidentJob(r.id,true,Object.fromEntries(Object.entries(fields).map(([k,e])=>[k,e.value])));
+            const no=document.createElement('button');no.type='button';no.textContent='Работы нет';no.onclick=()=>resolveResidentJob(r.id,false,{});row.append(yes,no);box.append(row);
+        }
+    }
+    window.resolveResidentJob=async function(id,approve,raw){
+        const code=currentCode,ref=db.collection('sessions').doc(code),W=window.MareNpcWorkOffers;
+        try{return await db.runTransaction(async tx=>{
+            const pd=await tx.get(ref),party=pd.data();if(!party||party.status!=='active'||party.worldMode!=='individual'||party.gmUid!==firebase.auth().currentUser?.uid||code!==currentCode)throw Error('Нет прав мастера активного мира.');
+            const all=(party.npcJobRequests||[]).slice(),i=all.findIndex(r=>r.id===id);if(i<0||all[i].status!=='pending')return false;
+            const r=all[i];if(approve){if(!party.participants?.[r.uid]||party.kicked?.[r.uid])throw Error('Герой больше не в сессии.');all[i]={...r,...W.offerTerms(r,raw),status:'offered'};}
+            else all[i]={...r,status:'declined'};
+            tx.update(ref,{npcJobRequests:all});return true;
+        });}catch(e){alert('Ошибка: '+e.message);return false;}
+    };
     function renderTheftCases() {
+        renderNpcTheftRequests();renderWildernessRequests();renderResidentJobRequests();renderWorldRequestSummary();
         const box = el('theft-cases'); if (!box) return;
-        const list = Array.isArray(lastData.theftCases) ? lastData.theftCases : [];
+        const list = Array.isArray(lastData.theftCases) ? lastData.theftCases : [];if(!gmQueueChanged(box,list))return;
+        const values=new Map([...box.querySelectorAll('input,select')].map(e=>[e.id,e.value]));
         box.innerHTML = list.length ? '<div style="margin-bottom:10px; padding:6px; border:1px solid #e74c3c; border-radius:4px;"><strong>🚨 Пойманы на карманной краже</strong>' + list.map(c =>
             `<div class="party-row" style="display:block;"><div>${escapeHtml(c.name || '?')} — ${escapeHtml(c.victim || '?')}, ${escapeHtml(c.what || '')}</div>` +
             `<div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap; margin-top:4px;"><input type="number" id="theft-fine-${escapeHtml(c.id)}" value="${parseInt(c.fine) || 0}" style="width:80px;">` +
             `<select id="theft-hold-${escapeHtml(c.id)}">${REPUTATION_HOLDS.map(h => `<option value="${escapeHtml(h)}"${h === c.hold ? ' selected' : ''}>${escapeHtml(h)}</option>`).join('')}</select>` +
             `<button style="width:auto; padding:2px 8px;" onclick="resolveTheftCase('${jsq(c.id)}', true)">⚖️ Выписать штраф</button>` +
             `<button class="btn-danger" style="width:auto; padding:2px 8px;" onclick="resolveTheftCase('${jsq(c.id)}', false)">Отпустить</button></div></div>`).join('') + '</div>' : '';
+        for(const [id,value] of values){const field=el(id);if(field)field.value=value;}
     }
-    window.resolveTheftCase = function (caseId, fineIt) {
-        const ref = db.collection('sessions').doc(currentCode);
-        const amount = Math.max(0, parseInt((el('theft-fine-' + caseId) || {}).value) || 0);
-        const holdSel = (el('theft-hold-' + caseId) || {}).value || '';
-        let c = null;
-        db.runTransaction(tx => tx.get(ref).then(doc => {
-            const list = Array.isArray((doc.data() || {}).theftCases) ? doc.data().theftCases.slice() : [];
-            const i = list.findIndex(r => r.id === caseId);
-            if (i < 0) throw new Error('Заявка уже обработана.');
-            c = list[i]; list.splice(i, 1);
-            tx.update(ref, { theftCases: list });
-        })).then(() => {
-            if (!fineIt) { gmPostLogEntryText(`🤝 ${c.name} пойман(а) на краже (${c.victim}), но отпущен(а) без штрафа.`); return; }
-            if (amount <= 0) return;
-            const cref = db.collection('characters').doc(c.uid);
-            const reason = `карманная кража: ${c.victim}`;
-            let next = null;
-            return db.runTransaction(tx => tx.get(cref).then(doc => {
-                next = window.StCrime.addFine((doc.data() || {}).crimeState, holdSel, amount, reason);
-                tx.update(cref, { crimeState: next });
-            })).then(() => {
-                if (currentInvPlayerUid === c.uid) { currentCrimeState = next; renderCrimePanel(); }
-                const inHold = window.StCrime.amountIn(next, holdSel);
-                gmPostLogEntryText(`⚖️ ${c.name}: штраф ${amount} септимов (${holdSel}) за карманную кражу${inHold > amount ? ` — розыск там ${inHold}` : ''}.`);
-                try { window.rumAddDeed({ kind: 'crime', amount: amount, reason: reason, hold: holdSel || undefined, who: [c.name].filter(Boolean) }); } catch (e) { }
+    // The following function operates on the values preserved in the docket.
+    window.resolveTheftCase = async function (caseId, fineIt) {
+        const code=currentCode,ref=db.collection('sessions').doc(code);
+        const amount=Math.max(0,parseInt((el('theft-fine-'+caseId)||{}).value)||0);
+        const holdSel=(el('theft-hold-'+caseId)||{}).value||'';
+        try{
+            const result=await db.runTransaction(async tx=>{
+                const doc=await tx.get(ref),party=doc.data();
+                if(!party||party.status!=='active'||party.gmUid!==firebase.auth().currentUser?.uid||currentCode!==code)throw Error('Нет прав мастера активной сессии.');
+                const list=(party.theftCases||[]).slice(),i=list.findIndex(r=>r.id===caseId);
+                if(i<0)throw Error('Заявка уже обработана.');
+                const c=list[i],reason='карманная кража: '+c.victim;
+                let next=null,text;
+                if(fineIt&&amount>0){
+                    if(!REPUTATION_HOLDS.includes(holdSel))throw Error('Выбери владение.');
+                    const cref=db.collection('characters').doc(c.uid),sheet=await tx.get(cref);
+                    if(!sheet.exists)throw Error('Лист игрока недоступен. Заявка сохранена.');
+                    next=window.StCrime.addFine(sheet.data().crimeState,holdSel,amount,reason);
+                    const inHold=window.StCrime.amountIn(next,holdSel);
+                    text='⚖️ '+c.name+': штраф '+amount+' септимов ('+holdSel+') за карманную кражу'+(inHold>amount?' — розыск там '+inHold:'')+'.';
+                    tx.update(cref,{crimeState:next});
+                }else text='🤝 '+c.name+' пойман(а) на краже ('+c.victim+'), но отпущен(а) без штрафа.';
+                // A failed character write must never remove the case, and
+                // two masters/tabs may not impose the same fine twice.
+                list.splice(i,1);
+                tx.update(ref,{theftCases:list,combatLog:firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author:'Мастер',text})});
+                return {c,next,reason};
             });
-        }).catch(e => alert('Ошибка: ' + e.message));
+            if(result?.next){
+                if(currentInvPlayerUid===result.c.uid){currentCrimeState=result.next;renderCrimePanel();}
+                try{window.rumAddDeed({kind:'crime',amount,reason:result.reason,hold:holdSel,who:[result.c.name].filter(Boolean)});}catch{}
+            }
+            return true;
+        }catch(e){alert('Ошибка: '+e.message);return false;}
     };
 
     // Лимиты, которые мастер задаёт игрокам (sessions.playerLimits). Пустое поле = поле не хранится = умолчание на стороне игрока.
@@ -4640,17 +4808,26 @@
             `<button class="btn-danger" style="width:auto; padding:2px 8px;" onclick="resolveQuestClaim('${jsq(c.id)}', false)">Не выполнен</button></span></div>`).join('') + '</div>' : '';
     }
     window.resolveQuestClaim = function (claimId, ok) {
-        const ref = db.collection('sessions').doc(currentCode);
-        db.runTransaction(tx => tx.get(ref).then(doc => {
-            const d = doc.data() || {};
-            const claims = Array.isArray(d.questClaims) ? d.questClaims.slice() : [];
-            const i = claims.findIndex(c => c.id === claimId);
-            if (i < 0) throw new Error('Заявка уже обработана.');
-            const c = claims[i]; claims.splice(i, 1);
-            const decisions = Array.isArray(d.questDecisions) ? d.questDecisions.slice() : [];
-            decisions.push({ id:c.id, uid: c.uid, questId: c.questId, ok: !!ok, ts: Date.now() });
-            tx.update(ref, { questClaims: claims, questDecisions: decisions });
-        })).catch(e => alert('Ошибка: ' + e.message));
+        const code=currentCode,ref=db.collection('sessions').doc(code);
+        return db.runTransaction(async tx=>{
+            const doc=await tx.get(ref),d=doc.data()||{};
+            if(d.status!=='active'||d.gmUid!==firebase.auth().currentUser?.uid||currentCode!==code)throw Error('Нет прав мастера активной сессии.');
+            const claims=Array.isArray(d.questClaims)?d.questClaims.slice():[],i=claims.findIndex(c=>c.id===claimId);
+            if(i<0)throw Error('Заявка уже обработана.');
+            const c=claims[i];claims.splice(i,1);
+            // Shared story awards no automatic gold/items. Commit the
+            // world and hero outcome together, even with a closed sheet.
+            if(c.sharedStoryKey){
+                const cref=db.collection('characters').doc(c.uid),snap=await tx.get(cref),sheet=snap.data(),q=sheet?.playerQuests?.find(x=>x.id===c.questId);
+                if(!q||q.status!=='review'||q.sharedStory?.key!==c.sharedStoryKey||!MareNpcDialogue.sharedOwner(d,c.uid,q))throw Error('Общее поручение изменилось. Заявка сохранена.');
+                const record=d.npcStoryState[c.sharedStoryKey],patch={questClaims:claims};
+                if(ok)patch.npcStoryState={...d.npcStoryState,[c.sharedStoryKey]:{...record,state:'done'}};
+                const write={playerQuests:sheet.playerQuests.map(x=>x.id===q.id?{...x,status:ok?'done':'active',resolution:ok?'Мастер подтвердил результат общего поручения.':'Мастер не подтвердил результат. Можно продолжить.'}:x),saveBy:'effect:shared-story:'+claimId,saveSeq:(Number(sheet.saveSeq)||0)+1,saveBase:sheet.saveBy?(Number(sheet.saveSeq)||0)+':'+sheet.saveBy:null,saveHash:null};
+                tx.update(cref,write);tx.update(ref,patch);return true;
+            }
+            const decisions=Array.isArray(d.questDecisions)?d.questDecisions.slice():[];
+            decisions.push({id:c.id,uid:c.uid,questId:c.questId,ok:!!ok,ts:Date.now()});tx.update(ref,{questClaims:claims,questDecisions:decisions});return true;
+        }).catch(e=>{alert('Ошибка: '+e.message);return false;});
     };
 
     window.adjustGuildOrders = function (guildName, delta) {
@@ -5955,8 +6132,8 @@
         if (!cost || !(enemy.maxMp > 0) || typeof enemy.curMp !== 'number') return { ok: true, tracked: false };
         if (enemy.curMp < cost) return { ok: false };
         const enemies = (lastData.enemies || []).map(e => e.id === enemy.id ? Object.assign({}, e, { curMp: e.curMp - cost }) : e);
-        gmUpdateEnemies(enemies).catch(e => console.error(e));
-        return { ok: true, tracked: true, left: enemy.curMp - cost };
+        const written=gmUpdateEnemies(enemies);written.catch(e => console.error(e));
+        return { ok: true, tracked: true, left: enemy.curMp - cost, written };
     }
     // Атакующее заклинание: при броске только проверяем, хватает ли маны; списываем при «Применить» (gmChargePendingMana) —
     // раньше каждый переброс той же атаки снова снимал МП.
@@ -5968,8 +6145,53 @@
     function gmChargePendingMana(pa) {
         if (!pa || !pa.manaDue) return;
         const en = (lastData.enemies || []).find(e => e.id === pa.enemyId);
-        if (en) gmEnemyPayMana(en, Math.min(pa.manaDue, typeof en.curMp === 'number' ? en.curMp : pa.manaDue));
-        pa.manaDue = 0;
+        const pay=en?gmEnemyPayMana(en, Math.min(pa.manaDue, typeof en.curMp === 'number' ? en.curMp : pa.manaDue)):null;
+        pa.manaDue = 0;return pay?.written;
+    }
+    // The local director may choose only a spell that this actual GM
+    // engine can roll and apply. Self-support is not a targeted attack.
+    window.gmSoloSpellOptions=function(enemy){
+        if(window.MareSoloActive!==true||!enemy||['two','both'].includes(gmEnemyHands(enemy)))return [];
+        return (enemy.spells||[]).flatMap((s,i)=>{
+            const cost=parseInt(s.cost)||0,control=gmEnemyControlStatus(s),damage=Number(s.dmg)||0;
+            if(gmEnemySupportSpell(s)||(!control&&damage<=0)||!gmEnemyManaCheck(enemy,cost).ok||(cost>0&&!(enemy.maxMp>0)))return [];
+            return [{value:'spell:'+i,cost,damage,control:control||'',name:s.name}];
+        });
+    };
+    function gmEnemyHealAmount(s){return parseInt(s?.dmg)||ENEMY_HEAL_DEFAULT[s?.name]||0;}
+    function gmEnemyHealAllowed(e,s){
+        const undead=e?.kind==='undead'||/скелет|драугр|нежить|привид|зомби|вампир|лич|гончая смерти|жрец.дракон/i.test(e?.name||'');
+        const undeadOnly=/нежит|некромант/i.test(s?.name||'');return undead===undeadOnly;
+    }
+    window.gmSoloHealingOption=function(enemy){
+        if(window.MareSoloActive!==true||!enemy||['two','both'].includes(gmEnemyHands(enemy))||Number(enemy.curHp)<=0||Number(enemy.curHp)>Number(enemy.maxHp)/2)return null;
+        return (enemy.spells||[]).flatMap((s,i)=>{const cost=parseInt(s.cost)||0,amount=gmEnemyHealAmount(s);return gmEnemySupportSpell(s)==='heal'&&gmEnemyHealAllowed(enemy,s)&&amount>0&&Number(enemy.maxHp)-Number(enemy.curHp)>=amount&&gmEnemyManaCheck(enemy,cost).ok&&(cost===0||enemy.maxMp>0)?[{value:'spell:'+i,cost,amount}]:[];}).sort((a,b)=>b.amount-a.amount||a.cost-b.cost)[0]||null;
+    };
+    // One transaction for a self spell: it is not an attack on the selected
+    // hero, and the same MP delta must not be submitted twice.
+    const gmSelfSpellInFlight=new Set();
+    async function gmApplyEnemySelfSpell(id,index,actionPenaltyIds,localAuto){
+        const code=currentCode,key=code+'|'+id;if(gmSelfSpellInFlight.has(key))return false;gmSelfSpellInFlight.add(key);
+        try{
+            const ref=db.collection('sessions').doc(code),stamp=Date.now();
+            const result=await db.runTransaction(async tx=>{
+                const snap=await tx.get(ref),d=snap.data()||{},enemies=(d.enemies||[]).slice(),i=enemies.findIndex(e=>e.id===id),enemy=enemies[i];
+                if(currentCode!==code||!enemy||Number(enemy.curHp)<=0)throw Error('Противник отсутствует или уже побеждён.');
+                const spell=enemy.spells?.[index],sup=gmEnemySupportSpell(spell),cost=parseInt(spell?.cost)||0;
+                if(!spell||!sup||['two','both'].includes(gmEnemyHands(enemy))||window.StCombat.statusFlags(enemy).noAttack)throw Error('Заклинание на себя сейчас недоступно.');
+                const pay=gmEnemyManaCheck(enemy,cost);if(!pay.ok)throw Error('Недостаточно маны.');
+                if(sup==='heal'&&!gmEnemyHealAllowed(enemy,spell))throw Error('Это лечение не действует на данного противника.');
+                const next={...enemy,...(pay.tracked?{curMp:pay.left}:{})};let text;
+                if(sup==='heal'){const healed=Math.max(0,Math.min((enemy.maxHp||0)-(enemy.curHp||0),gmEnemyHealAmount(spell)));next.curHp=(enemy.curHp||0)+healed;text='восстанавливает '+healed+' ХП';}
+                else if(sup==='invis'){next.statusEffects=(enemy.statusEffects||[]).filter(x=>x.name!=='Невидимость').concat([{id:'st'+stamp,name:'Невидимость',desc:'не виден, пока не атакует',turns:3}]);text='становится невидимым';}
+                else{text='колдует на себя';if(localAuto)throw Error('Эффект этого заклинания требует решения мастера.');}
+                enemies[i]=next;const logTextBase=`✨ ${enemy.name}: «${spell.name}» — ${text}${pay.tracked?` (−${cost} МП, осталось ${pay.left})`:''}.`;
+                tx.update(ref,{enemies:stripUndefinedDeep(enemies),combatLog:firebase.firestore.FieldValue.arrayUnion({ts:stamp,author:'Мастер',text:logTextBase})});
+                return {support:sup,enemyId:id,hp:next.curHp,mp:next.curMp,logTextBase,prev:d.enemies||[]};
+            });
+            if(!localAuto){window._gmUndo={ts:stamp,sessionCode:code,enemies:JSON.parse(JSON.stringify(result.prev))};gmUndoRefresh();}
+            await gmConsumeOwnActionPenalty(id,actionPenaltyIds,false,code);pendingGmAttack=null;el('gm-attack-roll-result').style.display='none';return result;
+        }finally{gmSelfSpellInFlight.delete(key);}
     }
     window.onGmAttackAttackerPicked = function () {
         const attackerId = el('gm-attack-attacker-select').value;
@@ -5982,7 +6204,7 @@
         (enemy.spells || []).forEach((s, i) => {
             const sup = gmEnemySupportSpell(s);
             const ctl = sup ? '' : gmEnemyControlStatus(s);
-            opts += `<option value="spell:${i}">${escapeHtml(s.name)} (${sup ? (sup === 'heal' ? 'на себя: лечит ' + (s.dmg || 0) : 'на себя') : ctl ? 'на цель: ' + GM_STATUS_EFFECTS[ctl].name : (s.dmg || 0) + ' урона'} / ${s.cost || 0} МП)</option>`;
+            opts += `<option value="spell:${i}">${escapeHtml(s.name)} (${sup ? (sup === 'heal' ? 'на себя: лечит ' + gmEnemyHealAmount(s) : 'на себя') : ctl ? 'на цель: ' + GM_STATUS_EFFECTS[ctl].name : (s.dmg || 0) + ' урона'} / ${s.cost || 0} МП)</option>`;
         });
         (enemy.shouts || []).forEach((s, i) => {
             opts += `<option value="shout:${i}">🗣️ ${escapeHtml(s.name)} (эффект, без прямого урона)</option>`;
@@ -6069,7 +6291,8 @@
             }
         });
     }
-    window.rollGmAttack = function () {
+    window.rollGmAttack = function (options) {
+        const localAuto=window.MareSoloActive===true&&options?.localAuto===true;
         if (pendingGmAttack?.wardApplying) return;
         const attackerId = el('gm-attack-attacker-select').value;
         const tgt = gmResolveAttackTarget(el('gm-attack-target-select').value);
@@ -6079,8 +6302,9 @@
         const textEl = el('gm-attack-roll-text');
         const enemy = (lastData.enemies || []).find(e => e.id === attackerId);
         const targetName = tgt.kind === 'player' ? tgt.name : tgt.name + ' (' + tgt.ownerName + ')';
-        if (!enemy || !targetUid || !actionVal) { alert('Выбери атакующего, цель и действие.'); return; }
-        if (tgt.kind !== 'player' && !tgt.comp) { alert('Этого существа уже нет — обнови список целей.'); populateGmAttackSelects(); return; }
+        const selfSupport=actionVal.startsWith('spell:')&&gmEnemySupportSpell(enemy?.spells?.[parseInt(actionVal.slice(6))]);
+        if (!enemy || (!targetUid&&!selfSupport) || !actionVal) { alert('Выбери атакующего, цель и действие.'); return; }
+        if (!selfSupport&&tgt.kind !== 'player' && !tgt.comp) { alert('Этого существа уже нет — обнови список целей.'); populateGmAttackSelects(); return; }
         if (actionVal.indexOf('spell:') === 0) {
             const hands = gmEnemyHands(enemy);
             if (hands === 'two' || hands === 'both') { alert(`«${enemy.name}» не может колдовать: в руках ${GM_HANDS_LABEL[hands].replace(/^\S+\s/, '')}. Смени у врага «В руках» на «руки свободны» или «одно одноручное» — это его действие в этом ходу.`); return; }
@@ -6100,7 +6324,7 @@
 
         // Боевая сетка: досягаемость/видимость врага и штраф за дальность (если оба стоят на сетке)
         let gridChk = null;
-        if (window.GridCore && lastData.grid) {
+        if (!selfSupport&&window.GridCore && lastData.grid) {
             const Gc = window.GridCore;
             const mode = actionVal === 'weapon' ? (shooter.isRanged ? 'ranged' : 'melee') : actionVal.indexOf('spell:') === 0 ? 'spell' : null;
             if (mode) {
@@ -6144,25 +6368,9 @@
             const s = enemy.spells[parseInt(actionVal.slice(6))];
             const costS = s ? (parseInt(s.cost) || 0) : 0;
             const sup = gmEnemySupportSpell(s);
-            const pay = sup ? gmEnemyPayMana(enemy, costS) : gmEnemyManaCheck(enemy, costS); // заклинание на себя срабатывает сразу
+            if(sup)return gmApplyEnemySelfSpell(enemy.id,parseInt(actionVal.slice(6)),actionPenaltyIds,localAuto).catch(e=>{if(localAuto)throw e;alert(e.message);});
+            const pay=gmEnemyManaCheck(enemy,costS);
             if (!pay.ok) { alert(`У «${enemy.name}» не хватает маны на «${s.name}»: нужно ${costS}, есть ${enemy.curMp}.`); return; }
-            if (sup) { // заклинание на себя — не атака по игроку
-                const parts = [];
-                if (sup === 'heal') {
-                    // У шаманов в таблице лечение без числа (0) — берём базовое значение заклинания игрока (spell-data: Лечение 20, Быстрое лечение 50).
-                    const healAmt = parseInt(s.dmg) || ENEMY_HEAL_DEFAULT[s.name] || 0;
-                    const healed = Math.max(0, Math.min((enemy.maxHp || 0) - (enemy.curHp || 0), healAmt));
-                    const after = (lastData.enemies || []).map(e => e.id === enemy.id ? Object.assign({}, e, { curHp: (e.curHp || 0) + healed, curMp: pay.tracked ? pay.left : e.curMp }) : e);
-                    gmUpdateEnemies(after).then(() => gmConsumeOwnActionPenalty(enemy.id, actionPenaltyIds, false, actionSessionCode)).catch(e => console.error(e));
-                    parts.push(`восстанавливает ${healed} ХП`);
-                } else if (sup === 'invis') {
-                    const after = (lastData.enemies || []).map(e => e.id === enemy.id ? Object.assign({}, e, { curMp: pay.tracked ? pay.left : e.curMp, statusEffects: (e.statusEffects || []).filter(x => x.name !== 'Невидимость').concat([{ id: 'st' + Date.now(), name: 'Невидимость', desc: 'не виден, пока не атакует', turns: 3 }]) }) : e);
-                    gmUpdateEnemies(after).then(() => gmConsumeOwnActionPenalty(enemy.id, actionPenaltyIds, false, actionSessionCode)).catch(e => console.error(e));
-                    parts.push('становится невидимым');
-                } else { parts.push('колдует на себя'); gmConsumeOwnActionPenalty(enemy.id, actionPenaltyIds, false, actionSessionCode).catch(e => console.error(e)); }
-                gmPostLogEntryText(`✨ ${enemy.name}: «${s.name}» — ${parts.join(', ')}${pay.tracked ? ` (−${costS} МП, осталось ${pay.left})` : ''}.`);
-                return;
-            }
             dmg = s ? s.dmg : 0;
             dmgType = mapEnemyDmgType(s ? s.name : '');
             // «Дальний выстрел» сферы — физический выстрел (болт), не заклинание: без поглощения магии и оберегов, мод. Ловкости.
@@ -6211,6 +6419,7 @@
             targetUid, enemyId: enemy.id, enemyLife: Number(enemy.deathSeq) || 0, actionPenaltyIds, dmg: hit ? dmg : 0, dmgType, statusKey: hit ? statusKey : '', enemyName: enemy.name, targetName, hit,
             targetKind: tgt.kind, compId: tgt.id || null, // существо игрока: урон идёт ему, а не хозяину
             isRangedAtk: (actionVal === 'weapon' && !!shooter.isRanged) || physShot,
+            fxDelivery:isSpellAttack?'spell':((actionVal==='weapon'&&!!shooter.isRanged)||physShot)?'ranged':'melee',
             enemyUndeadDaedra: (enemy.kind === 'undead' || enemy.kind === 'daedra' || /скелет|драугр|нежить|привед|зомби|вампир|гончая смерти|жрец-дракон|дремора|атронах|даэдр/i.test(enemy.name || '')),
             isSpell: !!(hit && isSpellAttack), spellCost,
             manaDue: (isSpellAttack && spellCost && enemy.maxMp > 0 && typeof enemy.curMp === 'number') ? spellCost : 0, // мана — при «Применить», и при промахе тоже
@@ -6228,6 +6437,7 @@
         if (typeof window.previewGmAttack === 'function') window.previewGmAttack();
         // Активный блок прямо в атаке: игрок закрывается щитом — второй встречный бросок режет урон (вместо отдельного инструмента).
         if (hit && dmg > 0 && tgt.kind === 'player' && (actionVal === 'weapon' || physShot) && gmShieldBlockChecked()) gmMergedActiveBlock(pendingGmAttack, enemy, enemyTotal, textEl);
+        return pendingGmAttack;
     };
 
     // Блок щитом внутри атаки НПС: враг (его итог атаки + прогрессия оружия) против 1d20 + мод. хар-ки щита + навык «Блокирование».
@@ -6293,7 +6503,7 @@
     // Вермина (2–3): если враг атакует последователя, с шансом 10/20% (д100) он в страхе на 3 хода.
     function gmVerminaFearCheck(targetUid, enemyId, enemyName) {
         if (!currentCode || !enemyId) return;
-        db.collection('characters').doc(targetUid).get().then(doc => {
+        return db.collection('characters').doc(targetUid).get().then(doc => {
             const chance = ((doc.exists && doc.data().godGM) || {}).fearChance || 0;
             if (!chance) return;
             const r = 1 + Math.floor(Math.random() * 100);
@@ -6314,19 +6524,20 @@
         const hpNow = comp ? (parseInt(isSummon ? comp.curHp : comp.hp) || 0) : 0;
         return { comp, isSummon, resist, finalDmg, hpNow, left: Math.max(0, hpNow - finalDmg), maxHp: comp ? comp.maxHp : 0, owner };
     }
-    function gmApplyAttackToCompanion() {
+    function gmApplyAttackToCompanion(localAuto=false) {
         const pa = pendingGmAttack;
         const cd = gmCompanionDamage(pa), visualScene=lastData;
         const done = logExtra => {
             const F=window.MareCombatFX,G=window.GridCore,kind=pa.hit?(pa.dmg?F?.kind(pa.dmgType,pa.isRangedAtk?'ranged':'melee'):null):'miss';
-            const visual=kind&&F?F.log(visualScene,G.tokenKey('e',pa.enemyId),G.tokenKey('s',pa.compId,pa.targetUid),kind):{};
-            gmPostLogEntryText(pa.logTextBase + logExtra + '.',visual);
-            alert('Применено.');
+            const visual=kind&&F?F.log(visualScene,G.tokenKey('e',pa.enemyId),G.tokenKey('s',pa.compId,pa.targetUid),kind,undefined,pa.fxDelivery||(pa.isSpell?'spell':pa.isRangedAtk?'ranged':'melee')):{};
+            const logged=gmPostLogEntryText(pa.logTextBase + logExtra + '.',visual);
+            if(!localAuto)alert('Применено.');
             pendingGmAttack = null;
             el('gm-attack-roll-result').style.display = 'none';
+            if(localAuto)return Promise.resolve(logged).then(()=>({compId:pa.compId,kind:pa.targetKind,left:cd.left}));
         };
-        if (!cd.comp) { alert('Этого существа уже нет в сессии.'); return; }
-        if (!pa.dmg) { done(pa.statusKey ? ` (статус «${(GM_STATUS_EFFECTS[pa.statusKey] || {}).name || pa.statusKey}» на существо не ложится — учти вручную)` : ''); return; }
+        if (!cd.comp) { if(localAuto)throw Error('Этого существа уже нет в сессии.');alert('Этого существа уже нет в сессии.'); return; }
+        if (!pa.dmg) { return done(pa.statusKey ? ` (статус «${(GM_STATUS_EFFECTS[pa.statusKey] || {}).name || pa.statusKey}» на существо не ложится — учти вручную)` : ''); }
         const patch = {};
         let logExtra = `, урон ${cd.finalDmg}${cd.resist ? ` (защита существа ${cd.resist}%, было бы ${pa.dmg})` : ''}`;
         if (cd.isSummon) {
@@ -6343,7 +6554,7 @@
         if (pa.statusKey) logExtra += ` (статус «${(GM_STATUS_EFFECTS[pa.statusKey] || {}).name || pa.statusKey}» на существо не ложится — учти вручную)`;
         const chores = [db.collection('sessions').doc(currentCode).update(patch)];
         if (!cd.isSummon) chores.push(db.collection('characters').doc(pa.targetUid).update({ gmCmds: firebase.firestore.FieldValue.arrayUnion({ id: 'gmc-pa' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(), type: 'petHp', petId: pa.compId, delta: -cd.finalDmg }) }));
-        Promise.all(chores).then(() => done(logExtra)).catch(e => alert('Ошибка: ' + e.message));
+        return Promise.all(chores).then(() => done(logExtra)).catch(e => {if(localAuto)throw e;alert('Ошибка: ' + e.message);});
     }
 
     // Запас оберега и возврат маны фиксируются в одном документе одной
@@ -6377,31 +6588,34 @@
             return { absorbed, left, gain, name: effect.effectName || effect.name, vitals, effects };
         });
     }
-    window.applyGmAttackDamage = function () {
+    window.applyGmAttackDamage = function (options) {
+        const localAuto=window.MareSoloActive===true&&options?.localAuto===true;
         if (!pendingGmAttack || pendingGmAttack.wardApplying) return;
         // Пока магический удар по игроку подтверждается, повторная кнопка
         // не должна расходовать оберег или начислять ману второй раз.
         const applyingWardAttack = !!pendingGmAttack.isSpell && (!pendingGmAttack.targetKind || pendingGmAttack.targetKind === 'player');
         if (applyingWardAttack) pendingGmAttack.wardApplying = true;
         const attackCode = currentCode;
-        gmChargePendingMana(pendingGmAttack);
+        const manaDone=gmChargePendingMana(pendingGmAttack);
         // Атака (даже промах) расходует штраф собственного действия и снимает невидимость.
+        let ownActionDone=Promise.resolve();
         { const atk = (lastData.enemies || []).find(e => e.id === pendingGmAttack.enemyId);
-          if (atk) gmConsumeOwnActionPenalty(atk.id, pendingGmAttack.actionPenaltyIds,
+          if (atk) ownActionDone=gmConsumeOwnActionPenalty(atk.id, pendingGmAttack.actionPenaltyIds,
               (atk.statusEffects || []).some(x => x && x.name === 'Невидимость')).catch(e => console.error(e)); }
-        if (pendingGmAttack.targetKind && pendingGmAttack.targetKind !== 'player') { gmApplyAttackToCompanion(); return; }
+        if (pendingGmAttack.targetKind && pendingGmAttack.targetKind !== 'player') { if(localAuto)return Promise.all([gmApplyAttackToCompanion(true),ownActionDone,manaDone]).then(([result])=>result);gmApplyAttackToCompanion(); return; }
         const { targetUid, dmg, dmgType, statusKey, logTextBase, targetName } = pendingGmAttack;
         const visualAttack={...pendingGmAttack}, visualScene=lastData, F=window.MareCombatFX, G=window.GridCore;
-        const paint=(kind,amount)=>F?.log(visualScene,G.tokenKey('e',visualAttack.enemyId),G.tokenKey('p',targetUid),kind,amount)||{}; // раньше targetName здесь не доставался — ниже, в ветке заражения болезнью, был ReferenceError
-        gmVerminaFearCheck(targetUid, pendingGmAttack.enemyId, pendingGmAttack.enemyName);
+        const paint=(kind,amount)=>F?.log(visualScene,G.tokenKey('e',visualAttack.enemyId),G.tokenKey('p',targetUid),kind,amount,visualAttack.fxDelivery)||{}; // раньше targetName здесь не доставался — ниже, в ветке заражения болезнью, был ReferenceError
+        const fearDone=gmVerminaFearCheck(targetUid, pendingGmAttack.enemyId, pendingGmAttack.enemyName);
         gmApplyBlockEffects(pendingGmAttack);
         if (!dmg && !statusKey) {
-            gmPostLogEntryText(logTextBase + '.',visualAttack.hit?{}:paint('miss'));
+            const logged=gmPostLogEntryText(logTextBase + '.',visualAttack.hit?{}:paint('miss'));
             pendingGmAttack = null;
             el('gm-attack-roll-result').style.display = 'none';
+            if(localAuto)return Promise.all([logged,ownActionDone,fearDone,manaDone]).then(()=>true);
             return;
         }
-        db.collection('characters').doc(targetUid).get().then(async doc => {
+        return db.collection('characters').doc(targetUid).get().then(async doc => {
             const data = doc.exists ? doc.data() : {};
             const ir = gmPlayerIncomingResist(data, dmgType, { shieldBlock: gmShieldBlockChecked() && !pendingGmAttack.blockRolled, isRangedAtk: pendingGmAttack.isRangedAtk });
             const resist = ir.resist;
@@ -6675,7 +6889,7 @@
             }
             const fxEvents=[];const from=G.tokenKey('e',visualAttack.enemyId),to=G.tokenKey('p',targetUid);
             if(wardAbsorbed>0)fxEvents.push({from,to,kind:'ward'});
-            if(dmg&&(!wardAbsorbed||finalDmg>0))fxEvents.push({from,to,kind:F?.kind(dmgType,visualAttack.isRangedAtk?'ranged':'melee')||'melee'});
+            if(dmg&&(!wardAbsorbed||finalDmg>0))fxEvents.push({from,to,kind:F?.kind(dmgType,visualAttack.isSpell?'spell':visualAttack.isRangedAtk?'ranged':'melee')||'melee',delivery:visualAttack.fxDelivery||(visualAttack.isSpell?'spell':visualAttack.isRangedAtk?'ranged':'melee')});
             const visual=F?.list(visualScene,fxEvents)||{};
             return Promise.all(chores).then(() => ({ newHp, newMp, logExtra, visual }));
         }).then(({ newHp, newMp, logExtra, visual }) => {
@@ -6696,11 +6910,13 @@
                 }) : session.update(mirror);
             return chain.then(() => ({logExtra,visual}));
         }).then(({logExtra,visual}) => {
-            gmPostLogEntryText(logTextBase + logExtra + '.',visual);
-            alert('Применено.');
+            const logged=gmPostLogEntryText(logTextBase + logExtra + '.',visual);
+            if(!localAuto)alert('Применено.');
             pendingGmAttack = null;
             el('gm-attack-roll-result').style.display = 'none';
+            if(localAuto)return Promise.all([logged,ownActionDone,fearDone,manaDone]).then(()=>true);
         }).catch(e => {
+            if(localAuto){pendingGmAttack=null;el('gm-attack-roll-result').style.display='none';throw e;}
             if (applyingWardAttack) {
                 pendingGmAttack = null;
                 el('gm-attack-roll-result').style.display = 'none';
@@ -7832,7 +8048,7 @@
             el('gm-map-result').innerHTML = `<span style="color:#2ecc71;">✅ Партия: ${escapeHtml(pos.name || 'точка на карте')}${pos.hold ? ' (' + escapeHtml(pos.hold) + ')' : ''}.</span>`;
             gmPostLogEntryText(`🗺️ Партия прибывает: ${pos.name || 'новое место'}${pos.hold ? ' (' + pos.hold + ')' : ''}.`);
             gmMapSel = null;
-            if ((el('travel-encounter-on') || {}).checked) window.gmRollTravelEncounter();
+            if (lastData?.worldMode!=='individual'&&(el('travel-encounter-on') || {}).checked) window.gmRollTravelEncounter();
         }).catch(e => alert('Ошибка: ' + e.message));
     };
     window.gmMapClearParty = function () {
@@ -8058,31 +8274,35 @@
         sel.innerHTML = SKILL_NAMES_BY_IDX.map((name, i) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
     }
 
-    window.requestGroupCheck = function () {
-        const skill = el('group-check-skill-select').value;
-        const dc = parseInt(el('group-check-dc').value) || null;
-        db.collection('sessions').doc(currentCode).update({
-            groupCheck: { skill, dc, requestedAt: Date.now(), results: {} }
-        }).then(() => {
-            gmPostLogEntryText(`📣 Мастер просит групповой бросок: «${skill}»${dc ? ' (порог ' + dc + ')' : ''}!`);
-        }).catch(e => alert('Ошибка: ' + e.message));
+    function groupCheckMembers(d){return Object.keys(d?.participants||{}).filter(uid=>!Object.hasOwn(d?.kicked||{},uid));}
+    function groupCheckAudience(d,gc){const members=groupCheckMembers(d);return Array.isArray(gc?.targets)?members.filter(uid=>gc.targets.includes(uid)):members;}
+    window.renderGroupCheckTargets=function(){
+        const box=el('group-check-targets'),mode=el('group-check-scope'),btn=el('group-check-request');if(!box||!mode||!btn)return;
+        const selected=new Set([...box.querySelectorAll('input:checked')].map(e=>e.value)),ids=groupCheckMembers(lastData),sig=JSON.stringify(ids.map(uid=>[uid,lastData.participants[uid].name]));
+        if(box.dataset.sig!==sig){box.dataset.sig=sig;box.replaceChildren(...ids.map(uid=>{const label=document.createElement('label'),input=document.createElement('input');label.style.cssText='display:flex;align-items:center;gap:8px;min-height:36px;margin:0';input.type='checkbox';input.value=uid;input.checked=selected.has(uid);label.append(input,document.createTextNode(lastData.participants[uid].name||uid));return label;}));}
+        box.hidden=mode.value==='all';box.style.display=box.hidden?'none':'grid';btn.textContent=box.hidden?'📣 Запросить у всех':'🎲 Запросить у выбранных';
     };
+    window.requestGroupCheck = function () {
+        if(!currentCode)return Promise.resolve(false);
+        const skill=el('group-check-skill-select').value,dc=parseInt(el('group-check-dc').value)||null,mode=el('group-check-scope')?.value||'all',selected=[...el('group-check-targets')?.querySelectorAll('input:checked')||[]].map(n=>n.value),ref=db.collection('sessions').doc(currentCode);
+        if(!SKILL_NAMES_BY_IDX.includes(skill)){alert('Выбери навык.');return Promise.resolve(false);}
+        if(mode==='selected'&&!selected.length){alert('Выбери хотя бы одного героя.');return Promise.resolve(false);}
+        return db.runTransaction(async tx=>{const d=(await tx.get(ref)).data(),members=groupCheckMembers(d),targets=mode==='all'?members:members.filter(uid=>selected.includes(uid));
+            if(!d||d.status!=='active'||!targets.length||mode==='selected'&&targets.length!==selected.length)throw Error('Состав партии изменился. Выбери героев снова.');
+            const requestedAt=Math.max(Date.now(),(Number(d.groupCheck?.requestedAt)||0)+1);tx.update(ref,{groupCheck:{skill,dc,requestedAt,targets,results:{}}});return targets.map(uid=>d.participants[uid].name||uid);
+        }).then(names=>{gmPostLogEntryText(`🎲 Мастер просит бросок «${skill}»${dc?' (порог '+dc+')':''}: ${names.join(', ')}.`);return true;}).catch(e=>{alert('Ошибка: '+e.message);return false;});
+    };
+    window.cancelGroupCheck=function(){if(!currentCode)return Promise.resolve(false);return db.collection('sessions').doc(currentCode).update({groupCheck:null}).then(()=>true).catch(e=>{alert('Ошибка: '+e.message);return false;});};
 
     function renderGroupCheckResults() {
-        const el2 = el('group-check-results');
-        if (!el2) return;
-        const gc = lastData.groupCheck;
+        const el2 = el('group-check-results'); if(!el2)return;
+        window.renderGroupCheckTargets();const gc=lastData.groupCheck,btn=el('group-check-cancel');if(btn)btn.hidden=!gc;
         if (!gc) { el2.innerHTML = '<p style="opacity:.6; font-size:13px;">Запросов не было.</p>'; return; }
-        const results = gc.results || {};
-        const uids = Object.keys(lastData.participants || {});
-        el2.innerHTML = `<strong>«${escapeHtml(gc.skill)}»${gc.dc ? ' (порог ' + gc.dc + ')' : ''}:</strong><br>` +
-            uids.map(uid => {
-                const pname = (lastData.participants[uid] || {}).name || uid;
-                const r = results[uid];
-                if (!r) return `<div>⏳ ${escapeHtml(pname)}: ждём бросок...</div>`;
-                const passed = gc.dc ? (r.total >= gc.dc ? '✅' : '❌') : '🎲';
-                return `<div>${passed} ${escapeHtml(pname)}: ${r.total} (к20 ${r.roll}${r.mod >= 0 ? '+' : ''}${r.mod})</div>`;
-            }).join('');
+        const results=gc.results||{},uids=groupCheckAudience(lastData,gc),done=uids.filter(uid=>results[uid]).length;
+        el2.innerHTML=`<strong>«${escapeHtml(gc.skill)}»${gc.dc?' (порог '+gc.dc+')':''} · ${done}/${uids.length}:</strong><br>`+uids.map(uid=>{
+            const pname=(lastData.participants[uid]||{}).name||uid,r=results[uid];if(!r)return `<div>⏳ ${escapeHtml(pname)}: ждём бросок...</div>`;
+            const passed=gc.dc?(r.total>=gc.dc?'✅':'❌'):'🎲';return `<div>${passed} ${escapeHtml(pname)}: ${r.total} (к20 ${r.roll}${r.mod>=0?'+':''}${r.mod})</div>`;
+        }).join('');
     }
 
     // ---------- Задача I.2: кооперативная атака ----------
@@ -8304,21 +8524,27 @@
         const box = el('gm-first-checklist'); if (!box) return;
         const done = localStorage.getItem('gmFirstSessionDone');
         const state = lsGet('gmFirstChecklist', []);
+        const updateCount=()=>{const count=el('gm-checklist-count');if(count)count.textContent=Array.from(box.querySelectorAll('input[data-ck]')).filter(c=>c.checked).length+'/'+GM_CHECKLIST_LABELS;};
         box.style.display = done ? 'none' : 'block';
         box.querySelectorAll('input[data-ck]').forEach(cb => {
             cb.checked = !!state[+cb.dataset.ck];
             cb.onchange = () => {
                 const st = []; box.querySelectorAll('input[data-ck]').forEach(c => { st[+c.dataset.ck] = c.checked; });
-                lsSet('gmFirstChecklist', st);
+                lsSet('gmFirstChecklist', st);updateCount();
                 if (st.filter(Boolean).length >= GM_CHECKLIST_LABELS) { try { localStorage.setItem('gmFirstSessionDone', '1'); } catch (e) { } box.style.display = 'none'; }
             };
-        });
+        });updateCount();
     }
     function gmDashboardInit() {
         document.querySelectorAll('#gm-dashboard .dash-btn[data-gm-tab]').forEach(b => { b.onclick = () => window.openGmTab(b.dataset.gmTab); });
         const r = el('gm-checklist-reset');
-        if (r) r.onclick = () => { try { localStorage.removeItem('gmFirstSessionDone'); localStorage.removeItem('gmFirstChecklist'); } catch (e) { } gmChecklistInit(); };
+        if (r) r.onclick = () => { try { localStorage.removeItem('gmFirstSessionDone'); localStorage.removeItem('gmFirstChecklist'); } catch (e) { } gmChecklistInit();const box=el('gm-first-checklist');if(box)box.open=true; };
         gmChecklistInit();
+        const scroll=el('gm-map-scroll'),zoomLabel=el('gm-map-zoom-label');
+        if(scroll&&!scroll.dataset.zoomReady){scroll.dataset.zoomReady='1';let zoom=1;
+            const controls=[...document.querySelectorAll('[data-gm-map-zoom]')];
+            for(const b of controls)b.addEventListener('click',()=>{const delta=Number(b.dataset.gmMapZoom);zoom=delta?Math.max(1,Math.min(3,zoom+delta*.25)):1;scroll.style.setProperty('--gm-map-zoom',zoom);scroll.classList.toggle('is-zoomed',zoom>1);if(zoomLabel)zoomLabel.textContent=Math.round(zoom*100)+'%';if(zoom===1){scroll.scrollLeft=0;scroll.scrollTop=0;}for(const c of controls)c.disabled=Number(c.dataset.gmMapZoom)<0&&zoom<=1||Number(c.dataset.gmMapZoom)>0&&zoom>=3;});
+        }
         // Таб применяем сразу (панели лежат в скрытом session-block, на экране входа это ничего не ломает) —
         // тогда при входе в сессию не мелькают на миг все 47 панелей. enterSessionView применит его ещё раз.
         window.openGmTab(gmSavedTab(), { noScroll: true });
@@ -8379,6 +8605,11 @@
         const add = (count, label, targetId) => { if (count > 0) items.push({ count, label, action: () => gmJumpToPanel(targetId) }); };
         add(gmArr(d.questClaims).length, '📜 Заявки на квесты', 'quest-claims');
         add(gmArr(d.museumRequests).length, '🎼 Заявки в музей', 'museum-requests');
+        add(gmArr(d.npcJobRequests).filter(r=>r.status==='pending').length,'🤝 Просьбы о работе','gm-resident-job-requests');
+        add(gmArr(d.wildernessRequests).filter(r=>r.status==='pending').length,'🧭 Вылазки за город','gm-wilderness-requests');
+        add(gmArr(d.npcTheftRequests).filter(r=>r.status==='pending').length,'Карманные кражи','npc-theft-requests');
+        add(gmArr(d.theftCases).length,'🚨 Решения о штрафах','theft-cases');
+
         const seen = gmWhisperSeenTs();
         add(gmArr(d.whispers).filter(w => (w.ts || 0) > seen).length, '🤫 Шёпот от игроков', 'gm-whispers-list');
         add(gmArr(d.pendingRunes).length, '✴ Руны к установке', 'gg-panel');
@@ -8400,7 +8631,8 @@
         }
         gmInboxToggle(false);
         const dash = el('gm-dashboard');
-        const top = panel.getBoundingClientRect().top + window.scrollY - ((dash && dash.offsetHeight) || 0) - 10; // пульт липкий — не прятать заголовок под ним
+        const anchor=target.closest('.gm-request-group')||panel;
+        const top = anchor.getBoundingClientRect().top + window.scrollY - ((dash && dash.offsetHeight) || 0) - 10; // пульт липкий — не прятать заголовок под ним
         window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
         panel.classList.remove('st-flash'); void panel.offsetWidth; // перезапуск подсветки при повторном клике
         panel.classList.add('st-flash');
@@ -9185,7 +9417,7 @@
         const label = (el('gm-trap-label').value || '').trim();
         const list = trapsArr().concat([{ id: 'trap-' + Date.now().toString(36), type: t.id, label, state: 'ready', left: 0, victims: [], ignited: false, axes: t.defaultAxes || null }]);
         el('gm-trap-label').value = '';
-        gmSaveTraps(list).then(() => gmPostLogEntryText(`🪤 Мастер ставит ловушку: ${t.icon} ${t.name}${label ? ' (' + label + ')' : ''}.`));
+        gmSaveTraps(list).then(() => {if(lastData?.worldMode!=='individual')gmPostLogEntryText(`🪤 Мастер ставит ловушку: ${t.icon} ${t.name}${label ? ' (' + label + ')' : ''}.`);});
     };
     window.gmRemoveTrap = function (id) { gmSaveTraps(trapsArr().filter(x => x.id !== id)); };
     window.gmTrapSetField = function (id, field, value) {
@@ -9203,6 +9435,7 @@
     window.gmTriggerTrap = function (id) {
         const tr = trapsArr().find(x => x.id === id); if (!tr) return;
         const t = trapType(tr.type); if (!t) return;
+        if(tr.sceneMap?.pending){alert('Попытка с карты уже ожидает результата.');return;}
         if (tr.state === 'disarmed' || tr.state === 'off') { alert('Эта ловушка уже обезврежена/выключена.'); return; }
         if (tr.state === 'cooldown') { alert(`Ловушка перезаряжается: ещё ${tr.left} ход(ов).`); return; }
         const victims = gmTrapVictims(id), around = t.id === 'lamp' ? gmTrapVictims(id, 'radius') : [];
@@ -9225,6 +9458,17 @@
     window.gmTrapClearZone = function (id) { gmTrapSetField(id, 'victims', []); };
     window.gmTrapRearm = function (id) { gmSaveTraps(trapsArr().map(x => x.id === id ? Object.assign({}, x, { state: 'ready', left: 0, victims: [] }) : x)); };
     // Игрок пытается обезвредить: бросок на его листе (d20 + мод. Ловкости против сложности), провал — срабатывает на нём.
+    window.gmResolveMapTrapRequest=function(uid,requestId,accept){
+        if(!currentCode)return Promise.resolve(false);const ref=db.collection('sessions').doc(currentCode),ch=db.collection('characters').doc(uid);
+        return db.runTransaction(async tx=>{const d=(await tx.get(ref)).data(),r=d?.trapRequests?.[uid];if(!r||r.id!==requestId||r.status!=='pending')throw Error('Запрос уже обработан.');
+            if(!accept){tx.update(ref,{['trapRequests.'+uid]:{...r,status:'rejected',reason:'Мастер не разрешил попытку.'}});return false;}
+            const tr=(d.placedTraps||[]).find(t=>t.id===r.trapId),loc=window.MareSceneSession.mapTrapPlacement(d,tr);
+            if(!loc||loc.sceneId!==r.sceneId||loc.x!==r.x||loc.y!==r.y||d.sceneControl.rev!==r.rev||!window.MareSceneSession.mapTrapReach(d,uid,r.trapId)){tx.update(ref,{['trapRequests.'+uid]:{...r,status:'rejected',reason:'Сцена, ход или положение изменились.'}});return false;}
+            const t=trapType(tr.type);if(!t)throw Error('Неизвестная ловушка.');const sheet=await tx.get(ch);if(!sheet.exists)throw Error('Лист игрока недоступен.');const dc=t.disarmDc||parseInt(el('gm-trap-dc-'+tr.id)?.value)||15;
+            const cmd={id:'gmc-trapmap-'+requestId,ts:Date.now(),type:'trapDisarm',trapId:tr.id,mapRequestId:requestId,trapName:t.name,icon:t.icon,dc,onFail:gmTrapCmdFor(t,{axes:tr.axes,ignite:tr.ignited}),failState:gmTrapStateAfterTrigger(t,tr)};
+            tx.update(ch,{gmCmds:firebase.firestore.FieldValue.arrayUnion(stripUndefinedDeep(cmd))});tx.update(ref,{placedTraps:d.placedTraps.map(x=>x.id===tr.id?{...x,sceneMap:{...loc,pending:{id:requestId,uid}}}:x),['trapRequests.'+uid]:{...r,status:'approved'},combatLog:firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author:'Мастер',text:'🪤 '+(d.participants[uid].name||'Игрок')+' пытается обезвредить «'+t.name+'» (сл. '+dc+').' })});return true;
+        }).catch(e=>{alert('Ошибка: '+e.message);return false;});
+    };
     window.gmTrapDisarmBy = function (id) {
         const tr = trapsArr().find(x => x.id === id); if (!tr) return;
         if (tr.state === 'disarmed' || tr.state === 'off') { alert('Эта ловушка уже обезврежена или разряжена — обезвреживать нечего.'); return; }
@@ -9250,6 +9494,7 @@
         if (!sel.options.length) { sel.innerHTML = (window.TRAP_TYPES || []).map(t => `<option value="${t.id}">${t.icon} ${escapeHtml(t.name)}</option>`).join(''); window.gmTrapTypeInfo(); }
         const parts = (lastData && lastData.participants) || {};
         const uids = Object.keys(parts);
+        const keepSelects=new Map([...box.querySelectorAll('select[id^=gm-trap-]')].map(n=>[n.id,n.value]));
         const keepChecks = {}; box.querySelectorAll('input[data-trap]:checked').forEach(c => { keepChecks[c.dataset.trap + '|' + c.dataset.kind + '|' + c.value] = true; });
         const STATE = { ready: '🟢 готова', active: '🔴 бьёт', cooldown: '⏳ перезарядка', disarmed: '✔ обезврежена', off: '⚪ разряжена' };
         const list = trapsArr();
@@ -9275,6 +9520,7 @@
                     <button class="btn-danger" style="width:auto; padding:2px 8px;" onclick="gmRemoveTrap('${tr.id}')">✕</button>
                 </div></div>`;
         }).join('') : '<p style="opacity:.6; font-size:13px;">Ловушек в сцене нет.</p>';
+        for(const [id,value] of keepSelects){const n=el(id);if(n&&[...n.options].some(o=>o.value===value))n.value=value;}
     }
     // Ход ловушек: бьющие каждый ход ловушки бьют стоящих в зоне; огненный столб после 4 ходов — 10 ходов перезарядки.
     let _gmTrapTickBusy = false, queuedTrapTick = null;
@@ -9629,7 +9875,7 @@
             (order.length ? 'Порядок по списку: '+order.join(' → ') : 'Задайте порядок ходов или объявите очередь устно.');
         const gc = d.groupCheck;
         const people = Object.entries(d.participants || {});
-        const waiting = gc ? people.filter(([id])=>!gc.results?.[id]).map(([,p])=>p.name) : [];
+        const waiting = gc ? people.filter(([id])=>!Object.hasOwn(d.kicked||{},id)&&(!Array.isArray(gc.targets)||gc.targets.includes(id))&&!gc.results?.[id]).map(([,p])=>p.name) : [];
         el('gm-now-check').textContent = !gc ? 'Назначить проверку' : waiting.length ?
             gc.skill + ' · ждём ' + waiting.join(', ') : 'Проверка · посмотреть результаты';
         const pending = gmInboxItems().filter(i=>i.count);
