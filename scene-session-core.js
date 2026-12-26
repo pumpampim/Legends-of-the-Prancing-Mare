@@ -56,6 +56,53 @@
         const base=Number.isFinite(t.speed)?t.speed:parseInt(sm.speed)||30,speed=Math.max(0,Math.min(200,base)),stamp=tick(d),used=t.mv?.tick===stamp?Math.max(0,num(t.mv.ft)):0;
         return {key,t,sm,speed,used,left:Math.max(0,speed-used),tick:stamp};
     }
+    // Turn-order references are stable IDs, not display names. Name-only
+    // legacy rows resolve only when exactly one match exists.
+    function orderActors(d) {
+        const out=[];
+        for(const [uid,p] of Object.entries(d?.participants||{})){
+            if(!isMember(d,uid))continue;
+            const name=String(p.name||'Игрок');
+            out.push({kind:'player',ref:uid,owner:'',name,choice:uid,available:!p.fallen&&Number(p.curHp)>0});
+            for(const sm of p.summons||[]){
+                if(!sm.id||['weapon','armor'].includes(sm.category)||Number(sm.curHp)<=0||sm.turnsRemaining===0)continue;
+                const key=G().tokenKey('s',sm.id,uid);
+                out.push({kind:'summon',ref:sm.id,owner:uid,name:String(sm.name||'Существо'),choice:'summon@'+key,available:!!summonActor(d,key),ownerName:name});
+            }
+        }
+        for(const e of d?.enemies||[])if(e.id&&Number(e.curHp)>0)out.push({kind:'enemy',ref:e.id,owner:'',name:String(e.name||'Противник'),choice:'',available:true});
+        return out;
+    }
+    function orderActor(d,row){
+        if(!row)return null;
+        if(row.actorKind==='custom')return {kind:'custom',name:String(row.name||'Ход мастера'),choice:'',available:true};
+        const candidates=orderActors(d);
+        if(row.actorKind){return candidates.find(a=>a.kind===row.actorKind&&a.ref===row.actorRef&&a.owner===(row.actorOwner||''))||null;}
+        const matches=candidates.filter(a=>a.name===row.name);
+        return matches.length===1?matches[0]:matches.length===0?{kind:'custom',name:String(row.name||'Ход мастера'),choice:'',available:true}:null;
+    }
+    function orderForChoice(d,choice){
+        if(!choice)return null;
+        const rows=(d.turnOrder||[]).filter(row=>{const a=orderActor(d,row);return a?.available&&a.choice===choice;});
+        return rows.length===1?rows[0]:null;
+    }
+    function activeOrderName(d,visible){
+        const c=d.sceneControl||{};
+        if(c.activeSummonKey)return summonActor(d,c.activeSummonKey)?.sm.name||'Существо';
+        if(c.activeUid)return d.participants?.[c.activeUid]?.name||'Игрок';
+        if(c.activeOrderKind==='enemy'){
+            const e=(d.enemies||[]).find(e=>e.id===c.activeOrderRef),t=G().tokenOf(d.grid,'e',c.activeOrderRef);
+            return e&&(!visible||(t&&G().footprint(t).some(p=>visible.has(G().key(p.x,p.y)))))?e.name||'Противник':'Противник';
+        }
+        return c.activeOrderKind==='custom'?'Мастер':null;
+    }
+    function turnLabel(d,uid){
+        const c=d?.sceneControl;if(!isMember(d,uid)||!c?.enabled||c.mode==='city'||!validGrid(d.grid)||window.MareCitySession?.control(d,uid))return '';
+        const m=selectedSummon(d,uid);if(m)return 'Ход твоего существа: '+m.sm.name;
+        const p=d.participants[uid],hero=movement(d,uid);if(c.activeUid===uid&&!c.activeSummonKey&&hero&&!p.fallen&&Number(p.curHp)>0)return 'Твой ход';
+        const visible=c.activeOrderKind==='enemy'&&c.fog?visibility(d,uid,hero?.t)?.visible:null;
+        const name=activeOrderName(d,visible);return name?'Ход: '+name:'Мастер не выбрал ход';
+    }
     function selectedSummon(d,uid) {
         const c=d?.sceneControl;if(!c?.activeSummonKey||c.activeUid!==uid)return null;
         const m=summonActor(d,c.activeSummonKey);return m?.t.owner===uid?m:null;
@@ -192,9 +239,9 @@
         if(fog)for(let y=0;y<d.grid.h;y++)for(let x=0;x<d.grid.w;x++){const k=G().key(x,y);if(!seen.has(k))cells[k]='wall';}
         return {
             id:String(control.id||''),rev:num(control.rev),templateId:String(control.templateId||''),turn:Number(d.sessionTurnCounter)||0,tick:tick(d),
-            activeName:control.activeSummonKey?(summonActor(d,control.activeSummonKey)?.sm.name||'Существо'):control.activeUid?String(d.participants?.[control.activeUid]?.name||'Игрок'):null,
+            activeName:activeOrderName(d,fog?.visible),
             summonTurn:summonVisible?{key:sm.key,id:sm.t.ref,name:sm.sm.name,attacked:sm.t.attackReceipt?.tick===sm.tick,pos:{x:sm.t.x,y:sm.t.y,size:G().size(sm.t)},speed:sm.speed,left:sm.left,used:sm.used}:null,
-            canMove,reason:!m?'Мастер ещё не поставил героя на поле.':p.fallen||Number(p.curHp)<=0?'Герой не может двигаться.':control.activeSummonKey?'Ход призванного существа.':control.activeUid!==uid?'Сейчас не твой ход.':'',
+            canMove,reason:!m?'Мастер ещё не поставил героя на поле.':p.fallen||Number(p.curHp)<=0?'Герой не может двигаться.':control.activeSummonKey?'Ход призванного существа.':control.activeUid!==uid?(activeOrderName(d,fog?.visible)?'Сейчас не твой ход.':'Мастер ещё не выбрал ход.'):'',
             grid:{w:d.grid.w,h:d.grid.h,cells},tokens,mapTraps:mapTrapView(d,uid,fog?.visible),trapRequest:d.trapRequests?.[uid]?.sceneId===control.id?d.trapRequests[uid]:null,corpseActions:(d.enemies||[]).filter(e=>Number(e.curHp)<=0&&!e.looted&&(e.corpseLoot||e.loot)&&corpseReach(d,uid,e.id)).map(e=>({id:e.id,name:String(e.name||'Противник').slice(0,100)})),combatFx:window.MareCombatFX?.project(d,tokens,fog?.visible||null),spellZones:window.MareCombatFX?.projectZones(d,uid,fog?.visible||null),containers:window.MareMapContainers?.visible(d,uid,seen,fog?.visible||seen)||[],doors:window.MareMapContainers?.doorView(d,uid,seen,fog?.visible||seen)||[],fog:fog?{radius:fog.radius,visible:[...fog.visible],explored:[...seen],
               lights:lights(d).filter(l=>fog.visible.has(G().key(l.x,l.y)))}:null,
             lightActions:fog?{torchAvailable:!!p.sceneLightProfile?.torchPresent,torchLit:!!p.sceneTorch&&!!p.sceneLightProfile?.torchPresent,magelightReady:!!p.sceneLightProfile?.magelightId&&d.grid.lights?.['magic-'+uid]?.spellEffectId!==p.sceneLightProfile.magelightId}:null,
@@ -243,5 +290,5 @@
         if(Array.isArray(value))return '['+value.map(fingerprint).join(',')+']';
         return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+fingerprint(value[k])).join(',')+'}';
     }
-    window.MareSceneSession={VISION,lightProfile,lights,planLight,visibility,fogDecode,fogEncode,recordFog,playerSpeed,isMember,validGrid,tokenInfo,occupied,movement,hasSceneSummonTurns,summonActor,selectedSummon,planSummonMove,planSummonAttack,verifySummonAttack,corpseReach,enemyTheftReach,mapTrapPlacement,mapTrapReach,mapTrapView,status,planMove,fingerprint};
+    window.MareSceneSession={VISION,lightProfile,lights,planLight,visibility,fogDecode,fogEncode,recordFog,playerSpeed,isMember,validGrid,tokenInfo,occupied,movement,hasSceneSummonTurns,summonActor,orderActors,orderActor,orderForChoice,activeOrderName,turnLabel,selectedSummon,planSummonMove,planSummonAttack,verifySummonAttack,corpseReach,enemyTheftReach,mapTrapPlacement,mapTrapReach,mapTrapView,status,planMove,fingerprint};
 })();

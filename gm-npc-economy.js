@@ -81,6 +81,10 @@
     records.push({sr,resident:null,stock:{worldOrders:r.worldOrders},event:{kind:'restocked',npcId:id,merchantId:id,cityId:stock.cityId,sceneId:null,minute,gold:0,budgetBefore:0,budgetAfter:0,shopGoldBefore:stock.gold,shopGoldAfter:stock.gold,ordersOpened:[],ordersFilled:r.filled}});
    }
    const events=records.map(r=>r.event),next={...meta,cursor:minute,purchases:meta.purchases+events.filter(e=>e.kind==='purchase').length,supplies:meta.supplies+events.filter(e=>e.kind==='supply').length,needs:meta.needs+events.filter(e=>e.kind==='need').length,recent:[...meta.recent,...events].slice(-18),orderMerchants:[...pendingOrders].slice(0,117)};
+   // Jobs not yet accepted may disappear when somebody actually replenishes
+   // the stock. Already agreed contracts stay valid and master-reviewed.
+   const jobs=party.npcJobRequests||[],expired=jobs.map(r=>r.needItem&&['pending','offered'].includes(r.status)&&events.some(e=>e.merchantId===r.npcId&&e.ordersFilled?.includes(r.needItem))?{...r,status:'expired'}:r);
+   if(expired.some((r,i)=>r!==jobs[i]))tx.update(ref,{npcJobRequests:expired});
    for(const r of records){if(r.resident)tx.set(r.rr,r.resident);if(r.stock)tx.update(r.sr,r.stock);}
    tx.set(eventRef,{version:1,minute,events});tx.set(metaRef,next);
    return {done:minute>=now,meta:next};

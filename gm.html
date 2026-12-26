@@ -18,7 +18,7 @@
     <!-- Шрифты и Firebase SDK лежат на самом сайте (vendor/): на iPhone страница подолгу висела белой, пока ждала серверы шрифтов и SDK Google -->
     <link rel="stylesheet" href="vendor/fonts.css?v=8cf25e67">
 
-    <link rel="stylesheet" href="style.css?v=f2163cf6">
+    <link rel="stylesheet" href="style.css?v=a5d71288">
 
     <!-- window.onerror → баннер, та же защита что и у игрока — см. подробный комментарий
          в index.html. Мастер тем более часто смотрит экран с телефона/планшета во время игры. -->
@@ -241,6 +241,7 @@
                 <button type="button" id="gg-return-city" onclick="GmGrid.returnToCity()" disabled>Вернуться к городу</button>
                 <label for="gg-scene-actor">Чей ход на карте</label>
                 <select id="gg-scene-actor" style="width:auto;margin:0;" onchange="GmGrid.setSceneActor(this.value)" disabled><option value="">Движение закрыто</option></select>
+                <button type="button" onclick="gmDeskOpen('turn-order-list')">Порядок ходов</button>
                 <label><input id="gg-fog" type="checkbox"> Туман войны</label>
                 <details style="flex:1 1 100%;min-width:0"><summary style="cursor:pointer">Настройки видимости и света</summary><div class="gg-tools">
                 <label for="gg-vision">Видимость, фт</label><input id="gg-vision" type="number" min="0" max="200" step="5" value="15" style="width:65px;margin:0">
@@ -263,6 +264,22 @@
                 <div id="gg-side" class="gg-side"></div>
             </div>
             <p class="gg-note">Клетка = 5 фт. Игроки видят у себя расстояние до врагов: ближний бой — только в досягаемости оружия (5 фт, копья/посохи/молоты — 10 фт), луки и заклинания — 60 фт без штрафа, дальше −1 к попаданию за каждые 2 клетки. Стены, камни и деревья блокируют проход и видимость. Руна срабатывает, когда враг подходит к ней вплотную, и бьёт всех в 5 фт.</p>
+        </div>
+
+        <div class="panel" data-gm-tab="scene" id="gg-dungeon-panel">
+            <h2>Подземелья и вылазки</h2>
+            <div class="gg-tools">
+                <input id="gg-dungeon-search" type="search" placeholder="Название / владение" aria-label="Поиск подземелья">
+                <select id="gg-dungeon-template" aria-label="Карта подземелья" style="width:auto;max-width:100%;margin:0"></select>
+            </div>
+            <p class="gg-note">Выбери участников. В индивидуальной сессии остальные герои сохранят городские позиции. Переход не расходует ход; часы выбранной группы при необходимости синхронизируются.</p>
+            <div id="gg-dungeon-roster" class="gg-tools" aria-label="Участники подземелья"></div>
+            <div class="gg-tools"><button type="button" id="gg-dungeon-all" onclick="GmGrid.selectDungeonHeroes(true)">Выбрать всех</button><button type="button" onclick="GmGrid.selectDungeonHeroes(false)">Снять выбор</button>
+                <label><input id="gg-dungeon-deploy" type="checkbox"> Загрузить врагов и добычу из пресета</label>
+                <button type="button" id="gg-dungeon-open" onclick="GmGrid.launchDungeon()">Открыть данж игрокам</button>
+                <button type="button" id="gg-dungeon-goto" onclick="gmDeskOpen('gg-scene-controls')">К боевой сетке</button>
+            </div>
+            <p id="gg-dungeon-status" role="status" class="gg-note"></p>
         </div>
 
         <div class="panel" data-gm-tab="scene" id="gg-city-panel">
@@ -599,7 +616,9 @@
             <div class="panel" data-gm-tab="combat">
                 <h2><span class="skyrim-icon icon-arrow" aria-hidden="true"></span> Порядок ходов</h2>
                 <p style="font-size:12px; opacity:.75;">Своя система, без броска инициативы — расставляешь порядок сам, из игроков/врагов/существ (призванных и поднятых игроками) или вручную по имени.</p>
+                <div id="turn-order-current" class="gg-note" role="status" aria-live="polite"></div>
                 <div id="turn-order-list"></div>
+                <p style="font-size:12px;opacity:.75">«Выбрать ход» передаёт управление на карте. «Следующий ход» и «Следующий круг» отдельно прокручивают эффекты, как прежде.</p>
                 <div style="margin-top:10px; border-top:1px solid var(--border-color); padding-top:10px; display:flex; gap:6px;">
                     <select id="turn-order-pick-select" style="flex:1;"></select>
                     <button onclick="addTurnOrderFromPick()">+</button>
@@ -1729,7 +1748,7 @@
 <script src="npc-services.js?v=6337544b"></script>
 <script src="npc-dialogue-defaults.js?v=615f8c5e"></script>
 <script src="npc-theft.js?v=b487310b"></script>
-<script src="npc-work-offers.js?v=3412dc20"></script>
+<script src="npc-work-offers.js?v=791a6c57"></script>
 <script src="npc-dialogue.js?v=a3a32361"></script>
 <script src="npc-booking.js?v=b8191eb4"></script>
 <script defer src="gm-npc-booking.js?v=622d9fdb"></script>
@@ -1738,24 +1757,24 @@
 <script src="map-atmosphere.js?v=f22b20b7"></script>
 <script src="map-lighting.js?v=440e8c6c"></script>
 <script src="map-containers.js?v=e7f99267"></script>
-<script src="city-session-core.js?v=6fbe0bdd"></script>
+<script src="city-session-core.js?v=3b5cd1d0"></script>
 <script src="scene-actors.js?v=f1f3694a"></script>
 <script src="item-visuals.js?v=fb14460d"></script>
 <script src="scene-actor-profile.js?v=779c9e88"></script>
 <script src="scene-combat-fx.js?v=2c15d9b4"></script>
-<script src="scene-session-core.js?v=9bbcd822"></script>
+<script src="scene-session-core.js?v=15bf415a"></script>
 <script defer src="dungeon-presets-data.js?v=5b50efb7"></script>
 <script src="rest-effects.js?v=382b14e2"></script>
 <script src="session-turn.js?v=8601257e"></script>
 <script src="game-clock.js?v=7454a7a7"></script>
 <script src="gm-bestiary.js?v=2728c2d6"></script>
 <script src="npc-economy.js?v=7cb81979"></script>
-<script src="gm-npc-economy.js?v=147c90b9"></script>
-<script src="gm.js?v=146e542d"></script>
+<script src="gm-npc-economy.js?v=54dc681b"></script>
+<script src="gm.js?v=d496e6bd"></script>
 <script src="js/17-icons.js?v=6a0ac53b"></script>
 <script src="js/gm-mobile.js?v=96805317"></script>
 <script src="scene-enemy-actors.js?v=97795f65"></script>
-<script src="gm-grid.js?v=1b91f76c"></script>
+<script src="gm-grid.js?v=b057ff45"></script>
 <script src="wayfinder.js?v=c4343b03"></script>
 </body>
 </html>

@@ -21,7 +21,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),S=require('
   await visit();await p1.evaluate(key=>MareCartUi.addBuy(key,0,1),key);assert.equal(await p1.evaluate(()=>MareCartUi.submit('buy')),true);
   await S.until('purchased once',()=>H.store['characters/p1'].doc.inventory.some(i=>i.name===item&&i.count===1));
   assert.equal(H.store['characters/p2'].doc.inventory.some(i=>i.name===item),false);
-  await p1.locator('#scene-entry').click();await f1.locator('#scene-minimap').waitFor({state:'visible'});assert.ok(await f2.locator('#scene-minimap').isHidden());
+  await p1.locator('#scene-sheet-dock-back').click();await f1.locator('#scene-minimap').waitFor({state:'visible'});assert.ok(await f2.locator('#scene-minimap').isHidden());
   await f1.locator('#scene-minimap').locator('circle').waitFor();
   if(await f1.locator('#scene-npc-card').isVisible())await f1.locator('#scene-npc-close').click();
   await p1.screenshot({path:path.join(__dirname,'out','map79-owned.png')});
@@ -32,7 +32,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),S=require('
   await p1.locator('#scene-entry').click();await f1.locator('#scene-minimap').waitFor({state:'visible'});
   await visit();await p1.evaluate(item=>MareCartUi.addSell(playerInventory.find(i=>i.name===item).itemId,1),item);assert.equal(await p1.evaluate(()=>MareCartUi.submit('sell')),true);
   await S.until('sold last',()=>!H.store['characters/p1'].doc.inventory.some(i=>i.name===item&&i.count>0));
-  await p1.locator('#scene-entry').click();await f1.locator('#scene-minimap').waitFor({state:'hidden'});
+  await p1.locator('#scene-sheet-dock-back').click();await f1.locator('#scene-minimap').waitFor({state:'hidden'});
   assert.equal(JSON.stringify(read().cityScenes.whiterun.positions),oldPos);
   // The demo and the shared fog-limited dungeon still have their own map.
   await gm.evaluate(()=>GmGrid.disableScene());await S.until('closed',()=>!read().sceneControl.enabled);

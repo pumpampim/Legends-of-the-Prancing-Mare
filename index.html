@@ -545,7 +545,7 @@
     <!-- Шрифты и Firebase SDK лежат на самом сайте (vendor/): на iPhone страница подолгу висела белой, пока ждала серверы шрифтов и SDK Google -->
     <link rel="stylesheet" href="vendor/fonts.css?v=8cf25e67">
 
-    <link rel="stylesheet" href="style.css?v=f2163cf6">
+    <link rel="stylesheet" href="style.css?v=a5d71288">
     <link rel="stylesheet" href="game-scene-entry.css?v=8b061dd6">
     <link rel="stylesheet" href="skill-minigames.css?v=b450825e">
 
@@ -988,6 +988,7 @@
                 <button class="btn-success" style="width:auto; margin:0; padding:4px 10px;" data-combat-step="round" onclick="if (!inSyncedSession() || event.detail &lt; 2) nextRound()">🔄 Следующий круг</button>
                 <button class="btn-danger" style="width:auto; margin:0; padding:4px 10px;" onclick="resetTurnsRounds()" title="Обнуляет только твой личный счётчик хода/круга на листе — не трогает общий счётчик сессии у мастера">↺ Обнулить</button>
             </div>
+            <p class="combat-current-actor" data-current-actor hidden role="status" aria-live="polite"></p>
             <div id="hunger-status" class="hunger-warning" style="display:none;"></div>
             <div id="today-holiday-widget" style="font-size:13px; margin-top:4px;"></div>
             <div id="crime-status-widget" style="font-size:13px; margin-top:4px;"></div>
@@ -1161,6 +1162,7 @@
                 </div>
 
                 <div style="margin-top:14px; padding-top:10px; border-top:1px solid var(--border-color);">
+                    <p class="combat-current-actor" data-current-actor hidden role="status" aria-live="polite"></p>
                     <div id="turn-round-display" style="font-size:16px; font-weight:bold; color:var(--accent-color); margin-bottom:6px;">Ход: 0 | Круг: 0</div>
                     <div style="display:flex; gap:6px;">
                         <button class="btn-success" style="flex:1;" data-combat-step="turn" onclick="if (!inSyncedSession() || event.detail &lt; 2) nextTurn()">➡️ Следующий ход</button>
@@ -2260,12 +2262,12 @@
 <script src="map-atmosphere.js?v=f22b20b7"></script>
 <script src="map-lighting.js?v=440e8c6c"></script>
 <script src="map-containers.js?v=e7f99267"></script>
-<script src="city-session-core.js?v=6fbe0bdd"></script>
+<script src="city-session-core.js?v=3b5cd1d0"></script>
 <script src="item-visuals.js?v=fb14460d"></script>
 <script src="scene-actor-profile.js?v=779c9e88"></script>
 <script src="scene-combat-fx.js?v=2c15d9b4"></script>
-<script src="scene-session-core.js?v=9bbcd822"></script>
-<script src="cloud.js?v=6b846a72"></script>
+<script src="scene-session-core.js?v=15bf415a"></script>
+<script src="cloud.js?v=c027e3f3"></script>
 <script>
 /* ===== Эпик 6: UX (6.3 кубик, 6.5 поиск, 6.6 восстановление, 6.7 цифры вкладок) ===== */
 (function () {
@@ -2602,7 +2604,7 @@
 <script src="wayfinder.js?v=c4343b03"></script>
 <dialog id="scene-shell" aria-label="Под другим углом">
     <div class="scene-shell-bar"><span>Под другим углом</span><button type="button" id="scene-close">← Вернуться к листу</button></div>
-    <iframe id="scene-frame" title="Игровая сцена — тестовый режим" sandbox="allow-scripts" data-src="game-scene.html?v=4b1705d9"></iframe>
+    <iframe id="scene-frame" title="Игровая сцена — тестовый режим" sandbox="allow-scripts" data-src="game-scene.html?v=f149c436"></iframe>
 </dialog>
 <script src="npc-catalog-data.js?v=e5f116bf"></script>
 <script src="npc-catalog.js?v=b72f29b2"></script>
@@ -2611,7 +2613,7 @@
 <script src="npc-dialogue-defaults.js?v=615f8c5e"></script>
 <script src="npc-theft.js?v=b487310b"></script>
 <script src="npc-theft-ui.js?v=11841d64"></script>
-<script src="npc-work-offers.js?v=3412dc20"></script>
+<script src="npc-work-offers.js?v=791a6c57"></script>
 <script src="npc-dialogue.js?v=a3a32361"></script>
 <script src="npc-economy.js?v=7cb81979"></script>
 <script src="npc-booking.js?v=b8191eb4"></script>
@@ -2624,6 +2626,6 @@
 <script src="scene-full-actor.js?v=f1ddfce8"></script>
 <script src="scene-player-trade.js?v=37599e50"></script>
 <script src="scene-sheet-actions.js?v=d135c346"></script>
-<script src="game-scene-entry.js?v=0be0d8b0"></script>
+<script src="game-scene-entry.js?v=575691cb"></script>
 </body>
 </html>

@@ -276,6 +276,7 @@
             currentUser = user;
             cloudDataReady = false;
             updateStatusBar();
+            window.dispatchEvent(new Event('mare-scene-state-changed'));
             if (user) {
                 showOverlay(false);
                 const savedCode = localStorage.getItem(SESSION_KEY);
@@ -1131,7 +1132,7 @@
                 if(!select&&!stock&&!D.hasConditions(content)&&!D.bardEligible(visit.n)&&!window.MareNpcWorkOffers?.eligible(visit.n,{party:data,uid}))return {dialogue:D.projection(content)};
                 const characterDoc=await tx.get(character);if(!characterDoc.exists)throw Error('Лист недоступен.');
                 const sheet=characterDoc.data(),progress=stock?D.worldProgress(sheet,stock,code):null,updated={...sheet,...progress};
-                let result,patch=progress,worldContext={party:data,uid,npc:visit.n};
+                let result,patch=progress,worldContext={party:data,uid,npc:visit.n,stock,stockEnabled:enabled};
                 if(!select)result={dialogue:D.worldProjection(content,stock,updated,code,enabled,visit.n.id,visit.v,GameClock.heroNow(data,uid),worldContext)};
                 else if(String(command.choiceId).startsWith(D.bardPrefix)){
                     const chosen=D.bardChoose(content,visit.n,worldContext,visit.v,GameClock.heroNow(data,uid),command.choiceId,command.dialogueRev,command.choicePath??[]);
@@ -1267,6 +1268,10 @@
         watchFootRequest: function(callback){
             const code=currentSessionCode,uid=currentUser?.uid;if(!code||!uid||!db)return ()=>{};
             return db.collection('sessions').doc(code).collection('roadFootRequests').doc(uid).onSnapshot(s=>{if(code===currentSessionCode&&uid===currentUser?.uid)callback(s.exists?s.data():null);},()=>callback(null));
+        },
+        requestDungeonEntrance: async function(command){
+            const code=currentSessionCode,uid=currentUser?.uid;if(!code||!uid||!db||!cloudDataReady||waitingForClock||navigator.onLine===false||command.sessionKey!==code)throw Error('Нет подтверждённого соединения.');
+            const ref=db.collection('sessions').doc(code);return db.runTransaction(async tx=>{const d=(await tx.get(ref)).data();if(currentSessionCode!==code||currentUser?.uid!==uid)throw Error('Сессия изменилась.');const entry=window.MareCitySession.entranceRequest(d,uid,command);if((d.whispers||[]).some(w=>w.id===entry.id))return {duplicate:true};tx.update(ref,{whispers:firebase.firestore.FieldValue.arrayUnion({id:entry.id,ts:Date.now(),fromUid:uid,author:String(d.participants[uid].name||'Игрок').slice(0,100),text:'Прошу открыть вход: «'+entry.label+'».',dungeonEntrance:entry})});return {duplicate:false};});
         },
         requestFootTravel: async function(command){
             const code=currentSessionCode,uid=currentUser?.uid;if(!code||!uid||!db||!cloudDataReady||sheetIsStale||awaitingOwnDoc||waitingForClock||navigator.onLine===false||command.sessionKey!==code)throw Error('Нет подтверждённого соединения.');
@@ -2711,13 +2716,15 @@
         // ---------- Опросы (эпик 3.4): polls.{id}.votes.{uid} = индекс варианта ----------
         votePoll: function (pollId, optionIndex) {
             if (!currentSessionCode || !db || !currentUser) return Promise.reject(new Error('Не в сессии.'));
-            const ref = db.collection('sessions').doc(currentSessionCode);
+            const code=currentSessionCode,uid=currentUser.uid,ref=db.collection('sessions').doc(code);
             return db.runTransaction(tx => tx.get(ref).then(doc => {
-                const poll = ((doc.data() || {}).polls || {})[pollId];
+                const party=doc.data()||{},poll=(party.polls||{})[pollId];
+                if(currentSessionCode!==code||currentUser?.uid!==uid||party.status!=='active'||!party.participants?.[uid]||party.kicked?.[uid])throw Error('Сессия изменилась.');
                 if (!poll) throw new Error('Опрос не найден.');
                 if (poll.closed) throw new Error('Опрос уже закрыт.');
-                if (!(optionIndex >= 0 && optionIndex < (poll.options || []).length)) throw new Error('Нет такого варианта.');
-                tx.update(ref, { ['polls.' + pollId + '.votes.' + currentUser.uid]: optionIndex });
+                if (Object.hasOwn(poll.votes||{},uid)) throw Error('Ты уже проголосовал.');
+                if (!(Number.isInteger(optionIndex)&&optionIndex >= 0 && optionIndex < (poll.options || []).length)) throw new Error('Нет такого варианта.');
+                tx.update(ref, { ['polls.' + pollId + '.votes.' + uid]: optionIndex });
             }));
         },
 
@@ -3156,6 +3163,7 @@
         el('session-active-block').style.display = 'none';
         el('session-join-block').style.display = 'block';
         el('session-code-input').value = '';
+        window.dispatchEvent(new Event('mare-scene-state-changed'));
     };
 
     // Когда вкладка браузера свёрнута/неактивна, живые слушатели Firestore продолжают получать
@@ -4148,23 +4156,31 @@
     };
 
     // ----- Опросы (3.4): модалка появляется при новом открытом опросе, за который игрок ещё не голосовал -----
-    const pollDismissed = {};
+    const pollDismissed = {};let pollPending=null;
     function renderPollModal(polls) {
         const modal = el('poll-modal'); if (!modal) return;
         const uid = currentUser && currentUser.uid;
         const ids = Object.keys(polls || {}).filter(id => !polls[id].closed && !((polls[id].votes || {})[uid] >= 0) && !pollDismissed[id]).sort((a, b) => (polls[a].ts || 0) - (polls[b].ts || 0));
         if (!ids.length) { modal.style.display = 'none'; return; }
         const id = ids[0], p = polls[id];
+        const signature=JSON.stringify([currentSessionCode,id,p.question,p.options||[]]);
         if (modal.dataset.pollId !== id || modal.style.display === 'none') window.stNotify('Опрос партии', p.question || '');
         modal.dataset.pollId = id;
-        el('poll-question').textContent = p.question || '';
-        el('poll-options').innerHTML = (p.options || []).map((o, i) => '<label style="display:flex;gap:8px;align-items:center;margin:6px 0;font-size:16px;"><input type="radio" name="poll-opt" value="' + i + '" style="width:auto;margin:0;"> ' + escapeHtml(o) + '</label>').join('');
+        // Another player's vote or heartbeat must not destroy the currently
+        // checked radio button. Rebuild only when question/options change.
+        if(modal.dataset.pollSignature!==signature){modal.dataset.pollSignature=signature;
+            el('poll-question').textContent = p.question || '';
+            el('poll-options').innerHTML = (p.options || []).map((o, i) => '<label style="display:flex;gap:8px;align-items:center;margin:6px 0;font-size:16px;"><input type="radio" name="poll-opt" value="' + i + '" style="width:auto;margin:0;"> ' + escapeHtml(o) + '</label>').join('');
+        }
+        modal.querySelector('[onclick="submitPollVote()"]').disabled=pollPending===signature;
         modal.style.display = 'flex';
     }
     window.submitPollVote = function () {
-        const modal = el('poll-modal'); const sel = document.querySelector('input[name="poll-opt"]:checked');
+        const modal=el('poll-modal'),sel=modal.querySelector('input[name="poll-opt"]:checked'),signature=modal.dataset.pollSignature,id=modal.dataset.pollId,btn=modal.querySelector('[onclick="submitPollVote()"]');
+        if(pollPending===signature)return;
         if (!sel) { alert('Выбери вариант.'); return; }
-        window.CloudSync.votePoll(modal.dataset.pollId, parseInt(sel.value)).then(() => { modal.style.display = 'none'; }).catch(e => alert(e.message));
+        pollPending=signature;btn.disabled=true;
+        return window.CloudSync.votePoll(id,parseInt(sel.value)).then(()=>{if(modal.dataset.pollSignature===signature)modal.style.display='none';}).catch(e=>alert(e.message)).finally(()=>{if(pollPending===signature)pollPending=null;if(modal.dataset.pollSignature===signature)btn.disabled=false;});
     };
     window.dismissPoll = function () { const modal = el('poll-modal'); pollDismissed[modal.dataset.pollId] = true; modal.style.display = 'none'; };
 

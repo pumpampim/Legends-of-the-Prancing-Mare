@@ -218,7 +218,8 @@
         const desk = el('gm-now');
         if (!desk) return;
         const order = (d.turnOrder || []).map(x => x.name).filter(Boolean);
-        el('gm-now-turn').textContent = 'Ход ' + (Number(d.sessionTurnCounter)||0) + ' · ' +
+        const ctl=d.sceneControl||{},current=ctl.enabled&&ctl.mode!=='city'?(d.turnOrder||[]).find(r=>r.id===ctl.activeOrderId)?.name||window.MareSceneSession.activeOrderName(d):null;
+        el('gm-now-turn').textContent = 'Ход ' + (Number(d.sessionTurnCounter)||0) + ' · ' + (current?'Сейчас: '+current+' · ':'')+
             (order.length ? 'Порядок по списку: '+order.join(' → ') : 'Задайте порядок ходов или объявите очередь устно.');
         const gc = d.groupCheck;
         const people = Object.entries(d.participants || {});

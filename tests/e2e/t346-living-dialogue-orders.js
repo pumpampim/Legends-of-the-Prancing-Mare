@@ -30,7 +30,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),S=require('
   await S.until('sale and quest atomic',()=>qs('p1')[0].status==='done'&&!sheet('p1').inventory.some(i=>i.name==='Кожа'));
   assert.equal(sheet('p1').gold+stock().gold,gold1+merchantGold);assert.match(qs('p1')[0].resolution,/Оплата получена обычной сделкой/);
   // P2's journal is reconciled from fresh stock even before the next economic slot.
-  await g.locator('.actionbar button[data-action=quests]').click();await S.until('external order closed from journal',()=>qs('p2')[0].status==='abandoned');await g.locator('#scene-look-close').click();await g.locator('[data-npc-id="'+id+'"]').evaluate(el=>el.click());await g.locator('#scene-npc-talk:enabled').click();await g.locator('#scene-npc-reply').filter({hasText:'Запас пополнен'}).waitFor();
+  await g.locator('#scene-npc-close').click();await g.locator('#scene-npc-card').waitFor({state:'hidden'});await g.locator('.actionbar button[data-action=quests]').click();await S.until('external order closed from journal',()=>qs('p2')[0].status==='abandoned');await g.locator('#scene-look-close').click();await g.locator('[data-npc-id="'+id+'"]').evaluate(el=>el.click());await g.locator('#scene-npc-talk:enabled').click();await g.locator('#scene-npc-reply').filter({hasText:'Запас пополнен'}).waitFor();
   assert.equal(qs('p2').length,1);assert.equal(sheet('p2').gold,gold2);assert(sheet('p2').inventory.some(i=>i.name==='Кожа'));
   assert.equal(JSON.stringify(sheet('p1').reputationByRegion),rep1);assert.equal(JSON.stringify(sheet('p2').reputationByRegion),rep2);
   await g.locator('[data-choice="'+choice+'"]').waitFor({state:'detached'});

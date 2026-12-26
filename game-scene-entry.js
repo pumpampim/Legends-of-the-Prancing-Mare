@@ -185,14 +185,16 @@
     entry.addEventListener('click',open);
     close.addEventListener('click',exit);
     frame.addEventListener('load',()=>sync(true));
-    for(const event of ['mare-scene-state-changed','online','offline'])window.addEventListener(event,()=>sync());
+    function renderCurrentActor(){const label=window.CloudSync?.isInSession?.()?window.MareSceneSession?.turnLabel(window.CloudSync.getSessionData(),window.CloudSync.getCurrentUid())||'':'';for(const node of document.querySelectorAll('[data-current-actor]')){node.hidden=!label;if(node.textContent!==label)node.textContent=label;}}
+    for(const event of ['mare-scene-state-changed','online','offline'])window.addEventListener(event,()=>{renderCurrentActor();sync();});
+    renderCurrentActor();
     shell.addEventListener('close',()=>{restoreDock();overlayObserver.disconnect();restoreOverlays();checkKey='';checkResultKey='';checkBox.hidden=true;checkToggle.hidden=true;frame.contentWindow?.postMessage({type:'mare-scene-fx-reset'},'*');clearInterval(timer);timer=null;stopNpcWatch();signature='';entry.focus({preventScroll:true});});
     shell.addEventListener('cancel',e=>{e.preventDefault();if(dockState)returnFromDock();else exit();});
     window.addEventListener('message',async e=>{
         if(!shell.open||e.source!==frame.contentWindow||e.origin!=='null')return;
         if(e.data==='mare-scene-close'){exit();return;}
         if(e.data?.type==='mare-scene-ready'){sync(true);return;}
-        if(!['mare-scene-move','mare-summon-move','mare-city-action','mare-scene-light','mare-scene-loot','mare-scene-corpse','mare-scene-eat','mare-trap-request','mare-npc-trade','mare-station-visit','mare-wilderness','mare-foot-travel','mare-npc-theft','mare-npc-dialogue','mare-npc-choice','mare-npc-offers','mare-npc-book','mare-room-rest','mare-scene-sheet' ].includes(e.data?.type))return;
+        if(!['mare-scene-move','mare-summon-move','mare-city-action','mare-scene-light','mare-scene-loot','mare-scene-corpse','mare-scene-eat','mare-trap-request','mare-npc-trade','mare-station-visit','mare-wilderness','mare-foot-travel','mare-dungeon-entrance','mare-npc-theft','mare-npc-dialogue','mare-npc-choice','mare-npc-offers','mare-npc-book','mare-room-rest','mare-scene-sheet' ].includes(e.data?.type))return;
         const request=e.data.request||{}, requestId=String(e.data.requestId||'').slice(0,80);
         if(moving){send({type:'mare-scene-result',requestId,ok:false,error:'Предыдущее перемещение ещё сохраняется.'});return;}
         moving=true;
@@ -213,6 +215,9 @@
             if(e.data.type==='mare-room-rest'){
                 if(request.id!==live.id||request.rev!==live.rev||request.positionRev!==live.positionRev||request.sceneId!==live.sceneId)throw Error('Позиция изменилась.');
                 await window.CloudSync.requestRoomRest(request);roomBookings=await window.CloudSync.roomBookings();send({type:'mare-room-rest-result',requestId,ok:true});sync(true);return;
+            }
+            if(e.data.type==='mare-dungeon-entrance'){
+                await window.CloudSync.requestDungeonEntrance(request);send({type:'mare-scene-result',requestId,ok:true,loot:'Запрос входа отправлен мастеру.'});sync(true);return;
             }
             if(e.data.type==='mare-foot-travel'){
                 await window.CloudSync.requestFootTravel(request);send({type:'mare-scene-result',requestId,ok:true,loot:'Запрос пешего пути передан мастеру.'});sync(true);return;

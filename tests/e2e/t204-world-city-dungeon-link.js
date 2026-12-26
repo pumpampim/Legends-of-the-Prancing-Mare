@@ -10,7 +10,7 @@ const S=require('./setup');
   await gm.evaluate(()=>{document.getElementById('gg-city-player').value='p1';document.getElementById('gg-city-area').value='whiterun-city';GmGrid.cityPoints();document.getElementById('gg-city-point').value='underforge';return GmGrid.placeCityHero();});
   await S.until('герой у входа',()=>read().cityScenes.whiterun?.positions?.p1);
   await p.waitForFunction(()=>CloudSync.sceneSnapshot()?.entrances?.some(e=>e.id==='underforge'));
-  await p.locator('#scene-entry').click();const f=p.frameLocator('#scene-frame');await f.getByText('Нижняя кузница — мастер открывает данж',{exact:true}).waitFor();
+  await p.locator('#scene-entry').click();const f=p.frameLocator('#scene-frame');await f.getByRole('button',{name:'Запросить вход: Нижняя кузница',exact:true}).click();await f.getByRole('button',{name:'Запрос отправлен: Нижняя кузница',exact:true}).waitFor();assert.equal(read().sceneControl.mode,'city');
   const first=structuredClone(read().cityScenes.whiterun.positions.p1),tick=read().sessionTickCounter;
   await gm.evaluate(()=>GmGrid.startCityBattle());
   await S.until('бой открыт на месте',()=>read().sceneControl?.mode==='battle'&&read().sceneControl.returnCity?.syncPositions&&read().grid.tokens.p_p1);

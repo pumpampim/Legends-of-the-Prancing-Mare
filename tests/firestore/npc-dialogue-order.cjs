@@ -46,6 +46,9 @@ async function scenario(browser){
  for(const q of [a,b])await q.waitForFunction(()=>CloudSync.sceneSnapshot()?.positionRev===1);
  const talk=async(q,choiceId)=>q.evaluate(([id,code,choiceId])=>{const v=CloudSync.sceneSnapshot();return CloudSync.npcDialogue({npcId:id,sessionKey:code,id:v.id,rev:v.rev,positionRev:v.positionRev,sceneId:v.sceneId,...(choiceId?{choiceId,choicePath:[],dialogueRev:0}:{})},!!choiceId);},[p.npcId,code,choiceId]);
  const d=(await talk(a)).dialogue,choice=d.choices.find(c=>c.id.startsWith('wq-'));assert(choice);
+ const dynamic=d.choices.find(c=>c.id.startsWith('job-ask-need-'));assert(dynamic,'real shortage creates a resident job');
+ const competing=await Promise.allSettled([talk(a,dynamic.id),talk(b,dynamic.id)]);assert.equal(competing.filter(v=>v.status==='fulfilled').length,1);const request=(await read(path)).npcJobRequests.find(r=>r.needKey);assert.equal(request.needItem,'Кожа');assert.equal(request.status,'pending');
+ assert.equal(await gm.evaluate(id=>resolveResidentJob(id,true,{title:'Помощь с запасами',task:'Помощь торговцу',minutes:60,wage:35}),request.id),true);const worker=request.uid===uidA?a:b;assert.ok((await talk(worker)).dialogue.choices.some(c=>c.id==='job-accept-'+request.id));
  const resultA=await talk(a,choice.id),resultB=await talk(b,choice.id);assert(resultA.questTitle&&resultB.questTitle);
  const qa=async(uid)=>(await read('characters/'+uid)).playerQuests.find(q=>q.worldOrder);
  assert.equal((await qa(uidA)).status,'active');assert.equal((await qa(uidB)).status,'active');
@@ -57,6 +60,10 @@ async function scenario(browser){
  const after=await read('characters/'+uidA),finalStock=await read(path+'/npcMerchantStocks/'+p.npcId);assert(after.gold>before);assert.equal(after.gold+finalStock.gold,before+stock.gold);
  const checked=await b.evaluate(()=>CloudSync.refreshWorldQuests());assert.equal(checked.checked,1);
  const d2=(await talk(b)).dialogue;assert.match(d2.worldNotice,/Запас пополнен/);assert.equal((await qa(uidB)).status,'abandoned');assert(!(await talk(b,choice.id)).questTitle);assert.equal((await read('characters/'+uidB)).gold,1000);
+ assert.ok(!(await talk(worker)).dialogue.choices.some(c=>c.id==='job-accept-'+request.id));await assert.rejects(talk(worker,'job-accept-'+request.id));
+ await gm.evaluate(()=>gmAdvanceClock(450));await wait('NPC job expires when stock filled',async()=>(await read(path)).npcJobRequests.find(r=>r.id===request.id)?.status==='expired');
+ assert.ok(!(await sheetForWorker()).playerQuests.some(q=>q.jobRequestId===request.id));
+ async function sheetForWorker(){return read('characters/'+request.uid);}
  const outsider=await open('index.html');
  const denied=await outsider.evaluate(async path=>{try{await firebase.firestore().doc(path+'/npcWorldEvents/slot-735').get({source:'server'});return false;}catch(e){return e.code==='permission-denied';}},path);
  assert(denied);assert.deepEqual(errors,[]);

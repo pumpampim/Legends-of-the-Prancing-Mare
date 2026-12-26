@@ -143,9 +143,11 @@
         if (!currentCode) { alert('Сначала войди в сессию.'); return; }
         const t = trapType(el('gm-trap-type').value); if (!t) return;
         const label = (el('gm-trap-label').value || '').trim();
-        const list = trapsArr().concat([{ id: 'trap-' + Date.now().toString(36), type: t.id, label, state: 'ready', left: 0, victims: [], ignited: false, axes: t.defaultAxes || null }]);
-        el('gm-trap-label').value = '';
-        gmSaveTraps(list).then(() => {if(lastData?.worldMode!=='individual')gmPostLogEntryText(`🪤 Мастер ставит ловушку: ${t.icon} ${t.name}${label ? ' (' + label + ')' : ''}.`);});
+        const code=currentCode,ref=db.collection('sessions').doc(code),trap={id:'trap-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),type:t.id,label,state:'ready',left:0,victims:[],ignited:false,axes:t.defaultAxes||null};
+        el('gm-trap-label').value='';
+        // A player can disarm a trap at the same time that the GM adds the next.
+        // Never overwrite the freshly resolved state with an old GM snapshot.
+        return db.runTransaction(async tx=>{const d=(await tx.get(ref)).data();if(currentCode!==code||d?.status!=='active'||d.gmUid!==firebase.auth().currentUser?.uid)throw Error('Сессия изменилась.');const list=d.placedTraps||[];if(list.some(x=>x.id===trap.id))return;const patch={placedTraps:[...list,trap]};if(d.worldMode!=='individual')patch.combatLog=firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author:'Мастер',text:`🪤 Мастер ставит ловушку: ${t.icon} ${t.name}${label?' ('+label+')':''}.`});tx.update(ref,patch);return true;}).catch(e=>{alert('Ошибка: '+e.message);return false;});
     };
     window.gmRemoveTrap = function (id) { gmSaveTraps(trapsArr().filter(x => x.id !== id)); };
     window.gmTrapSetField = function (id, field, value) {

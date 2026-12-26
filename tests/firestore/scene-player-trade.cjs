@@ -54,8 +54,14 @@ async function scenario(browser){
  await place(positions.far);assert.match(await p2.evaluate(async id=>{try{await CloudSync.respondTrade(id,['pending'],'accepted');return 'accepted';}catch(e){return e.message;}},legacy),/5 футов/);assert.equal((await read(char2)).gold,90);
  await place(positions.near);await p2.waitForFunction(()=>CloudSync.sceneSnapshot()?.pos?.x===5);
  await p2.locator('#scene-entry').click();const f=p2.frameLocator('#scene-frame');await f.locator('[data-action=inventory]').click();await f.getByRole('button',{name:'Обмен',exact:true}).click();
- await f.getByRole('button',{name:'Принять',exact:true}).click();await wait('legacy offer settled from map',async()=>(await read(char2)).gold===95&&(await read(path)).trades[legacy].status==='accepted');
- assert.equal((await read(char1)).gold,105);
+ await f.getByRole('button',{name:'Принять',exact:true}).click();
+ // The two recipients may settle and remove the finished offer before the
+ // polling read sees its transient accepted status. Check durable balances
+ // and final cleanup instead; never accept an absent offer alone as proof.
+ await wait('legacy offer settled from map',async()=>(await read(char2)).gold===95&&(await read(char1)).gold===105&&!(await read(path)).trades?.[legacy]);
+ await assert.rejects(p2.evaluate(id=>CloudSync.respondTrade(id,['pending'],'accepted'),legacy),/закрыто/);
+ await Promise.all([returning.reload(),p2.reload()]);await Promise.all([ready(returning),ready(p2)]);
+ assert.equal((await read(char1)).gold,105);assert.equal((await read(char2)).gold,95);assert.equal(qty(await read(char1)),1);assert.equal(qty(await read(char2)),2);
  assert.deepEqual(errors,[]);
  console.log('OK: real Firestore scene trade — server-fresh distance rejection, escrow, offline sender reconnect, exact settlement');
 }

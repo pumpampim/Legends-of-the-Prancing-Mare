@@ -36,6 +36,13 @@
  const activeWork=(sheet,code)=>(sheet.playerQuests||[]).some(q=>['paidWork','apprenticeship'].includes(q.kind)&&q.workSessionKey===code&&['active','review'].includes(q.status));
  const rows=(ctx,n)=>(ctx.party.npcJobRequests||[]).filter(r=>r.uid===ctx.uid&&r.npcId===n.id);
  const requestsKey=(uid,npcId,kind,d)=>'job-'+uid+'-'+npcId+'-'+kind+'-'+d;
+ // A shortage can originate a real job rather than an invented daily quest.
+ // It uses the same master-reviewed work contract and never creates gold.
+ function needActive(stock,key){return (window.MareNpcDialogue?.worldRows(stock)||[]).find(o=>o.key===key&&o.need>0)||null;}
+ function availableNeeds(ctx,n,minute){
+  if(!ctx?.stockEnabled||ctx.stock?.npcId!==n.id||!Number.isSafeInteger(minute))return [];
+  return (window.MareNpcDialogue?.worldRows(ctx.stock)||[]).filter(o=>o.need>0&&o.createdMinute<=minute&&!((ctx.party.npcJobRequests||[]).some(r=>r.npcId===n.id&&r.needKey===o.key&&(r.uid===ctx.uid||['pending','offered','accepted'].includes(r.status)))));
+ }
  function projection(doc,n,sheet,code,ctx,minute){
   if(!eligible(n,ctx)||!sheet)return {choices:[],notes:[]};
   const p=profile(n),when=day(minute),all=rows(ctx,n),choices=[],notes=[];
@@ -44,13 +51,14 @@
    const pending=all.find(r=>r.kind===kind&&['pending','offered'].includes(r.status));
    if(pending){
     if(pending.status==='pending')notes.push(kinds[kind]+' — житель ждёт решения мастера.');
-    else if(!busy&&atWork(n))choices.push({id:PREFIX+'accept-'+pending.id,label:'Принять: '+pending.title+' · '+pending.minutes+' мин. · '+(kind==='paidWork'?pending.wage+' зол.':'рецепт '+pending.recipe),jobOffer:true});
-    else if(pending.status==='offered')notes.push('Предложение работы готово; вернись к жителю в рабочее время после прежней смены.');
+    else if(!busy&&atWork(n)&&(!pending.needKey||ctx.stockEnabled&&needActive(ctx.stock,pending.needKey)))choices.push({id:PREFIX+'accept-'+pending.id,label:'Принять: '+pending.title+' · '+pending.minutes+' мин. · '+(kind==='paidWork'?pending.wage+' зол.':'рецепт '+pending.recipe),jobOffer:true});
+    else if(pending.status==='offered')notes.push(pending.needKey&&!needActive(ctx.stock,pending.needKey)?'Потребность уже закрыта другим поставщиком. Предложение больше не действует.':'Предложение работы готово; вернись к жителю в рабочее время после прежней смены.');
     choices.push({id:PREFIX+'cancel-'+pending.id,label:pending.status==='offered'?'Отказаться от предложения':'Отозвать просьбу о работе',jobOffer:true});
    }else if(!doc?.rev&&!authoredKind(doc,kind)&&!busy&&atWork(n)&&when!==null&&!all.some(r=>r.kind===kind&&r.day===when)){
     choices.push({id:PREFIX+'ask-'+kind,label:kind==='paidWork'?'Спросить, есть ли подработка':'Попроситься учеником на кухню',jobOffer:true});
    }
   }
+  if(!busy&&atWork(n)&&!doc?.rev&&!authoredKind(doc,'paidWork')&&when!==null&&!all.some(r=>r.kind==='paidWork'&&['pending','offered'].includes(r.status)))for(const need of availableNeeds(ctx,n,minute).slice(0,2))choices.push({id:PREFIX+'ask-need-'+need.key,label:'Нужна помощь с запасами: '+need.item+' (ещё '+need.need+' шт.)',jobOffer:true});
   for(const q of sheet.playerQuests||[]){if(q.kind==='apprenticeship'&&q.status==='done'&&q.workSessionKey===code&&q.workNpcId===n.id&&q.jobRecipe&&!Object.hasOwn(sheet.knownCookRecipes||{},q.jobRecipe)&&!(sheet.taughtCookRecipes||[]).includes(q.jobRecipe))choices.push({id:PREFIX+'recipe-'+q.jobRequestId,label:'Научишь обещанному рецепту?',jobOffer:true});}
   return {choices,notes};
  }
@@ -59,6 +67,13 @@
   const projected=projection(doc,n,sheet,code,ctx,minute);
   if(!projected.choices.some(c=>c.id===id))throw Error('Работа или условия изменились. Открой разговор заново.');
   const all=ctx.party.npcJobRequests||[],d=day(minute);
+  if(id.startsWith(PREFIX+'ask-need-')){
+   const key=id.slice((PREFIX+'ask-need-').length),row=availableNeeds(ctx,n,minute).find(o=>o.key===key);
+   if(!row||!atWork(n)||d===null||activeWork(sheet,code))throw Error('Другой поставщик уже закрыл потребность или работа занята.');
+   if(all.filter(r=>['pending','offered'].includes(r.status)).length>=80)throw Error('Мастеру нужно обработать уже ожидающие предложения.');
+   const request={id:requestsKey(ctx.uid,n.id,'paidWork',d)+'-'+key,uid:ctx.uid,npcId:n.id,npcName:n.name,kind:'paidWork',day:d,status:'pending',title:'Помощь с запасами: '+row.item,task:'Помочь жителю с текущим дефицитом: '+row.item+' (ещё '+row.need+' шт.). Условия и оплату уточняет мастер.',needKey:key,needItem:row.item};
+   return {result:{reply:'Сейчас мне действительно нужна помощь. Пока мы согласуем работу с мастером, другой поставщик может успеть раньше.',refreshChoices:true},partyRequests:[...all.filter(r=>['pending','offered'].includes(r.status)),...all.filter(r=>!['pending','offered'].includes(r.status)).slice(-160),request],patch:null};
+  }
   if(id.startsWith(PREFIX+'ask-')){
    const kind=id.slice((PREFIX+'ask-').length),p=profile(n);if(!atWork(n)||d===null||activeWork(sheet,code)||!Object.hasOwn(kinds,kind))throw Error('Сейчас работу предложить нельзя.');
    if(all.filter(r=>['pending','offered'].includes(r.status)).length>=80)throw Error('Мастеру нужно обработать уже ожидающие предложения.');
@@ -67,7 +82,7 @@
   }
   if(id.startsWith(PREFIX+'accept-')){
    const rid=id.slice((PREFIX+'accept-').length),r=all.find(x=>x.id===rid&&x.uid===ctx.uid&&x.npcId===n.id&&x.status==='offered');
-   if(!r||!atWork(n)||activeWork(sheet,code)||!Number.isSafeInteger(minute))throw Error('Нельзя начать эту смену.');
+   if(!r||!atWork(n)||activeWork(sheet,code)||!Number.isSafeInteger(minute)||r.needKey&&(!ctx.stockEnabled||!needActive(ctx.stock,r.needKey)))throw Error('Нельзя начать эту смену.');
    const q={id:'npcwork:'+code+':'+r.id,title:r.title,desc:r.task,requirement:r.task,reward:r.kind==='paidWork'?'Оплата '+r.wage+' зол. после подтверждения мастером.':'Знание рецепта «'+r.recipe+'» после подтверждения мастером.',status:'active',guild:null,kind:r.kind,workSessionKey:code,workNpcId:n.id,workOfferId:r.id,workStartedMinute:minute,workMinutes:r.minutes,jobRequestId:r.id,...(r.kind==='paidWork'?{workWage:r.wage,workRepeat:'once'}:{jobRecipe:r.recipe})};
    return {result:{reply:'Договорились. Выполни условия, когда закончишь — сообщи мастеру.',questTitle:q.title,refreshChoices:true},partyRequests:all.map(x=>x.id===r.id?{...x,status:'accepted'}:x),patch:{playerQuests:[...(sheet.playerQuests||[]),q]}};
   }
@@ -91,5 +106,5 @@
   if(r.kind==='paidWork'){const wage=Number(raw.wage);if(!Number.isSafeInteger(wage)||wage<=0||wage>100000)throw Error('Укажите оплату.');return {title,task,minutes,wage};}
   const recipe=clean(raw.recipe,180);if(!(window.recipes||[]).some(x=>x.name===recipe))throw Error('Выберите действительный рецепт.');return {title,task,minutes,recipe};
  }
- window.MareNpcWorkOffers={PREFIX,kinds,profile,eligible,atWork,projection,choose,offerTerms};
+ window.MareNpcWorkOffers={PREFIX,kinds,profile,eligible,atWork,projection,choose,offerTerms,needActive};
 })();

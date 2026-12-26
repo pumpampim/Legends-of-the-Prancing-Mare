@@ -10,7 +10,7 @@ const S=require('./setup');
   await gm.evaluate(()=>{document.getElementById('gg-city-player').value='p1';document.getElementById('gg-city-area').value='falkreath-city';GmGrid.cityPoints();document.getElementById('gg-city-point').value='catacombs';return GmGrid.placeCityHero();});
   await S.until('герой у входа',()=>read().cityScenes.falkreath?.positions?.p1);
   await p.waitForFunction(()=>CloudSync.sceneSnapshot()?.entrances?.some(e=>e.id==='catacombs'));
-  await p.locator('#scene-entry').click();const f=p.frameLocator('#scene-frame');await f.getByText(/Катакомбы.*мастер открывает данж/).waitFor();
+  await p.locator('#scene-entry').click();const f=p.frameLocator('#scene-frame');await f.getByRole('button',{name:/Запросить вход:.*Катакомбы/}).waitFor();
   const first=structuredClone(read().cityScenes.falkreath.positions.p1),tick=read().sessionTickCounter;
   await gm.evaluate(()=>GmGrid.startCityBattle());
   await S.until('бой открыт на месте',()=>read().sceneControl?.mode==='battle'&&read().sceneControl.returnCity?.syncPositions&&read().grid.tokens.p_p1);

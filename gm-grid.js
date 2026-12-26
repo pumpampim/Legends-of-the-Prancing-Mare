@@ -701,6 +701,57 @@
         for(const [name,opts] of groups){const group=document.createElement('optgroup');group.label=name;group.append(...opts);sel.append(group);}
         if([...sel.options].some(o=>o.value===prev))sel.value=prev;
     }
+    // The Scene tab is the single entry point for named dungeon maps and a
+    // selected party. Existing city or dungeon state is never discarded.
+    let dungeonRosterSig='',dungeonLaunchBusy=false;
+    function fillDungeonLaunch(){
+        const sel=$('gg-dungeon-template');if(!sel)return;
+        const previous=sel.value,query=String($('gg-dungeon-search')?.value||'').trim().toLowerCase(),groups=new Map();
+        for(const row of window.MareDungeonMaps.list){const label=row.name+' · '+row.category;if(query&&!(label+' '+row.hold).toLowerCase().includes(query)&&row.id!==previous)continue;if(!groups.has(row.hold))groups.set(row.hold,[]);groups.get(row.hold).push(new Option(label,row.id));}
+        sel.replaceChildren(new Option('— Выбери подземелье —',''));for(const [hold,opts] of groups){const g=document.createElement('optgroup');g.label=hold;g.append(...opts);sel.append(g);}if([...sel.options].some(o=>o.value===previous))sel.value=previous;
+    }
+    function dungeonEligible(d,uid){const p=d.participants?.[uid];return window.MareSceneSession.isMember(d,uid)&&!p.fallen&&Number(p.curHp)>0&&!d.roadByUid?.[uid];}
+    function renderDungeonLaunch(){
+        const box=$('gg-dungeon-roster'),open=$('gg-dungeon-open'),status=$('gg-dungeon-status');if(!box||!open||!status)return;
+        const d=data||{},individual=window.MareCitySession.individual(d),ctl=d.sceneControl||{},people=Object.entries(d.participants||{}).filter(([u])=>window.MareSceneSession.isMember(d,u));
+        const sig=JSON.stringify([B()?.code(),individual,people.map(([uid,p])=>[uid,p.name,dungeonEligible(d,uid),d.cityAssignments?.[uid]?.cityId])]);
+        if(sig!==dungeonRosterSig){const prev=new Map([...box.querySelectorAll('input')].map(e=>[e.value,e.checked]));const sameSession=box.dataset.session===String(B()?.code()||'');box.dataset.session=String(B()?.code()||'');box.replaceChildren();
+            for(const [uid,p] of people){const label=document.createElement('label'),ck=document.createElement('input'),eligible=dungeonEligible(d,uid);ck.type='checkbox';ck.value=uid;ck.checked=eligible&&(!individual||sameSession&&prev.get(uid)===true);ck.disabled=!eligible||!individual;ck.onchange=renderDungeonLaunch;label.append(ck,document.createTextNode(' '+(p.name||'Игрок')+(d.roadByUid?.[uid]?' · в пути':!eligible?' · недоступен':'')));box.append(label);}dungeonRosterSig=sig;
+        }
+        const activeBattle=ctl.enabled&&ctl.mode!=='city',chosen=[...box.querySelectorAll('input:checked')].length;
+        open.disabled=dungeonLaunchBusy||!$('gg-dungeon-template')?.value||!chosen||activeBattle;
+        $('gg-dungeon-all').disabled=!individual||activeBattle||dungeonLaunchBusy;
+        status.textContent=activeBattle?'Боевая сцена уже открыта. Заверши её или вернись в город.':!chosen?'Выбери хотя бы одного доступного героя.':'Выбрано героев: '+chosen+'. Существующее поле не будет очищено.';
+    }
+    function dungeonLaunchPlan(d,src,uids,sceneId,prepared){
+        const C=window.MareCitySession,S=window.MareSceneSession,ctl=d.sceneControl||{},old=norm(d.grid),individual=C.individual(d);
+        if(ctl.enabled&&ctl.mode!=='city')throw Error('Сначала завершите текущую боевую сцену.');
+        const selected=[...new Set(individual?uids:Object.keys(d.participants||{}).filter(u=>dungeonEligible(d,u)))];
+        if(!selected.length||selected.some(u=>!dungeonEligible(d,u)))throw Error('Состав группы изменился. Выберите доступных героев заново.');
+        if(d.currentDungeon?.presetId&&src.id!=='dungeon-'+d.currentDungeon.presetId)throw Error('Сначала завершите другой открытый данж. Его добыча сохранена.');
+        const occupied=['tokens','cells','runes','zones','lights'].some(k=>Object.keys(old[k]||{}).length)||!!old.mapContainers;
+        if(occupied&&old.templateId!==src.id)throw Error('Боевое поле занято другим шаблоном. Сохраните или очистите его вручную.');
+        const actual=occupied?window.MareDungeonMaps.forGrid(src.id,old):src;if(!actual)throw Error('Размер сохранённой карты не совпадает. Открой её прежним способом, не сбрасывая данные.');
+        const made=window.MareSceneData.makeGrid(actual),next=occupied?old:{...made.grid,runes:{},zones:{},templateId:src.id};
+        if(Object.values(next.tokens).some(t=>t.kind==='p'&&!selected.includes(t.ref)||t.kind==='s'&&!selected.includes(t.owner)))throw Error('На сохранённой карте есть другие герои. Сначала уберите их вручную.');
+        const spots=[...G().reachable(next,made.entry,null,next.w*next.h*5)].map(k=>{const [x,y]=k.split('_').map(Number);return{x,y};}).sort((a,b)=>G().feet(a,made.entry)-G().feet(b,made.entry)||a.y-b.y||a.x-b.x);
+        const busy=new Set(Object.values(next.tokens).flatMap(t=>G().footprint(t).map(p=>G().key(p.x,p.y))));
+        for(const u of selected){const k=G().tokenKey('p',u);if(next.tokens[k])continue;const spot=spots.find(p=>G().passable(next,p.x,p.y)&&!busy.has(G().key(p.x,p.y)));if(!spot)throw Error('У входа не хватает свободных клеток.');busy.add(G().key(spot.x,spot.y));next.tokens[k]={kind:'p',ref:u,owner:'',x:spot.x,y:spot.y,size:1};}
+        const control={enabled:true,mode:'battle',id:sceneId,templateId:src.id,activeUid:'',rev:0,fog:true,visionFt:15,visionByUid:{},entryRoster:selected};
+        if(ctl.enabled&&ctl.mode==='city'){const city=C.validCity(ctl.cityId);if(city)control.returnCity={cityId:city.id,sceneId:city.root,syncPositions:false};}
+        const patch={...GameClock.advanceGroupSeconds(d,selected),grid:next,sceneControl:control};
+        if(prepared&&!d.currentDungeon){patch.currentDungeon=prepared.dungeon;patch.enemies=[...(d.enemies||[]),...prepared.enemies];}
+        const context={...d,...patch};if(context.currentDungeon)patch.grid=window.MareMapContainers.reconcile(context,next,control);
+        patch.grid.explored=S.recordFog(context,patch.grid);return patch;
+    }
+    async function launchDungeon(){
+        const b=B(),code=b?.code(),src=window.MareDungeonMaps.get($('gg-dungeon-template')?.value),uids=[...$('gg-dungeon-roster').querySelectorAll('input:checked')].map(x=>x.value),deploy=$('gg-dungeon-deploy').checked;
+        if(!code||!src?.dungeon||!uids.length||dungeonLaunchBusy)return;
+        if(!confirm('Открыть «'+src.name+'» для '+uids.length+' героев? '+(deploy?'Подключить пресет, если он ещё не развёрнут. ':'')+'Городские позиции сохранятся, текущие часы выбранных героев будут согласованы.'))return;
+        dungeonLaunchBusy=true;renderDungeonLaunch();
+        try{const id='scene-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),prepared=deploy&&!data?.currentDungeon?await window.gmPrepareDungeonScene(src.id.slice(8)):null;const ref=b.db().collection('sessions').doc(code);await b.db().runTransaction(async tx=>{const doc=await tx.get(ref),d=doc.data();if(b.code()!==code||d?.status!=='active'||d.gmUid!==firebase.auth().currentUser?.uid)throw Error('Только мастер активной сессии может открыть данж.');if(deploy&&!prepared&&!d.currentDungeon)throw Error('Пресет изменился. Повтори открытие.');const patch=dungeonLaunchPlan(d,src,uids,id,prepared);patch.combatLog=firebase.firestore.FieldValue.arrayUnion({ts:Date.now(),author:'Мастер',text:'🏰 Открыта карта «'+src.name+'».'});tx.update(ref,patch);});gmDeskOpen('gg-scene-controls');}
+        catch(e){alert('Не удалось открыть данж: '+e.message);}finally{dungeonLaunchBusy=false;renderDungeonLaunch();}
+    }
     async function containerAction(kind,id,x,y){
         const b=B(),code=b?.code();if(!code)return;
         try{await b.db().runTransaction(async tx=>{const ref=b.db().collection('sessions').doc(code),doc=await tx.get(ref),d=doc.data()||{};
@@ -775,7 +826,8 @@
             if(!on)delete fog.dataset.control;
         }
         renderContainersControl();renderTrapControls();
-        info.textContent=on?(control.mode==='city'?'Открыт город. Боевая сетка сохранена отдельно.':control.fog?'Туман войны активен. Расставь героев и выбери ход.':'Экран открыт: поле видно игрокам. Расставь героев и выбери ход.'):'Выбери карту или открой текущее поле.';
+        const name=window.MareSceneSession.activeOrderName(data||{});
+        info.textContent=on?(control.mode==='city'?'Открыт город. Боевая сетка сохранена отдельно.':(control.fog?'Туман войны активен. ':'')+(name?'Текущий ход: '+name+'.':'Ход не выбран. Выбери участника в порядке ходов или здесь.')):'Выбери карту или открой текущее поле.';
     }
     async function sceneControlChange(kind,value) {
         const b=B(),code=b?.code();if(!code)return;
@@ -835,15 +887,23 @@
                     }
                     patch.sceneControl={enabled:true,mode:'city',cityId:back.cityId,cityVersion:M.version,id:'city-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),rev:0,activeUid:''};
                 }else if(kind==='disable'){
-                    if(!control.enabled)return;patch.sceneControl={...control,enabled:false,activeUid:'',activeSummonKey:'',rev:(Number(control.rev)||0)+1};
-                }else if(kind==='actor'){
+                    if(!control.enabled)return;patch.sceneControl={...control,enabled:false,activeUid:'',activeSummonKey:'',activeOrderId:'',activeOrderKind:'',activeOrderRef:'',rev:(Number(control.rev)||0)+1};
+                }else if(kind==='actor'||kind==='order'){
                     if(!control.enabled||control.mode==='city')return;
-                    const summon=typeof value==='string'&&value.startsWith('summon@')?window.MareSceneSession.summonActor(d,value.slice(7)):null;
-                    if(typeof value==='string'&&value.startsWith('summon@')&&!summon)throw Error('Это призванное существо больше не может двигаться.');
-                    const owner=summon?summon.t.owner:value||'',key=summon?summon.key:'';
-                    if(!summon&&owner&&(!window.MareSceneSession.isMember(d,owner)||d.participants[owner].fallen||Number(d.participants[owner].curHp)<=0))throw new Error('Этот герой больше не может двигаться.');
-                    if(control.activeUid===owner&&(control.activeSummonKey||'')===key)return;
-                    patch.sceneControl={...control,activeUid:owner,activeSummonKey:key,rev:(Number(control.rev)||0)+1};
+                    const S=window.MareSceneSession;
+                    let row=null,actor=null,choice=value||'';
+                    if(kind==='order'){
+                        row=(d.turnOrder||[]).find(r=>r.id===value);if(!row)throw Error('Запись порядка ходов исчезла.');
+                        actor=S.orderActor(d,row);if(!actor?.available)throw Error('Участник недоступен или имя неоднозначно. Добавь его заново из списка.');
+                        choice=actor.choice;
+                    }else{row=S.orderForChoice(d,choice);actor=row?S.orderActor(d,row):null;}
+                    const summon=typeof choice==='string'&&choice.startsWith('summon@')?S.summonActor(d,choice.slice(7)):null;
+                    if(typeof choice==='string'&&choice.startsWith('summon@')&&!summon)throw Error('Это призванное существо больше не может двигаться.');
+                    const owner=summon?summon.t.owner:choice||'',key=summon?summon.key:'';
+                    if(!summon&&owner&&(!S.isMember(d,owner)||d.participants[owner].fallen||Number(d.participants[owner].curHp)<=0))throw Error('Этот герой больше не может двигаться.');
+                    const activeOrderId=row?.id||'',activeOrderKind=actor?.kind||'',activeOrderRef=actor?.ref||'';
+                    if(control.activeUid===owner&&(control.activeSummonKey||'')===key&&(control.activeOrderId||'')===activeOrderId&&(control.activeOrderKind||'')===activeOrderKind&&(control.activeOrderRef||'')===activeOrderRef)return;
+                    patch.sceneControl={...control,activeUid:owner,activeSummonKey:key,activeOrderId,activeOrderKind,activeOrderRef,rev:(Number(control.rev)||0)+1};
                 }
                 if(Object.keys(patch).length)tx.update(ref,patch);
             });
@@ -1077,6 +1137,13 @@
     window.GmGrid = {
         inHolyCircle,
         citySelection(){cityUiSig='';renderCityControls();},
+        stageEntranceRequest(id){
+            const w=(data?.whispers||[]).find(w=>w.id===id),e=w?.dungeonEntrance;if(!e)return;
+            try{const actual=window.MareCitySession.entranceRequest(data,w.fromUid,{id:e.controlId,rev:e.rev,positionRev:e.positionRev,sceneId:e.sceneId,pointId:e.pointId});if(actual.id!==id||actual.dungeonId!==e.dungeonId)throw Error('Запрос устарел.');
+                $('gg-dungeon-search').value='';fillDungeonLaunch();$('gg-dungeon-template').value=actual.dungeonId;renderDungeonLaunch();if(window.MareCitySession.individual(data)){this.selectDungeonHeroes(false);const ck=[...$('gg-dungeon-roster').querySelectorAll('input')].find(x=>x.value===w.fromUid);if(ck&&!ck.disabled)ck.checked=true;renderDungeonLaunch();}gmDeskOpen('gg-dungeon-template');
+            }catch(err){alert('Запрос входа: '+err.message);}
+        },
+        launchDungeon,selectDungeonHeroes(on){for(const ck of $('gg-dungeon-roster').querySelectorAll('input:not(:disabled)'))ck.checked=on;renderDungeonLaunch();},
         openCity(){return cityMasterAction('open');},
         placeCityHero(){return cityMasterAction('place');},
         gatherCityParty(){return cityMasterAction('gather');},
@@ -1102,10 +1169,11 @@
         enableScene(){return sceneControlChange('enable',$('gg-scene-template')?.value||'');},
         disableScene(){return sceneControlChange('disable');},
         setSceneActor(uid){return sceneControlChange('actor',uid);},
+        selectOrder(id){return sceneControlChange('order',id);},
         onSnapshot(d) {
             data = d || {};
             if (!painting && !dragFrom) { grid = norm(data.grid); gridBase=window.MareSceneSession.fingerprint(data.grid||null); }
-            renderSceneControls();renderCityControls();
+            renderSceneControls();renderCityControls();renderDungeonLaunch();
             if(!containerInit&&window.MareMapContainers.needsInit(data)){containerInit=true;containerAction('init').finally(()=>{containerInit=false;});}
             const ws = $('gg-w'), hs = $('gg-h');
             if (ws && document.activeElement !== ws) ws.value = grid.w;
@@ -1158,9 +1226,9 @@
         clearAll() { if (!confirm('Очистить поле целиком: фигуры, окружение, руны и зоны?')) return; grid.cells = {}; grid.tokens = {}; grid.runes = {}; grid.zones = {}; delete grid.explored; delete grid.lights; delete grid.templateId;if(grid.mapContainers)grid.mapContainers={...grid.mapContainers,positions:[],manualOnly:true}; selKey = null; save(); refresh(); },
         fullscreen() { const p = $('gg-panel'); if (p) p.classList.toggle('gg-full'); render(); },
         autoPlace() {
-            const ents = entities();
+            const ents = entities(),roster=data?.sceneControl?.enabled?data.sceneControl.entryRoster:null,allow=en=>!Array.isArray(roster)||en.kind==='e'||roster.includes(en.kind==='p'?en.ref:en.owner)||!!grid.tokens[G().tokenKey('p',en.kind==='p'?en.ref:en.owner)];
             const free = (xs, kinds) => {
-                Object.values(ents).filter(en => !en.dead && kinds.includes(en.kind) && !grid.tokens[en.key]).forEach(en => {
+                Object.values(ents).filter(en => !en.dead && allow(en) && kinds.includes(en.kind) && !grid.tokens[en.key]).forEach(en => {
                     const size = en.kind === 'e' ? G().defaultSize(en.name) : 1;
                     for (const x0 of xs) for (let dy = 0; dy < grid.h; dy++) {
                         const x = Math.min(Math.max(0, x0), grid.w - size);
@@ -1175,7 +1243,7 @@
                     if(!point)return;
                     const spots=[];for(let y=0;y<grid.h;y++)for(let x=0;x<grid.w;x++)spots.push({x,y});
                     spots.sort((a,b)=>G().feet(a,point)-G().feet(b,point)||a.y-b.y||a.x-b.x);
-                    for(const en of Object.values(ents).filter(en=>!en.dead&&kinds.includes(en.kind)&&!grid.tokens[en.key])){
+                    for(const en of Object.values(ents).filter(en=>!en.dead&&allow(en)&&kinds.includes(en.kind)&&!grid.tokens[en.key])){
                         const size=en.kind==='e'?G().defaultSize(en.name):1;
                         const spot=spots.find(p=>canStand(p.x,p.y,en.key,size)&&G().pathFeet(grid,point,p,null,grid.w*grid.h*5)!==null);
                         if(spot)grid.tokens[en.key]={kind:en.kind,ref:en.ref,owner:en.owner||'',x:spot.x,y:spot.y,size};
@@ -1200,7 +1268,7 @@
 
     function init() {
         const cv = $('gg-canvas'); if (!cv) return;
-        fillSceneTemplates();
+        fillSceneTemplates();fillDungeonLaunch();$('gg-dungeon-search')?.addEventListener('input',()=>{fillDungeonLaunch();renderDungeonLaunch();});$('gg-dungeon-template')?.addEventListener('change',renderDungeonLaunch);
         $('gg-scene-search')?.addEventListener('input',fillSceneTemplates);
         $('gg-scene-template')?.addEventListener('change',()=>{$('gg-fog').checked=!!window.MareDungeonMaps.get($('gg-scene-template').value)?.dungeon;});
         $('gg-vision-player')?.addEventListener('change',()=>{const uid=$('gg-vision-player').value,ctl=data?.sceneControl||{};$('gg-vision').value=ctl.visionByUid?.[uid]??ctl.visionFt??15;});

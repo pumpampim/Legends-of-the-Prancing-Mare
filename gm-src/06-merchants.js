@@ -1068,7 +1068,7 @@
         const h=document.createElement('strong');h.textContent='Просьбы игроков о работе у жителей';box.append(h);
         for(const r of rows){
             const row=document.createElement('div');row.className='party-row gm-request-card';row.style.display='block';
-            const title=document.createElement('div');title.textContent=(lastData.participants?.[r.uid]?.name||'Игрок')+' → '+r.npcName+' · '+(W.kinds[r.kind]||r.kind);row.append(title);
+            const title=document.createElement('div');title.textContent=(lastData.participants?.[r.uid]?.name||'Игрок')+' → '+r.npcName+' · '+(W.kinds[r.kind]||r.kind)+(r.needItem?' · Потребность мира: '+r.needItem:'');row.append(title);
             const fields={};const field=(key,label,value,type='text')=>{const l=document.createElement('label'),e=document.createElement('input');l.textContent=label+' ';e.type=type;e.dataset.jobId=r.id;e.dataset.jobField=key;e.value=prev.get(r.id+'|'+key)??value;if(type==='number')e.min='1';l.append(e);row.append(l);fields[key]=e;return e;};
             field('title','Название',r.title);field('task','Условия',r.task);field('minutes','Минут',r.kind==='apprenticeship'?60:120,'number');
             if(r.kind==='paidWork')field('wage','Оплата, зол.','','number');else{
@@ -1083,7 +1083,7 @@
         try{return await db.runTransaction(async tx=>{
             const pd=await tx.get(ref),party=pd.data();if(!party||party.status!=='active'||party.worldMode!=='individual'||party.gmUid!==firebase.auth().currentUser?.uid||code!==currentCode)throw Error('Нет прав мастера активного мира.');
             const all=(party.npcJobRequests||[]).slice(),i=all.findIndex(r=>r.id===id);if(i<0||all[i].status!=='pending')return false;
-            const r=all[i];if(approve){if(!party.participants?.[r.uid]||party.kicked?.[r.uid])throw Error('Герой больше не в сессии.');all[i]={...r,...W.offerTerms(r,raw),status:'offered'};}
+            const r=all[i];if(approve){if(!party.participants?.[r.uid]||party.kicked?.[r.uid])throw Error('Герой больше не в сессии.');if(r.needKey){const stock=(await tx.get(ref.collection('npcMerchantStocks').doc(r.npcId))).data();if(stock?.npcId!==r.npcId||!W.needActive(stock,r.needKey)){all[i]={...r,status:'expired'};tx.update(ref,{npcJobRequests:all});return false;}}all[i]={...r,...W.offerTerms(r,raw),status:'offered'};}
             else all[i]={...r,status:'declined'};
             tx.update(ref,{npcJobRequests:all});return true;
         });}catch(e){alert('Ошибка: '+e.message);return false;}

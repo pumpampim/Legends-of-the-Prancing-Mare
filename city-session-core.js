@@ -77,6 +77,12 @@
         }
         throw Error('У входа нет свободных мест. Попроси мастера расставить группу.');
     }
+    const entranceReceipt=(uid,ctl,pos,pointId)=>'dungeon-entry:'+uid+':'+ctl.id+':'+pos.rev+':'+pointId;
+    function entranceRequest(d,uid,command){
+        const v=view(d,uid);if(!v?.pos||!v.canMove||v.id!==command.id||v.rev!==command.rev||v.positionRev!==command.positionRev||v.sceneId!==command.sceneId)throw Error('Позиция у входа изменилась.');
+        const linked=window.MareDungeonMaps.linked(v.sceneId,command.pointId);if(!linked||!v.entrances.some(e=>e.id===command.pointId))throw Error('Подойди к входу на 5 футов в прямой видимости.');
+        return {id:entranceReceipt(uid,{id:v.id},{rev:v.positionRev},command.pointId),dungeonId:linked.id,label:linked.name,sceneId:v.sceneId,pointId:command.pointId,controlId:v.id,rev:v.rev,positionRev:v.positionRev};
+    }
     function view(d,uid){
         if(!active(d,uid))return null;
         const ctl=control(d,uid),city=validCity(ctl.cityId),p=position(d,city.id,uid),placed=validPos(city.id,p),s=scene(placed?p.sceneId:entryFor(d,city.id,uid).sceneId);
@@ -88,7 +94,7 @@
             reason:!canAct||placed&&speed<5?'Герой не может двигаться.':!placed?(p&&p.mapVersion!==M().sceneVersion(p.sceneId)?'Карта обновлена. Войди у ворот или попроси мастера поставить героя.':'Войди в город в месте прибытия.'):'',
             speed,hero:{name:String(pl.name||'Игрок').slice(0,100),level:Math.max(1,Number(pl.level)||1),hp:Number(pl.curHp)||0,maxHp:Number(pl.maxHp)||0,mp:Number(pl.curMp)||0,maxMp:Number(pl.maxMp)||0},
             portals:placed?s.portals.filter(t=>G().feet(p,t)<=5&&G().losFigures(M().grid(s.id),p,t)).map(t=>({id:t.id,label:t.label,x:t.x,y:t.y})):[],
-            entrances:placed?s.points.filter(t=>window.MareDungeonMaps?.linked(s.id,t.id)&&G().feet(p,t)<=5&&G().losFigures(M().grid(s.id),p,t)).map(t=>({id:t.id,label:window.MareDungeonMaps.linked(s.id,t.id).name})):[]};
+            entrances:placed?s.points.filter(t=>window.MareDungeonMaps?.linked(s.id,t.id)&&G().feet(p,t)<=5&&G().losFigures(M().grid(s.id),p,t)).map(t=>({id:t.id,label:window.MareDungeonMaps.linked(s.id,t.id).name,requested:(d.whispers||[]).some(w=>w.id===entranceReceipt(uid,ctl,p,t.id))})):[]};
     }
     function plan(d,uid,c){
         if(!active(d,uid))throw Error('Город не открыт или отряд ещё не прибыл.');
@@ -136,5 +142,5 @@
         d.cityScenes[cityId].positions[uid]=pos;
         return {assignment,position:pos};
     }
-    window.MareCitySession={individual,assigned,control,currentCity,location,entryFor,transfer,validCity,scene,arrival,arrived,active,position,validPos,peeps,blocked,spawn,view,plan,masterPlace};
+    window.MareCitySession={individual,assigned,control,currentCity,location,entryFor,transfer,validCity,scene,arrival,arrived,active,position,validPos,peeps,blocked,spawn,view,plan,masterPlace,entranceRequest};
 })();

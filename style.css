@@ -2656,3 +2656,9 @@ body.st-newview .st-newview-btn-top { position: fixed; top: 8px; right: 12px; z-
 .full-armor-mail { mix-blend-mode: screen; }
 
 #gg-trap-controls[hidden]{display:none!important}
+
+/* A single current actor across the GM order, map and character sheet. */
+.initiative-row.initiative-active {border-left:3px solid #d5bb78;background:linear-gradient(90deg,rgba(170,134,63,.28),rgba(24,22,18,.2));color:#efdba6;}
+.initiative-actions{display:flex;gap:4px;align-items:center;flex-wrap:wrap;}
+.initiative-actions button{width:auto;padding:3px 8px;font-size:12px;margin:0;}
+#turn-order-current,.combat-current-actor{color:#d9c18a;font-weight:600;margin:6px 0;}

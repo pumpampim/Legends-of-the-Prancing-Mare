@@ -842,3 +842,6 @@ footer { text-align:center; font-size:11px; color:#aaa99e; padding:2px 0; }
 .other-token.time-mismatch{opacity:.55}.other-token.time-mismatch>span{color:#d8b27b;font-style:italic}
 
 .npc-performance{color:#f3e5b7;border-color:#b9a170;box-shadow:0 2px 8px #0008;font-style:italic}
+
+.live-scene #scene-next{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;}
+@media (max-height:440px) and (pointer:coarse){.live-scene #scene-next{max-width:44%;}}

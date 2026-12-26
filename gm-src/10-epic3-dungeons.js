@@ -742,6 +742,15 @@
         return out;
     }
 
+    // Catalog launch uses the existing dungeon builder and master's saved
+    // draft, not a second enemy/loot generator. Prepare once before retries.
+    window.gmPrepareDungeonScene = async function (presetId) {
+        if(!_gmDungeonsLoaded) await gmLoadDungeons();
+        if(!_gmDungeonsLoaded)throw Error('Не удалось загрузить сохранённые пресеты. Можно открыть только карту.');
+        const p=gmFindDungeon(presetId);if(!p)throw Error('Для этой карты нет доступного пресета. Открой только карту.');
+        const enemies=dgnBuildEnemies(p.enemies),items=dgnArr(p.loot).map(c=>({id:c.id,label:c.label||'Контейнер',gold:parseInt(c.gold)||0,items:dgnArr(c.items).map(dgnResolveItem)}));
+        return {enemies,dungeon:stripUndefinedDeep({presetId:p.id,name:p.name,hold:p.hold||'',openedAt:Date.now(),lootTaken:[],items})};
+    };
     window.deployDungeonToSession = function () {
         if (!currentCode || !lastData) { alert('Сначала войди в сессию.'); return; }
         const r = collectDungeonEditor();

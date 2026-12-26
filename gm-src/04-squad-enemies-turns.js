@@ -92,8 +92,9 @@
         patch['kicked.' + uid] = { name: name, ts: Date.now() };
         // Из очереди ходов убираем самого игрока и его существ (в ней записи по именам).
         const order = lastData.turnOrder || [];
-        const left = order.filter(i => !names.includes(i.name));
+        const left = order.filter(i => i.actorKind==='player'?i.actorRef!==uid:i.actorKind==='summon'?i.actorOwner!==uid:!names.includes(i.name));
         if (left.length !== order.length) patch.turnOrder = left;
+        const ctl=lastData.sceneControl||{};if(ctl.activeUid===uid||ctl.activeOrderId&&!left.some(r=>r.id===ctl.activeOrderId))patch.sceneControl={...ctl,activeUid:'',activeSummonKey:'',activeOrderId:'',activeOrderKind:'',activeOrderRef:'',rev:(Number(ctl.rev)||0)+1};
         patch.combatLog = firebase.firestore.FieldValue.arrayUnion({ ts: Date.now(), author: 'Мастер', text: '🚪 ' + name + ' покидает сессию по решению мастера.' });
         db.collection('sessions').doc(currentCode).update(patch).catch(e => alert('Не удалось выгнать игрока: ' + e.message));
     };
@@ -1108,73 +1109,56 @@
     // ---------- Порядок ходов (заменяет инициативу — своя система, без броска) ----------
 
     function renderTurnOrder(list) {
-        const target = el('turn-order-list');
+        const target = el('turn-order-list'), status=el('turn-order-current');
         if (!target) return;
+        const S=window.MareSceneSession,ctl=lastData.sceneControl||{},on=ctl.enabled&&ctl.mode!=='city';
+        const fallback=S.orderForChoice(lastData,ctl.activeSummonKey?'summon@'+ctl.activeSummonKey:ctl.activeUid||'');
+        const active=ctl.activeOrderId||fallback?.id||'';
+        if(status)status.textContent=on?(S.activeOrderName(lastData)?'Сейчас ходит: '+(list.find(r=>r.id===active)?.name||S.activeOrderName(lastData)):'Текущий ход не выбран.'):'Открой боевую сцену, чтобы связать порядок с картой.';
         if (!list.length) { target.innerHTML = '<p style="opacity:.7;font-size:14px;">Порядок ходов не задан.</p>'; return; }
-        target.innerHTML = list.map((item, i) => `
-            <div class="initiative-row">
-                <span>${i + 1}. ${escapeHtml(item.name || '?')}</span>
-                <span style="display:flex; gap:4px;">
-                    <button style="width:auto;padding:1px 8px;font-size:12px;" ${i === 0 ? 'disabled' : ''} onclick="moveTurnOrder('${item.id}', -1)">▲</button>
-                    <button style="width:auto;padding:1px 8px;font-size:12px;" ${i === list.length - 1 ? 'disabled' : ''} onclick="moveTurnOrder('${item.id}', 1)">▼</button>
-                    <button class="btn-danger" style="width:auto;padding:1px 8px;font-size:12px;" onclick="removeTurnOrder('${item.id}')">×</button>
-                </span>
-            </div>`).join('');
+        target.replaceChildren();
+        list.forEach((item,i)=>{
+            const actor=S.orderActor(lastData,item),selected=on&&active===item.id;
+            const row=document.createElement('div');row.className='initiative-row'+(selected?' initiative-active':'');row.dataset.turnId=item.id;
+            const name=document.createElement('span');name.textContent=(selected?'▶ ':'')+(i+1)+'. '+(actor?.name||item.name||'?')+(actor?.ownerName?' · '+actor.ownerName:'');if(selected)name.setAttribute('aria-current','step');
+            const actions=document.createElement('span');actions.className='initiative-actions';
+            const button=(label,title,fn,disabled=false)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.title=title;b.disabled=disabled;b.onclick=fn;actions.append(b);return b;};
+            const select=button(selected?'Текущий':'Выбрать ход',actor?.available?'Выбрать на карте, не изменяя счётчики':'Участник недоступен или имя неоднозначно',()=>GmGrid.selectOrder(item.id),!on||!actor?.available||selected);select.dataset.selectTurn=item.id;
+            button('▲','Выше',()=>moveTurnOrder(item.id,-1),i===0);button('▼','Ниже',()=>moveTurnOrder(item.id,1),i===list.length-1);button('×','Удалить',()=>removeTurnOrder(item.id)).classList.add('btn-danger');row.append(name,actions);target.append(row);
+        });
     }
 
-    // Собирает список для выпадашки: игроки сессии, их призванные/поднятые существа
-    // (лёгкий список имён, синхронизированный из characters/{uid}.activeSummons), и живые враги.
+    let turnPickActors=[];
     function renderTurnOrderPickSelect() {
-        const sel = el('turn-order-pick-select');
-        if (!sel) return;
-        const opts = [];
-        Object.entries(lastData.participants || {}).forEach(([uid, p]) => {
-            opts.push(`<option value="${escapeHtml(p.name || uid)}">🧑 ${escapeHtml(p.name || uid)}</option>`);
-            (p.summonNames || []).forEach(sn => opts.push(`<option value="${escapeHtml(sn)}">👻 ${escapeHtml(sn)} (существо ${escapeHtml(p.name || uid)})</option>`));
-        });
-        (lastData.enemies || []).filter(e => (e.curHp || 0) > 0).forEach(e => {
-            opts.push(`<option value="${escapeHtml(e.name)}">💀 ${escapeHtml(e.name)}</option>`);
-        });
-        sel.innerHTML = opts.length ? opts.join('') : '<option value="">— никого нет —</option>';
+        const sel=el('turn-order-pick-select');if(!sel)return;
+        const previous=sel.value;
+        turnPickActors=window.MareSceneSession.orderActors(lastData);
+        sel.replaceChildren(...turnPickActors.map((actor,i)=>new Option((actor.kind==='player'?'🧑 ':actor.kind==='summon'?'👻 ':'💀 ')+actor.name+(actor.ownerName?' · '+actor.ownerName:''),JSON.stringify([actor.kind,actor.ref,actor.owner]))));
+        if(!turnPickActors.length)sel.append(new Option('— никого нет —',''));
+        if([...sel.options].some(o=>o.value===previous))sel.value=previous;
     }
 
     window.addTurnOrderFromPick = function () {
-        const name = el('turn-order-pick-select').value;
-        if (!name) return;
-        addTurnOrderEntry(name);
+        const value=el('turn-order-pick-select').value;
+        const actor=turnPickActors.find(a=>JSON.stringify([a.kind,a.ref,a.owner])===value);
+        if(actor)addTurnOrderEntry(actor.name,actor);
     };
-
     window.addTurnOrderCustom = function () {
-        const input = el('turn-order-name-input');
-        const name = input.value.trim();
-        if (!name) return;
-        addTurnOrderEntry(name);
-        input.value = '';
+        const input=el('turn-order-name-input'),name=input.value.trim();if(!name)return;
+        addTurnOrderEntry(name,{kind:'custom',ref:'',owner:''});input.value='';
     };
-
-    function addTurnOrderEntry(name) {
-        const list = (lastData.turnOrder || []).slice();
-        list.push({ id: genId('t'), name });
-        db.collection('sessions').doc(currentCode).update({ turnOrder: list }).catch(e => console.error(e));
+    // Editing an order does not tick combat effects or refill movement.
+    async function editTurnOrder(fn){
+        if(!currentCode)return;const code=currentCode,ref=db.collection('sessions').doc(code);
+        try{await db.runTransaction(async tx=>{const d=(await tx.get(ref)).data(),ctl=d.sceneControl||{};if(code!==currentCode||d.gmUid!==firebase.auth().currentUser?.uid||d.status!=='active')throw Error('Сессия изменилась.');const order=d.turnOrder||[],list=fn(order.slice());if(!list)return;const patch={turnOrder:list};
+            if(ctl.activeOrderId&&!list.some(r=>r.id===ctl.activeOrderId))patch.sceneControl={...ctl,activeUid:'',activeSummonKey:'',activeOrderId:'',activeOrderKind:'',activeOrderRef:'',rev:(Number(ctl.rev)||0)+1};tx.update(ref,patch);});}catch(e){alert('Порядок ходов: '+e.message);}
     }
-
-    window.moveTurnOrder = function (id, dir) {
-        const list = (lastData.turnOrder || []).slice();
-        const idx = list.findIndex(i => i.id === id);
-        const swapIdx = idx + dir;
-        if (idx === -1 || swapIdx < 0 || swapIdx >= list.length) return;
-        [list[idx], list[swapIdx]] = [list[swapIdx], list[idx]];
-        db.collection('sessions').doc(currentCode).update({ turnOrder: list }).catch(e => console.error(e));
-    };
-
-    window.removeTurnOrder = function (id) {
-        const list = (lastData.turnOrder || []).filter(i => i.id !== id);
-        db.collection('sessions').doc(currentCode).update({ turnOrder: list }).catch(e => console.error(e));
-    };
-
-    window.clearTurnOrder = function () {
-        db.collection('sessions').doc(currentCode).update({ turnOrder: [] }).catch(e => console.error(e));
-    };
+    function addTurnOrderEntry(name,actor) {
+        const id=genId('t');return editTurnOrder(list=>{list.push({id,name,actorKind:actor.kind,actorRef:actor.ref,actorOwner:actor.owner});return list;});
+    }
+    window.moveTurnOrder = function (id,dir) {return editTurnOrder(list=>{const i=list.findIndex(r=>r.id===id),j=i+dir;if(i<0||j<0||j>=list.length)return null;[list[i],list[j]]=[list[j],list[i]];return list;});};
+    window.removeTurnOrder = function (id) {return editTurnOrder(list=>list.filter(r=>r.id!==id));};
+    window.clearTurnOrder = function () {return editTurnOrder(()=>[]);};
 
     // Раньше у мастера вообще не было кнопки "следующий ход" — только у игроков (их собственная
     // bumpSessionTurnCounter тикает ТОЛЬКО общий счётчик, личные эффекты на листе игрока
@@ -1328,6 +1312,7 @@
             const reply = uid ? ' <button style="width:auto; padding:0 6px; font-size:11px;" onclick="replyToWhisper(\'' + jsq(uid) + '\')">↩ ответить</button>' : '';
             return '<div class="log-entry"><span class="log-time">' + time + '</span><span class="log-author">' + escapeHtml(w.author || '?') + ':</span> ' + escapeHtml(w.text || '') + reply + '</div>';
         }).join('');
+        items.forEach((w,i)=>{if(w.dir!=='in'||!w.dungeonEntrance||!w.fromUid)return;const btn=document.createElement('button');btn.type='button';btn.className='initiative-actions';btn.textContent='Подготовить вход';btn.onclick=()=>window.GmGrid.stageEntranceRequest(w.id);target.children[i]?.append(btn);});
         target.scrollTop = target.scrollHeight;
     }
 
