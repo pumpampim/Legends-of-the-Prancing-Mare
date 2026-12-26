@@ -686,6 +686,7 @@
         if (sel && playerInventory.some(i => i.itemId === target.itemId)) { sel.value = target.itemId; updateTemperInfo(); }
         renderInventoryList();
         updateAll();
+        window.CloudSync?.notePersonalCraft?.('temper');
         saveLocalStorage(true);
     };
 
@@ -761,7 +762,8 @@
         renderMagicStaffList();
         renderMagicStaffRecipeInfo();
         renderInventoryList();
-        saveLocalStorage();
+        window.CloudSync?.notePersonalCraft?.('staff');
+        saveLocalStorage(true);
     };
 
     function renderMagicStaffList() {

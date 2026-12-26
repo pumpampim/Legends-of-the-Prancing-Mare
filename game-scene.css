@@ -831,3 +831,14 @@ footer { text-align:center; font-size:11px; color:#aaa99e; padding:2px 0; }
 .other-token.active-summon{outline:2px solid #d5ba69;outline-offset:3px;border-radius:20%;box-shadow:0 0 16px #cfb66f99}
 
 .scene-hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}.scene-hero-actions[hidden]{display:none}.scene-hero-actions button{padding:9px 5px;width:100%;margin:0}.scene-hero-actions [data-hero-reference="hero"],#scene-hero-nav-status{grid-column:1/-1}#scene-hero-nav-status:empty{display:none}
+
+.npc-stock-choice:not([hidden]){display:grid;gap:4px;margin:6px 0;color:#d4be91;font-size:12px}.npc-stock-choice select{width:100%;min-width:0;min-height:44px;background:#1a1e1a;border:1px solid #82704b;color:#efe0bf;padding:6px;font:inherit}
+/* Keep the map usable when a tall gate/outing panel is present (including larger browser fonts). */
+@media (max-width:760px) and (min-height:441px){
+ .world:has(.wilderness-card) .viewport{min-height:150px}
+ .world:has(.wilderness-card) #scene-context-actions{display:block;flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+}
+
+.other-token.time-mismatch{opacity:.55}.other-token.time-mismatch>span{color:#d8b27b;font-style:italic}
+
+.npc-performance{color:#f3e5b7;border-color:#b9a170;box-shadow:0 2px 8px #0008;font-style:italic}

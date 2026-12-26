@@ -47,6 +47,15 @@ async function scenario(browser){
  assert.equal((await read(char1)).gold,110);assert.equal(qty(await read(char1)),1);assert.equal((await read(path)).trades?.[offer]?.status==='pending',false);
  assert.equal((await read(path)).combatLog.filter(m=>m.id==='scene-trade-'+offer).length,1);
  assert.equal((await read(char2)).gold,90);assert.equal(qty(await read(char2)),2);
+ // A legacy-sheet offer is visible and actionable on the new map.
+ const legacy='t-legacy-cross-mode',legacyOffer=(id,to)=>returning.evaluate(async([id,to])=>{try{return await CloudSync.createTrade(id,{id,from:firebase.auth().currentUser.uid,fromName:'Передающий',to,toName:'Получатель',give:{items:[],gold:5},want:{gold:0,note:'Старый лист'},status:'pending',ts:Date.now()});}catch(e){return e.message;}},[id,to]);
+ await place(positions.far);assert.match(await legacyOffer('t-legacy-far',uid2),/5 футов/);assert.equal((await read(char1)).gold,110);
+ await place(positions.near);assert.equal(await legacyOffer(legacy,uid2),true);await wait('legacy escrow',async()=>(await read(char1)).gold===105);
+ await place(positions.far);assert.match(await p2.evaluate(async id=>{try{await CloudSync.respondTrade(id,['pending'],'accepted');return 'accepted';}catch(e){return e.message;}},legacy),/5 футов/);assert.equal((await read(char2)).gold,90);
+ await place(positions.near);await p2.waitForFunction(()=>CloudSync.sceneSnapshot()?.pos?.x===5);
+ await p2.locator('#scene-entry').click();const f=p2.frameLocator('#scene-frame');await f.locator('[data-action=inventory]').click();await f.getByRole('button',{name:'Обмен',exact:true}).click();
+ await f.getByRole('button',{name:'Принять',exact:true}).click();await wait('legacy offer settled from map',async()=>(await read(char2)).gold===95&&(await read(path)).trades[legacy].status==='accepted');
+ assert.equal((await read(char1)).gold,105);
  assert.deepEqual(errors,[]);
  console.log('OK: real Firestore scene trade — server-fresh distance rejection, escrow, offline sender reconnect, exact settlement');
 }

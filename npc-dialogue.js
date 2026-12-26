@@ -32,6 +32,8 @@
  function hasConditions(doc){return !!doc?.choices?.some(function scan(c){return !!c.when||workKind(c.quest?.kind)||sharedStory(c)||c.children?.some(scan);});}
  function allowed(c,sheet,npcId,view,sessionKey,worldMinute=null,context=null){
   if(!sharedAvailable(c,npcId,context))return false;
+  const sharedChildren=(c.children||[]).filter(sharedStory);
+  if(sharedChildren.length&&c.when?.quest?.state==='absent'&&sharedChildren.some(x=>x.id===c.when.quest.optionId)&&!sharedChildren.some(x=>sharedAvailable(x,npcId,context)))return false;
   const w=c?.when,work=workKind(c?.quest?.kind);if(!w&&!work)return true;if(!sheet)return false;
   if(work){const quests=sheet.playerQuests||[];
    if(quests.some(q=>workKind(q?.kind)&&q.workSessionKey===sessionKey&&['active','review'].includes(q.status)))return false;
@@ -82,6 +84,13 @@
   const [greeting,...pairs]=raw,choices=[];for(let i=0;i<pairs.length;i+=2)choices.push({id:'opt-base-'+id+'-'+i,label:pairs[i],reply:pairs[i+1],delta:0,quest:null});
   const followUps=window.MareNpcDialogueBranches?.[id];
   if(choices[1]&&followUps?.length)choices[1].children=followUps.map(([label,reply],i)=>({id:'opt-base-'+id+'-2-'+i,label,reply,delta:0,quest:null}));
+  // Canonical built-in story offers are playable without a GM publishing a custom document.
+  // Original quest availability is shared, and story consequences/rewards remain GM-adjudicated.
+  if(id==='npc-1c88505a589d'){
+   const offer='opt-story-jaree-ra-lights-out';
+   choices.push({id:'opt-story-jaree-ra-business',label:'Есть какое-нибудь выгодное дело?',reply:'Есть корабль, которому надо помочь подойти к берегу. Если огонь маяка Солитьюда погаснет, мы сможем добраться до груза. За помощь обещаю долю.',when:{quest:{optionId:offer,state:'absent'}},children:[{id:offer,label:'Согласен. Погашу огонь маяка.',reply:'Отправляйся к маяку и погаси огонь наверху. Когда дело будет сделано, найди меня в Солитьюде.',quest:{title:'Погасить огни',desc:'Джари-Ра предложил помочь с кораблём «Ледоход» в обмен на долю добычи.',requirement:'Погасить огонь маяка Солитьюда, вернуться к Джари-Ра и разыграть дальнейшие события с мастером.',reward:'Обещанная доля добычи; фактический итог определяет мастер.',kind:'story',scope:'world'},when:{quest:{optionId:offer,state:'absent'}}},{id:'opt-story-jaree-ra-refuse',label:'Нет, не буду участвовать.',reply:'Как знаешь. Может, ещё передумаешь.'}]});
+   choices.push({id:'opt-story-jaree-ra-progress',label:'Что дальше с нашим делом?',reply:'Если маяк уже погашен, пора встретиться с моей сестрой Диджей у «Ледохода». Согласуй дальнейшие события с мастером.',when:{quest:{optionId:offer,state:'active'}}});
+  }
   return {...sanitize({version:1,rev:1,greeting,choices}),rev:0};
  }
  function projectChoices(rows,sheet,npcId,view,sessionKey,worldMinute=null,context=null){return rows.filter(c=>allowed(c,sheet,npcId,view,sessionKey,worldMinute,context)).map(c=>({id:optionKey(c,worldMinute),label:c.label+(c.quest?.kind==='paidWork'?' · '+c.quest.workWage+' зол. / '+(c.quest.workMinutes?c.quest.workMinutes+' мин.':'решает мастер'):''),...(c.children?.length?{hasNext:true}:{}),...(c.quest?{questOffer:true}:{}),...(sharedStory(c)?{sharedOffer:true}:{}),...(!c.quest&&(c.delta||c.teachRecipe)?{meaningful:true}:{})}));}
@@ -92,7 +101,7 @@
  function visit(data,uid,c,npcDoc){
   const v=MareCitySession.view(data,uid),base=MareNpcCatalog.get(c.npcId);
   if(!v||!base||v.id!==c.id||v.rev!==c.rev||v.positionRev!==c.positionRev||v.sceneId!==c.sceneId)throw Error('Позиция или сцена изменилась.');
-  const n=MareNpcSchedule.effective(base,data.clockMinute,MareNpcSchedule.read(npcDoc));
+  const n=MareNpcSchedule.effective(base,GameClock.heroMinute(data,uid),MareNpcSchedule.read(npcDoc));
   if(!adjacent(v,n))throw Error('Подойди к жителю на 5 футов в прямой видимости.');
   return {v,n};
  }
@@ -182,15 +191,44 @@
   });
   return changed?{playerQuests:next}:null;
  }
+ // Performing bards are deliberately explicit: bard by class is not a tavern service.
+ const bardScenes={
+  'npc-c1a4bbf5dd57':'whiterun-bannered-mare','npc-8c26ea6c6177':'riverwood-sleeping-giant',
+  'npc-f6205a48f5a7':'ivarstead-vilemyr','npc-1c5b7b149e9b':'falkreath-dead-mans-drink',
+  'npc-1bfb0069c6ef':'solitude-winking-skeever','npc-568d0a7569e4':'windhelm-candlehearth',
+  'npc-f21299944b1c':'dawnstar-windpeak','npc-eea708d7f18a':'markarth-silver-blood'
+ };
+ const bardSongs={'bard-ragnar':'Рагнар Рыжий','bard-age':'Эпоха агрессии','bard-oppression':'Эпоха угнетения','bard-dragonborn':'Идёт Довакин','bard-lute':'Мелодия на лютне'};
+ const bardPrefix='bard-',bardRoot='bard-request';
+ function bardEligible(n){return !!(n&&bardScenes[n.id]===n.sceneId&&!n.hidden&&n.available!==false);}
+ function bardCurrent(party,npcId,minute){const r=party?.npcPerformances?.[npcId];return !!(r&&Number.isSafeInteger(minute)&&minute>=r.startMinute&&minute<r.endMinute)?r:null;}
+ function bardProjection(n,context,minute){
+  if(!bardEligible(n)||!Number.isSafeInteger(minute))return {choices:[],notes:[]};
+  const active=bardCurrent(context?.party,n.id,minute);
+  if(active)return {choices:[],notes:['Сейчас исполняет: «'+(bardSongs[active.songId]||'Мелодия')+'»']};
+  const future=context?.party?.npcPerformances?.[n.id];if(future&&future.startMinute>minute)return {choices:[],notes:['Выступление уже заказано в другое игровое время. Дождись его или обратись к мастеру.']};
+  return {choices:[{id:bardRoot,label:'Сыграешь что-нибудь?',hasNext:true}],notes:[]};
+ }
+ function bardChoose(doc,n,context,view,minute,id,rev,path){
+  if(rev!==(doc?.rev??0)||!Array.isArray(path))throw Error('Разговор изменился. Открой его заново.');
+  if(!bardEligible(n)||!Number.isSafeInteger(minute)||view.sceneId!==n.sceneId)throw Error('Сейчас бард не выступает.');
+  if(context.party?.npcPerformances?.[n.id]?.endMinute>minute)throw Error('Бард уже получил заказ. Дождись окончания выступления.');
+  const songs=Object.entries(bardSongs).filter(([id])=>id!=='bard-oppression'||['npc-568d0a7569e4','npc-eea708d7f18a'].includes(n.id));
+  if(id===bardRoot&&!path.length)return {result:{followUp:{greeting:'Что сыграть для тебя?',path:[bardRoot],choices:songs.map(([id,label])=>({id,label}))}}};
+  if(path.length!==1||path[0]!==bardRoot||!songs.some(([song])=>song===id))throw Error('Этой песни нет в списке барда.');
+  const record={npcId:n.id,cityId:view.cityId,sceneId:n.sceneId,songId:id,requestUid:context.uid,startMinute:minute,endMinute:minute+5};
+  return {record,result:{reply:'Бард начинает исполнение: «'+bardSongs[id]+'».',refreshChoices:true}};
+ }
  function worldProjection(doc,stock,sheet,code,enabled,npcId,view,worldMinute=null,context=null){
   const base=projection(doc,sheet,npcId||stock?.npcId,view,code,worldMinute,context),quests=sheet.playerQuests||[];
   const extra=enabled?worldRows(stock).filter(o=>o.need>0&&!quests.some(q=>sameWorld(q,code,stock.npcId,o))).map(o=>({id:o.key,label:'Могу поставить: '+o.item+' (ещё '+o.need+' шт.)',worldOrder:true})):[];
   const active=quests.filter(q=>q.status==='active'&&ownWorld(q,code,stock?.npcId));
   const recentlyClosed=quests.filter(q=>q.status==='abandoned'&&ownWorld(q,code,stock?.npcId)&&q.resolution).slice(-1);
   const jobs=window.MareNpcWorkOffers?.projection(doc,context?.npc,sheet,code,context,worldMinute)||{choices:[],notes:[]};
-  const notes=[...active.map(q=>q.requirement),...recentlyClosed.map(q=>q.title+': '+q.resolution),...jobs.notes];
-  if(!base&&!extra.length&&!jobs.choices.length&&!notes.length)return null;
-  return {...(base||{rev:0,greeting:'Что привело тебя сюда?',choices:[]}),choices:[...(base?.choices||[]),...extra,...jobs.choices],...(notes.length?{worldNotice:notes.join(' · ')}:{})};
+  const bard=bardProjection(context?.npc,context,worldMinute);
+  const notes=[...bard.notes,...active.map(q=>q.requirement),...recentlyClosed.map(q=>q.title+': '+q.resolution),...jobs.notes];
+  if(!base&&!extra.length&&!jobs.choices.length&&!bard.choices.length&&!notes.length)return null;
+  return {...(base||{rev:0,greeting:'Что привело тебя сюда?',choices:[]}),choices:[...(base?.choices||[]),...extra,...jobs.choices,...bard.choices],...(notes.length?{worldNotice:notes.join(' · ')}:{})};
  }
  function worldChoice(doc,stock,sheet,code,npc,choiceId,rev,path,enabled){
   if(!Array.isArray(path)||path.length||rev!==(doc?.rev??0))throw Error('Разговор изменился. Открой его заново.');
@@ -200,5 +238,5 @@
   const quest={id:worldQuestId(code,npc.id,row),title:'Поставка для '+npc.name+': '+row.item,desc:'Житель ищет товар для своей лавки. Другие поставщики могут выполнить запрос раньше тебя.',requirement:'Поставить '+row.item+' · ещё '+row.need+' шт.',reward:'Обычная оплата при продаже; отдельной награды нет.',guild:null,kind:null,status:'active',worldOrder:{sessionKey:code,npcId:npc.id,item:row.item,target:row.target,createdMinute:row.createdMinute,need:row.need}};
   return {result:{reply:'Принеси нужный товар и продай его мне как обычно. Если раньше его поставит кто-то другой, запрос будет снят.',questTitle:quest.title,repeat:false,refreshChoices:true},patch:{playerQuests:[...quests,quest]}};
  }
- window.MareNpcDialogue={sanitize,read,baseline,projection,hasConditions,allowed,workKind,reviewKind,reviewSession,sharedStory,sharedKey,sharedRecord,sharedOwner,sharedOptions,adjacent,visit,region,choice,worldPrefix,worldRows,worldProgress,worldProjection,worldChoice};
+ window.MareNpcDialogue={sanitize,read,baseline,projection,hasConditions,allowed,workKind,reviewKind,reviewSession,sharedStory,sharedKey,sharedRecord,sharedOwner,sharedOptions,adjacent,visit,region,choice,worldPrefix,worldRows,worldProgress,worldProjection,worldChoice,bardPrefix,bardEligible,bardChoose,bardCurrent,bardSongs,bardScenes};
 })();

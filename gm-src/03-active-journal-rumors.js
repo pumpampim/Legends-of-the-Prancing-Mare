@@ -33,7 +33,7 @@
                 });
                 if(party.worldMode==='individual'&&!uids.length)throw Error('У лагеря нет участников.');
                 const sheets = await Promise.all(uids.map(uid => tx.get(db.collection('characters').doc(uid))));
-                Object.assign(patch, GameClock.advance(party, GameClock.DAY));
+                Object.assign(patch, GameClock.advanceFor(party,uids,GameClock.DAY));
                 const notes = [];
                 sheets.forEach((snap, i) => {
                     const uid = uids[i], member = party.participants[uid];
@@ -66,7 +66,7 @@
                         changes.inventory = inv.flatMap(it => it !== poultice ? [it] : it.count > 1 ? [{ ...it, count: it.count - 1 }] : []);
                     }
                     tx.update(db.collection('characters').doc(uid), changes);
-                    patch['gameDayByUid.' + uid] = patch.gameDayPlayerMax;
+                    if(Number.isSafeInteger(patch.gameDayPlayerMax))patch['gameDayByUid.' + uid] = patch.gameDayPlayerMax;
                     patch['participants.' + uid + '.curHp'] = Number(v[0]);
                     patch['participants.' + uid + '.curMp'] = Number(v[1]);
                     notes.push(`${member.name || uid}: мана ${mp} → ${v[1]}, ХП ${hp} → ${v[0]}`);

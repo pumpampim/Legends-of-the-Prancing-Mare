@@ -52,7 +52,8 @@ service cloud.firestore {
       let b = h.get('tokens',{}).get(key,{});
       let stamp = old.get('sessionTickCounter',0);
       let prev = a.get('mv',{}).get('tick',-1) == stamp ? a.get('mv',{}).get('ft',0) : 0;
-      return key == '' || (c.get('enabled',false) && c.get('mode','') != 'city'
+      return key == '' || (old.status == 'active' && request.auth.uid in old.get('participants',{}) && !(request.auth.uid in old.get('kicked',{}))
+        && c.get('enabled',false) && c.get('mode','') != 'city'
         && c.get('activeUid','') == request.auth.uid && a.get('kind','') == 's'
         && a.get('owner','') == request.auth.uid
         && h.diff(g).affectedKeys().hasOnly(['tokens'])
@@ -101,20 +102,64 @@ service cloud.firestore {
           && after.x is int && after.y is int && after.x>=0 && after.y>=0 && after.x<100 && after.y<100)
           || (before.get('status','')=='approved' && after.diff(before).affectedKeys().hasOnly(['status','result','reason']) && after.status in ['resolved','rejected']));
     }
+    // Only the master controls clock policy and the world anchor. A hero
+    // can advance only their own personal clock, never move it backwards.
+    function personalSeconds(p, uid) {
+      let anchor = (p.get('gameDayCounter',0)*1440+p.get('clockMinute',0))*60;
+      let stored = p.get('personalClockByUid',{}).get(uid,{}).get('seconds',0);
+      return p.get('personalTimeMode',false) && stored > anchor ? stored : anchor;
+    }
+    function atHeroMinute(p,uid,minute) {
+      let seconds = personalSeconds(p,uid);
+      return p.get('clockMinute',-1) is int && p.get('clockMinute',-1)>=0 && minute is int && minute*60 <= seconds && seconds < (minute+1)*60;
+    }
+    function ownPersonalClock(old,next) {
+      let u=request.auth.uid;
+      let previous=old.get('personalClockByUid',{});
+      let after=next.get('personalClockByUid',{});
+      let row=after.get(u,{});
+      return old.get('personalTimeMode',false)==true && old.status=='active'
+        && u in old.get('participants',{}) && !(u in old.get('kicked',{}))
+        && after.diff(previous).affectedKeys().hasOnly([u])
+        && row.keys().hasOnly(['seconds','receipts']) && row.seconds is int
+        && row.seconds >= personalSeconds(old,u) && row.seconds <= personalSeconds(old,u)+604800
+        && row.receipts is list && row.receipts.size() <= 256;
+    }
+    // A performance is flavour only, never a resource or reputation award.
+    function bardPerformanceWrite(old,next) {
+      let u=request.auth.uid;
+      let id=next.get('npcLastPerformanceId','');
+      let before=old.get('npcPerformances',{});
+      let after=next.get('npcPerformances',{});
+      let row=after.get(id,{});
+      let taverns={'npc-c1a4bbf5dd57':'whiterun-bannered-mare','npc-8c26ea6c6177':'riverwood-sleeping-giant','npc-f6205a48f5a7':'ivarstead-vilemyr','npc-1c5b7b149e9b':'falkreath-dead-mans-drink','npc-1bfb0069c6ef':'solitude-winking-skeever','npc-568d0a7569e4':'windhelm-candlehearth','npc-f21299944b1c':'dawnstar-windpeak','npc-eea708d7f18a':'markarth-silver-blood'};
+      let pos=old.get('cityScenes',{}).get(row.get('cityId',''),{}).get('positions',{}).get(u,{});
+      return old.status=='active' && u in old.get('participants',{}) && !(u in old.get('kicked',{}))
+        && old.get('sceneControl',{}).get('enabled',false)==true && !(u in old.get('roadByUid',{}))
+        && (old.get('worldMode','classic')!='individual'||old.get('cityAssignments',{}).get(u,{}).get('cityId','')==row.cityId)
+        && old.get('participants',{}).get(u,{}).get('curHp',0)>0
+        && id in taverns && after.diff(before).affectedKeys().hasOnly([id])
+        && row.keys().hasOnly(['npcId','cityId','sceneId','songId','requestUid','startMinute','endMinute'])
+        && row.npcId==id && row.requestUid==u && row.sceneId==taverns[id] && row.sceneId==pos.get('sceneId','')
+        && row.songId in ['bard-ragnar','bard-age','bard-oppression','bard-dragonborn','bard-lute']
+        && atHeroMinute(old,u,row.startMinute) && row.endMinute==row.startMinute+5 && before.get(id,{}).get('endMinute',0)<=row.startMinute;
+    }
     function individualWorldWrite() {
       let old = resource.data;
       let next = request.resource.data;
       let changed = next.diff(old).affectedKeys();
-      return !changed.hasAny(['worldMode','cityAssignments','merchantDirectory','roadActiveTrips','roadByUid','roadCarry'])
+      return !changed.hasAny(['worldMode','cityAssignments','merchantDirectory','roadActiveTrips','roadByUid','roadCarry','personalTimeMode','personalTimeRates','personalRoundDone','sceneControl','sessionTickCounter'])
+        && (!changed.hasAny(['personalClockByUid']) || ownPersonalClock(old,next))
+        && (!changed.hasAny(['npcPerformances','npcLastPerformanceId']) || bardPerformanceWrite(old,next))
         && (!changed.hasAny(['campState']) || roadCampWrite(old,next))
         && (!changed.hasAny(['groupCheck']) || groupCheckAnswer(old,next))
         && (!changed.hasAny(['trapRequests']) || ownMapTrapRequest(old,next))
+        && (!changed.hasAny(['grid']) || summonTurnGridWrite(old,next))
         && (old.get('worldMode','classic') != 'individual'
           || (old.status == 'active' && (request.auth.uid in old.get('participants', {}) || legacyWorldJoin(old,next))
             && !(request.auth.uid in old.get('kicked', {}))
             && !changed.hasAny(['sceneControl','partyPos','currentHold','clockMinute','clockStartedAt','timePeriod','gameDayCounter','gameDayPlayerMax','partyDateAnchor','worldDay','worldDate'])
-            && (!changed.hasAny(['cityScenes']) || ownCityPosition(old,next))
-            && (!changed.hasAny(['grid']) || summonTurnGridWrite(old,next))));
+            && (!changed.hasAny(['cityScenes']) || ownCityPosition(old,next))));
     }
     // The existing open-code client must be able to join a newly created
     // individual session even when managed admission is not deployed.
@@ -304,7 +349,7 @@ service cloud.firestore {
           && a.get('cityId','') != '' && d.originCity == a.cityId && d.originScene == c.get('sceneId','') && d.sceneId == d.originScene && d.positionRev == c.get('rev',0)
           && d.id is string && d.id.size() <= 240 && d.rev is int && d.destinationCity is string && d.destinationCity.size() <= 100 && d.destinationCity != d.originCity
           && d.suggestedMinutes is int && d.suggestedMinutes >= 1 && d.suggestedMinutes <= 43200
-          && d.createdMinute is int && d.createdMinute == p.get('gameDayCounter',0)*1440+p.clockMinute;
+          && atHeroMinute(p,uid,d.createdMinute);
       }
       allow get: if master() || member();
       allow list: if master();
@@ -350,7 +395,7 @@ service cloud.firestore {
           && offerDoc.rev == d.offerRev && offer.kind == d.kind && offer.price == d.price && offer.label == d.label && offer.details == d.details
           && city != '' && d.originCity == city && d.originScene == p.get('cityScenes',{}).get(city,{}).get('positions',{}).get(request.auth.uid,{}).get('sceneId','')
           && d.destinationCity != d.originCity && (d.destinationCity == d.offerId || (d.offerId == 'solstheim' && d.destinationCity == 'raven-rock'))
-          && d.createdMinute is int && d.createdMinute == p.get('gameDayCounter',0)*1440 + p.clockMinute
+          && atHeroMinute(p,request.auth.uid,d.createdMinute)
           && b.uid == request.auth.uid && b.tripId == tripId && b.status == 'reserved' && b.price == d.price;
       }
       allow get, list: if master() || member();
@@ -409,7 +454,7 @@ service cloud.firestore {
           && r.usePoultice is bool && city != '' && r.cityId == city && r.cityId == resource.data.lodging.cityId
           && r.sceneId == resource.data.lodging.sceneId && r.sceneId == pos.get('sceneId','')
           && r.positionRev is int && r.positionRev == pos.get('rev',0)
-          && r.requestedMinute is int && r.requestedMinute == p.get('gameDayCounter',0)*1440 + p.clockMinute;
+          && atHeroMinute(p,uid,r.requestedMinute);
       }
       function validRestCompletion() {
         let d = request.resource.data;

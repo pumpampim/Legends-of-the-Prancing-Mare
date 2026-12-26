@@ -90,7 +90,7 @@
   try{
    const db=GmBridge.db(),ref=db.collection('sessions').doc(ctx.code),uid=firebase.auth().currentUser?.uid;
    await db.runTransaction(async tx=>{
-    const pd=await tx.get(ref),dd=await tx.get(ctx.ref),party=pd.data(),doc=D.read(dd.data());
+    const pd=await tx.get(ref),dd=await tx.get(ctx.ref),party=pd.data(),doc=D.read(dd.data())||D.baseline(ctx.npcId);
     if(!party||party.status!=='active'||party.gmUid!==uid||GmBridge.code()!==ctx.code||selected()?.npcId!==ctx.npcId)throw Error('Нет прав мастера активной сессии.');
     if(!doc||doc.rev!==ctx.rev||!D.sharedOptions(doc).some(c=>c.id===optionId))throw Error('Сначала опубликуйте общее сюжетное поручение.');
     const key=D.sharedKey(ctx.npcId,optionId),old=party.npcStoryState?.[key],records={...(party.npcStoryState||{})};if(!old&&Object.keys(records).length>=1000)throw Error('Лимит общих поручений мира.');
@@ -135,7 +135,7 @@
     const party=await tx.get(session),snap=await tx.get(ctx.ref);
     if(!party.exists||party.data().gmUid!==uid||party.data().status!=='active'||selected()?.code!==ctx.code||selected()?.npcId!==ctx.npcId)throw Error('Нет прав мастера активной сессии.');
     if((snap.exists?snap.data().rev:0)!==ctx.rev)throw Error('Диалог уже изменён. Загрузите заново.');
-    const claimed=Object.values(party.data().npcStoryState||{}).filter(r=>r.npcId===ctx.npcId&&r.state==='claimed'),kept=new Set(MareNpcDialogue.sharedOptions(content).map(c=>c.id));if(claimed.some(r=>!kept.has(r.optionId)))throw Error('Сначала завершите или закройте активное общее поручение; у героя оно ещё в журнале.');
+    const claimed=Object.values(party.data().npcStoryState||{}).filter(r=>r.npcId===ctx.npcId&&r.state==='claimed'),kept=new Set(MareNpcDialogue.sharedOptions(content||MareNpcDialogue.baseline(ctx.npcId)).map(c=>c.id));if(claimed.some(r=>!kept.has(r.optionId)))throw Error('Сначала завершите или закройте активное общее поручение; у героя оно ещё в журнале.');
     if(remove)tx.delete(ctx.ref);else tx.set(ctx.ref,content);
    });
    if(remove){current=null;$('gg-dialogue-form').hidden=true;status('Версия мастера снята; возвращены исходные реплики, если они есть.');}

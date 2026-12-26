@@ -82,26 +82,28 @@
   const out={};
   for(const [key,stock] of Object.entries(stocks||{})){
    const n=owner(stock);if(!n||!n.sceneId||stock.pets)continue;
-   (out[n.id]??=[]).push({key,disposition:Number(stock.disposition)||0});
+   (out[n.id]??=[]).push({key,label:String(stock.label||key),disposition:Number(stock.disposition)||0});
   }return out;
  }
- function visit(view,n,options,status){
+ function visit(view,n,options,status,selectedKey=null){
   if(!options?.length)return {ok:false,reason:'Мастер ещё не выставил ассортимент этого торговца.'};
   if(status!=='ready')return {ok:false,reason:'Синхронизация жителей недоступна.'};
   if(view?.mode!=='city'||!view.pos||view.hero?.hp<=0||view.sceneId!==n.sceneId||n.hidden)return {ok:false,reason:'Житель находится в другом месте.'};
   if(n.available===false||options.some(o=>stockKey(o.key))&&['walk','shop','tavern','play'].includes(n.routineKind))return {ok:false,reason:'Торговец сейчас не работает.'};
   if(n.schedule&&n.available===null)return {ok:false,reason:'Дождись общих часов сессии.'};
   if(G().feet(view.pos,n)>5||!G().losFigures(view.grid,view.pos,n))return {ok:false,reason:'Подойди к торговцу на 5 футов.'};
-  if(options.length!==1)return {ok:false,reason:'У торговца несколько витрин. Попроси мастера уточнить ассортимент.'};
-  if(options[0].disposition<=-2)return {ok:false,reason:'Торговец отказывается вести дела.'};
-  return {ok:true,key:options[0].key};
+  const allowed=options.filter(o=>o.disposition>-2);
+  if(!allowed.length)return {ok:false,reason:'Торговец отказывается вести дела.'};
+  const selected=selectedKey?allowed.find(o=>o.key===selectedKey):allowed[0];
+  if(!selected)return {ok:false,reason:'Выбранная витрина недоступна.'};
+  return {ok:true,key:selected.key,options:allowed};
  }
  function verify(data,uid,command,doc){
   if(!data?.participants?.[uid]||data.participants[uid].inTown===false||data.participants[uid].fallen)throw Error('Герой вне города или не может действовать.');
   const view=window.MareCitySession.view(data,uid),n=C().get(command.npcId);
   if(!view||!n||view.id!==command.id||view.rev!==command.rev||view.positionRev!==command.positionRev||view.sceneId!==command.sceneId)throw Error('Позиция или сцена изменилась. Подойди к торговцу снова.');
-  const current=S().effective(n,data.clockMinute,S().read(doc));
-  const result=visit(view,current,bindings(stockIndex(data))[n.id],'ready');
+  const current=S().effective(n,GameClock.heroMinute(data,uid),S().read(doc));
+  const result=visit(view,current,bindings(stockIndex(data))[n.id],'ready',command.key);
   if(!result.ok)throw Error(result.reason);
   if(result.key!==command.key)throw Error('Ассортимент торговца изменился.');
   return result;

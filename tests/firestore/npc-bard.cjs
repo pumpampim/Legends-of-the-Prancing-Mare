@@ -1,0 +1,33 @@
+'use strict';
+const assert=require('node:assert/strict');const personal=process.env.MARE_BARD_PERSONAL==='1';const {opener,run}=require('./site.cjs');
+async function scenario(browser){
+ const errors=[],open=opener(browser,errors),gm=await open('gm.html');await gm.waitForSelector('#no-session-block');await gm.evaluate(personal=>{document.getElementById('gm-world-mode').value=personal?'individual':'classic';createSession();},personal);await gm.waitForFunction(()=>localStorage.getItem('ttrpg_gm_session_code'));
+ const code=await gm.evaluate(()=>localStorage.getItem('ttrpg_gm_session_code')),ref='sessions/'+code,read=p=>gm.evaluate(async p=>(await firebase.firestore().doc(p).get({source:'server'})).data(),p),p=await open('index.html'),k=await open('index.html');
+ const wait=async(label,check)=>{const end=Date.now()+60000;for(;;){if(await check())return;if(Date.now()>end)assert.fail(label);await new Promise(r=>setTimeout(r,200));}};
+ const join=async(q,name)=>{await q.waitForFunction(()=>CloudSync.isDataReady());await q.evaluate(name=>{document.getElementById('char-name').value=name;finishCreation();document.getElementById('char-gold').value=1000;updateAll();saveLocalStorage(true);},name);await q.waitForFunction(()=>document.querySelector('#st-save-badge.st-save-saved'));await q.evaluate(code=>{document.getElementById('session-code-input').value=code;joinSession();},code);await q.waitForFunction(()=>CloudSync.getSessionData()?.status==='active');return q.evaluate(()=>firebase.auth().currentUser.uid)};
+
+ const uid=await join(p,'Слушатель'),other=await join(k,'Спутник'),bard='npc-1bfb0069c6ef';
+ if(!personal){await gm.evaluate(()=>{gmMapPickSettle('Солитьюд (Хаафингар)|Солитьюд');gmMapSetParty();});await wait('arrived',async()=>(await read(ref)).partyPos?.name==='Солитьюд');await gm.evaluate(()=>{document.getElementById('gg-city-select').value='solitude';return GmGrid.openCity();});}
+ else{await gm.evaluate(()=>{document.getElementById('gg-city-select').value='solitude';return GmGrid.openCity();});await gm.evaluate(()=>{document.getElementById('clock-start').value='12:00';return gmStartClock();});await gm.evaluate(()=>gmEnablePersonalTime());await wait('personal enabled',async()=>(await read(ref)).personalTimeMode===true);}
+ if(!personal)await gm.evaluate(ref=>firebase.firestore().doc(ref).update({clockMinute:720,timePeriod:'День'}),ref);
+ const positions=await p.evaluate(id=>{const n=MareNpcSchedule.effective(MareNpcCatalog.get(id),720),g=MareCityMaps.grid(n.sceneId),G=GridCore,used=new Set(MareNpcSchedule.forScene(n.sceneId,720).map(n=>G.key(n.x,n.y))),out=[];for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++)if(G.passable(g,x,y)&&!used.has(G.key(x,y))&&G.feet({x,y},n)===5&&G.losFigures(g,{x,y},n))out.push({sceneId:n.sceneId,mapVersion:MareCityMaps.sceneVersion(n.sceneId),x,y,rev:1});return out;},bard);assert(positions.length>=2);
+ const place=(u,v)=>gm.evaluate(([ref,u,v])=>firebase.firestore().doc(ref).update({['cityScenes.solitude.positions.'+u]:v}),[ref,u,v]);
+ await place(uid,positions[0]);await place(other,positions[1]);await p.waitForFunction(()=>CloudSync.sceneSnapshot()?.positionRev===1);await k.waitForFunction(()=>CloudSync.sceneSnapshot()?.positionRev===1);
+ const bardAudit=await p.evaluate(()=>Object.entries(MareNpcDialogue.bardScenes).map(([id,scene])=>({id,scene,name:MareNpcCatalog.get(id)?.name,valid:!!MareCityMaps.get(scene),eligible:[0,360,600,720,1080,1320].some(m=>MareNpcDialogue.bardEligible(MareNpcSchedule.effective(MareNpcCatalog.get(id),m)))})));
+ assert(bardAudit.every(v=>v.name&&v.valid&&v.eligible),JSON.stringify(bardAudit));
+ await p.locator('#scene-entry').click();await k.locator('#scene-entry').click();const f=p.frameLocator('#scene-frame'),z=k.frameLocator('#scene-frame');
+ await f.locator('[data-npc-id='+bard+']').evaluate(e=>e.click());await f.locator('#scene-npc-talk:enabled').click();await f.locator('[data-choice=bard-request]').click();await f.locator('[data-choice=bard-ragnar]').click();
+ await wait('performance persisted',async()=>(await read(ref)).npcPerformances?.[bard]?.songId==='bard-ragnar');
+ await f.locator('[data-npc-id='+bard+'] .npc-performance').waitFor();await z.locator('[data-npc-id='+bard+'] .npc-performance').waitFor();
+ const state=(await read(ref)).npcPerformances[bard];assert.equal(state.requestUid,uid);assert.equal(state.endMinute-state.startMinute,5);
+ const query=async(q,choiceId,path=[])=>q.evaluate(async({bard,choiceId,path})=>{const v=CloudSync.sceneSnapshot(),c={npcId:bard,sessionKey:v.sessionKey,id:v.id,rev:v.rev,positionRev:v.positionRev,sceneId:v.sceneId};const d=await CloudSync.npcDialogue(c);if(!choiceId)return d;try{return await CloudSync.npcDialogue({...c,choiceId,dialogueRev:d.dialogue.rev,choicePath:path},true);}catch(e){return {error:e.message};}},{bard,choiceId,path});
+ const second=await query(k);assert(!second.dialogue.choices.some(c=>c.id==='bard-request'));assert.match(second.dialogue.worldNotice,/Рагнар/);
+ assert((await query(k,'bard-ragnar',['bard-request'])).error);
+ assert.equal((await read('characters/'+uid)).gold,1000);assert.equal((await read('characters/'+other)).gold,1000);
+ await p.reload();await p.waitForFunction(()=>CloudSync.sceneSnapshot()?.positionRev===1);await p.locator('#scene-entry').click();await p.frameLocator('#scene-frame').locator('[data-npc-id='+bard+'] .npc-performance').waitFor();
+ if(personal){await gm.evaluate(uid=>gmAdvancePersonalTime(uid,5),other);await wait('other clock advanced',async()=>await k.evaluate(()=>CloudSync.sceneSnapshot()?.clockMinute===725));assert.equal(await p.evaluate(()=>CloudSync.sceneSnapshot().clockMinute),720);await p.frameLocator('#scene-frame').locator('[data-npc-id='+bard+'] .npc-performance').waitFor();}
+ else{await gm.evaluate(ref=>firebase.firestore().doc(ref).update({clockMinute:725}),ref);await wait('clock advanced',async()=>await k.evaluate(()=>CloudSync.getSessionData().clockMinute===725));}await z.locator('[data-npc-id='+bard+'] .npc-performance').waitFor({state:'detached'});
+ assert((await query(k)).dialogue.choices.some(c=>c.id==='bard-request'));const rejected=await k.evaluate(async ([ref,bard,state])=>{try{await firebase.firestore().doc(ref).update({npcLastPerformanceId:bard,['npcPerformances.'+bard]:{...state,requestUid:state.requestUid,startMinute:725,endMinute:730}});return false;}catch{return true;}},[ref,bard,state]);assert(rejected);assert.deepEqual(errors,[]);
+ console.log('PASS real Firebase bard repertoire, two listeners, duplicate rejection, reload, time expiry, all eight tavern profiles, '+(personal?'personal':'shared')+' clock');
+}
+run(scenario).catch(e=>{console.error(e);process.exitCode=1;});

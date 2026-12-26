@@ -87,11 +87,11 @@
     function openLegacy(){restoreDock();exit();}
     dockBack.onclick=returnFromDock;dockSheet.onclick=openLegacy;
     window.MareSceneDock={isOpen:kind=>!!dockState&&(!kind||dockState.kind===kind),restore:restoreDock,returnToScene:returnFromDock,openLegacy,closeScene:()=>exit(),openReference(destination){
-      if(window.CloudSync?.getSessionData()?.worldMode!=='individual')return false;
-      const entries={hero:['tab1','Характеристики и навыки'],perks:['tab2','Ветки перков'],diary:['tab14','Дневник путника'],calendar:['tab11','Календарь Тамриэля'],quests:['tab15','Журнал приключений'],powers:['tab4','Особые способности'],fate:['tab16','Ветви судьбы'],spellbook:['tab4','Книга заклинаний'],equipment:['tab3','Экипировка и подсумок'],inventory:['tab5','Инвентарь'],orders:['tab5','Заказы жителей'],theft:['tab10','Карманная кража']},entry=entries[destination];if(!entry)return false;
+      if(!window.CloudSync?.sceneSnapshot?.())return false;
+      const entries={hero:['tab1','Характеристики и навыки'],perks:['tab2','Ветки перков'],diary:['tab14','Дневник путника'],calendar:['tab11','Календарь Тамриэля'],quests:['tab15','Журнал приключений'],powers:['tab4','Особые способности'],fate:['tab16','Ветви судьбы'],spellbook:['tab4','Книга заклинаний'],equipment:['tab3','Экипировка и подсумок'],inventory:['tab5','Инвентарь'],orders:['tab5','Заказы жителей'],theft:['tab10','Карманная кража'],checks:['tab10','Проверки и взлом'],estate:['tab17','Поместье отряда'],spells:['tab4','Книга заклинаний'],trade:['tab5','Обмен с игроками'],group:['tab6','Журнал и общение'],whisper:['tab6','Сообщение мастеру'],combat:['tab6','Подробности атаки']},entry=entries[destination];if(!entry)return false;
       const link=document.querySelector('.tab-link[onclick*="'+entry[0]+'"]');if(!link)return false;
       openTab({currentTarget:link},entry[0]);
-      if(!openDock(destination,entry[0],entry[1]))return false;
+      if(!openDock(destination==='trade'?'peertrade':destination,entry[0],entry[1]))return false;
       if(destination==='powers'){const tab=document.getElementById(entry[0]),body=tab.querySelector('#magic-body-powers');if(!body.classList.contains('open'))window.toggleAccordion('magic','powers');for(const h of tab.querySelectorAll('.profession-header'))hideDock(h);for(const b of tab.querySelectorAll('.profession-body'))if(b!==body)hideDock(b);for(const el of tab.querySelectorAll('#purpose,#purpose-count,label[for=purpose]'))hideDock(el);hideDock(tab.querySelector('#scroll-spell-select')?.closest('.grid-2'));window.renderPowersPanel();}
       return true;
     }};
@@ -147,7 +147,8 @@
         const effects=typeof activeTimedEffects==='undefined'?[]:activeTimedEffects.map(e=>({name:String(e.name||e.effectName||'Эффект').slice(0,100),turns:Number.isFinite(e.turnsRemaining)?e.turnsRemaining:null,ward:e.turnsRemaining!==0&&!!(e.ward&&(Number(e.ward.left??e.ward.absorb)>0)||e.barrier||e.unholy)}));
         const race=(document.getElementById('char-race')?.selectedOptions?.[0]?.textContent||'').split(' (')[0];
         const party=window.CloudSync?.getSessionData?.(),uid=window.CloudSync?.getCurrentUid?.(),corpseMeals=(party?.enemies||[]).filter(e=>window.playerCanEatCorpse?.(e)&&window.MareSceneSession?.corpseReach(party,uid,e.id)).map(e=>({id:e.id,name:String(e.name||'Существо').slice(0,100)}));
-        return {...view,corpseMeals,hasHoldMap:typeof countInInventory==='function'&&countInInventory('Карта владения')>0,hero:{...view.hero,race,raceId:document.getElementById('char-race')?.value||'',gender:document.getElementById('char-gender')?.value||'male',equipment,effects,look:{...lookSnapshot(view),clockLabel:view.clockLabel}}};
+        const npcPerformances=Object.values(party?.npcPerformances||{}).filter(r=>r.sceneId===view.sceneId&&MareNpcDialogue.bardCurrent(party,r.npcId,GameClock.heroNow(party,uid))).map(r=>({npcId:r.npcId,title:MareNpcDialogue.bardSongs[r.songId]||'Мелодия'}));
+        return {...view,npcPerformances,corpseMeals,hasHoldMap:typeof countInInventory==='function'&&countInInventory('Карта владения')>0,hero:{...view.hero,race,raceId:document.getElementById('char-race')?.value||'',gender:document.getElementById('char-gender')?.value||'male',equipment,effects,look:{...lookSnapshot(view),clockLabel:view.clockLabel,personalTime:view.personalTime===true,clockDate:view.clockDate}}};
     }
     function send(data){if(shell.open&&frame.contentWindow)frame.contentWindow.postMessage(data,'*');}
     function stopNpcWatch(){npcWatch?.();npcWatch=null;npcWatchCode='';npcOverrides={};npcStatus='unavailable';tripWatch?.();tripWatch=null;tripInvites=[];roomWatch?.();roomWatch=null;roomBookings=[];footWatch?.();footWatch=null;footRequest=null;}
@@ -167,7 +168,7 @@
             if(npcWatchCode!==code||!shell.open)return;npcOverrides=window.MareNpcSchedule.read(doc);npcStatus=status;sync(true);
           });if(window.CloudSync.getSessionData()?.worldMode==='individual'){tripWatch=window.CloudSync.watchNpcTrips?.(rows=>{if(npcWatchCode===code&&shell.open){tripInvites=rows;sync(true);}});roomWatch=window.CloudSync.watchRoomBookings?.(rows=>{if(npcWatchCode===code&&shell.open){roomBookings=rows;sync(true);}});footWatch=window.CloudSync.watchFootRequest?.(req=>{if(npcWatchCode===code&&shell.open){footRequest=req;sync(true);}});}}}
         const party=window.CloudSync?.getSessionData?.(),uid=window.CloudSync?.getCurrentUid?.(),W=window.MareWildernessRules,gate=party&&uid&&W?.gate(party,uid),wilderness=gate?{...gate,footDestinations:window.MareFootTravel.destinations(party,gate.cityId),footRequest,...W.budget({gameYear,gameMonth,gameDayNum,restState},party),state:undefined,requests:(party.wildernessRequests||[]).filter(r=>r.uid===uid).map(r=>({id:r.id,kind:r.kind,status:r.status,count:r.count,minutes:r.minutes||0,loot:r.loot||[],empty:r.empty||0}))}:null;
-        const payload=view?profile({...view,wilderness,npcOverrides,npcStatus,tripInvites,roomBookings,knockQuote:window.MareMapLockUi?.knockQuote?.()||null,npcTheftAvailable:party?.worldMode==='individual'&&party.gmUid!=='solo-master',npcTheftOwn:(window.CloudSync.getSessionData()?.npcTheftRequests||[]).filter(r=>r.uid===window.CloudSync.getCurrentUid()).map(r=>({npcId:r.npcId,status:r.status,gold:r.gold||0,item:r.item||null})),npcShops:window.MareNpcServices.bindings(window.MareNpcServices.stockIndex(window.CloudSync.getSessionData()))}):null;
+        const payload=view?profile({...view,wilderness,npcOverrides,npcStatus,tripInvites,roomBookings,knockQuote:window.MareMapLockUi?.knockQuote?.()||null,npcTheftAvailable:party?.worldMode==='individual'&&party.gmUid!=='solo-master',npcTheftOwn:(window.CloudSync.getSessionData()?.npcTheftRequests||[]).filter(r=>r.uid===window.CloudSync.getCurrentUid()).map(r=>({npcId:r.npcId,status:r.status,gold:r.gold||0,item:r.item||null})),npcShops:window.CloudSync.npcShopBindings?.()||window.MareNpcServices.bindings(window.MareNpcServices.stockIndex(window.CloudSync.getSessionData()))}):null;
         const individual=party?.status==='active'&&party.worldMode==='individual';
         const next=JSON.stringify([payload,individual]);
         if(force||signature!==next){signature=next;send({type:'mare-scene-state',view:payload,individual});}
@@ -236,7 +237,7 @@
                 const station=await window.CloudSync.checkStation(request);
                 window.MareStationVisit.open(request,station);
                 send({type:'mare-scene-result',requestId,ok:true});
-                if(window.CloudSync.getSessionData()?.worldMode==='individual'&&openDock('station','tab7',station.label,station)){sync(true);return;}exit();return;
+                if(openDock('station','tab7',station.label,station)){sync(true);return;}exit();return;
             }
             if(e.data.type==='mare-npc-trade'){
                 if(npcStatus!=='ready'||request.id!==live.id||request.rev!==live.rev||request.positionRev!==live.positionRev||request.sceneId!==live.sceneId)throw Error('Сцена или синхронизация жителей изменилась.');
@@ -244,7 +245,7 @@
                 send({type:'mare-scene-result',requestId,ok:true});window.renderBuyList();renderSellList();
                 const link=document.querySelector('.tab-link[onclick*="tab12"]');
                 if(link)openTab({currentTarget:link},'tab12');
-                if(window.CloudSync.getSessionData()?.worldMode==='individual'&&openDock('trade','tab12',MareNpcCatalog.get(request.npcId)?.name||'Лавка',null,MareNpcCatalog.get(request.npcId))){sync(true);return;}
+                if(openDock('trade','tab12',MareNpcCatalog.get(request.npcId)?.name||'Лавка',null,MareNpcCatalog.get(request.npcId))){sync(true);return;}
                 exit();document.getElementById('npc-trade-visit').scrollIntoView({block:'start'});return;
             }
             if(e.data.type==='mare-trap-request'){await window.CloudSync.requestMapTrapDisarm(request);send({type:'mare-scene-result',requestId,ok:true,loot:'Запрос обезвреживания отправлен мастеру.'});sync(true);return;}

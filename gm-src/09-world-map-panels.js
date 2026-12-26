@@ -173,6 +173,7 @@
         el('clock-setup').hidden = enabled;
         el('clock-controls').hidden = !enabled;
         el('legacy-hour').hidden = enabled;
+        renderPersonalClock(d);
         const input = el('clock-start');
         const key = currentCode + ':' + d.timePeriod;
         if (!enabled && input.dataset.source !== key) {
@@ -180,6 +181,19 @@
             input.dataset.source = key;
         }
     }
+    function renderPersonalClock(d){
+        const box=el('gm-personal-time');if(!box)return;box.hidden=GameClock.now(d)===null||d.gmUid==='solo-master'||d.worldMode!=='individual';
+        const on=GameClock.personalEnabled(d);el('gm-personal-enable').hidden=on;el('gm-personal-controls').hidden=!on;if(!on)return;
+        const rows=el('gm-personal-heroes'),ids=Object.keys(d.participants||{}).filter(u=>!d.kicked?.[u]),signature=JSON.stringify(ids.map(u=>[u,d.participants[u].name]));
+        if(rows.dataset.signature!==signature){rows.replaceChildren();rows.dataset.signature=signature;for(const uid of ids){const row=document.createElement('div'),label=document.createElement('strong'),time=document.createElement('span'),input=document.createElement('input'),b=document.createElement('button');row.className='party-row';row.dataset.personalUid=uid;label.textContent=d.participants[uid].name||'Герой';time.dataset.personalLabel='true';input.type='number';input.min='1';input.max='43200';input.value='5';input.setAttribute('aria-label','Добавить минут '+label.textContent);b.type='button';b.textContent='+ минут';b.onclick=()=>window.gmAdvancePersonalTime(uid,input.valueAsNumber);row.append(label,time,input,b);rows.append(row);}}
+        for(const row of rows.children){const uid=row.dataset.personalUid,clock=GameClock.heroData(d,uid);row.querySelector('[data-personal-label]').textContent=GameClock.dateLabel(clock)+' · '+GameClock.label(clock);}
+        const ratesBox=el('gm-personal-rates'),rates=GameClock.getRates(d),sig=currentCode+'|'+JSON.stringify(rates);if(ratesBox.dataset.signature!==sig){ratesBox.dataset.signature=sig;ratesBox.replaceChildren();for(const [kind,value] of Object.entries(rates)){const l=document.createElement('label'),input=document.createElement('input');l.textContent=GameClock.rateLabels[kind]+' ';input.type='number';input.min='1';input.max='1440';input.value=value;input.dataset.personalRate=kind;l.append(input);ratesBox.append(l);}}
+    }
+    window.gmEnablePersonalTime=()=>writeClock(d=>{if(d.worldMode!=='individual'||GameClock.now(d)===null||d.gmUid==='solo-master')throw Error('Сначала включите часы индивидуальной сессии.');if(GameClock.personalEnabled(d))return {};return {personalTimeMode:true,personalTimeRates:GameClock.getRates(d),personalRoundDone:Number(d.sessionRoundCounter)||0};});
+    window.gmSyncPersonalTime=()=>writeClock(d=>GameClock.synchronize(d));
+    window.gmDisablePersonalTime=()=>{if(confirm('Подогнать время всех героев к самому позднему и вернуться к общим часам?'))return writeClock(d=>({...GameClock.synchronize(d),personalTimeMode:false}));};
+    window.gmAdvancePersonalTime=(uid,minutes)=>writeClock(d=>{if(!GameClock.personalEnabled(d)||!Number.isSafeInteger(minutes)||minutes<=0||minutes>43200)throw Error('Укажите положительное число минут.');return GameClock.advanceFor(d,[uid],minutes);});
+    window.gmSavePersonalRates=()=>{const values=Object.fromEntries([...el('gm-personal-rates').querySelectorAll('[data-personal-rate]')].map(e=>[e.dataset.personalRate,e.valueAsNumber]));return writeClock(d=>{if(!GameClock.personalEnabled(d)||Object.keys(GameClock.rates).some(k=>!Number.isSafeInteger(values[k])||values[k]<1||values[k]>1440))throw Error('Длительность от 1 до 1440 минут.');return {personalTimeRates:values};});};
     function writeClock(change) {
         if (!currentCode) return;
         const ref = db.collection('sessions').doc(currentCode);
@@ -187,7 +201,7 @@
             const snap = await tx.get(ref);
             if (!snap.exists || snap.data().status === 'closed') throw Error('Сессия закрыта.');
             const patch = change(snap.data());
-            tx.update(ref, patch);
+            if(Object.keys(patch).length)tx.update(ref, patch);
             return Object.assign({},snap.data(),patch);
         }).then(d => gmReceipt('Время партии сохранено · ' + GameClock.label(d))).catch(e => alert('Ошибка часов: ' + e.message));
     }

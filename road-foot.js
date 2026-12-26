@@ -12,7 +12,7 @@
   const from=MareCitySession.validCity(cityId);cacheKey=key;cache=MareCityMaps.cities.flatMap(c=>{const d=route(party,from,c);return d?[{id:c.id,name:c.name,minutes:d.minutes}]:[];}).sort((a,b)=>a.minutes-b.minutes||a.name.localeCompare(b.name));return cache;}
  function request(party,uid,c){const gate=MareWildernessRules.verify(party,uid,c),to=MareCitySession.validCity(c.destinationCity),data=destinations(party,gate.cityId).find(x=>x.id===to?.id);
   if(!data||party.roadByUid?.[uid]||!/^walk-[a-zA-Z0-9-]{12,100}$/.test(c.attemptId||''))throw Error('Маршрут пешком недоступен. Выбери другое поселение.');
-  return {version:1,uid,journeyId:c.attemptId,status:'pending',originCity:gate.cityId,originScene:gate.sceneId,positionRev:gate.positionRev,sceneId:gate.sceneId,id:gate.sessionId,rev:gate.rev,destinationCity:to.id,suggestedMinutes:data.minutes,createdMinute:GameClock.now(party)};
+  return {version:1,uid,journeyId:c.attemptId,status:'pending',originCity:gate.cityId,originScene:gate.sceneId,positionRev:gate.positionRev,sceneId:gate.sceneId,id:gate.sessionId,rev:gate.rev,destinationCity:to.id,suggestedMinutes:data.minutes,createdMinute:GameClock.heroNow(party,uid)};
  }
  function verify(party,req){if(!req||req.status!=='pending')throw Error('Запрос уже обработан.');const fresh=request(party,req.uid,{id:req.id,rev:req.rev,positionRev:req.positionRev,sceneId:req.sceneId,cityId:req.originCity,destinationCity:req.destinationCity,attemptId:req.journeyId});if(fresh.originCity!==req.originCity||fresh.originScene!==req.originScene)throw Error('Путник отошёл от ворот.');return fresh;}
  window.MareFootTravel={destinations,route,request,verify};

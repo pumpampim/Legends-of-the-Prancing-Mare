@@ -46,8 +46,9 @@
     }
     // A summon has its own token and budget. The master's selected actor is
     // the only eligible token; the owner is never inferred from the request.
+    function hasSceneSummonTurns(d){return !!(d&&d.gmUid!=='solo-master'&&d.sceneControl?.enabled&&d.sceneControl.mode!=='city');}
     function summonActor(d,key) {
-        if(d?.worldMode!=='individual'||d.gmUid==='solo-master'||!d.sceneControl?.enabled||d.sceneControl.mode==='city'||!validGrid(d.grid)||typeof key!=='string')return null;
+        if(!hasSceneSummonTurns(d)||!validGrid(d.grid)||typeof key!=='string')return null;
         const t=d.grid.tokens?.[key];if(t?.kind!=='s'||key!==G().tokenKey('s',t.ref,t.owner)||!isMember(d,t.owner)||!Number.isInteger(t.x)||!Number.isInteger(t.y))return null;
         const p=d.participants[t.owner],sm=(p.summons||[]).find(s=>s.id===t.ref);
         if(!sm||['weapon','armor'].includes(sm.category)||Number(sm.curHp)<=0||sm.turnsRemaining===0)return null;
@@ -242,5 +243,5 @@
         if(Array.isArray(value))return '['+value.map(fingerprint).join(',')+']';
         return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+fingerprint(value[k])).join(',')+'}';
     }
-    window.MareSceneSession={VISION,lightProfile,lights,planLight,visibility,fogDecode,fogEncode,recordFog,playerSpeed,isMember,validGrid,tokenInfo,occupied,movement,summonActor,selectedSummon,planSummonMove,planSummonAttack,verifySummonAttack,corpseReach,enemyTheftReach,mapTrapPlacement,mapTrapReach,mapTrapView,status,planMove,fingerprint};
+    window.MareSceneSession={VISION,lightProfile,lights,planLight,visibility,fogDecode,fogEncode,recordFog,playerSpeed,isMember,validGrid,tokenInfo,occupied,movement,hasSceneSummonTurns,summonActor,selectedSummon,planSummonMove,planSummonAttack,verifySummonAttack,corpseReach,enemyTheftReach,mapTrapPlacement,mapTrapReach,mapTrapView,status,planMove,fingerprint};
 })();

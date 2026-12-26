@@ -42,14 +42,14 @@
  // each passenger's own, atomically paid booking serves as their consent.
  const MAX_PASSENGERS=8,transport=o=>o?.kind==='carriage'||o?.kind==='ferry';
  const destination=(npcId,offerId,o)=>transport(o)&&known[npcId]?.[offerId]?.kind===o.kind?window.MareCitySession.validCity(offerId==='solstheim'?'raven-rock':offerId):null;
- function nearby(party,n){
-  return Object.keys(party.participants||{}).filter(uid=>MareSceneSession.isMember(party,uid)&&MareNpcDialogue.adjacent(MareCitySession.view(party,uid),n)).map(uid=>({uid,name:String(party.participants[uid].name||'Игрок').slice(0,100)}));
+ function nearby(party,n,ownerUid=null){
+  return Object.keys(party.participants||{}).filter(uid=>MareSceneSession.isMember(party,uid)&&(!ownerUid||GameClock.together(party,ownerUid,uid))&&MareNpcDialogue.adjacent(MareCitySession.view(party,uid),n)).map(uid=>({uid,name:String(party.participants[uid].name||'Игрок').slice(0,100)}));
  }
  function tripData(party,uid,c,offer,n,v){
   const dest=destination(c.npcId,c.offerId,offer),ids=c.passengers;
   if(!MareCitySession.individual(party)||!dest||dest.id===v.cityId||GameClock.now(party)===null||!Array.isArray(ids)||ids.length<1||ids.length>MAX_PASSENGERS||new Set(ids).size!==ids.length||!ids.includes(uid))throw Error('Выбери пассажиров и дождись общих часов.');
-  const possible=new Set(nearby(party,n).map(p=>p.uid));if(ids.some(id=>!possible.has(id)))throw Error('Все выбранные пассажиры должны быть рядом с перевозчиком.');
-  return {version:1,creator:uid,passengers:ids.slice(),npcId:c.npcId,offerId:c.offerId,offerRev:c.offerRev,kind:offer.kind,label:offer.label,details:offer.details,price:offer.price,originCity:v.cityId,originScene:v.sceneId,destinationCity:dest.id,createdMinute:GameClock.now(party),status:'open'};
+  const possible=new Set(nearby(party,n,uid).map(p=>p.uid));if(ids.some(id=>!possible.has(id)))throw Error('Все выбранные пассажиры должны быть рядом с перевозчиком.');
+  return {version:1,creator:uid,passengers:ids.slice(),npcId:c.npcId,offerId:c.offerId,offerRev:c.offerRev,kind:offer.kind,label:offer.label,details:offer.details,price:offer.price,originCity:v.cityId,originScene:v.sceneId,destinationCity:dest.id,createdMinute:GameClock.heroNow(party,uid),status:'open'};
  }
  function validAcceptance(party,uid,c,offer,trip,v){
   const dest=destination(c.npcId,c.offerId,offer);
@@ -74,10 +74,10 @@
  }
  function departure(party,trip,paid,world,minutes){
   if(!MareCitySession.individual(party)||trip.status!=='open'||!Number.isSafeInteger(minutes)||minutes<=0||minutes>30*1440||GameClock.now(party)===null||!paid.length)throw Error('Нет готовых пассажиров или неверное время поездки.');
-  const base=MareNpcCatalog.get(trip.npcId),n=base&&MareNpcSchedule.effective(base,party.clockMinute,MareNpcSchedule.read(world)),arrival=arrivalPoint(trip);
+  const base=MareNpcCatalog.get(trip.npcId),n=base&&MareNpcSchedule.effective(base,GameClock.groupNow(party,paid)%1440,MareNpcSchedule.read(world)),arrival=arrivalPoint(trip);
   if(!n||!arrival||n.hidden||n.sceneId!==trip.originScene||n.available===false||n.schedule&&n.available===null)throw Error('Перевозчик недоступен. Перенеси отправление или верни оплату.');
   for(const u of paid){const v=MareCitySession.view(party,u);if(party.roadByUid?.[u]||!trip.passengers.includes(u)||v?.cityId!==trip.originCity||v?.sceneId!==trip.originScene||!MareNpcDialogue.adjacent(v,n))throw Error('Пассажир '+(party.participants?.[u]?.name||u)+' не находится рядом с перевозчиком.');}
-  return {...arrivalPatch(party,trip,paid,arrival),...GameClock.advance(party,minutes)};
+  return {...arrivalPatch(party,trip,paid,arrival),...GameClock.advanceFor(party,paid,minutes)};
  }
  function arrivalPatch(party,trip,paid,arrival=arrivalPoint(trip)){
   if(!arrival||!paid.length)throw Error('Нет места прибытия.');const patch={};
@@ -94,12 +94,12 @@
  function restRequest(party,uid,booking,c){
   const v=MareCitySession.view(party,uid);
   if(!MareCitySession.individual(party)||!booking||booking.uid!==uid||booking.kind!=='room'||booking.status!=='reserved'||booking.tripId||!v||v.id!==c.id||v.rev!==c.rev||v.positionRev!==c.positionRev||v.sceneId!==c.sceneId||!restSpot(v,booking)||party.participants[uid].fallen||GameClock.now(party)===null)throw Error('Нужна оплаченная комната. Подойди к кровати или лестнице к комнатам; часы должны быть включены.');
-  return {usePoultice:c.usePoultice===true,cityId:v.cityId,sceneId:v.sceneId,positionRev:v.positionRev,requestedMinute:GameClock.now(party)};
+  return {usePoultice:c.usePoultice===true,cityId:v.cityId,sceneId:v.sceneId,positionRev:v.positionRev,requestedMinute:GameClock.heroNow(party,uid)};
  }
  function restApproval(party,uid,booking,minutes,sheet){
   const v=MareCitySession.view(party,uid),req=booking?.restRequest;
   if(!req||booking.status!=='reserved'||booking.kind!=='room'||booking.uid!==uid||!MareCitySession.individual(party)||!v||party.participants[uid].fallen||req.sceneId!==v.sceneId||req.cityId!==v.cityId||req.positionRev!==v.positionRev||!restSpot(v,booking)||GameClock.now(party)===null||!Number.isSafeInteger(minutes)||minutes<=0||minutes>1440)throw Error('Запрос устарел или герой отошёл от комнаты. Верни оплату или попроси открыть новый запрос.');
-  return {clock:GameClock.advance(party,minutes),...MareRest.plan(sheet,req.usePoultice)};
+  return {clock:GameClock.advanceFor(party,[uid],minutes),...MareRest.plan(sheet,req.usePoultice)};
  }
  const kinds={room:'Ночлег',carriage:'Повозка',ferry:'Паром / корабль'};
  const clean=(x,n)=>String(x??'').trim().slice(0,n);

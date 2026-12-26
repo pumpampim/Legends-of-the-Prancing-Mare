@@ -1049,7 +1049,7 @@
             const all=(party.wildernessRequests||[]).slice(),i=all.findIndex(r=>r.id===id);if(i<0||all[i].status!=='pending')return false;
             const r=all[i];if(!approve){all[i]={...r,status:'cancelled'};tx.update(ref,{wildernessRequests:all});return true;}
             const cref=db.collection('characters').doc(r.uid),cd=await tx.get(cref);if(!cd.exists)throw Error('Лист игрока недоступен.');const sheet=cd.data();
-            const g=W.verify(party,r.uid,{...r,id:r.controlId}),calendar=GameClock.partyDate(party);
+            const g=W.verify(party,r.uid,{...r,id:r.controlId}),calendar=GameClock.partyDate(GameClock.heroData(party,r.uid));
             if(calendar&&(Number(sheet.gameYear)!==calendar.year||Number(sheet.gameMonth)!==calendar.month||Number(sheet.gameDayNum)!==calendar.date))throw Error('У игрока ещё не синхронизировалась дата.');
             const restState=W.spend(sheet,party,r.kind,r.count),catalog=(window.allItems?.length?window.allItems:gmAllItems)||[];
             if(!catalog.length)throw Error('База предметов ещё загружается.');
@@ -1057,7 +1057,7 @@
             for(const it of result.loot){const old=inv.find(x=>x.itemId===it.name&&!x.stolen&&!x.enchantment&&!x.sig&&!x.unique);if(old)old.count=(Number(old.count)||0)+it.qty;else inv.push({itemId:it.name,name:it.name,count:it.qty,category:it.category,price:it.price,weight:it.weight,effect:it.effect||''});}
             const write={restState,inventory:stripUndefinedDeep(inv),saveBy:'effect:outing:'+id,saveSeq:(Number(sheet.saveSeq)||0)+1,saveBase:sheet.saveBy?(Number(sheet.saveSeq)||0)+':'+sheet.saveBy:null,saveHash:null};
             all[i]={...r,status:'done',minutes,loot:result.loot,animals:result.animals,empty:result.empty};
-            const patch={...GameClock.advance(party,minutes),wildernessRequests:all};
+            const patch={...GameClock.advanceFor(party,[r.uid],minutes),wildernessRequests:all};
             tx.update(cref,write);tx.update(ref,patch);return true;
         });}catch(e){alert('Ошибка: '+e.message);return false;}
     };

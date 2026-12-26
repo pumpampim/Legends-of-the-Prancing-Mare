@@ -952,6 +952,7 @@
         if (!freeRecipe) potSelections = keepSel;
         renderKitchenPot();
         renderKnownRecipes();
+        window.CloudSync?.notePersonalCraft?.(((matchedRecipe?.ingredients||materials).length>=4)?'cookComplex':'cookSimple');
         saveLocalStorage(true);
     }
 
@@ -1123,7 +1124,8 @@
         addToInventory(r.name, r.name, r.yieldCount || 1, proto.weight || 1, proto.category || 'Кузнечные ингредиенты', proto.effect || '', proto.price !== undefined ? { price: proto.price } : undefined);
         renderSmeltingList();
         renderSmithingList();
-        saveLocalStorage();
+        window.CloudSync?.notePersonalCraft?.('smelt');
+        saveLocalStorage(true);
     };
 
     const SMITHING_SLOT_MAP = {
@@ -1216,5 +1218,6 @@
         addToInventory(smithItemId, recipe.name, yieldCount, smithWeight, extra.category || 'Скованное', desc, extra);
         if (typeof logSkillSuccessByName === 'function') logSkillSuccessByName('Кузнечное дело');
         renderSmithingList();
-        saveLocalStorage();
+        window.CloudSync?.notePersonalCraft?.(GameClock.smithKind(recipe));
+        saveLocalStorage(true);
     };

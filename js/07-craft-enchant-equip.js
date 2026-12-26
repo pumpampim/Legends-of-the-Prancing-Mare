@@ -128,7 +128,8 @@
         renderInventoryList();
         renderEnchantItemSelect(); // обновляет и список эффектов (теперь с новым зачарованием), и блок разрушения
         renderStaffEffectSelect(); updateStaffCalc();
-        saveLocalStorage();
+        window.CloudSync?.notePersonalCraft?.('disenchant');
+        saveLocalStorage(true);
         alert(`Зачарование «${name}» узнано.`);
     };
 
@@ -299,7 +300,8 @@
         if (typeof logSkillSuccessByName === 'function') logSkillSuccessByName('Зачарование');
         resultEl.innerHTML = `<div style="color:#2ecc71; font-weight:bold;">✅ Готово: «${escHtml(enchantedName)}» — ${escHtml(desc)}</div>`;
         renderEnchantItemSelect();
-        saveLocalStorage();
+        window.CloudSync?.notePersonalCraft?.('enchant');
+        saveLocalStorage(true);
     };
 
     // ---------- Посохи ----------
@@ -363,7 +365,8 @@
             enchantment: { name: effect.name, value: calc.boolean ? null : calc.value, unit: effect.unit, description: desc }
         });
         renderStaffList();
-        saveLocalStorage();
+        window.CloudSync?.notePersonalCraft?.('staff');
+        saveLocalStorage(true);
     };
 
     function renderStaffList() {

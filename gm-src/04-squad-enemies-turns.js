@@ -1187,7 +1187,7 @@
     // завязано на этот счётчик — обнуление может повлиять на расчёт для уже лежащих трупов.
     window.resetSessionTurnCounter = function () {
         if (!confirm('Обнулить общий счётчик ходов сессии до 0? Это также повлияет на расчёт "труп поднимаемый только первые 5 ходов после смерти" для уже умерших врагов.')) return;
-        db.collection('sessions').doc(currentCode).update({ sessionTurnCounter: 0, sessionRoundCounter: 0 }).catch(e => alert('Ошибка: ' + e.message));
+        db.collection('sessions').doc(currentCode).update({ sessionTurnCounter: 0, sessionRoundCounter: 0, ...(GameClock.personalEnabled(lastData)?{personalRoundDone:0}:{}) }).catch(e => alert('Ошибка: ' + e.message));
     };
 
     function gmRollDotDice(d) {
@@ -1278,6 +1278,10 @@
                 }
             }
             const patch = { enemies: stripUndefinedDeep(en), enemyTickDone: dn + ticks };
+            if(GameClock.personalEnabled(d)){
+                const round=Number(d.sessionRoundCounter)||0,seen=Number(d.personalRoundDone)||0;
+                if(round!==seen){patch.personalRoundDone=round;const ids=Object.values(d.grid?.tokens||{}).filter(x=>x.kind==='p'&&MareSceneSession.isMember(d,x.ref)).map(x=>x.ref);if(round>seen&&d.sceneControl?.mode==='battle'&&ids.length)Object.assign(patch,GameClock.advanceGroupSeconds(d,ids,(round-seen)*6));}
+            }
             if (gridNow && gridNow !== d.grid) patch.grid = stripUndefinedDeep(gridNow);
             if (zoneHits.length && window.GmGrid) Object.assign(patch, window.GmGrid.hitsPatch(zoneHits));
             if (tickLog.length) patch.combatLog = firebase.firestore.FieldValue.arrayUnion(...tickLog.map((x, i) => ({ ts: Date.now() + i + 1, author: 'Мастер', text: x, ...(i===tickLog.length-1?window.MareCombatFX?.list({...d,grid:gridNow},zoneFx)||{}:{}) })));

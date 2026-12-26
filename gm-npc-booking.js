@@ -210,7 +210,7 @@
  // It invokes the same authenticated transactions as the buttons above.
  // This API does not exist in a normal network session.
  if(window.MareSoloActive===true)window.MareSoloBooking=Object.freeze({
-  room:(booking,code,player,expectedRequest)=>{const d=GmBridge.data(),minutes=((360-Number(d?.clockMinute)+1440)%1440)||1440;return settle(booking,'completed',code,player,minutes,expectedRequest);},
+  room:(booking,code,player,expectedRequest)=>{const d=GmBridge.data(),minutes=((360-Number(GameClock.heroMinute(d,player))+1440)%1440)||1440;return settle(booking,'completed',code,player,minutes,expectedRequest);},
   trip:(id,code,action,minutes,paid)=>settleTrip(id,action,code,minutes,paid)
  });
  $('gg-service-publish-hold')?.addEventListener('click',publishHold);$('gg-service-load')?.addEventListener('click',load);$('gg-service-add')?.addEventListener('click',()=>{if($('gg-service-rows').children.length<8)$('gg-service-rows').append(row());});$('gg-service-save')?.addEventListener('click',()=>save());$('gg-service-unpublish')?.addEventListener('click',()=>{if(confirm('Снять неоплаченные предложения?'))save(true);});$('gg-service-refresh')?.addEventListener('click',refresh);

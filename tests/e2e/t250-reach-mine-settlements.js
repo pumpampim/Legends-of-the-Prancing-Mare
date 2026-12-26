@@ -46,13 +46,13 @@ const assert=require('node:assert/strict'),path=require('node:path'),S=require('
   await position(loc.near,2);await p.waitForFunction(()=>CloudSync.sceneSnapshot()?.positionRev===2);
   if(!await p.locator('#scene-frame').isVisible())await p.locator('#scene-entry').click();
   f=p.frameLocator('#scene-frame');await f.locator('image[data-art-loaded=true]').waitFor();await f.locator('#scene-message').filter({hasText:'Выбери доступную клетку.'}).waitFor();await f.locator('#scene-fit').click();await p.screenshot({path:path.join(__dirname,'out','reach63-left-hand.png')});
-  await f.locator('[data-station="'+loc.station.id+'"]').click();await p.locator('#station-visit').waitFor();
+  await f.locator('[data-station="'+loc.station.id+'"]').click();await p.locator('#scene-sheet-dock #station-visit').waitFor();
   assert.match(await p.locator('#station-visit-title').innerText(),/Плавильня/i);
   const baseline=await p.evaluate(()=>{addToInventory('Железная руда','Железная руда',2,1,'Кузнечные ингредиенты','',{price:1});saveLocalStorage(true);return{ore:countInInventory('Железная руда'),bar:countInInventory('Железный слиток')};});
   await p.evaluate(()=>smeltItem(0));await p.waitForFunction(b=>countInInventory('Железный слиток')===b.bar+1&&countInInventory('Железная руда')===b.ore-1,baseline);
   await position(loc.far,3);await p.evaluate(()=>smeltItem(0));assert.match(await p.locator('#station-visit-message').textContent(),/Позиция у станка изменилась/);
   assert.equal(await p.evaluate(()=>countInInventory('Железная руда')),baseline.ore-1);
-  await p.locator('#station-visit button').last().click();
+  await p.locator('#scene-sheet-dock-back').click();
   const saved=structuredClone(read().cityScenes['left-hand-mine'].positions.p1);
   await gm.evaluate(()=>{document.getElementById('gg-city-area').value='left-hand-mine-city';GmGrid.cityPoints();document.getElementById('gg-city-point').value='left-hand';return GmGrid.openCityDungeon();});
   await S.until('stable dungeon opened',()=>read().sceneControl?.templateId===oldMine);

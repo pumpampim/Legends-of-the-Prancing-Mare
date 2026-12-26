@@ -856,7 +856,7 @@
         if (kind === 'cast') { e = has(['mute'], ['Немота']); if (e) return e; }
         return null;
     }
-    function sceneSummonTurnActive(){const d=window.CloudSync?.getSessionData?.();return d?.worldMode==='individual'&&d.sceneControl?.enabled&&!!d.sceneControl.activeSummonKey&&window.CloudSync?.sceneSnapshot?.()?.mode!=='city';}
+    function sceneSummonTurnActive(){const d=window.CloudSync?.getSessionData?.();return window.MareSceneSession?.hasSceneSummonTurns(d)&&!!d.sceneControl.activeSummonKey&&window.CloudSync?.sceneSnapshot?.()?.mode!=='city';}
     function combatActionReason(kind) {
         if(sceneSummonTurnActive())return 'Сейчас ход призванного существа.';
         if (boneSpiritCastPending) return 'Дождись завершения Костяного духа.';

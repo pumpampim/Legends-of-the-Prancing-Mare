@@ -5,7 +5,7 @@ const assert=require('node:assert/strict'),S=require('./setup');
   await p.evaluate(()=>{finishCreation();updateAll();saveLocalStorage(true);});
   const coverage=await p.evaluate(()=>{
    const ids=Object.keys(MareNpcDialogueDefaults),errors=[];
-   for(const id of ids){const n=MareNpcCatalog.get(id),d=MareNpcDialogue.baseline(id);if(!n||d.choices.length!==2||d.choices.some(c=>c.delta||c.quest)||d.rev!==0)errors.push(id);}
+   for(const id of ids){const n=MareNpcCatalog.get(id),d=MareNpcDialogue.baseline(id);if(!n||d.choices.filter(c=>c.id.startsWith('opt-base-')).length!==2||d.choices.filter(c=>c.id.startsWith('opt-base-')).some(c=>c.delta||c.quest)||d.choices.some(c=>!c.id.startsWith('opt-base-')&&!c.id.startsWith('opt-story-'))||d.rev!==0)errors.push(id);}
    const roster=MareNpcCatalog.list.filter(n=>n.locations.some(l=>l.hold==='Маркарт (Предел)'&&['Маркарт','Картвастен','Шахта Левая Рука','Мор Казгур','Старый Хролдан'].includes(l.settlement)));
    return {total:ids.length,ids:roster.filter(n=>ids.includes(n.id)).length,missing:roster.filter(n=>!ids.includes(n.id)).map(n=>n.id),errors,dog:MareNpcDialogue.baseline('npc-df75d5ab456d'),ghost:MareNpcCatalog.get('npc-1ffece3d26d4').sceneId};
   });

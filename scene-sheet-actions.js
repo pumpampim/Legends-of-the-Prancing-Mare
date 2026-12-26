@@ -18,7 +18,7 @@
   else if(road&&(!camp?.active||camp.roadJourneyId!==road.id))reason='Сначала разбей лагерь или закончи путешествие.';
   else if((party?.enemies||[]).some(e=>e&&Number(e.curHp)>0))reason='Идёт бой — короткий отдых невозможен.';
   else if(used>=max)reason='Лимит коротких отдыхов исчерпан.';
-  return {used,max,reason};
+  return {used,max,reason,minutes:GameClock.personalEnabled(party)?GameClock.getRates(party).shortRest:null};
  }
  function equal(a,b){return ['sessionKey','id','rev','tick','sceneId','positionRev','templateId','mode','x','y','used','summonKey','summonX','summonY','summonUsed'].every(k=>(a[k]??null)===(b[k]??null));}
  function alive(view){return !!(view?.pos&&Number(view.hero?.hp)>0);}
@@ -148,7 +148,7 @@
   const peers=Object.entries(participants).filter(([id])=>id!==me&&(view.tokens||[]).some(t=>t.key===key('p',id)&&!t.dead)).map(([id,p])=>{const check=rules.proximity(party,me,id);return {value:id,tokenKey:key('p',id),label:txt(p.name||'Игрок',180),available:check.ok,reason:check.reason||''};});
   const sheet={equippedSlots,sheathSlots},items=playerInventory.filter(it=>it?.itemId&&Number(it.count)>0&&!rules.lockedItem(sheet,it.itemId)).map(it=>({itemId:it.itemId,name:txt(it.name,180),count:Number(it.count)}));
   const all=Object.values(party.trades||{}).filter(t=>t&&(t.from===me||t.to===me));
-  const offers=all.filter(t=>t.sceneTrade===true).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,40).map(t=>{
+  const offers=all.filter(t=>typeof t.id==='string').sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,40).map(t=>{
    const incoming=t.to===me,check=rules.proximity(party,t.from,t.to);
    return {id:t.id,incoming,peer:txt(incoming?t.fromName:t.toName,180),status:t.status,items:(t.give?.items||[]).map(it=>({name:txt(it.name,180),count:Number(it.count)||1})),gold:Number(t.give?.gold)||0,want:Number(t.want?.gold)||0,note:txt(t.want?.note,200),canAccept:incoming&&t.status==='pending'&&check.ok&&(Number($('char-gold')?.value)||0)>=(Number(t.want?.gold)||0),reason:check.reason||''};
   });
@@ -179,7 +179,7 @@
    return {text:'Предложение отправлено. Предметы и золото находятся в залоге до ответа.'};
   }
   const offer=party?.trades?.[r.offerId],decision=r.decision;
-  if(!offer||offer.sceneTrade!==true||offer.status!=='pending'||!['accepted','declined','cancelled'].includes(decision)||me!==(decision==='cancelled'?offer.from:offer.to))throw Error('Предложение уже закрыто или недоступно.');
+  if(!offer||offer.status!=='pending'||!['accepted','declined','cancelled'].includes(decision)||me!==(decision==='cancelled'?offer.from:offer.to))throw Error('Предложение уже закрыто или недоступно.');
   if(decision==='accepted'){const check=rules.proximity(party,offer.from,offer.to);if(!check.ok)throw Error(check.reason);}
   const ok=await sync.respondTrade(offer.id,['pending'],decision);if(!ok)throw Error('Ответ не сохранён.');
   await log('🤝 '+author+(decision==='accepted'?' принял(а) обмен от '+offer.fromName:decision==='declined'?' отклонил(а) обмен от '+offer.fromName:' отменил(а) своё предложение обмена')+'.');
@@ -200,9 +200,9 @@
   return {phase:step?'step':'damage',text,damage:step?'':damage,preview:step?'':preview,stepButton:txt($('attack-step-btn')?.textContent,180),hit:!!pending};
  }
  function combatProject(view){
-  const action=$('attack-action-select'),target=$('attack-target-select'),sm=view.summonTurn,party=window.CloudSync?.getSessionData?.(),individual=party?.worldMode==='individual'&&party.gmUid!=='solo-master'&&view.mode!=='city';
+  const action=$('attack-action-select'),target=$('attack-target-select'),sm=view.summonTurn,party=window.CloudSync?.getSessionData?.(),separateTurns=window.MareSceneSession?.hasSceneSummonTurns(party)&&view.mode!=='city';
   const summonAct=sm?'summon:'+sm.id:'',summonUsed=sm&&(sm.attacked||combatMarks[summonAct]===turnKeyNow()),result=combatResult(view);
-  return {canAct:sm?(!summonUsed||['step','damage'].includes(result?.phase)):nowAllowed(view)&&view.mode!=='city',canUse:nowAllowed(view),attackReason:sm?(summonUsed?'Существо уже атаковало в этом ходу.':''):availability(view,'attack'),castReason:availability(view,'cast'),itemReason:availability(view,'item'),actions:[...(action?.options||[])].filter(o=>o.value&&!o.disabled&&(sm?o.value===summonAct:!individual||!o.value.startsWith('summon:'))).map(o=>{
+  return {canAct:sm?(!summonUsed||['step','damage'].includes(result?.phase)):nowAllowed(view)&&view.mode!=='city',canUse:nowAllowed(view),attackReason:sm?(summonUsed?'Существо уже атаковало в этом ходу.':''):availability(view,'attack'),castReason:availability(view,'cast'),itemReason:availability(view,'item'),actions:[...(action?.options||[])].filter(o=>o.value&&!o.disabled&&(sm?o.value===summonAct:!separateTurns||!o.value.startsWith('summon:'))).map(o=>{
       let enhanced=false;if(/^(spell|control):/.test(o.value)){const s=customSpells.find(s=>s.id===o.value.split(':').slice(1).join(':'));try{enhanced=!!s&&!cardEnhancedReason(s.id);}catch{}}
       return {value:o.value,label:txt(o.textContent,220),enhanced,direct:!!sm||!o.value.startsWith('summon:')};
     }),
@@ -228,7 +228,7 @@
  }
  function spellByRequest(r){const s=customSpells.find(s=>s.id===r.spellId&&s.name===r.name);if(!s||!$('card-'+s.id))throw Error('Заклинание изменилось или больше недоступно.');return s;}
  function assertAction(view,v){if(!nowAllowed(view)||v==='attack'&&view.mode==='city')throw Error('Дождись своего хода и подтверждённой позиции.');}
- function assertCombat(view,action){if(view.summonTurn){if(action!=='summon:'+view.summonTurn.id)throw Error('Сейчас ход призванного существа.');return;}assertAction(view,'attack');if(String(action).startsWith('summon:')&&window.CloudSync?.getSessionData?.()?.worldMode==='individual'&&window.CloudSync.getSessionData()?.gmUid!=='solo-master'&&view.mode!=='city')throw Error('Мастер ещё не выбрал ход существа.');}
+ function assertCombat(view,action){if(view.summonTurn){if(action!=='summon:'+view.summonTurn.id)throw Error('Сейчас ход призванного существа.');return;}assertAction(view,'attack');if(String(action).startsWith('summon:')&&window.MareSceneSession?.hasSceneSummonTurns(window.CloudSync?.getSessionData?.())&&view.mode!=='city')throw Error('Мастер ещё не выбрал ход существа.');}
  function prepareCombat(r,view){
   assertCombat(view,r.combatAction);window.renderAttackTargetSelect();renderAttackActionSelect();
   const targets=$('attack-target-select'),actions=$('attack-action-select');
@@ -310,7 +310,7 @@
    case 'combatSheet':{
     const targets=prepareCombat(r,view);
     // Prepare, never auto-roll through the navigation route.
-    exit();reveal('tab6',targets);return {closed:true};
+    if(window.MareSceneDock?.openReference('combat')){reveal('tab6',targets);return {text:'Подготовлен исходный бросок на карте.'};}exit();reveal('tab6',targets);return {closed:true};
    }
    case 'combatRoll':{
     if(resultVisible()||pendingPlayerAttack)throw Error('Сначала заверши предыдущий результат.');
@@ -340,11 +340,11 @@
     record.submitted=true;
     window.applyPlayerAttackDamage();return {text:'Результат передан исходной системе. Дождись подтверждения.'};
    }
-   case 'combatContinue':{exit();reveal('tab6',$('attack-roll-result'));return {closed:true};}
+   case 'combatContinue':{if(window.MareSceneDock?.openReference('combat')){reveal('tab6',$('attack-roll-result'));return {text:'Открыт исходный результат на карте.'};}exit();reveal('tab6',$('attack-roll-result'));return {closed:true};}
    case 'navigate':{
-    const links={hero:['tab1','stat-str'],perks:['tab2','skills-container'],diary:['tab14','diary-list'],equipment:['tab3','active-combat-weapon'],trade:['tab5','trade-panel'],inventory:['tab5','player-inventory-list'],spells:['tab4','magic-body-powers'],powers:['tab4','magic-body-powers'],fate:['tab16','supernatural-status-player'],calendar:['tab11','calendar-today-widget'],group:['tab6','combat-log'],whisper:['tab6','whisper-input'],quests:['tab15','quest-list'],orders:['tab5','craft-orders-list']};
+    const links={checks:['tab10','dice-quick-presets'],estate:['tab17','estate-box'],hero:['tab1','stat-str'],perks:['tab2','skills-container'],diary:['tab14','diary-list'],equipment:['tab3','active-combat-weapon'],trade:['tab5','trade-panel'],inventory:['tab5','player-inventory-list'],spells:['tab4','magic-body-powers'],powers:['tab4','magic-body-powers'],fate:['tab16','supernatural-status-player'],calendar:['tab11','calendar-today-widget'],group:['tab6','combat-log'],whisper:['tab6','whisper-input'],quests:['tab15','quest-list'],orders:['tab5','craft-orders-list']};
     const link=links[r.destination];if(!link)throw Error('Неизвестный раздел.');
-    if(window.MareSceneDock?.openReference(r.destination)){if(['orders','equipment','inventory'].includes(r.destination))reveal(link[0],$(link[1]));return {text:'Открыто на карте.'};}
+    if(window.MareSceneDock?.openReference(r.destination)){if(['orders','equipment','inventory','trade','group','whisper','checks','estate'].includes(r.destination))reveal(link[0],$(link[1]));return {text:'Открыто на карте.'};}
     exit();reveal(link[0],$(link[1]));return {closed:true};
    }
    default:throw Error('Неизвестное действие.');

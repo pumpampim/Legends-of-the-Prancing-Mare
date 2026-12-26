@@ -13,6 +13,7 @@
   const v=C().view(d,from),w=C().view(d,to);
   if(v||w||d.sceneControl.mode==='city'){
    if(!v?.pos||!w?.pos||v.sceneId!==w.sceneId)return fail('Герои находятся в разных местах.');
+   if(window.GameClock&&!GameClock.together(d,from,to))return fail('Герои сейчас в разном игровом времени. Попросите мастера синхронизировать часы.');
    a=v.pos;b=w.pos;grid=v.grid;sceneId=v.sceneId;controlId=v.id;rev=v.rev;
   }else{
    grid=d.grid;if(!S().validGrid(grid))return fail('Боевая сетка недоступна.');

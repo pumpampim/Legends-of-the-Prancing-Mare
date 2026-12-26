@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Под другим углом · Гарцующая кобыла</title>
-  <link rel="stylesheet" href="game-scene.css?v=0bfff390">
+  <link rel="stylesheet" href="game-scene.css?v=084ffd22">
 <link rel="stylesheet" href="scene-combat-fx.css?v=4d1c17c6">
 </head>
 <body>
@@ -13,7 +13,7 @@
     <section id="scene-awaiting" class="scene-awaiting" hidden tabindex="-1" role="status"><span class="diamond"></span><h1>Ожидание мастера</h1><p>Ты в настоящей игровой сессии. Мастер ещё не открыл город или боевую сцену.</p><p>Экран обновится автоматически, когда мастер откроет карту.</p><button id="scene-wait-return" type="button">Вернуться к листу</button></section>
     <header class="scene-top">
       <div class="scene-heading">
-        <p class="eyebrow">Легенды Гарцующей Кобылы <span class="badge">Версия 10.40</span></p>
+        <p class="eyebrow">Легенды Гарцующей Кобылы <span class="badge">Версия 10.44</span></p>
         <h1 id="scene-title"></h1>
         <p id="scene-subtitle" class="muted"></p>
         <label class="location-select">Сцена <select id="scene-select" aria-label="Выбрать тестовую сцену"></select></label>
@@ -72,7 +72,7 @@
           </button>
         </div>
         <div id="scene-world-details" class="scene-world-details">
-        <section class="side-card world-clock"><h2><img src="img/ui/moon.webp?v=9d1d009d" alt=""> Мир</h2><div class="clock-line"><span id="scene-clock">День</span><strong id="scene-weather">Ясно</strong></div><small>Общее время и погода сессии</small></section>
+        <section class="side-card world-clock"><h2><img src="img/ui/moon.webp?v=9d1d009d" alt=""> Мир</h2><div class="clock-line"><span id="scene-clock">День</span><strong id="scene-weather">Ясно</strong></div><small id="scene-clock-date">Общее время и погода сессии</small></section>
         <section class="side-card effects"><h2><img src="img/ui/hourglass.webp?v=3210baae" alt=""> Активные эффекты</h2><div id="scene-effects-list"><p>Нет эффектов в тестовой сцене.</p></div><small id="scene-effects-note">Длительность появится при подключении к сессии.</small></section>
         <p id="mobile-map-note" class="mobile-map-note" hidden></p></div>
         <section id="scene-trip-invites" class="side-card npc-trip-invites" hidden></section><section class="side-card overview"><h2><img src="img/ui/compass.webp?v=7f012a3e" alt=""> Обзор сцены</h2><svg id="scene-minimap" role="img" aria-label="Обзор тестовой карты"></svg><small id="scene-minimap-hint">Обзор сцены; в данже показывает только исследованные клетки.</small></section>
@@ -81,7 +81,7 @@
           <div class="character-summary"><div id="scene-portrait" class="portrait" aria-hidden="true"></div><div><h3 id="scene-hero-name"></h3><p id="scene-hero-meta"></p><p class="muted" id="scene-hero-note">Демонстрационное снаряжение</p></div></div>
           <div id="scene-gear" class="gear-list"></div>
           <button type="button" class="scene-hands-link" id="scene-open-hands" hidden>В руках и ножнах</button>
-          <div class="scene-hero-actions" id="scene-hero-actions" hidden><button type="button" data-hero-reference="hero">Характеристики и навыки</button><button type="button" data-hero-reference="perks">Ветки перков</button><button type="button" data-hero-reference="diary">Дневник</button><p id="scene-hero-nav-status" role="status" class="muted"></p></div>
+          <div class="scene-hero-actions" id="scene-hero-actions" hidden><button type="button" data-hero-reference="hero">Характеристики и навыки</button><button type="button" data-hero-reference="perks">Ветки перков</button><button type="button" data-hero-reference="diary">Дневник</button><button type="button" data-hero-reference="checks">Проверки и взлом</button><button type="button" data-hero-reference="estate">Поместье</button><p id="scene-hero-nav-status" role="status" class="muted"></p></div>
           <p id="scene-hero-vitals">Эффекты: нет.</p>
         </section>
       </aside>
@@ -92,7 +92,7 @@
       <div class="npc-card-meta"><h2 id="scene-npc-name"></h2><p id="scene-npc-role"></p><p id="scene-npc-hours" class="npc-card-note"></p></div></div>
       <p id="scene-npc-distance" class="npc-access-note" role="status" hidden></p>
       <p class="npc-card-note npc-schedule-explanation">Расписание зависит от общих часов и решений мастера.</p>
-      <p id="scene-npc-trade-note" class="npc-card-note" hidden></p>
+      <p id="scene-npc-trade-note" class="npc-card-note" hidden></p><label id="scene-npc-stock-choice" class="npc-stock-choice" hidden>Витрина<select id="scene-npc-stock" aria-label="Витрина торговца"></select></label>
       <div class="npc-card-actions"><button id="scene-npc-talk" class="scene-action-button" hidden>Поговорить</button><button id="scene-npc-trade" class="scene-action-button" hidden>Торговать</button><button id="scene-npc-service" class="scene-action-button" hidden>Услуги</button></div>
       <div id="scene-npc-theft-controls" class="npc-theft-controls" hidden>
         <label for="scene-npc-theft-kind">Карманная кража · к20 + точность</label>
@@ -142,12 +142,12 @@
   <script src="npc-catalog-data.js?v=e5f116bf"></script>
   <script src="npc-catalog.js?v=b72f29b2"></script>
 <script src="npc-schedule.js?v=3d8714e9"></script>
-<script src="npc-services.js?v=1ac1ac67"></script>
+<script src="npc-services.js?v=6337544b"></script>
 <script src="npc-voice-data.js?v=4dbfc7cc"></script>
 <script src="npc-voice.js?v=e2c8f027"></script>
-<script src="npc-theft.js?v=90e6009d"></script>
-<script src="npc-dialogue.js?v=c31f0836"></script>
-<script src="npc-booking.js?v=7b77ec12"></script>
+<script src="npc-theft.js?v=b487310b"></script>
+<script src="npc-dialogue.js?v=a3a32361"></script>
+<script src="npc-booking.js?v=b8191eb4"></script>
 <script src="scene-stations.js?v=59c6944a"></script>
   <script src="item-visuals.js?v=fb14460d"></script>
 <script src="scene-actor-profile.js?v=779c9e88"></script>
@@ -155,8 +155,8 @@
 <script src="actor-full-anchors.js?v=a306f054"></script>
 <script src="scene-full-actor.js?v=f1ddfce8"></script>
 <script src="scene-enemy-actors.js?v=97795f65"></script>
-  <script src="scene-look.js?v=e289bde5"></script>
+  <script src="scene-look.js?v=f9be614b"></script>
   <script src="scene-motion.js?v=320b1e6b"></script>
-  <script src="game-scene.js?v=d707bbbe"></script>
+  <script src="game-scene.js?v=70f7ea9c"></script>
 </body>
 </html>

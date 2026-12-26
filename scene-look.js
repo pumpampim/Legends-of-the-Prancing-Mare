@@ -194,8 +194,7 @@
    }
    c.append(sectionBox);
   }
-  if(t.legacyPending)c.append(el('p','look-note','В старом режиме есть входящие предложения: '+t.legacyPending+'.'));
-  c.append(actionButton('Обмен в старом листе',()=>navigate('trade')));
+  c.append(actionButton('Все предложения обмена',()=>navigate('trade')));
  }
  function inventory(root){const a=section('Сумка путника',live?'Золото: '+money(data?.gold)+' · Вес: '+money(data?.weight):'Демонстрационные предметы; не реальная выдача.');a.classList.add('look-inventory');
   tabs(a,['Инвентарь','Подсумок',...(live?['В руках','Обмен']:[])],(i,c)=>{if(i===2){handsPanel(c);return;}if(i===3){tradePanel(c);return;}const items=live?(i?data?.pouch:data?.inventory)||[]:i?demoPouch:demoItems,results=el('div','look-results');
@@ -256,7 +255,7 @@
  function social(root){
   const a=section('Связь с группой','Календарь, сообщения партии и личные каналы.');
   tabs(a,['Календарь','Группа','Журнал','Мастеру','Игроку','Помощь'],(i,c)=>{
-   if(i===0){socialRefresh=null;c.append(el('p','look-note','Общее время: '+(data?.clockLabel||$('scene-clock')?.textContent||'День')),el('p','look-detail-text',live&&data?.calendar||'Календарь будет доступен из текущего листа.'));if(live){c.append(actionButton('Открыть календарь',()=>navigate('calendar')));const r=data?.rest;if(r){c.append(el('h4','','Короткий отдых'),el('p','look-note','Использовано: '+r.used+' / '+r.max+'. Восстанавливает ману, но не здоровье. Пища: половина оставшегося времени. Эффекты зелий и ингредиентов прекращаются.'));if(r.reason)c.append(el('p','look-note',r.reason));c.append(actionButton('Короткий отдых',()=>submit('shortRest'),!!r.reason));}}}
+   if(i===0){socialRefresh=null;c.append(el('p','look-note',(data?.personalTime?'Личное время: ':'Общее время: ')+(data?.clockLabel||$('scene-clock')?.textContent||'День')),el('p','look-detail-text',live&&data?.calendar||'Календарь будет доступен из текущего листа.'));if(live){c.append(actionButton('Открыть календарь',()=>navigate('calendar')));const r=data?.rest;if(r){c.append(el('h4','','Короткий отдых'+(r.minutes?' · '+r.minutes+' мин.':'')),el('p','look-note','Использовано: '+r.used+' / '+r.max+'. Восстанавливает ману, но не здоровье. Пища: половина оставшегося времени. Эффекты зелий и ингредиентов прекращаются.'));if(r.reason)c.append(el('p','look-note',r.reason));c.append(actionButton('Короткий отдых',()=>submit('shortRest'),!!r.reason));}}}
    else if(i===5){socialRefresh=null;c.append(el('p','look-note','Подойди к союзнику на 5 футов и помоги: +1 к его следующему броску.'));const peers=data?.social?.help||[];if(!peers.length){empty(c,'Поблизости нет видимых союзников.');return;}for(const p of peers){const row=el('div','look-detail');row.append(el('b','',p.label));if(p.reason)row.append(el('p','look-note',p.reason));const button=actionButton('Помочь',()=>submit('helpAlly',{toUid:p.value}),!p.available);button.dataset.helpAlly=p.value;row.append(button);c.append(row);}}
    else roomChat(c,['','group','log','gm','peer'][i]);
   });root.append(a);

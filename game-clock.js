@@ -69,5 +69,25 @@ window.GameClock = (() => {
         }
         return patch;
     }
-    return { DAY, months, setDate, partyDate, dateLabel, period, format, now, label, suggest, start, advance };
+    // Personal time runs on one absolute world timeline. The world anchor
+    // remains GM-owned; per-hero elapsed seconds prevent rounding every footstep.
+    const rates=Object.freeze({alchemy:10,cookSimple:15,cookComplex:30,smelt:5,smithSmall:30,smithLarge:60,smithHeavy:90,temper:15,enchant:15,disenchant:10,staff:30,trade:5,dialogue:5,shortRest:60});
+    const rateLabels=Object.freeze({alchemy:'Алхимия',cookSimple:'Простое блюдо',cookComplex:'Сложное блюдо',smelt:'Плавка / дубление',smithSmall:'Лёгкое оружие / бижутерия',smithLarge:'Двуручное / лёгкая броня',smithHeavy:'Тяжёлая броня',temper:'Улучшение',enchant:'Зачарование',disenchant:'Распыление',staff:'Посох',trade:'Торговая сделка',dialogue:'Значимый разговор',shortRest:'Короткий отдых'});
+    function personalEnabled(d){return d?.personalTimeMode===true&&now(d)!==null&&d.gmUid!=='solo-master';}
+    function personalSeconds(d,uid){const anchor=now(d);if(anchor===null)return null;const t=personalEnabled(d)?d.personalClockByUid?.[uid]?.seconds:null;return Math.max(anchor*60,Number.isSafeInteger(t)?t:0);}
+    const heroNow=(d,uid)=>{const t=personalSeconds(d,uid);return t===null?null:Math.floor(t/60);};
+    const heroMinute=(d,uid)=>{const t=heroNow(d,uid);return t===null?null:t%DAY;};
+    function heroData(d,uid){if(!personalEnabled(d)||!uid)return d;const t=heroNow(d,uid);return {...d,clockMinute:t%DAY,gameDayCounter:Math.floor(t/DAY),timePeriod:period(t)};}
+    function getRates(d){const out={...rates};for(const k of Object.keys(rates)){const v=d?.personalTimeRates?.[k];if(Number.isSafeInteger(v)&&v>=1&&v<=1440)out[k]=v;}return out;}
+    function actionSeconds(d,kind){const v=getRates(d)[kind];if(!Object.hasOwn(rates,kind))throw Error('Неизвестный вид занятия.');return v*60;}
+    function personalPatch(d,uid,seconds,receipts=[]){if(!personalEnabled(d))return {};if(!uid||!d.participants?.[uid]||d.kicked?.[uid]||!Number.isSafeInteger(seconds)||seconds<0||!Number.isSafeInteger(personalSeconds(d,uid)+seconds))throw Error('Некорректное личное время.');const old=d.personalClockByUid?.[uid]||{},seen=Array.isArray(old.receipts)?old.receipts:[];return {['personalClockByUid.'+uid]:{seconds:personalSeconds(d,uid)+seconds,receipts:[...seen,...receipts.filter(id=>!seen.includes(id))].slice(-256)}};}
+    function craftPatch(d,uid,events){if(!personalEnabled(d))return {};const seen=new Set(d.personalClockByUid?.[uid]?.receipts||[]),fresh=[];let seconds=0;for(const e of events||[]){if(!e||!/^time-[a-zA-Z0-9-]{12,100}$/.test(e.id)||!Object.hasOwn(rates,e.kind)||seen.has(e.id))continue;seen.add(e.id);fresh.push(e.id);seconds+=actionSeconds(d,e.kind);}return fresh.length?personalPatch(d,uid,seconds,fresh):{};}
+    function advanceGroupSeconds(d,uids,seconds=0){if(!personalEnabled(d))return {};if(!Number.isSafeInteger(seconds)||seconds<0)throw Error('Неверная длительность.');const ids=[...new Set(uids)],start=Math.max(...ids.map(u=>personalSeconds(d,u)));if(!ids.length)return {};if(!Number.isSafeInteger(start))throw Error('Нет героев.');const personalClockByUid={...(d.personalClockByUid||{})};for(const u of ids)personalClockByUid[u]=personalPatch(d,u,start-personalSeconds(d,u)+seconds)['personalClockByUid.'+u];return {personalClockByUid};}
+    function advanceFor(d,uids,minutes){if(!personalEnabled(d))return advance(d,minutes);if(!Number.isSafeInteger(minutes)||minutes<=0)throw Error('Неверная длительность.');return advanceGroupSeconds(d,uids,minutes*60);}
+    function groupNow(d,uids){return personalEnabled(d)?Math.floor(Math.max(...uids.map(u=>personalSeconds(d,u)))/60):now(d);}
+    function synchronize(d){if(!personalEnabled(d))throw Error('Личные часы не включены.');const active=Object.keys(d.participants||{}).filter(u=>!d.kicked?.[u]),target=Math.ceil(Math.max(now(d)*60,...active.map(u=>personalSeconds(d,u)))/60),delta=target-now(d);return delta?advance(d,delta):{};}
+    function together(d,a,b){return !personalEnabled(d)||Math.abs(personalSeconds(d,a)-personalSeconds(d,b))<60;}
+    function movementSeconds(cost,speed,action){if(action==='enter')return 0;if(!Number.isFinite(speed)||speed<5)throw Error('Герой не может двигаться.');return Math.max(1,Math.ceil(6*(action==='portal'?5:cost)/speed));}
+    function smithKind(recipe){if(/тяж[её]л/i.test(recipe?.armorType||''))return 'smithHeavy';if(recipe?.armorType)return 'smithLarge';if(recipe?.category==='Одноручное')return 'smithSmall';if(recipe?.category==='Двуручное'||/двуруч|секир|лук|арбалет|пик/i.test(recipe?.subcat||''))return 'smithLarge';return 'smithSmall';}
+    return { DAY, months, setDate, partyDate, dateLabel, period, format, now, label, suggest, start, advance, rates,rateLabels,personalEnabled,personalSeconds,heroNow,heroMinute,heroData,getRates,actionSeconds,personalPatch,craftPatch,advanceFor,advanceGroupSeconds,groupNow,synchronize,together,movementSeconds,smithKind };
 })();

@@ -6,7 +6,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),S=require('
   for(const p of [p1,p2])await p.evaluate(()=>{finishCreation();updateAll();saveLocalStorage(true);});
   const data=await gm.evaluate(ids=>{
    const [gl,g,c,d,m]=ids,S=MareNpcSchedule,C=MareNpcCatalog,D=MareNpcDialogue,all=Object.keys(MareNpcDialogueBranches),sol=all.filter(id=>C.get(id).locations[0].hold==='Схолстейм'),errs=[];
-   let child=0;for(const id of all){const v=D.baseline(id),ch=v.choices[1]?.children;child+=ch?.length||0;if(v.rev!==0||v.choices.length!==2||!ch?.length||ch.some(x=>x.delta||x.quest||x.children)||new Set(ch.map(x=>x.label)).size!==ch.length)errs.push(id);}
+   let child=0;for(const id of all){const v=D.baseline(id),ch=v.choices[1]?.children;child+=ch?.length||0;if(v.rev!==0||v.choices.filter(c=>c.id.startsWith('opt-base-')).length!==2||!ch?.length||ch.some(x=>x.delta||x.quest||x.children)||new Set(ch.map(x=>x.label)).size!==ch.length)errs.push(id);}
    const at=(id,t)=>{const n=S.effective(C.get(id),t);return[n.sceneId,n.available]};
    return {all:all.length,sol:sol.length,child,errs,count:Object.keys(S.defaults).length,captain:[359,360,479,480,599,600,839,840,1079,1080,1199,1200,1439,0].map(t=>at(c,t)),dreyla:[479,480,599,600,1199,1200].map(t=>at(d,t)[0]),morwen:[479,480,1199,1200].map(t=>at(m,t)[0]),dreylaEvening:S.effective(C.get(d),1200).routineKind,dreylaActivity:S.effective(C.get(d),1200).activity};
   },[gl,geldis,captain,dreyla,morwen]);

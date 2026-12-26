@@ -538,7 +538,7 @@
                 });
                 if(party.worldMode==='individual'&&!uids.length)throw Error('У лагеря нет участников.');
                 const sheets = await Promise.all(uids.map(uid => tx.get(db.collection('characters').doc(uid))));
-                Object.assign(patch, GameClock.advance(party, GameClock.DAY));
+                Object.assign(patch, GameClock.advanceFor(party,uids,GameClock.DAY));
                 const notes = [];
                 sheets.forEach((snap, i) => {
                     const uid = uids[i], member = party.participants[uid];
@@ -571,7 +571,7 @@
                         changes.inventory = inv.flatMap(it => it !== poultice ? [it] : it.count > 1 ? [{ ...it, count: it.count - 1 }] : []);
                     }
                     tx.update(db.collection('characters').doc(uid), changes);
-                    patch['gameDayByUid.' + uid] = patch.gameDayPlayerMax;
+                    if(Number.isSafeInteger(patch.gameDayPlayerMax))patch['gameDayByUid.' + uid] = patch.gameDayPlayerMax;
                     patch['participants.' + uid + '.curHp'] = Number(v[0]);
                     patch['participants.' + uid + '.curMp'] = Number(v[1]);
                     notes.push(`${member.name || uid}: мана ${mp} → ${v[1]}, ХП ${hp} → ${v[0]}`);
@@ -2482,7 +2482,7 @@
     // завязано на этот счётчик — обнуление может повлиять на расчёт для уже лежащих трупов.
     window.resetSessionTurnCounter = function () {
         if (!confirm('Обнулить общий счётчик ходов сессии до 0? Это также повлияет на расчёт "труп поднимаемый только первые 5 ходов после смерти" для уже умерших врагов.')) return;
-        db.collection('sessions').doc(currentCode).update({ sessionTurnCounter: 0, sessionRoundCounter: 0 }).catch(e => alert('Ошибка: ' + e.message));
+        db.collection('sessions').doc(currentCode).update({ sessionTurnCounter: 0, sessionRoundCounter: 0, ...(GameClock.personalEnabled(lastData)?{personalRoundDone:0}:{}) }).catch(e => alert('Ошибка: ' + e.message));
     };
 
     function gmRollDotDice(d) {
@@ -2573,6 +2573,10 @@
                 }
             }
             const patch = { enemies: stripUndefinedDeep(en), enemyTickDone: dn + ticks };
+            if(GameClock.personalEnabled(d)){
+                const round=Number(d.sessionRoundCounter)||0,seen=Number(d.personalRoundDone)||0;
+                if(round!==seen){patch.personalRoundDone=round;const ids=Object.values(d.grid?.tokens||{}).filter(x=>x.kind==='p'&&MareSceneSession.isMember(d,x.ref)).map(x=>x.ref);if(round>seen&&d.sceneControl?.mode==='battle'&&ids.length)Object.assign(patch,GameClock.advanceGroupSeconds(d,ids,(round-seen)*6));}
+            }
             if (gridNow && gridNow !== d.grid) patch.grid = stripUndefinedDeep(gridNow);
             if (zoneHits.length && window.GmGrid) Object.assign(patch, window.GmGrid.hitsPatch(zoneHits));
             if (tickLog.length) patch.combatLog = firebase.firestore.FieldValue.arrayUnion(...tickLog.map((x, i) => ({ ts: Date.now() + i + 1, author: 'Мастер', text: x, ...(i===tickLog.length-1?window.MareCombatFX?.list({...d,grid:gridNow},zoneFx)||{}:{}) })));
@@ -4688,7 +4692,7 @@
             const all=(party.wildernessRequests||[]).slice(),i=all.findIndex(r=>r.id===id);if(i<0||all[i].status!=='pending')return false;
             const r=all[i];if(!approve){all[i]={...r,status:'cancelled'};tx.update(ref,{wildernessRequests:all});return true;}
             const cref=db.collection('characters').doc(r.uid),cd=await tx.get(cref);if(!cd.exists)throw Error('Лист игрока недоступен.');const sheet=cd.data();
-            const g=W.verify(party,r.uid,{...r,id:r.controlId}),calendar=GameClock.partyDate(party);
+            const g=W.verify(party,r.uid,{...r,id:r.controlId}),calendar=GameClock.partyDate(GameClock.heroData(party,r.uid));
             if(calendar&&(Number(sheet.gameYear)!==calendar.year||Number(sheet.gameMonth)!==calendar.month||Number(sheet.gameDayNum)!==calendar.date))throw Error('У игрока ещё не синхронизировалась дата.');
             const restState=W.spend(sheet,party,r.kind,r.count),catalog=(window.allItems?.length?window.allItems:gmAllItems)||[];
             if(!catalog.length)throw Error('База предметов ещё загружается.');
@@ -4696,7 +4700,7 @@
             for(const it of result.loot){const old=inv.find(x=>x.itemId===it.name&&!x.stolen&&!x.enchantment&&!x.sig&&!x.unique);if(old)old.count=(Number(old.count)||0)+it.qty;else inv.push({itemId:it.name,name:it.name,count:it.qty,category:it.category,price:it.price,weight:it.weight,effect:it.effect||''});}
             const write={restState,inventory:stripUndefinedDeep(inv),saveBy:'effect:outing:'+id,saveSeq:(Number(sheet.saveSeq)||0)+1,saveBase:sheet.saveBy?(Number(sheet.saveSeq)||0)+':'+sheet.saveBy:null,saveHash:null};
             all[i]={...r,status:'done',minutes,loot:result.loot,animals:result.animals,empty:result.empty};
-            const patch={...GameClock.advance(party,minutes),wildernessRequests:all};
+            const patch={...GameClock.advanceFor(party,[r.uid],minutes),wildernessRequests:all};
             tx.update(cref,write);tx.update(ref,patch);return true;
         });}catch(e){alert('Ошибка: '+e.message);return false;}
     };
@@ -7772,6 +7776,7 @@
         el('clock-setup').hidden = enabled;
         el('clock-controls').hidden = !enabled;
         el('legacy-hour').hidden = enabled;
+        renderPersonalClock(d);
         const input = el('clock-start');
         const key = currentCode + ':' + d.timePeriod;
         if (!enabled && input.dataset.source !== key) {
@@ -7779,6 +7784,19 @@
             input.dataset.source = key;
         }
     }
+    function renderPersonalClock(d){
+        const box=el('gm-personal-time');if(!box)return;box.hidden=GameClock.now(d)===null||d.gmUid==='solo-master'||d.worldMode!=='individual';
+        const on=GameClock.personalEnabled(d);el('gm-personal-enable').hidden=on;el('gm-personal-controls').hidden=!on;if(!on)return;
+        const rows=el('gm-personal-heroes'),ids=Object.keys(d.participants||{}).filter(u=>!d.kicked?.[u]),signature=JSON.stringify(ids.map(u=>[u,d.participants[u].name]));
+        if(rows.dataset.signature!==signature){rows.replaceChildren();rows.dataset.signature=signature;for(const uid of ids){const row=document.createElement('div'),label=document.createElement('strong'),time=document.createElement('span'),input=document.createElement('input'),b=document.createElement('button');row.className='party-row';row.dataset.personalUid=uid;label.textContent=d.participants[uid].name||'Герой';time.dataset.personalLabel='true';input.type='number';input.min='1';input.max='43200';input.value='5';input.setAttribute('aria-label','Добавить минут '+label.textContent);b.type='button';b.textContent='+ минут';b.onclick=()=>window.gmAdvancePersonalTime(uid,input.valueAsNumber);row.append(label,time,input,b);rows.append(row);}}
+        for(const row of rows.children){const uid=row.dataset.personalUid,clock=GameClock.heroData(d,uid);row.querySelector('[data-personal-label]').textContent=GameClock.dateLabel(clock)+' · '+GameClock.label(clock);}
+        const ratesBox=el('gm-personal-rates'),rates=GameClock.getRates(d),sig=currentCode+'|'+JSON.stringify(rates);if(ratesBox.dataset.signature!==sig){ratesBox.dataset.signature=sig;ratesBox.replaceChildren();for(const [kind,value] of Object.entries(rates)){const l=document.createElement('label'),input=document.createElement('input');l.textContent=GameClock.rateLabels[kind]+' ';input.type='number';input.min='1';input.max='1440';input.value=value;input.dataset.personalRate=kind;l.append(input);ratesBox.append(l);}}
+    }
+    window.gmEnablePersonalTime=()=>writeClock(d=>{if(d.worldMode!=='individual'||GameClock.now(d)===null||d.gmUid==='solo-master')throw Error('Сначала включите часы индивидуальной сессии.');if(GameClock.personalEnabled(d))return {};return {personalTimeMode:true,personalTimeRates:GameClock.getRates(d),personalRoundDone:Number(d.sessionRoundCounter)||0};});
+    window.gmSyncPersonalTime=()=>writeClock(d=>GameClock.synchronize(d));
+    window.gmDisablePersonalTime=()=>{if(confirm('Подогнать время всех героев к самому позднему и вернуться к общим часам?'))return writeClock(d=>({...GameClock.synchronize(d),personalTimeMode:false}));};
+    window.gmAdvancePersonalTime=(uid,minutes)=>writeClock(d=>{if(!GameClock.personalEnabled(d)||!Number.isSafeInteger(minutes)||minutes<=0||minutes>43200)throw Error('Укажите положительное число минут.');return GameClock.advanceFor(d,[uid],minutes);});
+    window.gmSavePersonalRates=()=>{const values=Object.fromEntries([...el('gm-personal-rates').querySelectorAll('[data-personal-rate]')].map(e=>[e.dataset.personalRate,e.valueAsNumber]));return writeClock(d=>{if(!GameClock.personalEnabled(d)||Object.keys(GameClock.rates).some(k=>!Number.isSafeInteger(values[k])||values[k]<1||values[k]>1440))throw Error('Длительность от 1 до 1440 минут.');return {personalTimeRates:values};});};
     function writeClock(change) {
         if (!currentCode) return;
         const ref = db.collection('sessions').doc(currentCode);
@@ -7786,7 +7804,7 @@
             const snap = await tx.get(ref);
             if (!snap.exists || snap.data().status === 'closed') throw Error('Сессия закрыта.');
             const patch = change(snap.data());
-            tx.update(ref, patch);
+            if(Object.keys(patch).length)tx.update(ref, patch);
             return Object.assign({},snap.data(),patch);
         }).then(d => gmReceipt('Время партии сохранено · ' + GameClock.label(d))).catch(e => alert('Ошибка часов: ' + e.message));
     }

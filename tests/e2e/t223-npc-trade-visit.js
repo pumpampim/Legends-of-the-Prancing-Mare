@@ -29,7 +29,7 @@ const assert=require('node:assert/strict'),S=require('./setup');
   assert.match(await f2.locator('#scene-npc-trade-note').textContent(),/5 футов/);
   const old=JSON.stringify(read().cityScenes.whiterun.positions);
   await f1.locator('#scene-npc-trade').click();
-  await p1.locator('#npc-trade-visit').waitFor();assert.equal(await p1.locator('#buy-merchant-type').inputValue(),key);assert.equal(await p1.locator('#sell-merchant-type').inputValue(),'stock:'+key);
+  await p1.locator('#scene-sheet-dock #npc-trade-visit').waitFor();assert.equal(await p1.locator('#buy-merchant-type').inputValue(),key);assert.equal(await p1.locator('#sell-merchant-type').inputValue(),'stock:'+key);
   assert.equal(await p1.locator('#buy-merchant-type').isDisabled(),true);assert.equal(JSON.stringify(read().cityScenes.whiterun.positions),old);
   const source=read().merchantStocks[key].items[0],expected={name:source.name,price:source.price,sig:source.sig||''};
   const buy=()=>p1.evaluate(async ([key,expected])=>{try{await CloudSync.buyFromMerchantStock(key,0,10,1,expected,null,false);return 'OK';}catch(e){return e.message;}},[key,expected]);
@@ -44,7 +44,7 @@ const assert=require('node:assert/strict'),S=require('./setup');
   assert.match(await buy(),/не работает/);assert.equal(gold(),990);assert.equal(JSON.stringify(read().merchantStocks),before);
   await gm.evaluate(code=>firebase.firestore().doc('sessions/'+code).update({clockMinute:720,timePeriod:'День'}),code);
   await placement('p1',places.far,2);assert.match(await buy(),/Позиция или сцена изменилась/);assert.equal(gold(),990);
-  await p1.locator('#npc-trade-visit button').last().click();assert.equal(await p1.locator('#buy-merchant-type').isDisabled(),false);
+  await p1.locator('#scene-sheet-dock-back').click();assert.equal(await p1.locator('#buy-merchant-type').isDisabled(),false);
   assert.deepEqual(H.issues,[]);
   console.log('PASS real NPC stock, legacy strict binding, 5ft range, shared stock, closed shop and moved hero rejected in payment transaction, old UI retained');
  }finally{await H.close();}

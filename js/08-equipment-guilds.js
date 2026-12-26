@@ -314,7 +314,7 @@
     }
     function wolfRemaining(w) {
         if (!wolfClockReady()) return 'идёт сверка часов';
-        const now = GameClock.now(window.CloudSync?.getSessionData());
+        const now = GameClock.heroNow(window.CloudSync?.getSessionData(),window.CloudSync?.getCurrentUid?.());
         if (now === null || !Number.isFinite(w.endsAtMinute)) return (w.hoursLeft ?? wolfFormHours()) + ' ч';
         const minutes = Math.max(0, w.endsAtMinute - now);
         return Math.floor(minutes / 60) + ' ч ' + minutes % 60 + ' мин';
@@ -325,7 +325,7 @@
         const w = playerSupernaturalState?.werewolf;
         if (!w?.isTransformed || !wolfClockReady()) return false;
         const session = window.CloudSync?.getSessionData();
-        const now = GameClock.now(session);
+        const now = GameClock.heroNow(session,window.CloudSync?.getCurrentUid?.());
         if (now === null) return false;
         const code = window.stGetSessionCode();
         const oldEnd = w.endsAtMinute ?? null;
@@ -355,7 +355,7 @@
         playerSupernaturalState.werewolf.hoursLeft = wolfFormHours(); // 4 игровых часа, с «Вечным голодом» (15 сердец) — 8
         const w = playerSupernaturalState.werewolf;
         w.instinctLeft = gearPartName(playerInventory.find(i=>i.itemId===equippedSlots.ring)) === 'Кольцо инстинка' ? 3 : 0;
-        const now = GameClock.now(window.CloudSync?.getSessionData());
+        const now = GameClock.heroNow(window.CloudSync?.getSessionData(),window.CloudSync?.getCurrentUid?.());
         w.endsAtMinute = now === null ? null : now + w.hoursLeft * 60;
         w.clockSession = now === null ? null : window.stGetSessionCode();
         playerSupernaturalState.werewolf.transformsToday = (parseInt(playerSupernaturalState.werewolf.transformsToday) || 0) + 1;

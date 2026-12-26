@@ -376,6 +376,7 @@
             renderInventoryList();
             renderAlchIngredientSelects();
             renderAlchEatSelect();
+            if(saveImmediately)window.CloudSync?.notePersonalCraft?.('alchemy');
             saveLocalStorage(saveImmediately);
             return { ok: false, html };
         }
@@ -442,6 +443,7 @@
         if (mixed) html += `<div style="opacity:.75; margin-top:4px; font-size:14px;">Все свойства остались в вареве — ты выбрал(а) «${isPoison ? 'яд' : 'зелье'}»: ${isPoison ? 'мажется на оружие, перк Отравителя усилил плохие свойства' : 'пьётся, перки Провизора/Целителя усилили хорошие свойства'}.</div>`;
 
         renderAlchIngredientSelects();
+        if(saveImmediately)window.CloudSync?.notePersonalCraft?.('alchemy');
         saveLocalStorage(saveImmediately);
         return { ok: true, html };
     }

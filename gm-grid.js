@@ -759,7 +759,7 @@
             if(!Object.hasOwn(data?.kicked||{},uid)&&!p.fallen&&Number(p.curHp)>0)opts.push(new Option(p.name||'Игрок',uid));
         });
         const actorOpts=opts.slice();
-        if(data?.worldMode==='individual'&&control.mode!=='city')for(const [key] of Object.entries(data.grid?.tokens||{})){const actor=window.MareSceneSession.summonActor(data,key);if(actor)actorOpts.push(new Option('Призыв: '+actor.sm.name+' · '+(data.participants?.[actor.t.owner]?.name||'Игрок'),'summon@'+key));}
+        if(window.MareSceneSession.hasSceneSummonTurns(data))for(const [key] of Object.entries(data.grid?.tokens||{})){const actor=window.MareSceneSession.summonActor(data,key);if(actor)actorOpts.push(new Option('Призыв: '+actor.sm.name+' · '+(data.participants?.[actor.t.owner]?.name||'Игрок'),'summon@'+key));}
         const selected=control.activeSummonKey?'summon@'+control.activeSummonKey:control.activeUid||'';
         const sig=JSON.stringify([actorOpts.map(o=>[o.value,o.text]),selected]);
         if(sig!==sceneActorSig){a.replaceChildren(...actorOpts);a.value=selected;sceneActorSig=sig;}
@@ -882,7 +882,8 @@
             npcEditSig=key;const h=override.hours||window.MareNpcSchedule.defaults[n.id],time=v=>Number.isInteger(v)?window.MareNpcSchedule.textTime(v):'';
             $('gg-npc-from').value=h?.intervals?'':time(h?.from);$('gg-npc-to').value=h?.intervals?'':time(h?.to);$('gg-npc-hidden').checked=typeof override.hidden==='boolean'?override.hidden:n.defaultHidden===true;
         }
-        const now=window.MareNpcSchedule.effective(n,data?.clockMinute,npcOverrides);
+        const personal=GameClock.personalEnabled(data)?$('gg-city-player')?.value:null;
+        const now=window.MareNpcSchedule.effective(n,personal?GameClock.heroMinute(data,personal):data?.clockMinute,npcOverrides);
         $('gg-npc-summary').textContent=(now.hidden?'Скрыт · ':'')+(window.MareDungeonMaps.get(now.sceneId||'')?.name||'Не размещён')+' · '+now.activity+(now.schedule?' · '+window.MareNpcSchedule.format(now.schedule):'')+(now.schedule?.intervals?' (пустые поля сохраняют исходные интервалы)':'');
     }
     async function saveNpc(action){
@@ -926,8 +927,9 @@
         const canvas=$('gg-city-map'),a=$('gg-city-area'),p=$('gg-city-point');if(!canvas||!a||!p)return;
         const s=window.MareCityMaps.get(a.value);if(!s)return;
         const positions=Object.entries(data?.cityScenes?.[s.cityId]?.positions||{}).filter(([uid,pos])=>window.MareSceneSession.isMember(data,uid)&&(!window.MareCitySession.individual(data)||window.MareCitySession.currentCity(data,uid)===s.cityId)&&pos.sceneId===s.id&&window.MareCitySession.validPos(s.cityId,pos));
-        const period=Number.isInteger(data?.clockMinute)?window.GameClock.period(data.clockMinute):data?.timePeriod||'День';
-        const sig=JSON.stringify([s.id,p.value,period,data?.clockMinute,data?.currentWeather,npcOverrides,positions.map(([uid,pos])=>[uid,pos.x,pos.y,data.participants[uid]?.name])]);
+        const personal=GameClock.personalEnabled(data)?$('gg-city-player')?.value:null,clock=personal?GameClock.heroData(data,personal):data;
+        const period=Number.isInteger(clock?.clockMinute)?window.GameClock.period(clock.clockMinute):clock?.timePeriod||'День';
+        const sig=JSON.stringify([s.id,p.value,personal,period,clock?.clockMinute,data?.currentWeather,npcOverrides,positions.map(([uid,pos])=>[uid,pos.x,pos.y,data.participants[uid]?.name])]);
         if(!force&&sig===cityMapSig)return;cityMapSig=sig;
         const n=16,g=window.MareCityMaps.grid(s.id),ctx=canvas.getContext('2d');canvas.width=g.w*n;canvas.height=g.h*n;
         const colors={'.':s.surface==='wood'?'#705339':s.surface==='dirt'?'#75684d':'#77786b',g:'#4c6043',c:'#424b50',o:'#303a34',W:'#35576b',H:'#9a6e4a','#':'#474b49',d:'#8b7959',k:'#72543a',f:'#6e743f',v:'#77766a',p:'#263d30',T:'#425641',F:'#a85425',R:'#777d76',Q:'#4d3728',s:'#909184',m:'#a78958',Y:'#b19b54',n:'#afbfc0',q:'#7c8889'};
@@ -940,12 +942,12 @@
                 art.onload=()=>{if($('gg-city-area')?.value===s.id)renderCityOverview(true);};
                 art.src=url;
             }
-            if(art.complete&&art.naturalWidth){ctx.drawImage(art,0,0,canvas.width,canvas.height);window.MareMapAtmosphere.paintCity(ctx,s,data,canvas.width,canvas.height);}
+            if(art.complete&&art.naturalWidth){ctx.drawImage(art,0,0,canvas.width,canvas.height);window.MareMapAtmosphere.paintCity(ctx,s,clock,canvas.width,canvas.height);}
         }
-        const residents=window.MareNpcSchedule.forScene(s.id,data?.clockMinute,npcOverrides);
+        const residents=window.MareNpcSchedule.forScene(s.id,clock?.clockMinute,npcOverrides);
         for(const npc of residents){const x=(npc.x+.5)*n,y=(npc.y+.5)*n;ctx.beginPath();ctx.arc(x,y,3.8,0,Math.PI*2);ctx.fillStyle='#dbc995';ctx.fill();ctx.strokeStyle='#51472d';ctx.lineWidth=1;ctx.stroke();}
         const count=$('gg-city-npc-count'),list=$('gg-city-npc-list');
-        if(count)count.textContent='Жители сцены: '+residents.length+' (визуальные)';
+        if(count)count.textContent='Жители сцены: '+residents.length+(personal?' · время '+(data.participants?.[personal]?.name||'героя')+' '+GameClock.label(clock):' (визуальные)');
         if(list){list.replaceChildren();for(const npc of residents){const row=document.createElement('div');row.textContent=npc.name+(npc.role?' · '+npc.role:'')+' · '+npc.activity;list.append(row);}}
         const dungeon=$('gg-city-dungeon');if(dungeon)dungeon.disabled=!window.MareDungeonMaps.linked(s.id,p.value)||!data?.sceneControl?.enabled;
         for(const portal of s.portals){ctx.fillStyle='#f0d08a';ctx.fillRect(portal.x*n+5,portal.y*n+5,6,6);}
@@ -977,7 +979,7 @@
         const legacy=!!(ctl.enabled&&ctl.mode==='city'&&ctl.cityId==='dawnstar-outskirts');
         open.disabled=!!ctl.enabled;sel.disabled=!!ctl.enabled&&!solo;box.hidden=!on;const closeCity=$('gg-city-close');if(closeCity)closeCity.disabled=!(on||legacy);
         const arrived=on&&(solo||window.MareCitySession.arrived(data,city.id));
-        status.textContent=legacy?'Карта окрестностей Данстара разделена. Закрой старую сцену, выбери на глобальной карте Ночные Ворота, ферму Лорея или лесопилку Анги и открой её. Старые позиции сохранены.':on?(ctl.cityVersion!==window.MareCityMaps.version?'Карта обновлена. Закрой и снова открой город; игрокам нужно обновить страницу.':arrived?(solo?'Индивидуальные сцены: выбери город и героя. Часы общие, переносится только выбранный.':'Город открыт. Вне боя герои гуляют независимо, общие часы не меняются.'):'Партия покинула город: движение закрыто.'):'Сначала поставь метку партии в городе или связанной области на глобальной карте.';
+        status.textContent=legacy?'Карта окрестностей Данстара разделена. Закрой старую сцену, выбери на глобальной карте Ночные Ворота, ферму Лорея или лесопилку Анги и открой её. Старые позиции сохранены.':on?(ctl.cityVersion!==window.MareCityMaps.version?'Карта обновлена. Закрой и снова открой город; игрокам нужно обновить страницу.':arrived?(solo?(GameClock.personalEnabled(data)?'Личные часы: карта жителей показана на время выбранного героя.':'Индивидуальные сцены: выбери город и героя. Часы общие, переносится только выбранный.'):'Город открыт. Вне боя герои гуляют независимо, общие часы не меняются.'):'Партия покинула город: движение закрыто.'):'Сначала поставь метку партии в городе или связанной области на глобальной карте.';
         if(!on){cityUiSig='';cityPositionSig='';cityMapSig='';return;}
         const users=Object.entries(data.participants||{}).filter(([uid])=>window.MareSceneSession.isMember(data,uid));
         const scenes=window.MareCityMaps.scenes.filter(s=>s.cityId===city.id);
@@ -1000,9 +1002,9 @@
     async function cityMasterAction(kind){
         const b=B(),code=b?.code();if(!code)return;
         const chosen=$('gg-city-select')?.value,uid=$('gg-city-player')?.value,area=$('gg-city-area')?.value,point=$('gg-city-point')?.value;
-        if(kind==='battle'&&!confirm('Начать бой на выбранной городской карте? Координаты героев в этой области перенесутся в бой.'))return;
+        if(kind==='battle'&&!confirm('Начать бой на выбранной городской карте? Координаты героев в этой области перенесутся в бой.'+(GameClock.personalEnabled(data)?' Их личные часы будут подогнаны к самому позднему.':'')))return;
         if(kind==='dungeon'&&!confirm('Закрыть город и открыть связанный данж? Позиции в городе останутся сохранены.'))return;
-        if(kind==='gather'&&!confirm('Переместить всех участников к выбранной городской точке?'))return;
+        if(kind==='gather'&&!confirm('Переместить всех участников к выбранной городской точке?'+(GameClock.personalEnabled(data)?' Синхронизировать их время.':'')))return;
         const ref=b.db().collection('sessions').doc(code);
         try{
             await b.db().runTransaction(async tx=>{
@@ -1023,6 +1025,7 @@
                 if(C.individual(d)&&kind!=='battle'&&kind!=='dungeon'){
                     const ids=kind==='gather'?Object.keys(d.participants||{}).filter(u=>window.MareSceneSession.isMember(d,u)):[uid],patch={};
                     if(!ids.length)throw Error('Нет участников.');
+                    if(kind==='gather'&&GameClock.personalEnabled(d))Object.assign(patch,GameClock.synchronize(d));
                     for(const u of ids){const t=C.transfer(d,cityId,u,area,point);patch['cityAssignments.'+u]=t.assignment;patch['cityScenes.'+cityId+'.positions.'+u]=t.position;}
                     tx.update(ref,patch);return;
                 }
@@ -1039,7 +1042,7 @@
                         if(busy.has(G().key(p.x,p.y)))throw Error('Две фигуры занимают одну клетку.');
                         busy.add(G().key(p.x,p.y));next.tokens[G().tokenKey('p',u)]={kind:'p',ref:u,owner:'',x:p.x,y:p.y,size:1};
                     }
-                    tx.update(ref,{grid:next,sceneControl:{enabled:true,mode:'battle',id:'scene-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),templateId:s.id,activeUid:'',rev:0,fog:false,visionFt:15,visionByUid:{},returnCity:{cityId,sceneId:s.id,syncPositions:true}}});
+                    tx.update(ref,{...GameClock.advanceGroupSeconds(d,Object.values(next.tokens).filter(t=>t.kind==='p').map(t=>t.ref)),grid:next,sceneControl:{enabled:true,mode:'battle',id:'scene-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),templateId:s.id,activeUid:'',rev:0,fog:false,visionFt:15,visionByUid:{},returnCity:{cityId,sceneId:s.id,syncPositions:true}}});
                     return;
                 }
                 if(kind==='dungeon'){
@@ -1081,6 +1084,7 @@
         async returnToCity(){await sceneControlChange('returnCity');openGmTab('scene');},
         async openCityDungeon(){await cityMasterAction('dungeon');if(data?.sceneControl?.mode==='battle')openGmTab('combat');},
         cityPoints:renderCityPoints,
+        cityTimeView(){renderNpcControls();renderCityOverview(true);},
         selectDungeon(presetId){
             if(!presetId){alert('Сначала выбери пресет.');return;}
             const s=window.MareDungeonMaps.byPreset(presetId);if(!s){alert('Для пользовательского пресета выбери ближайшую карту или создай поле вручную.');return;}

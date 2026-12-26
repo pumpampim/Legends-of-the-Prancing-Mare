@@ -18,7 +18,7 @@ const assert=require('node:assert/strict'),S=require('./setup');
   const f1=p1.frameLocator('#scene-frame'),f2=p2.frameLocator('#scene-frame'),selector='[data-station="'+loc.station.id+'"]';
   await f1.locator(selector).waitFor();
   assert.equal(await f2.locator(selector).count(),0);
-  await f1.locator(selector).click();await p1.locator('#station-visit').waitFor();
+  await f1.locator(selector).click();await p1.locator('#scene-sheet-dock #station-visit').waitFor();
   assert.match(await p1.locator('#station-visit-title').innerText(),/Дубильная рама/i);
   const recipe=await p1.evaluate(()=>{const i=smeltingRecipes.findIndex(r=>r.place==='tanning'&&r.ingredients.length===1),r=smeltingRecipes[i];for(const g of r.ingredients){const p=allItems.find(x=>x.name===g.name)||{};addToInventory(g.name,g.name,g.qty*3,p.weight||1,p.category||'Шкуры',p.effect||'',{price:p.price||1});}addToInventory('Железная руда','Железная руда',2,1,'Кузнечные ингредиенты','',{price:1});saveLocalStorage(true);return {i,r};});
   const before=await p1.evaluate(n=>countInInventory(n),recipe.r.name);
@@ -30,7 +30,7 @@ const assert=require('node:assert/strict'),S=require('./setup');
   await position('p1',loc.far,2);
   await p1.evaluate(i=>smeltItem(i),recipe.i);assert.match(await p1.locator('#station-visit-message').textContent(),/Позиция у станка изменилась/);
   assert.equal(await p1.evaluate(n=>countInInventory(n),recipe.r.name),after);
-  await p1.locator('#station-visit button').last().click();await p1.evaluate(()=>smeltItem(0));assert.equal(await p1.evaluate(()=>countInInventory('Железная руда')),1);
+  await p1.locator('#scene-sheet-dock-back').click();await p1.evaluate(()=>smeltItem(0));assert.equal(await p1.evaluate(()=>countInInventory('Железная руда')),1);
   assert.deepEqual(H.issues,[]);
   console.log('PASS 234 real station targets, 5ft range and LOS, proper profession, wrong station denied, stale position denied, legacy still works');
  }finally{await H.close();}

@@ -424,13 +424,19 @@
     }
     let npcRenderSignature='',openedNpc=null,npcMotionScene='',npcPositions=new Map();
     function closeNpc(){openedNpc=null;$('scene-npc-card').hidden=true;closeDialogue();}
-    let npcTradeRequest=null,npcTradePending=false;
+    let npcTradeRequest=null,npcTradePending=false,npcTradeOwner=null;
     function updateNpcTrade(n){
         const button=$('scene-npc-trade'),note=$('scene-npc-trade-note'),options=state.npcShops?.[n.id],possible=!!options?.length||/продавец|торговец|алхимик|кузнец|барахольщик|тавернщик/i.test(n.role||'');
+        const picker=$('scene-npc-stock'),group=$('scene-npc-stock-choice'),previous=npcTradeOwner===n.id?picker.value:null;
         const result=window.MareNpcServices.visit({mode:state.city?'city':'',pos:state.pos,grid:state.grid,sceneId:state.scene.id,hero:state.hero},n,options,state.npcStatus);
-        button.hidden=!possible;button.disabled=!result.ok||npcTradePending;note.hidden=!possible;note.textContent=result.ok?'Ассортимент этого торговца':result.reason;
-        npcTradeRequest=result.ok?{npcId:n.id,key:result.key,sessionKey:state.sessionKey,id:state.controlId,rev:state.rev,sceneId:state.scene.id,positionRev:state.positionRev}:null;
+        const choices=result.ok?result.options:[],signature=JSON.stringify(choices.map(o=>[o.key,o.label]));
+        if(picker.dataset.signature!==signature){picker.replaceChildren(...choices.map(o=>{const el=document.createElement('option');el.value=o.key;el.textContent=o.label||o.key;return el;}));picker.dataset.signature=signature;}
+        if(choices.some(o=>o.key===previous))picker.value=previous;else if(result.ok)picker.value=result.key;
+        npcTradeOwner=n.id;group.hidden=choices.length<2;picker.disabled=npcTradePending;
+        button.hidden=!possible;button.disabled=!result.ok||npcTradePending;note.hidden=!possible;note.textContent=result.ok?(choices.length>1?'Выбери нужную витрину торговца.':'Ассортимент этого торговца'):result.reason;
+        npcTradeRequest=result.ok?{npcId:n.id,key:picker.value,sessionKey:state.sessionKey,id:state.controlId,rev:state.rev,sceneId:state.scene.id,positionRev:state.positionRev}:null;
     }
+    $('scene-npc-stock').onchange=()=>{if(npcTradeRequest&&!npcTradePending)npcTradeRequest.key=$('scene-npc-stock').value;};
     $('scene-npc-trade').onclick=()=>{if(!npcTradeRequest||npcTradePending)return;window.MareNpcVoice?.clear();npcTradePending=true;$('scene-npc-trade').disabled=true;parent.postMessage({type:'mare-npc-trade',requestId:'npc-trade',request:npcTradeRequest},'*');};
 
     let talkCommand=null,talkPending=false,talkRev=null,talkRequestId=null,talkPath=[];
@@ -557,7 +563,7 @@
         const chatter=window.MareNpcSchedule.conversations(list,state.live?state.clockMinute:720,state.grid);
         const motionKey=(state.sessionKey||'demo')+'|'+(state.controlId||'')+'|'+state.scene.id;
         if(npcMotionScene!==motionKey){npcMotionScene=motionKey;npcPositions.clear();}
-        const sig=JSON.stringify([motionKey,list.map(n=>[n.id,n.x,n.y,n.available,n.custom,n.activity]),chatter]);
+        const sig=JSON.stringify([motionKey,list.map(n=>[n.id,n.x,n.y,n.available,n.custom,n.activity]),chatter,state.npcPerformances]);
         if(openedNpc){const current=list.find(n=>n.id===openedNpc);if(current){updateNpcTrade(current);updateDialogue(current);}}
         if(sig===npcRenderSignature)return;npcRenderSignature=sig;
         if(openedNpc&&!list.some(n=>n.id===openedNpc))closeNpc();else if(openedNpc){const current=list.find(n=>n.id===openedNpc);$('scene-npc-hours').textContent=current.schedule?window.MareNpcSchedule.format(current.schedule)+' · '+current.activity:'Расписание не задано';}
@@ -569,7 +575,8 @@
             const art=document.createElement('span');art.className='npc-body';const animal=C.animalArt(n,true);if(animal){art.classList.add('npc-animal');const img=document.createElement('img');img.src=animal;img.alt='';art.append(img);}else window.MareActorVisual.build(art,C.visual(n));
             const label=document.createElement('span');label.className='npc-label';label.textContent=n.name;
             node.append(art,label);
-            const talk=chatter.find(q=>q.speaker===n.id);if(talk){const bubble=document.createElement('span');bubble.className='npc-chatter';bubble.dataset.listener=talk.listener;bubble.textContent=talk.text;bubble.setAttribute('aria-hidden','true');node.append(bubble);node.title+=' · «'+talk.text+'»';}
+            const performance=state.npcPerformances?.find(q=>q.npcId===n.id);
+            const talk=performance?{text:'♪ '+performance.title,listener:''}:chatter.find(q=>q.speaker===n.id);if(talk){const bubble=document.createElement('span');bubble.className='npc-chatter'+(performance?' npc-performance':'');bubble.dataset.listener=talk.listener;bubble.textContent=talk.text;bubble.setAttribute('aria-hidden','true');node.append(bubble);node.title+=' · «'+talk.text+'»';}
             if(n.routineKind)node.dataset.routine=n.routineKind;
             node.onclick=e=>{e.stopPropagation();clearRoute();showNpc(n);};layer.append(node);
             const previous=npcPositions.get(n.id);if(previous)window.MareMotion.walk(node,state.grid,previous,n,{cell:cellSize,limit:45,blocked:(x,y)=>!!state.fog&&!state.visible.has(G.key(x,y))});
@@ -599,19 +606,19 @@
             if(!v){const node=document.createElement('div'),mark=document.createElement('i'),name=document.createElement('span');node.dataset.tokenKey=t.key;node.append(mark,name);layer.append(node);v={node,mark,name,pos:null,signature:''};otherVisuals.set(t.key,v);}
             const {node,mark,name}=v,previous=v.pos,moved=previous&&(previous.x!==t.x||previous.y!==t.y);
             node.className='other-token '+(t.kind==='e'?'enemy':t.kind==='s'?'summon':'ally')+(t.dead?' dead':'')+(state.summonTurn?.key===t.key?' active-summon':'');
-            node.title=t.name;const pickable=t.kind==='e'&&!t.dead;node.classList.toggle('pickable-enemy',pickable);node.classList.toggle('picked-target',window.MareSceneLook?.targetKey()===t.key);
+            node.classList.toggle('time-mismatch',t.timeMismatch===true);node.title=t.name+(t.timeMismatch?' · другое время: '+t.timeLabel:'');const pickable=t.kind==='e'&&!t.dead;node.classList.toggle('pickable-enemy',pickable);node.classList.toggle('picked-target',window.MareSceneLook?.targetKey()===t.key);
             if(pickable){node.setAttribute('role','button');node.setAttribute('aria-label','Выбрать противника: '+t.name);node.tabIndex=0;
                 node.onclick=()=>window.MareSceneLook?.pickTarget(t.key);node.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();window.MareSceneLook?.pickTarget(t.key);}};
             }else{node.removeAttribute('role');node.removeAttribute('aria-label');node.removeAttribute('tabindex');node.onclick=null;node.onkeydown=null;}
             if(moved){const bearing=Math.atan2(t.x-previous.x,-(t.y-previous.y))*180/Math.PI;node.style.setProperty('--other-facing',(bearing+180)+'deg');}
             for(const [k,val] of [['--x',t.x],['--y',t.y],['--size',t.size]])node.style.setProperty(k,val);
-            const actor=window.MareSharedActor?.sanitize(t.actor),sig=JSON.stringify([t.kind,t.dead,t.name,actor]);
+            const actor=window.MareSharedActor?.sanitize(t.actor),sig=JSON.stringify([t.kind,t.dead,t.name,actor,t.timeMismatch,t.timeLabel]);
             if(sig!==v.signature){v.signature=sig;mark.replaceChildren();delete mark.dataset.actorSignature;mark.className='';
                 if(t.kind==='p'&&!t.dead){mark.classList.add('actor-ally');window.MareActorVisual.build(mark,actor||{raceId:'nord',equipment:[]});}
                 else if(!t.dead&&window.MareEnemyActor?.sprite(t.name)){const img=document.createElement('img');img.src=window.MareEnemyActor.sprite(t.name);img.alt='';img.dataset.enemyActor=window.enemyArtSlug(t.name);mark.classList.add('actor-creature');mark.append(img);}
                 else if(!t.dead&&window.enemyArtUrl?.(t.name)){const img=document.createElement('img');img.src=window.enemyArtUrl(t.name);img.alt='';mark.append(img);}
                 else mark.textContent=t.dead?'☠':t.kind==='e'?'✦':t.kind==='s'?'✧':'◆';
-                name.textContent=t.name;
+                name.textContent=t.name+(t.timeMismatch?' · другое время':'');
             }
             if(moved)window.MareMotion.walk(node,state.grid,{...previous,size:t.size},t,{cell:cellSize,blocked:(x,y)=>!!state.fog&&!state.visible.has(G.key(x,y))});
             v.pos={x:t.x,y:t.y};
@@ -742,7 +749,8 @@
         }
         const weather=$('scene-weather'),clock=$('scene-clock');
         if(weather)weather.textContent=window.MareMapAtmosphere.outdoors(scene)?window.MareMapAtmosphere.labels[state.weather||'clear']||'Ясно':'В помещении';
-        if(clock)clock.textContent=state.clockLabel||state.lightPeriod||'День';
+        if(clock)clock.textContent=(state.personalTime?'Личное: ':'')+(state.clockLabel||state.lightPeriod||'День');
+        const date=$('scene-clock-date');if(date)date.textContent=state.clockDate&&state.clockDate!=='Дата не задана'?state.clockDate:(state.personalTime?'Личное время героя':'Общее время и погода сессии');
         $('mobile-world').textContent=clock.textContent+' · '+weather.textContent;
         ui.token.hidden=!pos;
         if(pos){
@@ -821,7 +829,7 @@
         const entrances=state.live?state.entrances||[]:state.pos?(state.scene.points||[]).filter(t=>window.MareDungeonMaps.linked(state.scene.id,t.id)&&G.feet(state.pos,t)<=5).map(t=>({label:window.MareDungeonMaps.linked(state.scene.id,t.id).name})):[];
         for(const e of entrances){const note=document.createElement('span');note.textContent=e.label+' — мастер открывает данж';note.className='scene-entrance';box.append(note);}
         const w=state.wilderness;
-        if(w){const card=document.createElement('section');card.className='wilderness-card';card.setAttribute('aria-label','Вылазки за город');const h=document.createElement('div');h.className='wilderness-header';const heading=document.createElement('strong');heading.textContent='За городом · '+w.hold;const region=document.createElement('small');region.textContent=w.region+' · общее время подтверждает мастер';h.append(heading,region);card.append(h);
+        if(w){const card=document.createElement('section');card.className='wilderness-card';card.setAttribute('aria-label','Вылазки за город');const h=document.createElement('div');h.className='wilderness-header';const heading=document.createElement('strong');heading.textContent='За городом · '+w.hold;const region=document.createElement('small');region.textContent=w.region+' · время подтверждает мастер';h.append(heading,region);card.append(h);
             const controls=document.createElement('div');controls.className='wilderness-controls';const info=document.createElement('span');info.className='wilderness-pool';info.textContent=w.unlimited?'Попытки без ограничения':'Попыток '+w.pool+' · к12 '+w.rolls+(w.max?'/'+w.max:'');controls.append(info);card.append(controls);box.append(card);
             const request=(kind,count=0)=>{if(pending)return;const requestId='wild-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);pending={id:requestId,loot:true,controlId:state.controlId,sessionKey:state.sessionKey,rev:state.rev};parent.postMessage({type:'mare-wilderness',requestId,request:{sessionKey:state.sessionKey,id:state.controlId,rev:state.rev,positionRev:state.positionRev,cityId:state.cityId,sceneId:state.scene.id,kind,count,attemptId:(kind==='roll'?'forage-':'outing-')+(crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2))}},'*');render();setTimeout(()=>{if(pending?.id===requestId){pending=null;render();}},12000);};
             const roll=make('Бросить к12',()=>request('roll'),controls);roll.id='scene-wilderness-roll';roll.disabled=!!pending||w.max>0&&w.rolls>=w.max;
@@ -967,9 +975,9 @@
             pending=null;ui.message.textContent='Положение подтверждено.';
         }
         const scene=liveScene(view);
-        state={scene,grid:view.grid,pos:view.pos,remaining:view.mode==='city'?view.speed:view.left,turn:view.turn,live:true,city:view.mode==='city',hasHoldMap:view.hasHoldMap===true,cityId:view.cityId,positionRev:view.positionRev,portals:view.portals,entrances:view.entrances,canEnter:view.canEnter,tokens:view.tokens,summonTurn:view.summonTurn||null,canMove:view.canMove,reason:view.reason,sessionKey:view.sessionKey,controlId:view.id,rev:view.rev,tick:view.tick,used:view.used,fog:view.fog,lightActions:view.lightActions,lightPeriod:view.lightPeriod||'День',weather:view.weather||'clear',clockLabel:view.clockLabel||'',clockMinute:view.clockMinute,npcOverrides:view.npcOverrides||{},npcStatus:view.npcStatus,knockQuote:view.knockQuote||null,npcTheftAvailable:view.npcTheftAvailable===true,npcTheftOwn:view.npcTheftOwn||[],npcShops:view.npcShops||{},tripInvites:view.tripInvites||[],roomBookings:view.roomBookings||[],hero:view.hero,containers:view.containers||[],doors:view.doors||[],corpseActions:view.corpseActions||[],corpseMeals:view.corpseMeals||[],mapTraps:view.mapTraps||[],trapRequest:view.trapRequest||null,wilderness:view.wilderness||null,wildernessCount:state?.wildernessCount||1,visible:new Set(view.fog?.visible||[]),explored:new Set(view.fog?.explored||[]),occupied:new Set(view.tokens.filter(t=>!t.dead&&(view.summonTurn?t.key!==view.summonTurn.key:!t.own)).flatMap(t=>G.footprint(t).map(p=>G.key(p.x,p.y))))};
+        state={scene,grid:view.grid,pos:view.pos,remaining:view.mode==='city'?view.speed:view.left,turn:view.turn,live:true,city:view.mode==='city',hasHoldMap:view.hasHoldMap===true,cityId:view.cityId,positionRev:view.positionRev,portals:view.portals,entrances:view.entrances,canEnter:view.canEnter,tokens:view.tokens,summonTurn:view.summonTurn||null,canMove:view.canMove,reason:view.reason,sessionKey:view.sessionKey,controlId:view.id,rev:view.rev,tick:view.tick,used:view.used,fog:view.fog,lightActions:view.lightActions,lightPeriod:view.lightPeriod||'День',weather:view.weather||'clear',clockLabel:view.clockLabel||'',clockDate:view.clockDate||'',personalTime:view.personalTime===true,clockMinute:view.clockMinute,npcOverrides:view.npcOverrides||{},npcPerformances:view.npcPerformances||[],npcStatus:view.npcStatus,knockQuote:view.knockQuote||null,npcTheftAvailable:view.npcTheftAvailable===true,npcTheftOwn:view.npcTheftOwn||[],npcShops:view.npcShops||{},tripInvites:view.tripInvites||[],roomBookings:view.roomBookings||[],hero:view.hero,containers:view.containers||[],doors:view.doors||[],corpseActions:view.corpseActions||[],corpseMeals:view.corpseMeals||[],mapTraps:view.mapTraps||[],trapRequest:view.trapRequest||null,wilderness:view.wilderness||null,wildernessCount:state?.wildernessCount||1,visible:new Set(view.fog?.visible||[]),explored:new Set(view.fog?.explored||[]),occupied:new Set(view.tokens.filter(t=>!t.dead&&(view.summonTurn?t.key!==view.summonTurn.key:!t.own)).flatMap(t=>G.footprint(t).map(p=>G.key(p.x,p.y))))};
         liveShape=shape;document.body.classList.add('live-scene');document.body.classList.toggle('city-scene',state.city);
-        $('scene-mode').textContent='ИГРОВАЯ СЕССИЯ';$('scene-next').disabled=true;$('scene-next').textContent=state.city?'Время у мастера':'Ход ведёт мастер';$('scene-footer').textContent=state.city?'Городская сцена. Жители и расписание · торговля рядом с лавками. Переходы не меняют общие часы.':view.fog?'Туман войны · видимость '+view.fog.radius+' фт. Ранее открытые клетки затемнены.':'Общая боевая сетка. Атаки и заклинания используют исходные правила.';
+        $('scene-mode').textContent='ИГРОВАЯ СЕССИЯ';$('scene-next').disabled=true;$('scene-next').textContent=state.city?(state.personalTime?'Личное время':'Время у мастера'):'Ход ведёт мастер';$('scene-footer').textContent=state.city?(state.personalTime?'Городская сцена. Действия расходуют личное время. Мастер синхронизирует группу.':'Городская сцена. Жители и расписание · торговля рядом с лавками. Переходы не меняют общие часы.'):view.fog?'Туман войны · видимость '+view.fog.radius+' фт. Ранее открытые клетки затемнены.':'Общая боевая сетка. Атаки и заклинания используют исходные правила.';
         $('scene-title').textContent=scene.name;$('scene-subtitle').textContent=state.city?'Свободное перемещение · '+view.hero.name:view.summonTurn?'Ход существа · '+view.summonTurn.name:view.canMove?'Твой ход · '+view.hero.name:view.activeName?'Ход: '+view.activeName:'Мастер не выбрал ход';
         if(rebuild){
             routeGoal=null;cameraReady=false;magicPlacement=false;ui.map.style.setProperty('--cols',view.grid.w);ui.map.style.setProperty('--rows',view.grid.h);

@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),S=require('./setup');
-(async()=>{const {gm,players:[p,k],H,code}=await S.setupSession({worldMode:'individual',players:[{uid:'p1',name:'Некромант'},{uid:'p2',name:'Спутник'}]}),party=()=>H.store['sessions/'+code].doc;
+(async()=>{const {gm,players:[p,k],H,code}=await S.setupSession({worldMode:process.env.MARE_SUMMON_CLASSIC==='1'?'classic':'individual',players:[{uid:'p1',name:'Некромант'},{uid:'p2',name:'Спутник'}]}),party=()=>H.store['sessions/'+code].doc;
 try{
  await p.evaluate(()=>{finishCreation();activeSummons.push({id:'s1',name:'Скелет',category:'skeleton',curHp:60,maxHp:60,dmg:12,speed:20,turnsRemaining:15});updateAll();saveLocalStorage(true);window.stForceSave();});await k.evaluate(()=>{finishCreation();updateAll();saveLocalStorage(true);window.stForceSave();});await S.until('summon',()=>party().participants.p1.summons?.some(s=>s.id==='s1'));
  await gm.evaluate(async code=>{await firebase.firestore().doc('sessions/'+code).update({enemies:[{id:'foe',curHp:100,maxHp:100,name:'Бандит'}]});document.getElementById('gg-scene-template').value='demo-courtyard';document.getElementById('gg-fog').checked=false;await GmGrid.enableScene();},code);await S.until('grid active',()=>party().sceneControl?.enabled&&party().grid);

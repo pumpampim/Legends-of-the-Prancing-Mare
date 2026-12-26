@@ -5,7 +5,7 @@ const assert=require('node:assert/strict'),S=require('./setup');
   await p.evaluate(()=>{finishCreation();updateAll();saveLocalStorage(true);});
   const coverage=await p.evaluate(()=>{
    const ids=Object.keys(MareNpcDialogueDefaults),errors=[];
-   for(const id of ids){const n=MareNpcCatalog.get(id),d=MareNpcDialogue.baseline(id);if(!n||d.choices.length!==2||d.choices.some(c=>c.delta||c.quest)||d.rev!==0)errors.push(id);}
+   for(const id of ids){const n=MareNpcCatalog.get(id),d=MareNpcDialogue.baseline(id);if(!n||d.choices.filter(c=>c.id.startsWith('opt-base-')).length!==2||d.choices.filter(c=>c.id.startsWith('opt-base-')).some(c=>c.delta||c.quest)||d.choices.some(c=>!c.id.startsWith('opt-base-')&&!c.id.startsWith('opt-story-'))||d.rev!==0)errors.push(id);}
    const groups=['Рейвен-Рок (Бастион)','Деревня Скаалов','Тель-Митрин'].map(settlement=>{const roster=MareNpcCatalog.list.filter(n=>n.locations.some(l=>l.settlement===settlement));return{count:roster.length,missing:roster.filter(n=>!ids.includes(n.id)).map(n=>n.id)};});
    return {total:ids.length,groups,errors,missing:MareNpcCatalog.list.filter(n=>!ids.includes(n.id)).map(n=>n.id),source:MareNpcRoster.length,actors:MareNpcCatalog.list.length,landmarks:MareNpcCatalog.landmarks.map(n=>n.id),placed:MareNpcCatalog.list.filter(n=>n.sceneId).length};
   });

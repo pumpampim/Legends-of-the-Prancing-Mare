@@ -5,7 +5,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),S=require('
   await p.evaluate(()=>{finishCreation();updateAll();saveLocalStorage(true);});
   const coverage=await p.evaluate(()=>{
    const ids=Object.keys(MareNpcDialogueDefaults),errors=[];
-   for(const id of ids){const n=MareNpcCatalog.get(id),d=MareNpcDialogue.baseline(id);if(!n||d.choices.length!==2||d.choices.some(c=>c.delta||c.quest)||d.rev!==0)errors.push(id);}
+   for(const id of ids){const n=MareNpcCatalog.get(id),d=MareNpcDialogue.baseline(id);if(!n||d.choices.filter(c=>c.id.startsWith('opt-base-')).length!==2||d.choices.filter(c=>c.id.startsWith('opt-base-')).some(c=>c.delta||c.quest)||d.choices.some(c=>!c.id.startsWith('opt-base-')&&!c.id.startsWith('opt-story-'))||d.rev!==0)errors.push(id);}
    const groups=['Роща Кин','Чёрный Брод','Данстар','Таверна Ночные Ворота','Ферма Лорея','Лесопилка Анги'].map(settlement=>{const roster=MareNpcCatalog.list.filter(n=>n.locations.some(l=>l.settlement===settlement));return{count:roster.length,missing:roster.filter(n=>!ids.includes(n.id)).map(n=>n.id)};});
    return {total:ids.length,groups,errors,source:MareNpcRoster.length,actors:MareNpcCatalog.list.length,landmarks:MareNpcCatalog.landmarks.map(n=>n.id),shipActor:MareNpcCatalog.get('npc-3167dd76c3c8'),shipDialogue:MareNpcDialogue.baseline('npc-3167dd76c3c8')};
   });

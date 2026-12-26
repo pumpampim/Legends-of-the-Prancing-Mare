@@ -27,9 +27,9 @@ const assert=require('node:assert/strict'),path=require('node:path'),S=require('
   await p.waitForFunction(([hp,mp])=>Number(document.getElementById('cur-hp').value)>Number(hp)&&Number(document.getElementById('cur-mp').value)<Number(mp),[hp,mp]);
   await f.locator('#scene-look-status').filter({hasText:'Проверка каста'}).waitFor();
   // Exact card navigation changes no combat resources and leaves original card selected.
-  await f.getByRole('button',{name:'Открыть заклинание в листе'}).click();await p.locator('#scene-shell').waitFor({state:'hidden'});
+  await f.getByRole('button',{name:'Открыть заклинание в листе'}).click();await p.locator('#scene-sheet-dock #tab4').waitFor();assert.equal(await p.locator('#scene-shell').evaluate(e=>e.open),true);
   assert.equal(await p.locator('#tab4').evaluate(e=>e.classList.contains('active')),true);
-  await p.locator('#card-scene-test-heal').waitFor();
+  await p.locator('#card-scene-test-heal').waitFor();await p.locator('#scene-sheet-dock-back').click();await p.locator('#scene-close').click();
   // Attack preparation uses existing target/action controls, no roll or damage.
   await gm.evaluate(()=>GmGrid.disableScene());await S.until('city closed',()=>!party().sceneControl?.enabled);
   await gm.evaluate(async code=>{
@@ -42,7 +42,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),S=require('
   await p.locator('#scene-entry').click();await f.locator('[data-action=attack]').click();await f.getByRole('button',{name:'Перейти к броску'}).waitFor();
   await f.getByLabel('Боевое действие').selectOption('melee');await f.getByLabel('Противник',{exact:true}).selectOption('scene-foe');
   await f.locator('#scene-power-choice').check();await f.getByRole('button',{name:'Перейти к броску'}).click();
-  await p.locator('#scene-shell').waitFor({state:'hidden'});assert.equal(await p.locator('#attack-target-select').inputValue(),'scene-foe');
+  await p.locator('#scene-sheet-dock #tab6').waitFor();assert.equal(await p.locator('#scene-shell').evaluate(e=>e.open),true);assert.equal(await p.locator('#attack-target-select').inputValue(),'scene-foe');
   assert.equal(await p.locator('#attack-action-select').inputValue(),'melee');assert.equal(await p.locator('#chk-power-attack').isChecked(),true);
   assert.equal(party().enemies[0].curHp,100);assert.equal(await p.locator('#attack-roll-result').isVisible(),false);
   assert.deepEqual(H.issues,[]);

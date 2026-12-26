@@ -640,10 +640,10 @@ function updateHungerPenalty() {
     function rollPlayerAttackCore(summonReceipt) {
         if(pendingPlayerAttack?.applying){alert('Дождись завершения предыдущего удара.');return;}
         const sceneParty=window.CloudSync?.getSessionData?.(),sceneView=window.CloudSync?.sceneSnapshot?.(),sceneAction=document.getElementById('attack-action-select').value;
-        const individualScene=sceneParty?.worldMode==='individual'&&sceneParty.gmUid!=='solo-master'&&sceneParty.sceneControl?.enabled&&sceneParty.sceneControl.mode!=='city'&&sceneView?.mode!=='city';
-        const separateSummon=individualScene&&sceneView?.summonTurn;
-        if(individualScene&&sceneAction.startsWith('summon:')&&(!separateSummon||sceneAction!=='summon:'+separateSummon.id||!summonReceipt)){alert('Мастер не выбрал ход этого существа.');return;}
-        if(individualScene&&sceneParty.sceneControl.activeSummonKey&&!sceneAction.startsWith('summon:')){alert('Сейчас ход призванного существа.');return;}
+        const separateTurns=window.MareSceneSession?.hasSceneSummonTurns(sceneParty)&&sceneView?.mode!=='city';
+        const separateSummon=separateTurns&&sceneView?.summonTurn;
+        if(separateTurns&&sceneAction.startsWith('summon:')&&(!separateSummon||sceneAction!=='summon:'+separateSummon.id||!summonReceipt)){alert('Мастер не выбрал ход этого существа.');return;}
+        if(separateTurns&&sceneParty.sceneControl.activeSummonKey&&!sceneAction.startsWith('summon:')){alert('Сейчас ход призванного существа.');return;}
         if (!separateSummon&&isPowerFlagActive('mist')) { alert('В туманной форме нельзя ни наносить, ни получать урон — атаковать нельзя.'); return; }
         if (!separateSummon&&isPowerFlagActive('petrify')) { alert('Ты окаменел: этот круг нельзя ни атаковать, ни колдовать.'); return; }
         if (!separateSummon&&iAmPlayingBallad()) { alert('Ты играешь «Бардовскую балладу» и не можешь атаковать. Закончи песню во вкладке «Заклинания» → «Особые способности».'); return; }
@@ -1815,7 +1815,8 @@ function updateHungerPenalty() {
         SheetInsight.record('На листе · ' + msg);
         alert(msg);
         updateAll();
-        saveLocalStorage();
+        window.CloudSync?.notePersonalCraft?.('shortRest');
+        saveLocalStorage(true);
     };
     var SHORT_RESTS_PER_DAY = 2, shortRestsUsed = 0, readSkillBooks = []; // var: сохранение может вызваться раньше этой строки
     // Старое имя оставлено для совместимости (раньше была одна кнопка «Отдых» с полным восстановлением).

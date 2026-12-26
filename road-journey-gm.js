@@ -38,12 +38,12 @@
   if(party.campState?.active&&party.campState.roadJourneyId===j.id)throw Error('Сначала разыграй или сверни лагерь путешественников.');
   if(j.progress.status==='arrived')return {journey:j,clock:{}};
   // Stop at each 8h checkpoint, including a miss, so the party can camp.
-  const step=R().advance(j.progress,GameClock.now(party),(elapsed,minute)=>context(j,party,elapsed,minute),window.randomEventsData),progress=step.state,clock=step.minutes?GameClock.advance(party,step.minutes):{};
+  const step=R().advance(j.progress,GameClock.groupNow(party,j.paid),(elapsed,minute)=>context(j,party,elapsed,minute),window.randomEventsData),progress=step.state,clock=step.minutes?GameClock.advanceFor(party,j.paid,step.minutes):{};
   return {journey:{...j,progress},clock};
  }
  function publicPatch(party,j,complete=false){
   const by={...(party.roadByUid||{})},active={...(party.roadActiveTrips||{})},carry={...(party.roadCarry||{})};
-  if(complete){delete active[j.id];for(const u of j.paid)if(by[u]?.id===j.id)delete by[u];delete carry[j.group];carry[j.group]={minutes:R().remainder(j.progress),at:GameClock.now(party)};const ks=Object.keys(carry).sort((a,b)=>(carry[b].at||0)-(carry[a].at||0));for(const old of ks.slice(30))delete carry[old];}
+  if(complete){delete active[j.id];for(const u of j.paid)if(by[u]?.id===j.id)delete by[u];delete carry[j.group];carry[j.group]={minutes:R().remainder(j.progress),at:GameClock.groupNow(party,j.paid)};const ks=Object.keys(carry).sort((a,b)=>(carry[b].at||0)-(carry[a].at||0));for(const old of ks.slice(30))delete carry[old];}
   else{active[j.id]=true;for(const u of j.paid)by[u]={id:j.id,originCity:j.originCity,destinationCity:j.destinationCity,elapsed:j.progress.elapsed,duration:j.progress.duration,waiting:j.progress.status==='encounter'};}
   return {roadByUid:by,roadActiveTrips:active,roadCarry:carry};
  }

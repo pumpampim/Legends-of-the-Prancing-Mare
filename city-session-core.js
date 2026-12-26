@@ -53,7 +53,7 @@
             if(uid===except||!window.MareSceneSession.isMember(d,uid)||individual(d)&&currentCity(d,uid)!==cityId||!validPos(cityId,p)||p.sceneId!==sceneId)continue;
             const pl=d.participants[uid];
             const actor=window.MareSharedActor?.sanitize(pl.sceneActorProfile);
-            out.push({key:G().tokenKey('p',uid),uid,kind:'p',x:p.x,y:p.y,size:1,name:String(pl.name||'Игрок').slice(0,100),dead:!!pl.fallen||Number(pl.curHp)<=0,own:false,...(actor?{actor}:{})});
+            out.push({key:G().tokenKey('p',uid),uid,kind:'p',x:p.x,y:p.y,size:1,name:String(pl.name||'Игрок').slice(0,100),dead:!!pl.fallen||Number(pl.curHp)<=0,own:false,...(except&&window.GameClock&&!GameClock.together(d,uid,except)?{timeMismatch:true,timeLabel:GameClock.label(GameClock.heroData(d,uid))}:{}),...(actor?{actor}:{})});
         }
         return out;
     }

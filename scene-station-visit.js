@@ -6,10 +6,11 @@
  let current=null,busy=false;
  const panel=()=>document.getElementById('station-visit');
  function message(text){const e=document.getElementById('station-visit-message');if(e)e.textContent=text;}
+ function duration(station){const d=window.CloudSync?.getSessionData?.();if(!window.GameClock?.personalEnabled(d))return '';const r=GameClock.getRates(d),by={alchemy:r.alchemy+' мин. за попытку',hearth:r.cookSimple+' / '+r.cookComplex+' мин. за блюдо (до 3 / от 4 видов продуктов)','cooking-pot':r.cookSimple+' / '+r.cookComplex+' мин. за блюдо (до 3 / от 4 видов продуктов)',tanning:r.smelt+' мин. за операцию',smelter:r.smelt+' мин. за операцию',forge:r.smithSmall+' / '+r.smithLarge+' / '+r.smithHeavy+' мин. за изделие',anvil:r.smithSmall+' / '+r.smithLarge+' / '+r.smithHeavy+' мин. за изделие',grindstone:r.temper+' мин. за улучшение',workbench:r.temper+' мин. за улучшение',enchanter:r.enchant+' мин. зачарование, '+r.disenchant+' мин. распыление, '+r.staff+' мин. посох'};return by[station?.type]?' Личное время: '+by[station.type]+'.':'';}
  function open(command,station){
   current={command:{...command},station};const p=panel();p.hidden=false;
   document.getElementById('station-visit-title').textContent=station.label+' · посещение станка';
-  message('Положение проверяется перед каждым действием. Все рецепты и материалы прежние.');
+  message('Положение проверяется перед каждым действием. Все рецепты и материалы прежние.'+duration(station));
   const link=document.querySelector('.tab-link[onclick*="tab7"]');if(link)openTab({currentTarget:link},'tab7');
   const body=document.getElementById('prof-body-'+station.profession);
   if(body&&!body.classList.contains('open'))window.toggleProfession(station.profession);
@@ -43,7 +44,7 @@
    busy=true;
    return window.CloudSync.checkStation(visit.command).then(s=>{
     if(current!==visit||!allowed(name,args,s))throw Error('Станок изменился.');
-    message('Станок доступен. Используется обычное действие профессии.');
+    message('Станок доступен. Используется обычное действие профессии.'+duration(s));
     return original.apply(this,args);
    }).catch(e=>{message(e.message||'Нет подтверждения позиции.');return false;}).finally(()=>{busy=false;});
   };

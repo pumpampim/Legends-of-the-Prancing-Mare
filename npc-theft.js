@@ -23,7 +23,7 @@
   if(!eligible(n))throw Error('У этого жителя нельзя красть.');
   const s=daily(p,n.id,uid);
   if(s.alert||s.pending)throw Error(s.alert?'Житель настороже до конца дня.':'У этого жителя уже проверяется кража.');
-  const witnesses=MareNpcSchedule.forScene(v.sceneId,p.clockMinute,MareNpcSchedule.read(world)).filter(q=>q.id!==n.id&&eligible(q)&&GridCore.feet(v.pos,q)<=15&&GridCore.losFigures(v.grid,v.pos,q)).map(q=>({id:q.id,name:q.name})).slice(0,12);
+  const witnesses=MareNpcSchedule.forScene(v.sceneId,GameClock.heroMinute(p,uid),MareNpcSchedule.read(world)).filter(q=>q.id!==n.id&&eligible(q)&&GridCore.feet(v.pos,q)<=15&&GridCore.losFigures(v.grid,v.pos,q)).map(q=>({id:q.id,name:q.name})).slice(0,12);
   return {n,v,s,witnesses,profile:TYPES[type(n)],asleep:/спит|сон$/i.test(n.activity||'')};
  }
  function purse(n,rolls){const t=TYPES[type(n)].purse;if(!Array.isArray(rolls)||rolls.length!==t[0]||rolls.some(r=>!Number.isInteger(r)||r<1||r>t[1]))throw Error('Некорректный бросок кошелька.');return Math.max(0,rolls.reduce((a,b)=>a+b,t[2]));}

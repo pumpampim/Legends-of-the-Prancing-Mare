@@ -67,7 +67,7 @@
   if(!v?.pos||!entry||!city||v.sceneId!==entry.sceneId||v.hero?.hp<=0||GridCore.feet(v.pos,entry)>5||!GridCore.losFigures(v.grid,v.pos,entry))return null;
   if((p.enemies||[]).some(e=>Number(e.curHp)>0)&&p.grid?.tokens?.[GridCore.tokenKey('p',uid)])return null;
   const hold=window.resolveHuntHold(city.hold)||city.hold;
-  return {cityId:v.cityId,sceneId:v.sceneId,sessionId:v.id,rev:v.rev,positionRev:v.positionRev,hold,region:regionFor(hold,p),weather:p.currentWeather||'clear',minute:GameClock.now(p)};
+  return {cityId:v.cityId,sceneId:v.sceneId,sessionId:v.id,rev:v.rev,positionRev:v.positionRev,hold,region:regionFor(hold,p),weather:p.currentWeather||'clear',minute:GameClock.heroNow(p,uid)};
  }
  function verify(p,uid,c){const g=gate(p,uid);if(!g||g.cityId!==c.cityId||g.sceneId!==c.sceneId||g.sessionId!==c.id||g.rev!==c.rev||g.positionRev!==c.positionRev)throw Error('Подойди к выходу города на 5 футов.');return g;}
  const gameKey=s=>[s.gameYear,s.gameMonth,s.gameDayNum].join('-');

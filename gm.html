@@ -278,7 +278,7 @@
                 <span id="gg-city-status" class="gg-note"></span>
                 <div id="gg-city-party" hidden style="flex:1 1 100%;min-width:0;">
                     <div class="gm-scene-workspace"><div class="gm-scene-map-column"><div class="gg-tools gm-scene-commands">
-                        <select id="gg-city-player" aria-label="Кого переместить" style="width:auto;max-width:100%;margin:0;"></select>
+                        <select id="gg-city-player" onchange="GmGrid.cityTimeView()" aria-label="Кого переместить" style="width:auto;max-width:100%;margin:0;"></select>
                         <select id="gg-city-area" aria-label="Куда переместить" style="width:auto;max-width:100%;margin:0;" onchange="GmGrid.cityPoints()"></select>
                         <select id="gg-city-point" aria-label="Точка прибытия" style="width:auto;max-width:100%;margin:0;"></select>
                         <button type="button" onclick="GmGrid.placeCityHero()">Переместить героя</button>
@@ -684,7 +684,7 @@
                         <label style="flex:1">Минуты<input id="clock-minutes" type="number" min="0" max="59" value="0"></label>
                     </div>
                     <button onclick="gmSkipTime()">Пропустить время</button>
-                    <small>Полночь меняет день партии без личного отдыха.</small>
+                    <small>Полночь меняет день партии без личного отдыха.</small><details id="gm-personal-time"><summary>Личное время героев</summary><p>Герои расходуют своё время. Общий календарь и экономика мира остаются под контролем мастера; синхронизация подгоняет всех к самому позднему времени.</p><button id="gm-personal-enable" type="button" onclick="gmEnablePersonalTime()">Включить личные часы</button><div id="gm-personal-controls" hidden><div id="gm-personal-heroes"></div><button type="button" onclick="gmSyncPersonalTime()">Синхронизировать всех</button><button type="button" onclick="gmDisablePersonalTime()">Вернуть общие часы</button><details><summary>Длительность занятий (мин.)</summary><div id="gm-personal-rates"></div><button type="button" onclick="gmSavePersonalRates()">Сохранить длительность</button></details></div></details>
                 </div>
                 <details id="gm-world-economy" hidden>
                     <summary>Живой мир · экономика жителей</summary>
@@ -1685,7 +1685,7 @@
 <script src="holidays-data.js?v=ba750361"></script>
 <script src="random-events-data.js?v=eda77f46"></script>
 <script src="road-encounters-core.js?v=0a5ce82e"></script>
-<script src="road-journey-gm.js?v=2056549e"></script>
+<script src="road-journey-gm.js?v=323e3417"></script>
 <script src="skill-books-data.js?v=b4eb4d70"></script>
 <script src="unique-weapons-data.js?v=c5c85460"></script>
 <script defer src="holds-data.js?v=9f89e6bc"></script>
@@ -1695,8 +1695,8 @@
 <script src="cooking-data.js?v=300dd46d"></script>
 <script src="alchemy-data.js?v=9a89a3da"></script>
 <script src="hunt-data.js?v=ce3ed3ba"></script>
-<script src="wilderness-rules.js?v=ad0e5617"></script>
-<script src="road-foot.js?v=a55089cb"></script>
+<script src="wilderness-rules.js?v=77ecb2b8"></script>
+<script src="road-foot.js?v=0a382422"></script>
 <script src="fish-data.js?v=32312443"></script>
 <script src="spell-data.js?v=39029398"></script>
 <script src="lich-data.js?v=bfcd25f3"></script>
@@ -1726,36 +1726,36 @@
 <script src="npc-catalog.js?v=b72f29b2"></script>
 <script src="scene-stations.js?v=59c6944a"></script>
 <script src="npc-schedule.js?v=3d8714e9"></script>
-<script src="npc-services.js?v=1ac1ac67"></script>
+<script src="npc-services.js?v=6337544b"></script>
 <script src="npc-dialogue-defaults.js?v=615f8c5e"></script>
-<script src="npc-theft.js?v=90e6009d"></script>
+<script src="npc-theft.js?v=b487310b"></script>
 <script src="npc-work-offers.js?v=3412dc20"></script>
-<script src="npc-dialogue.js?v=c31f0836"></script>
-<script src="npc-booking.js?v=7b77ec12"></script>
-<script defer src="gm-npc-booking.js?v=2254537c"></script>
-<script defer src="gm-npc-dialogue.js?v=ad85647b"></script>
+<script src="npc-dialogue.js?v=a3a32361"></script>
+<script src="npc-booking.js?v=b8191eb4"></script>
+<script defer src="gm-npc-booking.js?v=622d9fdb"></script>
+<script defer src="gm-npc-dialogue.js?v=af1a2633"></script>
 <script src="map-ambient-anchors.js?v=b7b472de"></script>
 <script src="map-atmosphere.js?v=f22b20b7"></script>
 <script src="map-lighting.js?v=440e8c6c"></script>
 <script src="map-containers.js?v=e7f99267"></script>
-<script src="city-session-core.js?v=4d54dfd9"></script>
+<script src="city-session-core.js?v=6fbe0bdd"></script>
 <script src="scene-actors.js?v=f1f3694a"></script>
 <script src="item-visuals.js?v=fb14460d"></script>
 <script src="scene-actor-profile.js?v=779c9e88"></script>
 <script src="scene-combat-fx.js?v=2c15d9b4"></script>
-<script src="scene-session-core.js?v=296fb5e4"></script>
+<script src="scene-session-core.js?v=9bbcd822"></script>
 <script defer src="dungeon-presets-data.js?v=5b50efb7"></script>
 <script src="rest-effects.js?v=382b14e2"></script>
 <script src="session-turn.js?v=8601257e"></script>
-<script src="game-clock.js?v=1f7558aa"></script>
+<script src="game-clock.js?v=7454a7a7"></script>
 <script src="gm-bestiary.js?v=2728c2d6"></script>
 <script src="npc-economy.js?v=7cb81979"></script>
 <script src="gm-npc-economy.js?v=147c90b9"></script>
-<script src="gm.js?v=316c606b"></script>
+<script src="gm.js?v=146e542d"></script>
 <script src="js/17-icons.js?v=6a0ac53b"></script>
 <script src="js/gm-mobile.js?v=96805317"></script>
 <script src="scene-enemy-actors.js?v=97795f65"></script>
-<script src="gm-grid.js?v=191395cf"></script>
+<script src="gm-grid.js?v=1b91f76c"></script>
 <script src="wayfinder.js?v=c4343b03"></script>
 </body>
 </html>
