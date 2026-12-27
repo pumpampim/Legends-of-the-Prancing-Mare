@@ -31,6 +31,10 @@ async function scenario(browser){
     });
     assert.equal(initial.cap,88);
     await pc.waitForFunction(()=>document.querySelector('#st-save-badge.st-save-saved'));
+    // The test is about two masters consuming an already committed ward,
+    // not a race against the asynchronous initial cast/sheet save. The
+    // badge may still reflect an earlier save under a heavily loaded VM.
+    const committed=Date.now()+25000;for(;;){const c=await read(char);if(c.activeTimedEffects?.some(e=>e.ward?.left===88)&&Number(c.vitals[1])===20)break;if(Date.now()>committed)assert.fail('Initial ward and mana never committed');await sleep(100);}
     const gm2=await openGM('gm.html',null);
     await Promise.all([gm,gm2].map(p=>p.waitForFunction(()=>document.getElementById('gm-party-list').textContent.includes('Маг оберега')&&document.querySelector('#gm-attack-attacker-select option[value="m2"]'))));
     // Both masters prepare and apply different spells at the same time; one

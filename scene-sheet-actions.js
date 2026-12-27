@@ -16,7 +16,7 @@
   if(navigator.onLine===false||window.CloudSync?.clockPending?.())reason='Дождись подтверждённого соединения.';
   else if(!view?.pos||Number(view.hero?.hp)<=0)reason='Герой не может отдыхать в этом состоянии.';
   else if(road&&(!camp?.active||camp.roadJourneyId!==road.id))reason='Сначала разбей лагерь или закончи путешествие.';
-  else if((party?.enemies||[]).some(e=>e&&Number(e.curHp)>0))reason='Идёт бой — короткий отдых невозможен.';
+  else if(window.MareSceneSession.inCombatFor(party,uid))reason='Идёт бой — короткий отдых невозможен.';
   else if(used>=max)reason='Лимит коротких отдыхов исчерпан.';
   return {used,max,reason,minutes:GameClock.personalEnabled(party)?GameClock.getRates(party).shortRest:null};
  }

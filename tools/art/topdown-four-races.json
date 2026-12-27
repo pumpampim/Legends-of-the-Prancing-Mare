@@ -1,0 +1,1361 @@
+{
+  "format": "tactical-authored-primary-v1",
+  "spriteSize": [
+    128,
+    128
+  ],
+  "poseOrder": [
+    "idle",
+    "sword-shield",
+    "greatsword",
+    "bow"
+  ],
+  "camera": "steep overhead orthographic, facing bottom of screen; normalized idle body size and common head-center anchor",
+  "assetSources": "Original generated art using repository overhead body and matching wearable pose art as references. 8 generated 4x2 atlases repacked as 64 independent WebP sprite cells; no art redraw, no per-pose scale. Reframed Orc and Argonian cloth to preserve sword tips, corrected Imperial iron-shield design to project iron shield.",
+  "sprites": [
+    {
+      "race": "orc",
+      "gender": "male",
+      "material": "orcish",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/orc-male-orcish-idle.webp",
+      "sha256": "5521274f5148ff28cac4c67941f873bca3eca751ad01e9303c170a86ef9f79fc",
+      "bytes": 4010,
+      "opaqueBoundingBox": [
+        34,
+        10,
+        93,
+        101
+      ],
+      "alphaVeryLowFraction": 0.7819,
+      "sourceScale": 0.2534,
+      "sourceTranslation": [
+        15,
+        -2
+      ]
+    },
+    {
+      "race": "orc",
+      "gender": "male",
+      "material": "orcish",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/orc-male-orcish-sword-shield.webp",
+      "sha256": "143bc751d3f5daf9b8030eab5de40e5782a1b5252542519013790e704d2e2586",
+      "bytes": 4628,
+      "opaqueBoundingBox": [
+        31,
+        10,
+        98,
+        112
+      ],
+      "alphaVeryLowFraction": 0.7422,
+      "sourceScale": 0.2534,
+      "sourceTranslation": [
+        15,
+        -2
+      ]
+    },
+    {
+      "race": "orc",
+      "gender": "male",
+      "material": "orcish",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/orc-male-orcish-greatsword.webp",
+      "sha256": "c9765e5f22270689fa2afd6ea53cb01fa89ec0308ad24b25a813b8cad2918df7",
+      "bytes": 4084,
+      "opaqueBoundingBox": [
+        36,
+        10,
+        90,
+        116
+      ],
+      "alphaVeryLowFraction": 0.779,
+      "sourceScale": 0.2534,
+      "sourceTranslation": [
+        15,
+        -2
+      ]
+    },
+    {
+      "race": "orc",
+      "gender": "male",
+      "material": "orcish",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/orc-male-orcish-bow.webp",
+      "sha256": "c2d6d4492469cd79d75e3d3bebd237f96a341879254bdffebc0ea0b8da01abc2",
+      "bytes": 4564,
+      "opaqueBoundingBox": [
+        32,
+        10,
+        98,
+        102
+      ],
+      "alphaVeryLowFraction": 0.7592,
+      "sourceScale": 0.2534,
+      "sourceTranslation": [
+        15,
+        -2
+      ]
+    },
+    {
+      "race": "orc",
+      "gender": "female",
+      "material": "orcish",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/orc-female-orcish-idle.webp",
+      "sha256": "9e2ff73e4f77cfcc3e88a3cb8236e2141d4a7967c6d89c95c1a2be2519b754ab",
+      "bytes": 4072,
+      "opaqueBoundingBox": [
+        36,
+        10,
+        91,
+        104
+      ],
+      "alphaVeryLowFraction": 0.793,
+      "sourceScale": 0.2534,
+      "sourceTranslation": [
+        15,
+        -2
+      ]
+    },
+    {
+      "race": "orc",
+      "gender": "female",
+      "material": "orcish",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/orc-female-orcish-sword-shield.webp",
+      "sha256": "35a3372b3cb83cfd4b4865c3a63b77244f300fadb956b639252219dc87a89fb9",
+      "bytes": 4454,
+      "opaqueBoundingBox": [
+        32,
+        10,
+        95,
+        111
+      ],
+      "alphaVeryLowFraction": 0.7617,
+      "sourceScale": 0.2534,
+      "sourceTranslation": [
+        15,
+        -2
+      ]
+    },
+    {
+      "race": "orc",
+      "gender": "female",
+      "material": "orcish",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/orc-female-orcish-greatsword.webp",
+      "sha256": "bf55190877ddb4c1a5bf39eec36e0fbc1f6a91e9a3a79f01377ad26148179208",
+      "bytes": 3900,
+      "opaqueBoundingBox": [
+        39,
+        10,
+        87,
+        114
+      ],
+      "alphaVeryLowFraction": 0.8012,
+      "sourceScale": 0.2534,
+      "sourceTranslation": [
+        15,
+        -2
+      ]
+    },
+    {
+      "race": "orc",
+      "gender": "female",
+      "material": "orcish",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/orc-female-orcish-bow.webp",
+      "sha256": "9bc5bd0514b820e8fb98954841f89b2731e71a0b1fe79f3cf0de7a0aabb4f482",
+      "bytes": 4460,
+      "opaqueBoundingBox": [
+        36,
+        10,
+        97,
+        103
+      ],
+      "alphaVeryLowFraction": 0.7766,
+      "sourceScale": 0.2534,
+      "sourceTranslation": [
+        15,
+        -2
+      ]
+    },
+    {
+      "race": "orc",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/orc-male-cloth-idle.webp",
+      "sha256": "8b8f973f73c2a3003cd35aab85799b33f1270d0ddcab1784b6f95cd9beae5e37",
+      "bytes": 3642,
+      "opaqueBoundingBox": [
+        34,
+        9,
+        92,
+        101
+      ],
+      "alphaVeryLowFraction": 0.7899,
+      "sourceScale": 0.25,
+      "sourceTranslation": [
+        16,
+        -2
+      ]
+    },
+    {
+      "race": "orc",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/orc-male-cloth-sword-shield.webp",
+      "sha256": "346244d2e2a8835aba24213f2cf84aeab53b77acb3de03109c66e18beedb5bcd",
+      "bytes": 4386,
+      "opaqueBoundingBox": [
+        31,
+        9,
+        99,
+        114
+      ],
+      "alphaVeryLowFraction": 0.7509,
+      "sourceScale": 0.25,
+      "sourceTranslation": [
+        16,
+        -2
+      ]
+    },
+    {
+      "race": "orc",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/orc-male-cloth-greatsword.webp",
+      "sha256": "65573f7deb55bf700d465c669728328651d6d292985b8e533ce08a7749e88f6d",
+      "bytes": 3750,
+      "opaqueBoundingBox": [
+        37,
+        9,
+        89,
+        117
+      ],
+      "alphaVeryLowFraction": 0.7899,
+      "sourceScale": 0.25,
+      "sourceTranslation": [
+        16,
+        -2
+      ]
+    },
+    {
+      "race": "orc",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/orc-male-cloth-bow.webp",
+      "sha256": "6263295f36c6120669c99a3b723a9a7f8ad83be558164ca24076edef046cbd28",
+      "bytes": 4332,
+      "opaqueBoundingBox": [
+        33,
+        9,
+        99,
+        102
+      ],
+      "alphaVeryLowFraction": 0.7646,
+      "sourceScale": 0.25,
+      "sourceTranslation": [
+        16,
+        -2
+      ]
+    },
+    {
+      "race": "orc",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/orc-female-cloth-idle.webp",
+      "sha256": "5c438e37f4a49a77dad546986681e95659b041d27e791f2ced2d7c707f63a364",
+      "bytes": 3604,
+      "opaqueBoundingBox": [
+        37,
+        9,
+        89,
+        102
+      ],
+      "alphaVeryLowFraction": 0.8109,
+      "sourceScale": 0.25,
+      "sourceTranslation": [
+        16,
+        -2
+      ]
+    },
+    {
+      "race": "orc",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/orc-female-cloth-sword-shield.webp",
+      "sha256": "70a6b166b8bae499aacff8e31acfb6aca1749fdf87af6652e0a8761a09433cf3",
+      "bytes": 4190,
+      "opaqueBoundingBox": [
+        32,
+        9,
+        94,
+        112
+      ],
+      "alphaVeryLowFraction": 0.7788,
+      "sourceScale": 0.25,
+      "sourceTranslation": [
+        16,
+        -2
+      ]
+    },
+    {
+      "race": "orc",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/orc-female-cloth-greatsword.webp",
+      "sha256": "46f09927aa3e8c89971dca9b2bf8f860253f0542c8f46f2d49b9c96892b64688",
+      "bytes": 3702,
+      "opaqueBoundingBox": [
+        38,
+        9,
+        88,
+        116
+      ],
+      "alphaVeryLowFraction": 0.814,
+      "sourceScale": 0.25,
+      "sourceTranslation": [
+        16,
+        -2
+      ]
+    },
+    {
+      "race": "orc",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/orc-female-cloth-bow.webp",
+      "sha256": "a921c2f551cfdbc273812836ab72f1e1804b114052fad4ece032faf5acd688ca",
+      "bytes": 4166,
+      "opaqueBoundingBox": [
+        37,
+        9,
+        97,
+        103
+      ],
+      "alphaVeryLowFraction": 0.7894,
+      "sourceScale": 0.25,
+      "sourceTranslation": [
+        16,
+        -2
+      ]
+    },
+    {
+      "race": "argonian",
+      "gender": "male",
+      "material": "chitin",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/argonian-male-chitin-idle.webp",
+      "sha256": "533c507a9afedf27132dc624f92833d38528da35945dcbcb7bf912098cffeb4e",
+      "bytes": 4334,
+      "opaqueBoundingBox": [
+        37,
+        10,
+        88,
+        102
+      ],
+      "alphaVeryLowFraction": 0.8131,
+      "sourceScale": 0.1993,
+      "sourceTranslation": [
+        22,
+        5
+      ]
+    },
+    {
+      "race": "argonian",
+      "gender": "male",
+      "material": "chitin",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/argonian-male-chitin-sword-shield.webp",
+      "sha256": "ab777dfedd2c2eaaf8ee3afbe84c75320805638fb5795457da36f4dc5d540d49",
+      "bytes": 4478,
+      "opaqueBoundingBox": [
+        34,
+        10,
+        94,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7857,
+      "sourceScale": 0.1993,
+      "sourceTranslation": [
+        26,
+        5
+      ]
+    },
+    {
+      "race": "argonian",
+      "gender": "male",
+      "material": "chitin",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/argonian-male-chitin-greatsword.webp",
+      "sha256": "2a973fef3e5fe1de8daf47cb749cb4d26d3b06a379428aa36b2debca41777be6",
+      "bytes": 4218,
+      "opaqueBoundingBox": [
+        34,
+        10,
+        88,
+        106
+      ],
+      "alphaVeryLowFraction": 0.8175,
+      "sourceScale": 0.1993,
+      "sourceTranslation": [
+        28,
+        5
+      ]
+    },
+    {
+      "race": "argonian",
+      "gender": "male",
+      "material": "chitin",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/argonian-male-chitin-bow.webp",
+      "sha256": "d2cfc2a718c228f3292df02284b27ca6cb7c040b0355896ebd3e8defac878c55",
+      "bytes": 4676,
+      "opaqueBoundingBox": [
+        39,
+        10,
+        93,
+        101
+      ],
+      "alphaVeryLowFraction": 0.8038,
+      "sourceScale": 0.1993,
+      "sourceTranslation": [
+        28,
+        5
+      ]
+    },
+    {
+      "race": "argonian",
+      "gender": "female",
+      "material": "chitin",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/argonian-female-chitin-idle.webp",
+      "sha256": "f6f8c84e49ad1688ee7b93b6ce98c62272ca75bb253f24bafba0124a4abded86",
+      "bytes": 4088,
+      "opaqueBoundingBox": [
+        41,
+        10,
+        85,
+        102
+      ],
+      "alphaVeryLowFraction": 0.8434,
+      "sourceScale": 0.1993,
+      "sourceTranslation": [
+        23,
+        6
+      ]
+    },
+    {
+      "race": "argonian",
+      "gender": "female",
+      "material": "chitin",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/argonian-female-chitin-sword-shield.webp",
+      "sha256": "ec944ef45f9c9a514a6371e930e85b6cc2cdb940b3db0eda149303abf3c0e532",
+      "bytes": 4378,
+      "opaqueBoundingBox": [
+        38,
+        11,
+        90,
+        105
+      ],
+      "alphaVeryLowFraction": 0.821,
+      "sourceScale": 0.1993,
+      "sourceTranslation": [
+        26,
+        7
+      ]
+    },
+    {
+      "race": "argonian",
+      "gender": "female",
+      "material": "chitin",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/argonian-female-chitin-greatsword.webp",
+      "sha256": "bd113245a253c84b04cb6a2e02a6454c9e7278c6d1ffa9b5124eeaab6ece9c14",
+      "bytes": 4266,
+      "opaqueBoundingBox": [
+        40,
+        10,
+        95,
+        103
+      ],
+      "alphaVeryLowFraction": 0.8486,
+      "sourceScale": 0.1993,
+      "sourceTranslation": [
+        28,
+        6
+      ]
+    },
+    {
+      "race": "argonian",
+      "gender": "female",
+      "material": "chitin",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/argonian-female-chitin-bow.webp",
+      "sha256": "5880a29ebe04454d3015f1319997c4344ad5fe8c35dc5af2030d083849e1e1b1",
+      "bytes": 4674,
+      "opaqueBoundingBox": [
+        41,
+        11,
+        91,
+        102
+      ],
+      "alphaVeryLowFraction": 0.8321,
+      "sourceScale": 0.1993,
+      "sourceTranslation": [
+        28,
+        6
+      ]
+    },
+    {
+      "race": "argonian",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/argonian-male-cloth-idle.webp",
+      "sha256": "36ab00474ef00391550a5818791ae3b61b75ff23d9f1dc44d2c4f1b5f97e9f18",
+      "bytes": 4242,
+      "opaqueBoundingBox": [
+        39,
+        11,
+        86,
+        101
+      ],
+      "alphaVeryLowFraction": 0.8315,
+      "sourceScale": 0.2222,
+      "sourceTranslation": [
+        17,
+        1
+      ]
+    },
+    {
+      "race": "argonian",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/argonian-male-cloth-sword-shield.webp",
+      "sha256": "4e3d01b689ac89b200adf2688802fbea3d10f0108ab992d7a8c876cabc019744",
+      "bytes": 4290,
+      "opaqueBoundingBox": [
+        38,
+        11,
+        92,
+        106
+      ],
+      "alphaVeryLowFraction": 0.808,
+      "sourceScale": 0.2222,
+      "sourceTranslation": [
+        23,
+        1
+      ]
+    },
+    {
+      "race": "argonian",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/argonian-male-cloth-greatsword.webp",
+      "sha256": "2fbbcf857624a5aad061c19c44feed405230caa8701f15839b8e78b2b12342ec",
+      "bytes": 3836,
+      "opaqueBoundingBox": [
+        40,
+        11,
+        85,
+        107
+      ],
+      "alphaVeryLowFraction": 0.8426,
+      "sourceScale": 0.2222,
+      "sourceTranslation": [
+        29,
+        0
+      ]
+    },
+    {
+      "race": "argonian",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/argonian-male-cloth-bow.webp",
+      "sha256": "08e051087bcd62210e818a595b3561f1af99331c9f72ba8ec659a09b7dacb0b4",
+      "bytes": 4570,
+      "opaqueBoundingBox": [
+        40,
+        10,
+        92,
+        100
+      ],
+      "alphaVeryLowFraction": 0.8188,
+      "sourceScale": 0.2222,
+      "sourceTranslation": [
+        30,
+        0
+      ]
+    },
+    {
+      "race": "argonian",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/argonian-female-cloth-idle.webp",
+      "sha256": "b7e19940fb67761f58f731d1686fa6d78aa3d4bdf886d2252821a9836330008c",
+      "bytes": 4138,
+      "opaqueBoundingBox": [
+        41,
+        11,
+        85,
+        104
+      ],
+      "alphaVeryLowFraction": 0.8444,
+      "sourceScale": 0.2222,
+      "sourceTranslation": [
+        18,
+        2
+      ]
+    },
+    {
+      "race": "argonian",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/argonian-female-cloth-sword-shield.webp",
+      "sha256": "132ce54c45e1cdb9c9c8cf2764141b2af31a4f2040b34d33f9196b222ef33c02",
+      "bytes": 4232,
+      "opaqueBoundingBox": [
+        38,
+        11,
+        90,
+        105
+      ],
+      "alphaVeryLowFraction": 0.8196,
+      "sourceScale": 0.2222,
+      "sourceTranslation": [
+        22,
+        2
+      ]
+    },
+    {
+      "race": "argonian",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/argonian-female-cloth-greatsword.webp",
+      "sha256": "d24d92cff767893734a701a0969522e32ab178eded991512f5d51138ea56f296",
+      "bytes": 4068,
+      "opaqueBoundingBox": [
+        40,
+        11,
+        92,
+        104
+      ],
+      "alphaVeryLowFraction": 0.8525,
+      "sourceScale": 0.2222,
+      "sourceTranslation": [
+        29,
+        2
+      ]
+    },
+    {
+      "race": "argonian",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/argonian-female-cloth-bow.webp",
+      "sha256": "91f1f00a09e640f91a5c712bad1cb8215d4981d49d5cbaf6be3c9566d8c8a4dc",
+      "bytes": 4806,
+      "opaqueBoundingBox": [
+        41,
+        11,
+        91,
+        104
+      ],
+      "alphaVeryLowFraction": 0.8299,
+      "sourceScale": 0.2222,
+      "sourceTranslation": [
+        30,
+        2
+      ]
+    },
+    {
+      "race": "dunmer",
+      "gender": "male",
+      "material": "bonemold",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/dunmer-male-bonemold-idle.webp",
+      "sha256": "3795125eefb1039b1e9228708d3028cf178a360903b79f091491f29f67c2eeb7",
+      "bytes": 4576,
+      "opaqueBoundingBox": [
+        36,
+        10,
+        89,
+        102
+      ],
+      "alphaVeryLowFraction": 0.8029,
+      "sourceScale": 0.2009,
+      "sourceTranslation": [
+        27,
+        8
+      ]
+    },
+    {
+      "race": "dunmer",
+      "gender": "male",
+      "material": "bonemold",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/dunmer-male-bonemold-sword-shield.webp",
+      "sha256": "2061ebe22778a31027df262ad9ef32f826a2f599578edc7e14d7a449359f043e",
+      "bytes": 4696,
+      "opaqueBoundingBox": [
+        32,
+        10,
+        97,
+        109
+      ],
+      "alphaVeryLowFraction": 0.7673,
+      "sourceScale": 0.2009,
+      "sourceTranslation": [
+        27,
+        8
+      ]
+    },
+    {
+      "race": "dunmer",
+      "gender": "male",
+      "material": "bonemold",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/dunmer-male-bonemold-greatsword.webp",
+      "sha256": "94384914e78dc616c59c53305e8d293a959d39b27c337c8f85ba09722725420e",
+      "bytes": 4320,
+      "opaqueBoundingBox": [
+        38,
+        10,
+        92,
+        110
+      ],
+      "alphaVeryLowFraction": 0.8167,
+      "sourceScale": 0.2009,
+      "sourceTranslation": [
+        27,
+        8
+      ]
+    },
+    {
+      "race": "dunmer",
+      "gender": "male",
+      "material": "bonemold",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/dunmer-male-bonemold-bow.webp",
+      "sha256": "4e6578ffb4e567f1d3fc12b0eb5464276a93a8fd4f76111c0b1057cad8da5047",
+      "bytes": 4668,
+      "opaqueBoundingBox": [
+        36,
+        10,
+        95,
+        102
+      ],
+      "alphaVeryLowFraction": 0.7891,
+      "sourceScale": 0.2009,
+      "sourceTranslation": [
+        27,
+        8
+      ]
+    },
+    {
+      "race": "dunmer",
+      "gender": "female",
+      "material": "bonemold",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/dunmer-female-bonemold-idle.webp",
+      "sha256": "10825d2e323415f9d49988b93824cabca7f9e673d77cb1c79d48420129b73889",
+      "bytes": 4300,
+      "opaqueBoundingBox": [
+        38,
+        10,
+        88,
+        102
+      ],
+      "alphaVeryLowFraction": 0.8279,
+      "sourceScale": 0.2009,
+      "sourceTranslation": [
+        27,
+        7
+      ]
+    },
+    {
+      "race": "dunmer",
+      "gender": "female",
+      "material": "bonemold",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/dunmer-female-bonemold-sword-shield.webp",
+      "sha256": "1f3d3e339d641354548036980fe112f5e8d03d940ba0bf50531c16281932ab17",
+      "bytes": 4488,
+      "opaqueBoundingBox": [
+        34,
+        11,
+        93,
+        108
+      ],
+      "alphaVeryLowFraction": 0.8006,
+      "sourceScale": 0.2009,
+      "sourceTranslation": [
+        27,
+        8
+      ]
+    },
+    {
+      "race": "dunmer",
+      "gender": "female",
+      "material": "bonemold",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/dunmer-female-bonemold-greatsword.webp",
+      "sha256": "7e3ec1bdd45268c696c8a62f5a3262e1e7d1263b156c30797e5082e104c17dd3",
+      "bytes": 4058,
+      "opaqueBoundingBox": [
+        41,
+        11,
+        94,
+        109
+      ],
+      "alphaVeryLowFraction": 0.8378,
+      "sourceScale": 0.2009,
+      "sourceTranslation": [
+        27,
+        8
+      ]
+    },
+    {
+      "race": "dunmer",
+      "gender": "female",
+      "material": "bonemold",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/dunmer-female-bonemold-bow.webp",
+      "sha256": "dbba4af11e865fc7f2fe5d1152fb720b5845b91770bea1e29ba055265852ecc0",
+      "bytes": 4882,
+      "opaqueBoundingBox": [
+        37,
+        11,
+        96,
+        103
+      ],
+      "alphaVeryLowFraction": 0.8052,
+      "sourceScale": 0.2009,
+      "sourceTranslation": [
+        27,
+        8
+      ]
+    },
+    {
+      "race": "dunmer",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/dunmer-male-cloth-idle.webp",
+      "sha256": "491765c3c7c307ecef1a62a1f7fc6f8db1223bd61c021d7a69f69a7673e99dfd",
+      "bytes": 3516,
+      "opaqueBoundingBox": [
+        36,
+        10,
+        90,
+        102
+      ],
+      "alphaVeryLowFraction": 0.8072,
+      "sourceScale": 0.2031,
+      "sourceTranslation": [
+        27,
+        7
+      ]
+    },
+    {
+      "race": "dunmer",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/dunmer-male-cloth-sword-shield.webp",
+      "sha256": "020e4b4c5b28453accef9e177eadeeb1cfa4d73c62cfd439bf08f322e7b1a2a8",
+      "bytes": 4048,
+      "opaqueBoundingBox": [
+        32,
+        10,
+        95,
+        109
+      ],
+      "alphaVeryLowFraction": 0.7791,
+      "sourceScale": 0.2031,
+      "sourceTranslation": [
+        27,
+        7
+      ]
+    },
+    {
+      "race": "dunmer",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/dunmer-male-cloth-greatsword.webp",
+      "sha256": "f267bc7d74f8d3eb0cf337d6642a47c8d98d38d204c552b7999d770938d0517f",
+      "bytes": 3342,
+      "opaqueBoundingBox": [
+        39,
+        10,
+        92,
+        109
+      ],
+      "alphaVeryLowFraction": 0.8245,
+      "sourceScale": 0.2031,
+      "sourceTranslation": [
+        27,
+        7
+      ]
+    },
+    {
+      "race": "dunmer",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/dunmer-male-cloth-bow.webp",
+      "sha256": "2bec4efcb8bd1009147f994d4860805c10ac2410ba42af1c402e9fb9fe38a96f",
+      "bytes": 4020,
+      "opaqueBoundingBox": [
+        36,
+        10,
+        97,
+        102
+      ],
+      "alphaVeryLowFraction": 0.7868,
+      "sourceScale": 0.2031,
+      "sourceTranslation": [
+        27,
+        7
+      ]
+    },
+    {
+      "race": "dunmer",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/dunmer-female-cloth-idle.webp",
+      "sha256": "33fadda324956b07e341593a7e91ebb7645b8386f65cd036952556fc7d1de973",
+      "bytes": 3552,
+      "opaqueBoundingBox": [
+        38,
+        10,
+        89,
+        103
+      ],
+      "alphaVeryLowFraction": 0.8259,
+      "sourceScale": 0.2031,
+      "sourceTranslation": [
+        27,
+        7
+      ]
+    },
+    {
+      "race": "dunmer",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/dunmer-female-cloth-sword-shield.webp",
+      "sha256": "1b5b20401523b2b57e1bc5b98e1b64f37762e5551f99e088904a0b7ed2fab052",
+      "bytes": 3810,
+      "opaqueBoundingBox": [
+        34,
+        10,
+        93,
+        108
+      ],
+      "alphaVeryLowFraction": 0.8016,
+      "sourceScale": 0.2031,
+      "sourceTranslation": [
+        27,
+        7
+      ]
+    },
+    {
+      "race": "dunmer",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/dunmer-female-cloth-greatsword.webp",
+      "sha256": "3797b8e18153371df81e8beb2b6ebf107f4fafb9e873bb33c7dbaa77398d4e29",
+      "bytes": 3386,
+      "opaqueBoundingBox": [
+        42,
+        10,
+        95,
+        109
+      ],
+      "alphaVeryLowFraction": 0.8354,
+      "sourceScale": 0.2031,
+      "sourceTranslation": [
+        27,
+        7
+      ]
+    },
+    {
+      "race": "dunmer",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/dunmer-female-cloth-bow.webp",
+      "sha256": "21317b1a36455b900948acbc94be9f57c32c54bc1060629ee49a360bfdd7f503",
+      "bytes": 4348,
+      "opaqueBoundingBox": [
+        36,
+        10,
+        96,
+        103
+      ],
+      "alphaVeryLowFraction": 0.7982,
+      "sourceScale": 0.2031,
+      "sourceTranslation": [
+        26,
+        7
+      ]
+    },
+    {
+      "race": "imperial",
+      "gender": "male",
+      "material": "imperial",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/imperial-male-imperial-idle.webp",
+      "sha256": "c6205a853574aa4de5ac0cf7b71bb72dad6401e7c223dd948b59dfc9e6b51ee8",
+      "bytes": 6038,
+      "opaqueBoundingBox": [
+        35,
+        10,
+        91,
+        101
+      ],
+      "alphaVeryLowFraction": 0.7955,
+      "sourceScale": 0.2018,
+      "sourceTranslation": [
+        25,
+        6
+      ]
+    },
+    {
+      "race": "imperial",
+      "gender": "male",
+      "material": "imperial",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/imperial-male-imperial-sword-shield.webp",
+      "sha256": "64705f596f274a14652b668f40fb632ecbb5acde9975fb2776fbef30943fb814",
+      "bytes": 6338,
+      "opaqueBoundingBox": [
+        31,
+        10,
+        98,
+        107
+      ],
+      "alphaVeryLowFraction": 0.7663,
+      "sourceScale": 0.2018,
+      "sourceTranslation": [
+        25,
+        6
+      ]
+    },
+    {
+      "race": "imperial",
+      "gender": "male",
+      "material": "imperial",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/imperial-male-imperial-greatsword.webp",
+      "sha256": "a0c45144609ac638e68245d29a7127183f6d8bc6d0959cb9c3028866231ba9e0",
+      "bytes": 5992,
+      "opaqueBoundingBox": [
+        39,
+        10,
+        93,
+        108
+      ],
+      "alphaVeryLowFraction": 0.8105,
+      "sourceScale": 0.2018,
+      "sourceTranslation": [
+        25,
+        6
+      ]
+    },
+    {
+      "race": "imperial",
+      "gender": "male",
+      "material": "imperial",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/imperial-male-imperial-bow.webp",
+      "sha256": "380000946295d5adbccf6bc93c0ff1dd84d9a9f7cb55aa7f389cad7e5f45e456",
+      "bytes": 6374,
+      "opaqueBoundingBox": [
+        36,
+        10,
+        95,
+        101
+      ],
+      "alphaVeryLowFraction": 0.7817,
+      "sourceScale": 0.2018,
+      "sourceTranslation": [
+        25,
+        6
+      ]
+    },
+    {
+      "race": "imperial",
+      "gender": "female",
+      "material": "imperial",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/imperial-female-imperial-idle.webp",
+      "sha256": "0e86867f6ceb7f4978824c646a8dc20b3b68adaaa638096e7a8785e5c8598c69",
+      "bytes": 6032,
+      "opaqueBoundingBox": [
+        35,
+        10,
+        90,
+        102
+      ],
+      "alphaVeryLowFraction": 0.8049,
+      "sourceScale": 0.2018,
+      "sourceTranslation": [
+        25,
+        6
+      ]
+    },
+    {
+      "race": "imperial",
+      "gender": "female",
+      "material": "imperial",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/imperial-female-imperial-sword-shield.webp",
+      "sha256": "4a868c82b6f28009553ab295a52772ec5c909bc479885176855217d5e175e68a",
+      "bytes": 6428,
+      "opaqueBoundingBox": [
+        30,
+        10,
+        98,
+        107
+      ],
+      "alphaVeryLowFraction": 0.7727,
+      "sourceScale": 0.2018,
+      "sourceTranslation": [
+        25,
+        6
+      ]
+    },
+    {
+      "race": "imperial",
+      "gender": "female",
+      "material": "imperial",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/imperial-female-imperial-greatsword.webp",
+      "sha256": "f53cfcf58f6fe1938409d9910a52d7d74fc36e9a2ebed823391c69db33125543",
+      "bytes": 6058,
+      "opaqueBoundingBox": [
+        40,
+        10,
+        93,
+        107
+      ],
+      "alphaVeryLowFraction": 0.8159,
+      "sourceScale": 0.2018,
+      "sourceTranslation": [
+        25,
+        6
+      ]
+    },
+    {
+      "race": "imperial",
+      "gender": "female",
+      "material": "imperial",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/imperial-female-imperial-bow.webp",
+      "sha256": "76797811723ef5e8922b7d277d5394c97f9bd7fefeb2af9d6a04ae7126ba7428",
+      "bytes": 6344,
+      "opaqueBoundingBox": [
+        36,
+        10,
+        95,
+        102
+      ],
+      "alphaVeryLowFraction": 0.7858,
+      "sourceScale": 0.2018,
+      "sourceTranslation": [
+        25,
+        6
+      ]
+    },
+    {
+      "race": "imperial",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/imperial-male-cloth-idle.webp",
+      "sha256": "1124af4d956038b5c35e2a5545bd2c8656a9b83ad1deb099af82d1755199ed7a",
+      "bytes": 3648,
+      "opaqueBoundingBox": [
+        36,
+        10,
+        91,
+        102
+      ],
+      "alphaVeryLowFraction": 0.8027,
+      "sourceScale": 0.2013,
+      "sourceTranslation": [
+        26,
+        6
+      ]
+    },
+    {
+      "race": "imperial",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/imperial-male-cloth-sword-shield.webp",
+      "sha256": "a5c89109f1b97e7e9d5591938440fd28db6e4a9d37054ba844f5e0b3c2c92934",
+      "bytes": 4044,
+      "opaqueBoundingBox": [
+        32,
+        10,
+        98,
+        106
+      ],
+      "alphaVeryLowFraction": 0.7728,
+      "sourceScale": 0.2013,
+      "sourceTranslation": [
+        26,
+        6
+      ]
+    },
+    {
+      "race": "imperial",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/imperial-male-cloth-greatsword.webp",
+      "sha256": "f205787cfed3f56da9883aae2c8aa85c0ac3a3fcd4eaac7e7bc378170bf7aeed",
+      "bytes": 3524,
+      "opaqueBoundingBox": [
+        41,
+        10,
+        93,
+        108
+      ],
+      "alphaVeryLowFraction": 0.8135,
+      "sourceScale": 0.2013,
+      "sourceTranslation": [
+        26,
+        6
+      ]
+    },
+    {
+      "race": "imperial",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/imperial-male-cloth-bow.webp",
+      "sha256": "69719ebecf23168bd9f450e53e43320f9d1fbf2c3fe1e6cac411d660147581ec",
+      "bytes": 4010,
+      "opaqueBoundingBox": [
+        37,
+        10,
+        96,
+        102
+      ],
+      "alphaVeryLowFraction": 0.7853,
+      "sourceScale": 0.2013,
+      "sourceTranslation": [
+        26,
+        6
+      ]
+    },
+    {
+      "race": "imperial",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/imperial-female-cloth-idle.webp",
+      "sha256": "1fbf34addb5567e2b0a67f9488b0d00bc226ea48ad330edb37fd486ad8a93fba",
+      "bytes": 3726,
+      "opaqueBoundingBox": [
+        36,
+        10,
+        90,
+        102
+      ],
+      "alphaVeryLowFraction": 0.8115,
+      "sourceScale": 0.2013,
+      "sourceTranslation": [
+        26,
+        6
+      ]
+    },
+    {
+      "race": "imperial",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/imperial-female-cloth-sword-shield.webp",
+      "sha256": "57a62c57c4de5335155eb2795ac4d51d80cd15b6a1099e363c75f63ef691fb2b",
+      "bytes": 4104,
+      "opaqueBoundingBox": [
+        31,
+        10,
+        98,
+        106
+      ],
+      "alphaVeryLowFraction": 0.7773,
+      "sourceScale": 0.2013,
+      "sourceTranslation": [
+        26,
+        6
+      ]
+    },
+    {
+      "race": "imperial",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/imperial-female-cloth-greatsword.webp",
+      "sha256": "e9c011135a594a48244c59bc2abaf6bc207544c29b0aec3fef199a931b6580d3",
+      "bytes": 3384,
+      "opaqueBoundingBox": [
+        43,
+        10,
+        94,
+        107
+      ],
+      "alphaVeryLowFraction": 0.8234,
+      "sourceScale": 0.2013,
+      "sourceTranslation": [
+        26,
+        6
+      ]
+    },
+    {
+      "race": "imperial",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/imperial-female-cloth-bow.webp",
+      "sha256": "d7525db15e6c2ec86c2584218da037988b7e157175815a3b1f6dbc666ec4dbee",
+      "bytes": 4108,
+      "opaqueBoundingBox": [
+        37,
+        11,
+        96,
+        102
+      ],
+      "alphaVeryLowFraction": 0.7925,
+      "sourceScale": 0.2013,
+      "sourceTranslation": [
+        26,
+        6
+      ]
+    }
+  ]
+}

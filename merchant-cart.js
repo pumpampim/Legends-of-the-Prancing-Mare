@@ -14,7 +14,7 @@
   state.equipped=(sheet.inventory||[]).filter(i=>equipped.has(i.itemId)).map(i=>identity(i,'count')).sort();
   return stable(state);
  }
- function partyState(d,stock){return stable([d.gameDayCounter||0,d.partyDateAnchor||null,d.activeHoliday||null,stock.hold,stock.disposition||0,stock.npcId||null,stock.label||'',stock.investors||[]]);}
+ function partyState(d,stock,uid){const day=window.GameClock?.heroData(d,uid).gameDayCounter??d.gameDayCounter??0;return stable([day,d.partyDateAnchor||null,d.activeHoliday||null,stock.hold,stock.disposition||0,stock.npcId||null,stock.label||'',stock.investors||[]]);}
  const mk=n=>String(n||'').replace(/ \((Хорошее|Качественное|Отличное|Безупречное|Эпическое|Легендарное)\)$/,'');
  function consume(ledger,it,qty){const key=ledger[mk(it.name)]?mk(it.name):it.name,r=ledger[key];if(!r)return;r.qty-=Math.min(qty,r.qty);if(r.qty<=0)ledger[key]=null;}
  function note(ledger,name,qty,unit){const k=mk(name),r=ledger[k]||{qty:0,unit:0},q=r.qty+qty;ledger[k]={qty:q,unit:(r.qty*r.unit+qty*unit)/q};}
@@ -36,8 +36,11 @@
  }
  function plan(data,draft,sheet,uid,quote){
   const stock=data.merchantStocks?.[quote.key];
-  if(!stock||stock.pets||stock.disposition<=-2||data.participants?.[uid]?.inTown===false)throw Error('Лавка недоступна.');
-  if(priceState(sheet)!==quote.sheetState||partyState(data,stock)!==quote.partyState)throw Error('Цена или состояние листа изменились. Проверь корзину заново.');
+  const underground=!!(stock?.dungeonSceneId&&window.MareNpcDialogue?.dungeonView(data,uid)?.sceneId===stock.dungeonSceneId);
+  if(!stock||stock.pets||stock.disposition<=-2||data.participants?.[uid]?.inTown===false&&!underground)throw Error('Лавка недоступна.');
+  if(priceState(sheet)!==quote.sheetState||partyState(data,stock,uid)!==quote.partyState)throw Error('Цена или состояние листа изменились. Проверь корзину заново.');
+  const date=data.worldMode==='individual'&&window.GameClock?.partyDate(GameClock.heroData(data,uid));
+  if(date&&(Number(sheet.gameYear)!==date.year||Number(sheet.gameMonth)!==date.month||Number(sheet.gameDayNum)!==date.date))throw Error('Дата листа ещё не синхронизирована. Проверь корзину заново.');
   if(!Array.isArray(quote.lines)||!quote.lines.length||quote.lines.length>50)throw Error('Некорректная корзина.');
   if(!['buy','sell'].includes(quote.mode))throw Error('Некорректная сделка.');
   const purchase=quote.mode==='buy',items=(stock.items||[]).slice(),ledger=JSON.parse(JSON.stringify(sheet.marketBought||{})),seen=new Set();

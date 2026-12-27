@@ -1,0 +1,25 @@
+'use strict';
+const {test,before,after}=require('node:test'),A=require('node:assert/strict');
+const {initializeTestEnvironment}=require('@firebase/rules-unit-testing');
+const {doc,setDoc,getDocFromServer,updateDoc,writeBatch}=require('firebase/firestore');
+let env;const session='sessions/dungeon-shop-test',npcId='npc-acd7053dbc84',scene='dungeon-local-riften-canal-flagon',key='innkeeper@Рифт@'+npcId,p=session+'/npcMerchantStocks/'+npcId;
+const as=uid=>env.authenticatedContext(uid).firestore(),denied=q=>A.rejects(q,{code:'permission-denied'}),item={name:'Мёд',price:20,weight:1,category:'Напитки',qty:2},stock={npcId,type:'innkeeper',key,cityId:'riften',hold:'Рифт',gold:1500,items:[item],label:'Векел',updatedAt:1,generatedOnDay:0,disposition:0,dungeonSceneId:scene,dungeonAnchor:{x:13,y:11}};
+const near={kind:'p',ref:'a',x:13,y:12,size:1};
+const initial={gmUid:'master',status:'active',joinMode:'approval',worldMode:'individual',participants:{a:{name:'A',curHp:100,inTown:false},b:{name:'B',curHp:100,inTown:true}},cityAssignments:{b:{cityId:'riften',rev:1}},cityScenes:{riften:{positions:{b:{sceneId:'riften-city',x:3,y:3,rev:1}}}},merchantDirectory:{[key]:{npcId,hold:'Рифт',cityId:'riften',dungeonSceneId:scene}},grid:{w:29,h:23,cells:{},tokens:{p_a:near}},sceneControl:{enabled:true,mode:'battle',id:'local-1',rev:3,templateId:scene,entryRoster:['a']},sessionTickCounter:4,clockMinute:720,gameDayCounter:0};
+before(async()=>{const [host,port]=process.env.FIRESTORE_EMULATOR_HOST.split(':');env=await initializeTestEnvironment({projectId:'demo-mare-local',firestore:{host,port:Number(port)}});await env.withSecurityRulesDisabled(async c=>{const db=c.firestore();await setDoc(doc(db,session),initial);for(const uid of ['a','b'])await setDoc(doc(db,'characters/'+uid),{gold:1000,inventory:[],sessionCode:'dungeon-shop-test'});});});
+after(async()=>{if(env)await env.cleanup();});
+test('six explicit local dungeon shops: scope, proximity, roster, override, clock and exact atomic stamp',async()=>{
+ const gm=as('master'),a=as('a'),b=as('b'),update=patch=>updateDoc(doc(gm,session),patch),overrides=v=>setDoc(doc(gm,session+'/npcState/world'),{version:1,overrides:v});
+ await denied(setDoc(doc(a,p),stock));await denied(setDoc(doc(gm,p),{...stock,dungeonAnchor:{x:1,y:1}}));await setDoc(doc(gm,p),stock);
+ await getDocFromServer(doc(a,p));await denied(getDocFromServer(doc(b,p)));await denied(getDocFromServer(doc(as('outside'),p)));
+ await update({'grid.tokens.p_a.x':20});await denied(getDocFromServer(doc(a,p)));await update({'grid.tokens.p_a.x':13});
+ await update({'sceneControl.entryRoster':['b']});await denied(getDocFromServer(doc(a,p)));await update({'sceneControl.entryRoster':['a']});
+ await update({'grid.tokens.p_a':{...near,x:12},'grid.cells':{'12_11':'wall','13_12':'wall'}});await denied(getDocFromServer(doc(a,p)));await update({'grid.tokens.p_a':near,'grid.cells':{}});
+ await overrides({[npcId]:{hidden:true}});await denied(getDocFromServer(doc(a,p)));await overrides({[npcId]:{position:{sceneId:scene,x:20,y:10}}});await denied(getDocFromServer(doc(a,p)));await overrides({});
+ const purchase={itemId:'Мёд',name:'Мёд',count:1,price:20},t={uid:'a',delta:20,sceneId:scene,positionRev:'4:13:12:0',controlId:'local-1',controlRev:3,receipt:'dungeon-cart-1'};
+ const trade=(receipt=t,patch={},charPatch={gold:980,inventory:[purchase]})=>{const batch=writeBatch(a);batch.update(doc(a,p),{items:[{...item,qty:1}],gold:1520,lastTrade:receipt,...patch});batch.update(doc(a,'characters/a'),charPatch);return batch.commit();};
+ await update({clockMinute:300});await getDocFromServer(doc(a,p));await denied(trade());await update({clockMinute:720});
+ await overrides({[npcId]:{hours:{from:800,to:900}}});await denied(trade());await overrides({});
+ await denied(trade({...t,positionRev:'3:13:12:0'}));await denied(trade({...t,controlRev:9}));await denied(trade(t,{dungeonAnchor:{x:1,y:1}}));await denied(trade(t,{}, {gold:990,inventory:[purchase]}));
+ await trade();A.equal((await getDocFromServer(doc(a,p))).data().gold,1520);await denied(trade());
+});

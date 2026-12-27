@@ -1,0 +1,287 @@
+{
+  "material": "glass",
+  "armor": {
+    "href": "img/scenes/actors/worn/altmer-glass-poses.webp",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 323774,
+    "sha256": "99f8b50bc82ae22117eb7bfca7e2afed1a06dba680e8e9c4359b0899b7ab753d",
+    "alphaZeroFraction": 0.65,
+    "opaqueBoundingBoxes": [
+      [
+        90,
+        1,
+        286,
+        498
+      ],
+      [
+        45,
+        1,
+        295,
+        498
+      ],
+      [
+        72,
+        1,
+        295,
+        498
+      ],
+      [
+        73,
+        1,
+        299,
+        498
+      ],
+      [
+        91,
+        3,
+        284,
+        505
+      ],
+      [
+        48,
+        3,
+        295,
+        505
+      ],
+      [
+        79,
+        3,
+        298,
+        505
+      ],
+      [
+        77,
+        3,
+        298,
+        505
+      ]
+    ]
+  },
+  "targetAtlas": {
+    "href": "img/scenes/actors/worn/altmer-elven-poses.webp",
+    "width": 1536,
+    "height": 1024
+  },
+  "register": {
+    "altmer-male": [
+      [
+        0.996,
+        1,
+        0
+      ],
+      [
+        0.996,
+        5,
+        0
+      ],
+      [
+        0.996,
+        3,
+        0
+      ],
+      [
+        0.996,
+        2,
+        0
+      ]
+    ],
+    "altmer-female": [
+      [
+        1.002,
+        0,
+        -3
+      ],
+      [
+        0.994,
+        3,
+        -2
+      ],
+      [
+        0.994,
+        2,
+        -2
+      ],
+      [
+        0.992,
+        1,
+        -2
+      ]
+    ]
+  },
+  "audit": {
+    "altmer-male": [
+      {
+        "registration": [
+          0.996,
+          1,
+          0
+        ],
+        "score": 0.922,
+        "targetBounds": [
+          92,
+          2,
+          283,
+          496
+        ],
+        "sourceBounds": [
+          90,
+          1,
+          285,
+          497
+        ]
+      },
+      {
+        "registration": [
+          0.996,
+          5,
+          0
+        ],
+        "score": 0.884,
+        "targetBounds": [
+          48,
+          2,
+          293,
+          496
+        ],
+        "sourceBounds": [
+          45,
+          1,
+          294,
+          497
+        ]
+      },
+      {
+        "registration": [
+          0.996,
+          3,
+          0
+        ],
+        "score": 0.897,
+        "targetBounds": [
+          79,
+          2,
+          293,
+          496
+        ],
+        "sourceBounds": [
+          72,
+          1,
+          294,
+          497
+        ]
+      },
+      {
+        "registration": [
+          0.996,
+          2,
+          0
+        ],
+        "score": 0.902,
+        "targetBounds": [
+          81,
+          2,
+          295,
+          496
+        ],
+        "sourceBounds": [
+          74,
+          1,
+          298,
+          497
+        ]
+      }
+    ],
+    "altmer-female": [
+      {
+        "registration": [
+          1.002,
+          0,
+          -3
+        ],
+        "score": 0.917,
+        "targetBounds": [
+          92,
+          3,
+          279,
+          500
+        ],
+        "sourceBounds": [
+          91,
+          3,
+          283,
+          504
+        ]
+      },
+      {
+        "registration": [
+          0.994,
+          3,
+          -2
+        ],
+        "score": 0.908,
+        "targetBounds": [
+          51,
+          3,
+          292,
+          500
+        ],
+        "sourceBounds": [
+          48,
+          4,
+          294,
+          504
+        ]
+      },
+      {
+        "registration": [
+          0.994,
+          2,
+          -2
+        ],
+        "score": 0.902,
+        "targetBounds": [
+          87,
+          3,
+          296,
+          500
+        ],
+        "sourceBounds": [
+          79,
+          4,
+          297,
+          504
+        ]
+      },
+      {
+        "registration": [
+          0.992,
+          1,
+          -2
+        ],
+        "score": 0.908,
+        "targetBounds": [
+          85,
+          3,
+          294,
+          500
+        ],
+        "sourceBounds": [
+          77,
+          3,
+          297,
+          504
+        ]
+      }
+    ]
+  },
+  "headMask": {
+    "requiredHalfWidth": 58,
+    "upperY": 56,
+    "description": "Conservative helmet edge coverage; retain common neck cutline."
+  },
+  "notes": [
+    "True-alpha generated eight-frame atlas; male upper/female lower; same four standard weapons and grips. Registration via face/foot fit against primary atlas, no new cloth. Mixed frame samples inspected.",
+    "Generation placed the female helmet tips 1px into the upper row. Repacked the original lower row by four pixels into its own cell, preserving its opaque artwork; measured registration after repacking."
+  ]
+}

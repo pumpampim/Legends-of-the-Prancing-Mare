@@ -1,0 +1,264 @@
+{
+  "race": "bosmer",
+  "material": "nightingale",
+  "armorType": "Лёгкая",
+  "armor": {
+    "href": "img/scenes/actors/worn/bosmer-nightingale-poses.webp",
+    "width": 1536,
+    "height": 1024
+  },
+  "targetAtlas": {
+    "href": "img/scenes/actors/worn/bosmer-leather-poses.webp",
+    "width": 1536,
+    "height": 1024
+  },
+  "register": {
+    "bosmer-male": [
+      [
+        0.9939,
+        2.28,
+        2.04
+      ],
+      [
+        0.9939,
+        21.82,
+        2.04
+      ],
+      [
+        0.9939,
+        30.64,
+        1.04
+      ],
+      [
+        0.9939,
+        30.45,
+        1.04
+      ]
+    ],
+    "bosmer-female": [
+      [
+        0.998,
+        0.88,
+        2.02
+      ],
+      [
+        0.998,
+        19.3,
+        2.02
+      ],
+      [
+        0.998,
+        25.19,
+        2.02
+      ],
+      [
+        0.998,
+        30.87,
+        2.02
+      ]
+    ]
+  },
+  "cropRects": {
+    "bosmer-male": [
+      {
+        "x": 90,
+        "y": 3,
+        "width": 198,
+        "height": 498
+      },
+      {
+        "x": 423,
+        "y": 3,
+        "width": 268,
+        "height": 498
+      },
+      {
+        "x": 839,
+        "y": 4,
+        "width": 240,
+        "height": 497
+      },
+      {
+        "x": 1223,
+        "y": 3,
+        "width": 225,
+        "height": 498
+      }
+    ],
+    "bosmer-female": [
+      {
+        "x": 91,
+        "y": 517,
+        "width": 196,
+        "height": 500
+      },
+      {
+        "x": 426,
+        "y": 517,
+        "width": 265,
+        "height": 500
+      },
+      {
+        "x": 844,
+        "y": 517,
+        "width": 235,
+        "height": 500
+      },
+      {
+        "x": 1227,
+        "y": 517,
+        "width": 221,
+        "height": 500
+      }
+    ]
+  },
+  "headCutlines": {
+    "bosmer-male": {
+      "0": "M 133 -8 H 247 V 52 L 241 89 Q 222 96 212 106 Q 194 112 171 108 Q 156 98 139 90 L 133 52 Z",
+      "1": "M 116 -8 H 234 V 52 L 228 89 Q 207 96 197 106 Q 179 112 156 108 Q 141 98 122 90 L 116 52 Z",
+      "2": "M 113 -8 H 231 V 52 L 225 89 Q 204 96 194 106 Q 176 112 153 108 Q 138 98 119 90 L 113 52 Z",
+      "3": "M 129 -8 H 247 V 52 L 241 89 Q 220 96 210 106 Q 192 112 169 108 Q 154 98 135 90 L 129 52 Z"
+    },
+    "bosmer-female": {
+      "0": "M 124 -8 H 244 V 52 L 238 90 Q 216 97 206 107 Q 188 113 165 109 Q 150 99 130 91 L 124 52 Z",
+      "1": "M 111 -8 H 231 V 52 L 225 90 Q 203 97 193 107 Q 175 113 152 109 Q 137 99 117 91 L 111 52 Z",
+      "2": "M 110 -8 H 230 V 52 L 224 91 Q 202 98 192 108 Q 174 114 151 110 Q 136 100 116 92 L 110 52 Z",
+      "3": "M 124 -8 H 244 V 52 L 238 91 Q 216 98 206 108 Q 188 114 165 110 Q 150 100 130 92 L 124 52 Z"
+    }
+  },
+  "audit": {
+    "bosmer-male": [
+      {
+        "targetBounds": [
+          98,
+          8,
+          284,
+          497
+        ],
+        "sourceBounds": [
+          93,
+          6,
+          285,
+          498
+        ],
+        "footSamples": 40,
+        "verticalScale": 0.9939024390243902
+      },
+      {
+        "targetBounds": [
+          444,
+          8,
+          688,
+          497
+        ],
+        "sourceBounds": [
+          426,
+          6,
+          688,
+          498
+        ],
+        "footSamples": 40,
+        "verticalScale": 0.9939024390243902
+      },
+      {
+        "targetBounds": [
+          867,
+          8,
+          1095,
+          496
+        ],
+        "sourceBounds": [
+          842,
+          7,
+          1076,
+          498
+        ],
+        "footSamples": 39,
+        "verticalScale": 0.9939024390243902
+      },
+      {
+        "targetBounds": [
+          1258,
+          8,
+          1468,
+          496
+        ],
+        "sourceBounds": [
+          1226,
+          6,
+          1445,
+          498
+        ],
+        "footSamples": 39,
+        "verticalScale": 0.9939024390243902
+      }
+    ],
+    "bosmer-female": [
+      {
+        "targetBounds": [
+          97,
+          522,
+          283,
+          1015
+        ],
+        "sourceBounds": [
+          94,
+          520,
+          284,
+          1014
+        ],
+        "footSamples": 40,
+        "verticalScale": 0.9979757085020243
+      },
+      {
+        "targetBounds": [
+          445,
+          522,
+          689,
+          1015
+        ],
+        "sourceBounds": [
+          429,
+          520,
+          688,
+          1014
+        ],
+        "footSamples": 40,
+        "verticalScale": 0.9979757085020243
+      },
+      {
+        "targetBounds": [
+          859,
+          522,
+          1094,
+          1015
+        ],
+        "sourceBounds": [
+          847,
+          520,
+          1076,
+          1014
+        ],
+        "footSamples": 40,
+        "verticalScale": 0.9979757085020243
+      },
+      {
+        "targetBounds": [
+          1258,
+          522,
+          1465,
+          1015
+        ],
+        "sourceBounds": [
+          1230,
+          520,
+          1445,
+          1014
+        ],
+        "footSamples": 40,
+        "verticalScale": 0.9979757085020243
+      }
+    ]
+  },
+  "webpSha256": "5ff22f3473f9e0f19b3be349f5c8bd0e1068c737a254b6d68d00ee31fac0c336"
+}

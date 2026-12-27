@@ -845,3 +845,106 @@ footer { text-align:center; font-size:11px; color:#aaa99e; padding:2px 0; }
 
 .live-scene #scene-next{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;}
 @media (max-height:440px) and (pointer:coarse){.live-scene #scene-next{max-width:44%;}}
+
+.scene-loading .scene-app{visibility:hidden}
+
+/* 12.3 — the scene is the game, not a dashboard. A compact, restrained
+   Nordic HUD leaves the actual world visible on laptop and full-HD monitors.
+   Visual-only: no changes to movement, item data or action targets. */
+:root{--ui-charcoal:#101516;--ui-surface:#202524;--ui-metal:#a7936e;--ui-silver:#e6e1d4;--ui-gold:#d1b987}
+.scene-app{background:radial-gradient(ellipse at 45% -15%,#36362f 0,#202526 36%,#101516 88%)}
+.scene-look-panel,.scene-npc-card{background:linear-gradient(130deg,#292b27f8 0%,#171d1bf8 70%,#111715fc);color:var(--ui-silver)}
+.look-row,.look-inventory .look-row{background:linear-gradient(90deg,#2c3029,#191f1c)!important;border-color:#554f3d!important}
+.look-row[aria-pressed=true]{background:linear-gradient(90deg,#554934,#262c27)!important;border-color:#ad9869!important;box-shadow:inset 3px 0 #d9c08a}
+.look-row .look-row-body strong{color:#f0e8d5}
+.look-tabs button[aria-pressed=true]{background:#494333;color:#fff4d8;border-color:#c3ab7b}
+.look-detail,.look-spell-detail{background:linear-gradient(140deg,#282c27,#151b19);border-color:#77694b}
+.look-content .look-empty{border:none;border-top:1px solid #6c625044;text-align:left;padding:14px 10px;color:#c0beb1}
+@media(min-width:761px) and (min-height:441px){
+ .scene-app{padding:9px 16px 5px;gap:6px}
+ .scene-top{gap:12px;padding-bottom:7px;min-height:76px}
+ .scene-heading{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,auto);align-items:center;column-gap:12px;row-gap:2px;flex:1 1 36%}
+ .scene-heading .eyebrow{grid-column:1/-1;font-size:10px;line-height:1.2}
+ .scene-heading h1{grid-column:1;grid-row:2;margin:0;font-size:clamp(22px,1.9vw,33px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}
+ .scene-heading #scene-subtitle,.live-scene .scene-heading #scene-subtitle{grid-column:1/-1;grid-row:3;line-height:1.25;color:#c4c0af;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .scene-heading .location-select{grid-column:2;grid-row:2;margin:0;gap:5px;font-size:0}
+ .scene-heading .location-select select{max-width:210px;width:100%;font-size:12px;min-height:32px}
+ .desktop-profile{flex:0 1 284px;min-width:175px;padding:5px 8px;gap:7px;border-color:#70664e;background:linear-gradient(120deg,#292e2b,#141b19)}
+ .profile-emblem{width:43px;height:43px;margin:6px}
+ .profile-emblem img{width:33px;height:33px}
+ .profile-values>strong{font-size:17px}
+ .vital-bar{margin:2px 0;grid-template-columns:52px minmax(31px,1fr) auto}
+ .scene-hud{flex:0 1 232px;padding:5px 8px;gap:4px}
+ .scene-hud #scene-next{min-height:32px}
+ .world-toolbar{padding:2px 4px 5px}
+ .zoom button{min-width:36px;min-height:36px;padding:3px 8px}
+ .scene-play{gap:8px;grid-template-columns:minmax(0,1fr) clamp(215px,17vw,282px)}
+ .world{padding:5px}
+ .world-status{min-height:30px;padding:4px 5px 0}
+ .scene-side{gap:6px}
+ .side-card{padding:9px 11px;background:linear-gradient(115deg,#222724,#171d1b);border-color:#645b45}
+ .side-card h2{color:#e1d1ac;font-size:16px;margin-bottom:6px}
+ .world-clock .clock-line{padding-top:5px}
+ #scene-context-actions .city-actions{padding:3px 2px}
+ #scene-context-actions .city-actions button{min-height:34px}
+ .actionbar{gap:5px;padding:5px 0 0;border-top:1px solid #a48a56}
+ .actionbar button[data-action]{flex-direction:row;gap:8px;min-height:53px;padding:7px 5px;background:linear-gradient(130deg,#292c26,#171e1c);font-size:clamp(11px,.82vw,15px);line-height:1.15;box-shadow:inset 0 0 0 1px #171a16}
+ .actionbar button[data-action] img{width:32px;height:32px;flex:none}
+ .actionbar button[aria-expanded=true]{border-color:#d6bb84;background:linear-gradient(100deg,#50452f,#273029);box-shadow:inset 0 0 0 1px #b19d72}
+ .attack-stack label{min-height:17px;font-size:10px}
+ .attack-stack button[data-action]{min-height:36px}
+ .scene-app>footer{font-size:10px;padding:1px 0}
+ .scene-look-panel{left:clamp(14px,3vw,60px);top:clamp(86px,11vh,118px);bottom:112px;width:min(940px,76vw);padding:16px 18px;border-color:#a6936e;background:linear-gradient(135deg,#242824fc,#141a18fc);box-shadow:inset 0 0 0 3px #101513,0 16px 42px #000b}
+ .look-header{padding:1px 2px 9px}
+ .look-header h2{font-size:clamp(24px,2vw,32px);font-weight:normal}
+ .look-content{padding:10px 2px 0}
+ .look-book{grid-template-columns:minmax(150px,22%) minmax(0,1fr)}
+ .look-book>.look-tabs{border-right:1px solid #7d6a4a;gap:4px}
+ .look-book>.look-tabs button{min-height:37px;font-size:13px}
+ .look-tabs button{font-size:13px;min-height:34px}
+ .look-search,.look-sort{font-size:13px;min-height:37px}
+ .look-results,.look-book .look-results{grid-template-columns:minmax(0,1fr) minmax(0,.95fr)}
+ .look-row .look-row-body strong{font-size:16px}
+ .look-row .look-row-body small{font-size:12px}
+ .look-detail-text{font-size:14px}
+ .look-detail h4{font-size:21px}
+ .scene-npc-card{border-color:#a6936e}
+}
+@media(min-width:761px) and (max-width:1100px) and (min-height:441px){
+ .scene-top{gap:7px}
+ .scene-heading{column-gap:5px;grid-template-columns:minmax(0,1fr) minmax(92px,auto)}
+ .scene-heading .location-select select{max-width:138px}
+ .desktop-profile{flex-basis:210px;padding:4px}
+ .profile-emblem{display:none}
+ .scene-hud{flex-basis:194px}
+ .actionbar button[data-action]{gap:4px;padding:3px;flex-direction:column;min-height:53px;font-size:11px}
+ .actionbar button[data-action] img{width:24px;height:24px}
+ .attack-stack button[data-action]{min-height:36px;flex-direction:row}
+ .scene-look-panel{width:min(820px,93vw)}
+}
+@media(max-width:760px) and (min-height:441px){
+ .scene-app{background:linear-gradient(180deg,#242928,#101615)}
+ .actionbar button[data-action]{border-color:#70664f;background:linear-gradient(120deg,#292d26,#151c19);color:#e8d9b7}
+ .scene-look-panel,.scene-npc-card{border-color:#a6936e}
+ .look-tabs button{min-height:38px}
+}
+/* Inventory inspection uses the real item icon and the projected values, not
+   an invented stat or a second equipment system. */
+.look-item-art{display:grid;place-items:center;min-height:110px;margin:0 0 11px;background:radial-gradient(ellipse at 50% 45%,#68655240,#1c211d 66%,#121714);border-bottom:1px solid #82745145;overflow:hidden}
+.look-item-art .look-icon{width:128px;height:128px;max-width:100%;margin:6px;object-fit:contain;background:none;border:0;border-radius:0;filter:drop-shadow(0 6px 6px #0009)}
+.look-item-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:4px;padding:0;margin:8px 0}
+.look-item-stat{background:#121916;border-top:1px solid #716549;padding:6px 8px;min-width:0}
+.look-item-stat dt{font-size:11px;color:#b8b4a1}
+.look-item-stat dd{margin:2px 0 0;color:#e8d7b0;font-size:14px;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(min-width:761px) and (min-height:441px){.look-book>.look-actions{grid-column:1/-1;justify-content:flex-start;display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.look-book>.look-actions .look-action{width:auto;min-width:0;flex:0 1 auto;padding:7px 12px}.look-item-art .look-icon{width:176px;height:176px}.look-item-art{min-height:172px}}
+@media(max-width:760px){.look-item-art{min-height:82px;margin-bottom:8px}.look-item-art .look-icon{width:92px;height:92px}.look-item-stat{padding:5px}}
+/* Combat is different from reading a book: the enemy must remain clickable.
+   Put the attack panel in its own right-hand column instead of covering the
+   map. Other menu widths and the touch layout remain unchanged. */
+@media(min-width:761px) and (min-height:441px){
+ .scene-app:has(#scene-look-panel[data-window=attack]:not([hidden])) .scene-play{grid-template-columns:minmax(0,1fr) clamp(260px,30vw,410px)}
+ .scene-app:has(#scene-look-panel[data-window=attack]:not([hidden])) .scene-side{visibility:hidden}
+ #scene-look-panel[data-window=attack]{right:16px;left:auto;top:112px;width:clamp(260px,30vw,410px);padding:11px 12px}
+ #scene-look-panel[data-window=attack] .look-content{padding:8px 0 0}
+ #scene-look-panel[data-window=attack] .look-header h2{font-size:clamp(21px,1.8vw,27px)}
+}

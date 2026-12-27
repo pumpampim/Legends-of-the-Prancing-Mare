@@ -9,8 +9,8 @@
         viewport: $('scene-viewport'), minimap: $('scene-minimap'), message: $('scene-message')
     };
     const S = 48;
-    let state, cellSize = 48, focusKey = '', facing = 0, liveView=null, pending=null, liveChosen=false, individualSession=false, liveShape='';
-    let buttons = new Map(), routeGoal=null, magicPlacement=false, followCamera=true, routeKey='', cameraReady=false;
+    let state, cellSize = innerWidth<761?44:48, focusKey = '', facing = 0, liveView=null, pending=null, liveChosen=false, individualSession=false, liveShape='';
+    let buttons = new Map(), cellRender=null, routeGoal=null, magicPlacement=false, followCamera=true, routeKey='', cameraReady=false;
     const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
     let renderedPos=null,animationScene='';
     let lastHeroVitals=null,profileRenderSignature='',worldRenderSignature='';
@@ -18,7 +18,7 @@
     function combatMotion(event){
         const find=point=>{if(!point||!state?.live)return null;const t=state.tokens.find(t=>G.footprint(t).some(p=>p.x===point.x&&p.y===point.y));return t?.own?ui.token:t?otherVisuals.get(t.key)?.node:null;};
         const source=find(event.source),target=find(event.target);
-        if(source&&source!==target)window.MareMotion.gesture(source,event.delivery==='melee'?'melee':event.delivery==='ranged'?'ranged':event.kind,'source',event.source,event.target);
+        if(source&&source!==target)window.MareMotion.gesture(source,event.delivery==='melee'?'melee':event.delivery==='ranged'?'ranged':event.delivery==='spell'&&event.kind==='miss'?'spell-miss':event.kind,'source',event.source,event.target);
         if(target&&event.kind!=='miss')window.MareMotion.gesture(target,event.kind,'target',event.source,event.target,window.MareCombatFX.travelDelay(event));
     }
     const spellZones=window.MareCombatFX.zonesRenderer($('scene-spell-zones'));
@@ -107,7 +107,9 @@
     // the source pixels intersecting the camera; overview is a lightweight
     // plate rendered under the tiles. Dungeon fog and desktop art are untouched.
     let mobileArt=null,mobileArtFrame=0;
-    const failedMobileArt=new Set();
+    const failedMobileArt=new Set(),mobileLayout=matchMedia('(max-width:760px), (max-height:440px) and (pointer:coarse)'),tileLayout=matchMedia('(max-width:760px), (pointer:coarse) and (max-width:900px), (pointer:coarse) and (max-height:900px)');
+    const tileCacheLimit=16;
+    function mobileArtMeta(){const scene=state?.scene;return tileLayout.matches&&scene?.art&&!scene.interior&&!scene.dungeon&&!state.fog&&!failedMobileArt.has(scene.art)&&window.MareMobileMapTiles?.[scene.art];}
     const mobileTileUrl=(meta,file)=>meta.root+'/'+file+'?v='+meta.revision;
     function queueMobileArt(){
         if(!mobileArt||mobileArtFrame)return;
@@ -120,38 +122,53 @@
         const left=Math.max(0,(v.left-m.left)/m.width*meta.width),top=Math.max(0,(v.top-m.top)/m.height*meta.height);
         const right=Math.min(meta.width,(v.right-m.left)/m.width*meta.width),bottom=Math.min(meta.height,(v.bottom-m.top)/m.height*meta.height);
         const overview=cellSize<18;
-        layer.dataset.artMode=overview?'overview':'tiles';
+        const mode=overview?'overview':'tiles';if(layer.dataset.artMode!==mode)layer.dataset.artMode=mode;
         const visible=[];
         if(!overview&&right>left&&bottom>top){
             for(let y=Math.floor(top/meta.size);y<Math.ceil(bottom/meta.size);y++)
             for(let x=Math.floor(left/meta.size);x<Math.ceil(right/meta.size);x++){
                 const k=x+'-'+y;visible.push(k);
-                if(tiles.has(k))continue;
+                const old=tiles.get(k);if(old){tiles.delete(k);tiles.set(k,old);continue;}
                 const x0=Math.max(0,x*meta.size-meta.gutter),y0=Math.max(0,y*meta.size-meta.gutter);
                 const x1=Math.min(meta.width,(x+1)*meta.size+meta.gutter),y1=Math.min(meta.height,(y+1)*meta.size+meta.gutter);
                 const el=svg('image',{href:mobileTileUrl(meta,k+'.webp'),x:x0*w/meta.width,y:y0*h/meta.height,width:(x1-x0)*w/meta.width,height:(y1-y0)*h/meta.height,preserveAspectRatio:'none','data-map-tile':k});
-                el.addEventListener('load',()=>{el.dataset.tileLoaded='true';if(mobileArt===a)queueMobileArt();},{once:true});
-                el.addEventListener('error',()=>mobileArtFallback(a),{once:true});
+                el.addEventListener('load',()=>{if(mobileArt===a&&tiles.get(k)===el&&el.isConnected){el.dataset.tileLoaded='true';queueMobileArt();}},{once:true});
+                el.addEventListener('error',()=>{if(tiles.get(k)===el&&el.isConnected)mobileArtFallback(a);},{once:true});
                 tiles.set(k,el);layer.append(el);
             }
         }
-        const active=new Set(visible);
-        for(const [k,el] of tiles)el.style.display=active.has(k)?'':'none';
-        layer.dataset.visibleTiles=visible.join(',');
-        layer.dataset.artReady=String(overview?a.preview.dataset.artLoaded==='true':visible.length>0&&visible.every(k=>tiles.get(k)?.dataset.tileLoaded==='true'));
+        const active=new Set(visible),limit=Math.max(tileCacheLimit,active.size+6);
+        for(const [k,el] of tiles){
+            if(!active.has(k)&&tiles.size>limit){tiles.delete(k);el.remove();continue;}
+            const display=active.has(k)?'':'none';if(el.style.display!==display)el.style.display=display;
+        }
+        const signature=visible.join(',');if(layer.dataset.visibleTiles!==signature)layer.dataset.visibleTiles=signature;
+        const ready=String(overview?a.preview.dataset.artLoaded==='true':visible.length>0&&visible.every(k=>tiles.get(k)?.dataset.tileLoaded==='true'));
+        if(layer.dataset.artReady!==ready)layer.dataset.artReady=ready;
     }
     function mobileArtFallback(a){
         if(mobileArt!==a||!a.layer.isConnected)return;
         failedMobileArt.add(a.path);drawArt();render();
     }
-    function drawMobileArt(path,meta,w,h){
-        const layer=svg('g',{'data-mobile-art':'true','data-source-art':path},ui.art);
+    function drawMobileArt(path,meta,w,h,before){
+        const layer=svg('g',{'data-mobile-art':'true','data-source-art':path},ui.art);if(before)ui.art.insertBefore(layer,before);
         const preview=svg('image',{href:mobileTileUrl(meta,meta.preview),width:w,height:h,preserveAspectRatio:'none','data-scene-art':'true'},layer);
         const a={path,meta,layer,w,h,preview,tiles:new Map()};mobileArt=a;
         preview.addEventListener('load',()=>{preview.dataset.artLoaded='true';queueMobileArt();},{once:true});
         preview.addEventListener('error',()=>mobileArtFallback(a),{once:true});
         // Wait for grid sizing and the follow camera's initial centring.
         queueMobileArt();
+    }
+    function drawFullArt(scene,w,h,before){
+        const background=svg('image',{href:window.MareMapMaterials.artUrl(scene.art),width:w,height:h,'data-scene-art':'true'},ui.art);if(before)ui.art.insertBefore(background,before);
+        background.addEventListener('load',()=>background.setAttribute('data-art-loaded','true'),{once:true});
+        background.addEventListener('error',()=>{if(state.scene.id===scene.id&&background.isConnected)drawArt(true);},{once:true});return background;
+    }
+    function syncMobileArtMode(){
+        if(!state?.scene.art||!ui.map.classList.contains('painted-scene'))return;
+        const scene=state.scene,meta=mobileArtMeta(),w=state.grid.w*S,h=state.grid.h*S;
+        if(meta&&!mobileArt){const old=ui.art.querySelector(':scope > image[data-scene-art]');if(!old)return;drawMobileArt(scene.art,meta,w,h,old);old.remove();}
+        else if(!meta&&mobileArt){const old=mobileArt.layer;mobileArt=null;cancelAnimationFrame(mobileArtFrame);mobileArtFrame=0;drawFullArt(scene,w,h,old);old.remove();}
     }
     function drawArt(fallback=false) {
         mobileArt=null;cancelAnimationFrame(mobileArtFrame);mobileArtFrame=0;
@@ -162,13 +179,9 @@
         ui.map.classList.toggle('dungeon-map',!!scene.dungeon);
         if(scene.art&&!fallback){
             ui.art.replaceChildren();
-            const mobileMeta=innerWidth<761&&!scene.interior&&!scene.dungeon&&!state.fog&&!failedMobileArt.has(scene.art)&&window.MareMobileMapTiles?.[scene.art];
+            const mobileMeta=mobileArtMeta();
             if(mobileMeta)drawMobileArt(scene.art,mobileMeta,w,h);
-            else{
-                const background=svg('image',{href:window.MareMapMaterials.artUrl(scene.art),width:w,height:h,'data-scene-art':'true'},ui.art);
-                background.addEventListener('load',()=>background.setAttribute('data-art-loaded','true'),{once:true});
-                background.addEventListener('error',()=>{if(state.scene.id===scene.id&&background.isConnected)drawArt(true);},{once:true});
-            }
+            else drawFullArt(scene,w,h);
         }else{
         ui.art.innerHTML = '<defs>' +
             '<pattern id="cobble" width="48" height="48" patternUnits="userSpaceOnUse"><rect width="48" height="48" fill="#575951"/><path d="M0 0H24L25 20 0 23ZM25 0H48V21L25 20ZM0 25L16 23 20 48H0ZM18 23L48 24V48H22Z" fill="#6a6c61" stroke="#3b403b" stroke-width="2"/><path d="M4 4H20M28 4H44M3 29L13 27M24 27H43" stroke="#929083" stroke-opacity=".42" stroke-width="1.8"/></pattern>' +
@@ -373,7 +386,7 @@
     // Keep the 5-ft grid and its accessible buttons. Three handlers on the
     // grid replace three closures per tile; insertion is atomic even on large cities.
     function buildCells() {
-        clearRoute();buttons = new Map();
+        clearRoute();buttons = new Map();cellRender=null;
         const fragment=document.createDocumentFragment();
         for(let y=0;y<state.grid.h;y++) for(let x=0;x<state.grid.w;x++) {
             const k=G.key(x,y), b=document.createElement('button');
@@ -426,9 +439,9 @@
     function closeNpc(){openedNpc=null;$('scene-npc-card').hidden=true;closeDialogue();}
     let npcTradeRequest=null,npcTradePending=false,npcTradeOwner=null;
     function updateNpcTrade(n){
-        const button=$('scene-npc-trade'),note=$('scene-npc-trade-note'),options=state.npcShops?.[n.id],possible=!!options?.length||/продавец|торговец|алхимик|кузнец|барахольщик|тавернщик/i.test(n.role||'');
+        const button=$('scene-npc-trade'),note=$('scene-npc-trade-note'),options=state.npcShops?.[n.id],known=window.MareNpcServices.profile(window.MareNpcCatalog.activeGet(n.id)),possible=!!options?.length||!!(known&&(state.npcInteraction?known.dungeonSceneId===state.scene.id:!known.dungeonSceneId));
         const picker=$('scene-npc-stock'),group=$('scene-npc-stock-choice'),previous=npcTradeOwner===n.id?picker.value:null;
-        const result=window.MareNpcServices.visit({mode:state.city?'city':'',pos:state.pos,grid:state.grid,sceneId:state.scene.id,hero:state.hero},n,options,state.npcStatus);
+        const result=window.MareNpcServices.visit({mode:state.city?'city':state.npcInteraction?'dungeon':'',npcInteraction:state.npcInteraction,pos:state.pos,grid:state.grid,sceneId:state.scene.id,hero:state.hero,fog:state.fog},n,options,state.npcStatus);
         const choices=result.ok?result.options:[],signature=JSON.stringify(choices.map(o=>[o.key,o.label]));
         if(picker.dataset.signature!==signature){picker.replaceChildren(...choices.map(o=>{const el=document.createElement('option');el.value=o.key;el.textContent=o.label||o.key;return el;}));picker.dataset.signature=signature;}
         if(choices.some(o=>o.key===previous))picker.value=previous;else if(result.ok)picker.value=result.key;
@@ -457,10 +470,10 @@
             };box.append(row);
         }
         for(const [offerId,o] of Object.entries(d.offers?.offers||{})){
-            const row=document.createElement('button');row.type='button';row.className='npc-offer-row';row.disabled=!d.enabled;row.dataset.offer=offerId;
+            const row=document.createElement('button');row.type='button';row.className='npc-offer-row';const noRoom=o.kind==='room'&&d.roomAvailable===false;row.disabled=!d.enabled||noRoom;row.dataset.offer=offerId;
             const icon=document.createElement('img');icon.src='img/ui/'+({room:'moon',carriage:'horse',ferry:'compass'}[o.kind]||'compass')+'.webp?v=icons-1030';icon.alt='';
             const desc=document.createElement('span'),name=document.createElement('strong'),kind=document.createElement('small'),price=document.createElement('b');
-            name.textContent=o.label;kind.textContent=(window.MareNpcBooking.kinds[o.kind]||'Услуга')+(o.kind==='carriage'||o.kind==='ferry'?' · за пассажира':'');desc.append(name,kind);price.textContent=o.price+' зол.';row.append(icon,desc,price);
+            name.textContent=o.label;kind.textContent=(window.MareNpcBooking.kinds[o.kind]||'Услуга')+(o.kind==='carriage'||o.kind==='ferry'?' · за пассажира':'')+(noRoom?' · здесь нет комнаты':'');desc.append(name,kind);price.textContent=o.price+' зол.';row.append(icon,desc,price);
             row.onclick=()=>{box.replaceChildren();const title=document.createElement('h3');title.textContent=o.label;box.append(title);const desc=document.createElement('p');desc.textContent=o.details+' · '+o.price+' зол. Оплата создаёт бронь, а не мгновенный отдых/переезд.';box.append(desc);
                const yes=document.createElement('button');yes.type='button';yes.textContent='Подтвердить оплату';yes.id='npc-book-confirm';yes.className='npc-offer-confirm';
                const no=document.createElement('button');no.type='button';no.textContent='Назад';no.onclick=()=>renderOffers(d);
@@ -495,9 +508,9 @@
         renderOffers(d);
     }
     function updateDialogue(n){
-        const b=$('scene-npc-talk'),ok=state.live&&state.npcStatus==='ready'&&MareNpcDialogue.adjacent({mode:state.city?'city':'',pos:state.pos,grid:state.grid,sceneId:state.scene.id,hero:state.hero},n);
-        b.hidden=!state.live;b.disabled=!ok||talkPending;const service=$('scene-npc-service');service.hidden=!state.live;service.disabled=!ok||!!servicePending;b.title=ok?'Открыть разговор':'Подойди к жителю на 5 футов; синхронизация должна быть подключена.';
-        const theft=$('scene-npc-theft');theft.hidden=!state.live||!state.npcTheftAvailable||!window.MareNpcTheft.eligible(n);theft.disabled=!ok;$('scene-npc-theft-controls').hidden=theft.hidden;const access=$('scene-npc-distance');access.hidden=!state.live;access.textContent=ok?'Житель в пределах досягаемости.':state.npcStatus!=='ready'?'Ждём синхронизации жителей.':'Подойди к жителю на 5 футов в прямой видимости.';access.classList.toggle('npc-access-ok',ok);const kind=$('scene-npc-theft-kind');kind.hidden=theft.hidden;kind.disabled=!ok;theft.title='Попытаться ограбить жителя; результат проверяет мастер.';
+        const b=$('scene-npc-talk'),ok=state.live&&state.npcStatus==='ready'&&MareNpcDialogue.adjacent({mode:state.city?'city':state.npcInteraction?'dungeon':'',npcInteraction:state.npcInteraction,pos:state.pos,grid:state.grid,sceneId:state.scene.id,hero:state.hero,fog:state.fog},n);
+        b.hidden=!state.live;b.disabled=!ok||talkPending;const service=$('scene-npc-service');service.hidden=!state.live||!state.city;service.disabled=!state.city||!ok||!!servicePending;b.title=ok?'Открыть разговор':'Подойди к жителю на 5 футов; синхронизация должна быть подключена.';
+        const theft=$('scene-npc-theft');theft.hidden=!state.live||(!state.city&&!state.npcInteraction)||!state.npcTheftAvailable||!window.MareNpcTheft.eligible(n);theft.disabled=!ok;$('scene-npc-theft-controls').hidden=theft.hidden;const access=$('scene-npc-distance');access.hidden=!state.live;access.textContent=ok?'Житель в пределах досягаемости.':state.npcStatus!=='ready'?'Ждём синхронизации жителей.':'Подойди к жителю на 5 футов в прямой видимости.';access.classList.toggle('npc-access-ok',ok);const kind=$('scene-npc-theft-kind');kind.hidden=theft.hidden;kind.disabled=!ok;theft.title='Попытаться ограбить жителя; результат проверяет мастер.';
         const note=$('scene-npc-theft-note'),last=(state.npcTheftOwn||[]).filter(r=>r.npcId===n.id).at(-1);note.hidden=!last;
         if(last){note.textContent=({pending:'Кража ждёт мастера.',success:last.item?'Получен краденый предмет: '+last.item:'Из кошелька получено '+last.gold+' зол.',caught:'Кражу заметили. Решает мастер.',failed:'Кража не удалась.',empty:'В карманах ничего подходящего.',cancelled:'Мастер отменил попытку.'})[last.status]||'';if(last.status==='pending'){theft.disabled=true;kind.disabled=true;}}
 
@@ -614,7 +627,7 @@
             for(const [k,val] of [['--x',t.x],['--y',t.y],['--size',t.size]])node.style.setProperty(k,val);
             const actor=window.MareSharedActor?.sanitize(t.actor),sig=JSON.stringify([t.kind,t.dead,t.name,actor,t.timeMismatch,t.timeLabel]);
             if(sig!==v.signature){v.signature=sig;mark.replaceChildren();delete mark.dataset.actorSignature;mark.className='';
-                if(t.kind==='p'&&!t.dead){mark.classList.add('actor-ally');window.MareActorVisual.build(mark,actor||{raceId:'nord',equipment:[]});}
+                if(t.kind==='p'&&!t.dead){mark.classList.add('actor-ally');window.MareActorVisual.build(mark,actor||{raceId:'nord',equipment:[]},{map:!!actor});}
                 else if(!t.dead&&window.MareEnemyActor?.sprite(t.name)){const img=document.createElement('img');img.src=window.MareEnemyActor.sprite(t.name);img.alt='';img.dataset.enemyActor=window.enemyArtSlug(t.name);mark.classList.add('actor-creature');mark.append(img);}
                 else if(!t.dead&&window.enemyArtUrl?.(t.name)){const img=document.createElement('img');img.src=window.enemyArtUrl(t.name);img.alt='';mark.append(img);}
                 else mark.textContent=t.dead?'☠':t.kind==='e'?'✦':t.kind==='s'?'✧':'◆';
@@ -733,13 +746,25 @@
           row.append(note,label,btn);area.append(row);
         }
     }
-    function render() {
-        clearRoute();
-        const {grid,pos,remaining,turn,scene}=state;
-        const actorPos=movementPos(),limit=movementLeft();
-        const reachable=actorPos&&(!state.live||boardCanMove()&&!pending)?G.reachable(grid,actorPos,liveBlock,limit):new Set(), here=actorPos?G.key(actorPos.x,actorPos.y):'';
-        for(let y=0;y<grid.h;y++) for(let x=0;x<grid.w;x++) {
-            const k=G.key(x,y),b=buttons.get(k),unknown=!!state.fog&&!state.explored.has(k),dim=!!state.fog&&!state.visible.has(k)&&!unknown,solid=!G.passable(grid,x,y),pass=!solid&&!liveBlock(x,y),active=k===here,reach=pass&&reachable.has(k)&&!active;
+    const noCells=new Set();
+    function renderCellStates(grid,here,reachable){
+        // Static walls/doors belong to the geometry signature in applyLive.
+        // buildCells resets this cache when that signature changes. A move
+        // only changes the active square, reach, blockers and vision sets;
+        // do not inspect thousands of unrelated cells twice per move.
+        const fog=!!state.fog,occupied=state.live?state.occupied:noCells,visible=fog?state.visible:noCells,explored=fog?state.explored:noCells;
+        let dirty;
+        if(!cellRender||cellRender.fog!==fog)dirty=buttons.keys();
+        else{
+            dirty=new Set([here,cellRender.here]);
+            const changed=(a,b)=>{if(a===b)return;for(const k of a)if(!b.has(k))dirty.add(k);for(const k of b)if(!a.has(k))dirty.add(k);};
+            changed(reachable,cellRender.reachable);changed(occupied,cellRender.occupied);changed(visible,cellRender.visible);changed(explored,cellRender.explored);
+        }
+        cellRender={here,reachable,occupied,visible,explored,fog};
+        for(const k of dirty){
+            const b=buttons.get(k);if(!b)continue;const [x,y]=k.split('_').map(Number);
+            const unknown=fog&&!explored.has(k),dim=fog&&!visible.has(k)&&!unknown;
+            const solid=(b.mareSolid??=!G.passable(grid,x,y)),pass=!solid&&!liveBlock(x,y),active=k===here,reach=pass&&reachable.has(k)&&!active;
             const mask=(unknown?1:0)|(dim?2:0)|(!pass?4:0)|(solid?8:0)|(reach?16:0)|(active?32:0);
             if(b.mareRenderMask===mask)continue;
             b.mareRenderMask=mask;
@@ -747,6 +772,13 @@
             b.setAttribute('aria-label',unknown?'Не исследовано':describe(x,y)+(active?' · персонаж':!pass?' · препятствие/фигура':reach?' · доступно':' · вне запаса движения'));
             if(active)b.setAttribute('aria-current','location');else if(b.hasAttribute('aria-current'))b.removeAttribute('aria-current');
         }
+    }
+    function render() {
+        clearRoute();
+        const {grid,pos,remaining,turn,scene}=state;
+        const actorPos=movementPos(),limit=movementLeft();
+        const reachable=actorPos&&(!state.live||boardCanMove()&&!pending)?G.reachable(grid,actorPos,liveBlock,limit):new Set(), here=actorPos?G.key(actorPos.x,actorPos.y):'';
+        renderCellStates(grid,here,reachable);
         const weather=$('scene-weather'),clock=$('scene-clock');
         if(weather)weather.textContent=window.MareMapAtmosphere.outdoors(scene)?window.MareMapAtmosphere.labels[state.weather||'clear']||'Ясно':'В помещении';
         if(clock)clock.textContent=(state.personalTime?'Личное: ':'')+(state.clockLabel||state.lightPeriod||'День');
@@ -900,8 +932,17 @@
         ui.art.querySelectorAll('[data-scene-label]').forEach(label=>label.setAttribute('font-size',textSize));
         ui.map.classList.toggle('scene-overview',cellSize<18);refreshMapLabels();queueMobileArt();
     }
+    let freeCameraAnchor=null,resizeFrame=0,resizeSettling=false,anchorView=null;
+    function rememberFreeCamera(force=false){
+        if(followCamera||!state||!force&&(resizeFrame||resizeSettling))return;
+        const v=ui.viewport;
+        if(!force&&anchorView&&(anchorView.width!==v.clientWidth||anchorView.height!==v.clientHeight))return;
+        anchorView={width:v.clientWidth,height:v.clientHeight};
+        freeCameraAnchor={x:(v.scrollLeft+v.clientWidth/2-ui.map.offsetLeft)/cellSize,y:(v.scrollTop+v.clientHeight/2-ui.map.offsetTop)/cellSize};
+    }
     function setFollow(value){
-        followCamera=!!value;const b=$('scene-follow');
+        const wasFollowing=followCamera;followCamera=!!value;if(followCamera){freeCameraAnchor=null;anchorView=null;}else if(wasFollowing)rememberFreeCamera(true);
+        const b=$('scene-follow');
         b.setAttribute('aria-pressed',String(followCamera));b.title=followCamera?'Камера следует за героем':'Свободная камера';
     }
     function center(smooth=false) {
@@ -919,12 +960,12 @@
     function zoom(delta) {
         const v=ui.viewport,old=cellSize,cx=(v.scrollLeft+v.clientWidth/2-ui.map.offsetLeft)/old,cy=(v.scrollTop+v.clientHeight/2-ui.map.offsetTop)/old;
         applySize(cellSize+delta);
-        if(followCamera)center();else v.scrollTo({left:ui.map.offsetLeft+cx*cellSize-v.clientWidth/2,top:ui.map.offsetTop+cy*cellSize-v.clientHeight/2,behavior:'instant'});
+        if(followCamera)center();else {v.scrollTo({left:ui.map.offsetLeft+cx*cellSize-v.clientWidth/2,top:ui.map.offsetTop+cy*cellSize-v.clientHeight/2,behavior:'instant'});rememberFreeCamera(true);}
     }
     function fit() {
         const {grid}=state;setFollow(false);
         applySize(Math.floor(Math.min(ui.viewport.clientWidth/grid.w,ui.viewport.clientHeight/grid.h)));
-        ui.viewport.scrollLeft=0; ui.viewport.scrollTop=0;
+        ui.viewport.scrollLeft=0; ui.viewport.scrollTop=0;rememberFreeCamera(true);
     }
     function loadScene(id,entryOverride) {
         const scene=window.MareDungeonMaps.get(id); if(!scene)return;combatFx.reset();spellZones.reset();window.MareMotion.reset();routeGoal=null;setFollow(true);cameraReady=false;
@@ -977,8 +1018,11 @@
         if(pending&&(view.id!==pending.controlId||view.sessionKey!==pending.sessionKey||view.rev!==pending.rev||(!pending.loot&&(pending.summonKey?view.summonTurn?.key!==pending.summonKey||view.tick!==pending.tick||view.summonTurn?.pos?.x!==pending.fromX||view.summonTurn?.pos?.y!==pending.fromY||view.summonTurn?.used!==pending.used:view.mode==='city'?view.positionRev!==pending.positionRev:view.tick!==pending.tick||!view.canMove||view.pos?.x!==pending.fromX||view.pos?.y!==pending.fromY||view.used!==pending.used)))){
             pending=null;ui.message.textContent='Положение подтверждено.';
         }
-        const scene=liveScene(view);
-        state={scene,grid:view.grid,pos:view.pos,remaining:view.mode==='city'?view.speed:view.left,turn:view.turn,live:true,city:view.mode==='city',hasHoldMap:view.hasHoldMap===true,cityId:view.cityId,positionRev:view.positionRev,portals:view.portals,entrances:view.entrances,canEnter:view.canEnter,tokens:view.tokens,summonTurn:view.summonTurn||null,canMove:view.canMove,reason:view.reason,sessionKey:view.sessionKey,controlId:view.id,rev:view.rev,tick:view.tick,used:view.used,fog:view.fog,lightActions:view.lightActions,lightPeriod:view.lightPeriod||'День',weather:view.weather||'clear',clockLabel:view.clockLabel||'',clockDate:view.clockDate||'',personalTime:view.personalTime===true,clockMinute:view.clockMinute,npcOverrides:view.npcOverrides||{},npcPerformances:view.npcPerformances||[],npcStatus:view.npcStatus,knockQuote:view.knockQuote||null,npcTheftAvailable:view.npcTheftAvailable===true,npcTheftOwn:view.npcTheftOwn||[],npcShops:view.npcShops||{},tripInvites:view.tripInvites||[],roomBookings:view.roomBookings||[],hero:view.hero,containers:view.containers||[],doors:view.doors||[],corpseActions:view.corpseActions||[],corpseMeals:view.corpseMeals||[],mapTraps:view.mapTraps||[],trapRequest:view.trapRequest||null,wilderness:view.wilderness||null,wildernessCount:state?.wildernessCount||1,visible:new Set(view.fog?.visible||[]),explored:new Set(view.fog?.explored||[]),occupied:new Set(view.tokens.filter(t=>!t.dead&&(view.summonTurn?t.key!==view.summonTurn.key:!t.own)).flatMap(t=>G.footprint(t).map(p=>G.key(p.x,p.y))))};
+        // Unchanged visible geometry may arrive with new vitals, time or
+        // movement. Reuse its resolved static scene instead of rebuilding
+        // and comparing the entire source template for every such update.
+        const scene=!rebuild&&!view.fog?(state.scene.speedFt===view.speed?state.scene:{...state.scene,speedFt:view.speed}):liveScene(view);
+        state={scene,grid:view.grid,pos:view.pos,remaining:view.mode==='city'?view.speed:view.left,turn:view.turn,live:true,city:view.mode==='city',npcInteraction:view.npcInteraction===true,hasHoldMap:view.hasHoldMap===true,cityId:view.cityId,positionRev:view.positionRev,portals:view.portals,entrances:view.entrances,canEnter:view.canEnter,tokens:view.tokens,summonTurn:view.summonTurn||null,canMove:view.canMove,reason:view.reason,sessionKey:view.sessionKey,controlId:view.id,rev:view.rev,tick:view.tick,used:view.used,fog:view.fog,lightActions:view.lightActions,lightPeriod:view.lightPeriod||'День',weather:view.weather||'clear',clockLabel:view.clockLabel||'',clockDate:view.clockDate||'',personalTime:view.personalTime===true,clockMinute:view.clockMinute,npcOverrides:view.npcOverrides||{},npcPerformances:view.npcPerformances||[],npcStatus:view.npcStatus,knockQuote:view.knockQuote||null,npcTheftAvailable:view.npcTheftAvailable===true,npcTheftOwn:view.npcTheftOwn||[],npcShops:view.npcShops||{},tripInvites:view.tripInvites||[],roomBookings:view.roomBookings||[],hero:view.hero,containers:view.containers||[],doors:view.doors||[],corpseActions:view.corpseActions||[],corpseMeals:view.corpseMeals||[],mapTraps:view.mapTraps||[],trapRequest:view.trapRequest||null,wilderness:view.wilderness||null,wildernessCount:state?.wildernessCount||1,visible:new Set(view.fog?.visible||[]),explored:new Set(view.fog?.explored||[]),occupied:new Set(view.tokens.filter(t=>!t.dead&&(view.summonTurn?t.key!==view.summonTurn.key:!t.own)).flatMap(t=>G.footprint(t).map(p=>G.key(p.x,p.y))))};
         liveShape=shape;document.body.classList.add('live-scene');document.body.classList.toggle('city-scene',state.city);
         $('scene-mode').textContent='ИГРОВАЯ СЕССИЯ';$('scene-next').disabled=true;$('scene-next').textContent=state.city?(state.personalTime?'Личное время':'Время у мастера'):view.summonTurn?'Твой призыв':view.canMove?'Твой ход':view.activeName?'Ход: '+view.activeName:'Ход не выбран';$('scene-next').title=$('scene-next').textContent;$('scene-footer').textContent=state.city?(state.personalTime?'Городская сцена. Действия расходуют личное время. Мастер синхронизирует группу.':'Городская сцена. Жители и расписание · торговля рядом с лавками. Переходы не меняют общие часы.'):view.fog?'Туман войны · видимость '+view.fog.radius+' фт. Ранее открытые клетки затемнены.':'Общая боевая сетка. Атаки и заклинания используют исходные правила.';
         $('scene-title').textContent=scene.name;$('scene-subtitle').textContent=state.city?'Свободное перемещение · '+view.hero.name:view.summonTurn?'Ход существа · '+view.summonTurn.name:view.canMove?'Твой ход · '+view.hero.name:view.activeName?'Ход: '+view.activeName:'Мастер не выбрал ход';
@@ -995,14 +1039,14 @@
         render();
         if(!prev||(view.pos&&(prev.x!==view.pos.x||prev.y!==view.pos.y)))revealHero();
     }
-    function acceptLive(view,individual=false) {
-        liveView=view;individualSession=individual===true;
+    function acceptLive(view,liveSession=false) {
+        document.body.classList.remove('scene-loading');liveView=view;individualSession=liveSession===true;
         const select=$('scene-select'),wasWaiting=document.body.classList.contains('session-waiting');let option=select.querySelector('option[value="live"]');
         const waiting=individualSession&&!view;
         document.body.classList.toggle('session-waiting',waiting);$('scene-awaiting').hidden=!waiting;
         for(const o of select.options)if(o.value!=='live')o.disabled=individualSession;
         if(waiting){
-            if(!wasWaiting){pending=null;liveChosen=false;combatFx.reset();spellZones.reset();window.MareMotion.reset();closeNpc();window.MareSceneLook?.close(false);if(option)option.remove();$('scene-awaiting').focus({preventScroll:true});}
+            if(!wasWaiting){pending=null;liveChosen=false;combatFx.reset();spellZones.reset();window.MareMotion.reset();closeNpc();window.MareSceneLook?.close(false);if(option)option.remove();if(navigator.userActivation?.isActive)$('scene-awaiting').focus({preventScroll:true});}
             return;
         }
         if(view){
@@ -1010,16 +1054,16 @@
             if(!option){option=new Option('Игровая сессия','live');select.append(option);}
             if(individualSession||first&&!liveChosen){liveChosen=true;select.value='live';}
             if(select.value==='live')applyLive(view);
-        }else if(option||wasWaiting){
+        }else if(option||wasWaiting||!state){
             const wasLive=select.value==='live'||wasWaiting;option?.remove();liveChosen=false;
-            if(wasLive){select.value=D.scenes[0].id;loadScene(select.value);ui.message.textContent='Демонстрационная сцена вне игровой сессии.';}
+            if(wasLive||!state){select.value=D.scenes[0].id;loadScene(select.value);if(wasLive)ui.message.textContent='Демонстрационная сцена вне игровой сессии.';}
         }
     }
     $('scene-wait-return').addEventListener('click',()=>parent.postMessage('mare-scene-close','*'));
     window.addEventListener('message',e=>{
         if(e.source!==parent||e.origin!==new URL(location.href).origin)return;
         if(e.data?.type==='mare-scene-fx-reset'){combatFx.reset();window.MareMotion.reset();closeNpc();return;}
-        if(e.data?.type==='mare-scene-state'){acceptLive(e.data.view||null,e.data.individual===true);return;}
+        if(e.data?.type==='mare-scene-state'){acceptLive(e.data.view||null,e.data.liveSession===true||e.data.individual===true);return;}
         if((e.data?.type==='mare-room-rest-result'||e.data?.type==='mare-scene-result')&&e.data.requestId===restPending){restPending=null;restSig='';ui.message.textContent=e.data.ok?'Запрос отдыха отправлен мастеру.':e.data.error||'Запрос отдыха не принят.';renderRoomRest();return;}
         if(e.data?.type==='mare-npc-service-result'||e.data?.type==='mare-scene-result'&&String(e.data.requestId||'').startsWith('npc-service-')){receiveService(e.data);return;}
         if(e.data?.type==='mare-npc-dialogue-result'||e.data?.type==='mare-scene-result'&&String(e.data.requestId||'').startsWith('npc-dialogue-')){receiveTalk(e.data);return;}
@@ -1049,7 +1093,7 @@
     $('scene-fit').addEventListener('click',fit);
     $('scene-center').addEventListener('click',()=>center(true));
     $('scene-follow').addEventListener('click',()=>{setFollow(!followCamera);if(followCamera)center(true);});
-    ui.viewport.addEventListener('scroll',queueMobileArt,{passive:true});
+    ui.viewport.addEventListener('scroll',()=>{rememberFreeCamera();queueMobileArt();},{passive:true});
     new ResizeObserver(queueMobileArt).observe(ui.viewport);
     ui.viewport.addEventListener('wheel',()=>setFollow(false),{passive:true});
     ui.viewport.addEventListener('touchmove',()=>setFollow(false),{passive:true});
@@ -1099,7 +1143,24 @@
         else{const status=document.querySelector('.world-status');status.parentElement.insertBefore(actions,status);}
     }
     touchLandscape.addEventListener('change',layoutContextActions);layoutContextActions();
-    window.addEventListener('resize',()=>{if(!matchMedia('(max-width:760px), (max-height:440px) and (pointer:coarse)').matches)toggleMobileDetails(false);if(state)center();});
-    loadScene(D.scenes[0].id);
+    window.addEventListener('resize',()=>{
+        if(resizeFrame)return;
+        resizeFrame=requestAnimationFrame(()=>{
+            if(!mobileLayout.matches)toggleMobileDetails(false);
+            if(state){
+                syncMobileArtMode();
+                if(followCamera)center();
+                else if(freeCameraAnchor){
+                    const v=ui.viewport;resizeSettling=true;anchorView={width:v.clientWidth,height:v.clientHeight};
+                    v.scrollTo({left:ui.map.offsetLeft+freeCameraAnchor.x*cellSize-v.clientWidth/2,top:ui.map.offsetTop+freeCameraAnchor.y*cellSize-v.clientHeight/2,behavior:'instant'});
+                }
+                refreshMapLabels();queueMobileArt();
+            }
+            resizeFrame=0;requestAnimationFrame(()=>requestAnimationFrame(()=>{resizeSettling=false;}));
+        });
+    });
+    // The host chooses real session, waiting, or training. Avoid drawing a
+    // throwaway training map before the first live session snapshot arrives.
     if(parent!==window)parent.postMessage({type:'mare-scene-ready'},'*');
+    else{loadScene(D.scenes[0].id);document.body.classList.remove('scene-loading');}
 })();

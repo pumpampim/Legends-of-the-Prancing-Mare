@@ -1,0 +1,277 @@
+[
+  {
+    "race": "khajiit",
+    "material": "leather",
+    "registration": "khajiit-leather-registration.json"
+  },
+  {
+    "race": "orc",
+    "material": "steel",
+    "registration": "orc-steel-registration.json"
+  },
+  {
+    "race": "argonian",
+    "material": "iron",
+    "registration": "argonian-iron-registration.json"
+  },
+  {
+    "race": "imperial",
+    "material": "iron",
+    "registration": "imperial-dunmer-alternates-registration.json",
+    "record": "entries.0",
+    "gloveOverrideKey": "suggestedGloveCutlineOverridesWhenAlternatePresent"
+  },
+  {
+    "race": "imperial",
+    "material": "leather",
+    "registration": "imperial-dunmer-alternates-registration.json",
+    "record": "entries.1",
+    "gloveOverrideKey": "suggestedGloveCutlineOverridesWhenAlternatePresent"
+  },
+  {
+    "race": "dunmer",
+    "material": "leather",
+    "registration": "imperial-dunmer-alternates-registration.json",
+    "record": "entries.2",
+    "gloveOverrideKey": "suggestedGloveCutlineOverridesWhenAlternatePresent"
+  },
+  {
+    "race": "bosmer",
+    "material": "iron",
+    "registration": "bosmer-iron-registration.json"
+  },
+  {
+    "race": "bosmer",
+    "material": "steel",
+    "registration": "bosmer-steel-registration.json"
+  },
+  {
+    "race": "altmer",
+    "material": "glass",
+    "registration": "altmer-glass-registration.json"
+  },
+  {
+    "race": "breton",
+    "material": "iron",
+    "registration": "breton-redguard-alternates.json",
+    "record": "alternatives.breton.iron"
+  },
+  {
+    "race": "breton",
+    "material": "leather",
+    "registration": "breton-redguard-alternates.json",
+    "record": "alternatives.breton.leather"
+  },
+  {
+    "race": "redguard",
+    "material": "steel",
+    "registration": "breton-redguard-alternates.json",
+    "record": "alternatives.redguard.steel"
+  },
+  {
+    "race": "imperial",
+    "material": "steel",
+    "registration": "imperial-dunmer-metal-alternates-registration.json",
+    "record": "entries.0"
+  },
+  {
+    "race": "dunmer",
+    "material": "iron",
+    "registration": "imperial-dunmer-metal-alternates-registration.json",
+    "record": "entries.1"
+  },
+  {
+    "race": "dunmer",
+    "material": "steel",
+    "registration": "imperial-dunmer-metal-alternates-registration.json",
+    "record": "entries.2"
+  },
+  {
+    "race": "breton",
+    "material": "dwarven",
+    "registration": "breton-redguard-alternates-2.json",
+    "record": "alternatives.breton.dwarven"
+  },
+  {
+    "race": "redguard",
+    "material": "iron",
+    "registration": "breton-redguard-alternates-2.json",
+    "record": "alternatives.redguard.iron"
+  },
+  {
+    "race": "redguard",
+    "material": "leather",
+    "registration": "breton-redguard-alternates-2.json",
+    "record": "alternatives.redguard.leather"
+  },
+  {
+    "race": "altmer",
+    "material": "iron",
+    "registration": "altmer-iron-registration.json"
+  },
+  {
+    "race": "altmer",
+    "material": "leather",
+    "registration": "altmer-leather-registration.json"
+  },
+  {
+    "race": "altmer",
+    "material": "steel",
+    "registration": "altmer-steel-registration.json"
+  },
+  {
+    "race": "argonian",
+    "material": "leather",
+    "registration": "argonian-leather-registration.json"
+  },
+  {
+    "race": "orc",
+    "material": "iron",
+    "registration": "orc-iron-registration.json"
+  },
+  {
+    "race": "khajiit",
+    "material": "iron",
+    "registration": "khajiit-iron-registration.json"
+  },
+  {
+    "race": "nord",
+    "material": "dwarven",
+    "registration": "nord-heavy-alternates-registration.json",
+    "record": "entries.0"
+  },
+  {
+    "race": "nord",
+    "material": "ebony",
+    "registration": "nord-heavy-alternates-registration.json",
+    "record": "entries.1"
+  },
+  {
+    "race": "nord",
+    "material": "daedric",
+    "registration": "nord-heavy-alternates-registration.json",
+    "record": "entries.2"
+  },
+  {
+    "race": "breton",
+    "material": "ebony",
+    "registration": "breton-redguard-alternates-3.json",
+    "record": "alternatives.breton.ebony"
+  },
+  {
+    "race": "breton",
+    "material": "daedric",
+    "registration": "breton-redguard-alternates-3.json",
+    "record": "alternatives.breton.daedric"
+  },
+  {
+    "race": "redguard",
+    "material": "elven",
+    "registration": "breton-redguard-alternates-3.json",
+    "record": "alternatives.redguard.elven"
+  },
+  {
+    "race": "khajiit",
+    "material": "steel",
+    "registration": "khajiit-steel-registration.json"
+  },
+  {
+    "race": "orc",
+    "material": "leather",
+    "registration": "orc-leather-registration.json"
+  },
+  {
+    "race": "argonian",
+    "material": "steel",
+    "registration": "argonian-steel-registration.json"
+  },
+  {
+    "race": "nord",
+    "material": "stalhrim",
+    "key": "stalhrim-heavy",
+    "registration": "nord-stalhrim-nordic-registration.json",
+    "record": "entries.0"
+  },
+  {
+    "race": "nord",
+    "material": "stalhrim",
+    "key": "stalhrim-light",
+    "registration": "nord-stalhrim-nordic-registration.json",
+    "record": "entries.1"
+  },
+  {
+    "race": "nord",
+    "material": "nordic",
+    "key": "nordic",
+    "registration": "nord-stalhrim-nordic-registration.json",
+    "record": "entries.2"
+  },
+  {
+    "race": "breton",
+    "material": "elven",
+    "registration": "breton-redguard-alternates-4.json",
+    "record": "alternatives.breton.elven"
+  },
+  {
+    "race": "breton",
+    "material": "glass",
+    "registration": "breton-redguard-alternates-4.json",
+    "record": "alternatives.breton.glass"
+  },
+  {
+    "race": "redguard",
+    "material": "dwarven",
+    "registration": "breton-redguard-alternates-4.json",
+    "record": "alternatives.redguard.dwarven"
+  },
+  {
+    "race": "nord",
+    "material": "nightingale",
+    "registration": "nord-nightingale-registration.json"
+  },
+  {
+    "race": "orc",
+    "material": "nightingale",
+    "registration": "orc-nightingale-registration.json"
+  },
+  {
+    "race": "argonian",
+    "material": "nightingale",
+    "registration": "argonian-nightingale-registration.json"
+  },
+  {
+    "race": "khajiit",
+    "material": "nightingale",
+    "registration": "khajiit-nightingale-registration.json"
+  },
+  {
+    "race": "dunmer",
+    "material": "nightingale",
+    "registration": "dunmer-nightingale-registration.json"
+  },
+  {
+    "race": "imperial",
+    "material": "nightingale",
+    "registration": "imperial-nightingale-registration.json"
+  },
+  {
+    "race": "breton",
+    "material": "nightingale",
+    "registration": "breton-nightingale-registration.json"
+  },
+  {
+    "race": "redguard",
+    "material": "nightingale",
+    "registration": "redguard-nightingale-registration.json"
+  },
+  {
+    "race": "bosmer",
+    "material": "nightingale",
+    "registration": "bosmer-nightingale-registration.json"
+  },
+  {
+    "race": "altmer",
+    "material": "nightingale",
+    "registration": "altmer-nightingale-registration.json"
+  }
+]

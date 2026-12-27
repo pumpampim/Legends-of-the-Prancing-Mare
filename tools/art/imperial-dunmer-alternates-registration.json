@@ -1,0 +1,191 @@
+{
+  "target": "Existing Imperial imperial and Dunmer bonemold atlases, both 1585x992. Uniform scale followed by dx/dy in the primary cell coordinate space 396.25x496. Four standard pose indices 0-3.",
+  "registrationMethod": "Measured jaw alpha silhouette at y65, ankle silhouette y455 and opaque foot bottom; performed alpha cross-correlation with head region excluded, then selected compromise transformations aligning anatomical jaw, grip/weapon and ankle/foot instead of minimizing only silhouette area. All three original atlases have genuine alpha min=0 and max=1, corner 0. Original source projects used matching generic iron/leather references.",
+  "poseIds": [
+    "idle",
+    "sword-shield",
+    "greatsword",
+    "bow"
+  ],
+  "entries": [
+    {
+      "race": "imperial",
+      "primary": "imperial",
+      "material": "iron",
+      "width": 1585,
+      "height": 992,
+      "register": {
+        "imperial-male": [
+          [
+            0.985,
+            1,
+            1
+          ],
+          [
+            0.985,
+            -8,
+            1
+          ],
+          [
+            0.985,
+            -13,
+            1
+          ],
+          [
+            0.985,
+            -21,
+            1
+          ]
+        ],
+        "imperial-female": [
+          [
+            0.99,
+            -2,
+            0
+          ],
+          [
+            0.99,
+            -9,
+            0
+          ],
+          [
+            0.99,
+            -14,
+            0
+          ],
+          [
+            0.99,
+            -20,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "race": "imperial",
+      "primary": "imperial",
+      "material": "leather",
+      "width": 1586,
+      "height": 992,
+      "register": {
+        "imperial-male": [
+          [
+            0.985,
+            1,
+            1
+          ],
+          [
+            0.985,
+            -9,
+            1
+          ],
+          [
+            0.985,
+            -17,
+            1
+          ],
+          [
+            0.985,
+            -25,
+            1
+          ]
+        ],
+        "imperial-female": [
+          [
+            0.99,
+            -1,
+            0
+          ],
+          [
+            0.99,
+            -8,
+            1
+          ],
+          [
+            0.99,
+            -16,
+            0
+          ],
+          [
+            0.99,
+            -23,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "race": "dunmer",
+      "primary": "bonemold",
+      "material": "leather",
+      "width": 1585,
+      "height": 992,
+      "register": {
+        "dunmer-male": [
+          [
+            0.98,
+            4,
+            1
+          ],
+          [
+            0.98,
+            19,
+            2
+          ],
+          [
+            0.98,
+            10,
+            2
+          ],
+          [
+            0.98,
+            6,
+            2
+          ]
+        ],
+        "dunmer-female": [
+          [
+            0.98,
+            4,
+            2
+          ],
+          [
+            0.985,
+            17,
+            1
+          ],
+          [
+            0.985,
+            13,
+            1
+          ],
+          [
+            0.98,
+            5,
+            2
+          ]
+        ]
+      }
+    }
+  ],
+  "notes": [
+    "These are generic iron/leather armor variants. Existing iron sword/shield/greatsword and wood bow stay unchanged. No named item substitution.",
+    "Primary masks can be reused; mixed light/heavy cutlines remain anatomical approximations and may have isolated seam differences, as with other authored alternates.",
+    "Disconnected alpha fragments (male boot sole pixels at the top of female cells) were identified with connected-components segmentation and removed from the atlas during WebP conversion. Main figures and weapon surfaces are unchanged.",
+    "Idle alt gauntlet fingers extend ~15px below original primary cutline. Suggested expanded idle mask applies only when alt material contributes either chest or gloves; this prevents leftover disconnected gauntlet rims beside a bare hand. Keep primary masks otherwise."
+  ],
+  "suggestedGloveCutlineOverridesWhenAlternatePresent": {
+    "imperial-male": {
+      "0": "M 77 198 Q 103 192 130 208 L 125 243 L 119 260 L 132 284 L 129 319 Q 110 332 78 322 L 73 281 Z M 238 195 Q 267 189 295 211 L 306 283 L 303 319 Q 282 332 254 323 L 245 289 L 251 261 L 238 228 Z"
+    },
+    "imperial-female": {
+      "0": "M 77 198 Q 103 192 130 208 L 125 243 L 119 260 L 132 284 L 129 319 Q 110 332 78 322 L 73 281 Z M 238 195 Q 267 189 295 211 L 306 283 L 303 319 Q 282 332 254 323 L 245 289 L 251 261 L 238 228 Z"
+    },
+    "dunmer-male": {
+      "0": "M 80 192 Q 114 185 135 210 L 129 248 L 126 263 L 134 286 L 132 320 Q 103 333 80 316 L 74 280 Z M 239 191 Q 266 185 292 211 L 299 288 L 294 322 Q 273 330 250 319 L 243 289 L 247 262 L 235 220 Z"
+    },
+    "dunmer-female": {
+      "0": "M 80 192 Q 114 185 135 210 L 129 248 L 126 263 L 134 286 L 132 320 Q 103 333 80 316 L 74 280 Z M 239 191 Q 266 185 292 211 L 299 288 L 294 322 Q 273 330 250 319 L 243 289 L 247 262 L 235 220 Z"
+    }
+  }
+}

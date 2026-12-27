@@ -1,0 +1,222 @@
+{
+  "material": "leather",
+  "armor": {
+    "href": "img/scenes/actors/worn/bosmer-leather-extra-poses.webp",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "d603714fe68102d70b1abb41c38b66a691bbcb2819875ff2ed0ef66b42b5e893",
+    "bytes": 329106,
+    "opaqueBoundingBoxes": [
+      [
+        81,
+        8,
+        286,
+        497
+      ],
+      [
+        52,
+        8,
+        291,
+        497
+      ],
+      [
+        53,
+        8,
+        296,
+        497
+      ],
+      [
+        63,
+        7,
+        302,
+        497
+      ],
+      [
+        82,
+        10,
+        289,
+        502
+      ],
+      [
+        52,
+        10,
+        290,
+        503
+      ],
+      [
+        55,
+        10,
+        299,
+        502
+      ],
+      [
+        71,
+        8,
+        302,
+        502
+      ]
+    ],
+    "alphaVeryLowFraction": 0.7037
+  },
+  "base": {
+    "href": "img/scenes/actors/worn/bosmer-cloth-extra-poses.webp",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "420957999cdd86e20c3167b931e7e3cedb3b0dd35aa9c6647dca09ecd0c8f6c4",
+    "bytes": 240416,
+    "opaqueBoundingBoxes": [
+      [
+        80,
+        10,
+        285,
+        499
+      ],
+      [
+        53,
+        9,
+        291,
+        499
+      ],
+      [
+        53,
+        9,
+        297,
+        499
+      ],
+      [
+        62,
+        7,
+        302,
+        499
+      ],
+      [
+        81,
+        14,
+        289,
+        503
+      ],
+      [
+        52,
+        15,
+        290,
+        503
+      ],
+      [
+        55,
+        15,
+        299,
+        503
+      ],
+      [
+        70,
+        7,
+        301,
+        503
+      ]
+    ],
+    "alphaVeryLowFraction": 0.7101
+  },
+  "poses": [
+    "sword",
+    "dual-swords",
+    "mace-shield",
+    "staff"
+  ],
+  "frames": {
+    "bosmer-male": [
+      {
+        "head": 190,
+        "headW": 48,
+        "headY": 104,
+        "dx": 0,
+        "dy": 0,
+        "boot": "M 103 399 H 173 V 512 H 103 Z M 201 399 H 291 V 512 H 201 Z",
+        "glove": "M 94 190 L 135 190 L 133 246 L 124 274 L 140 290 L 109 309 L 82 291 L 81 258 Z M 244 190 L 278 190 L 291 281 L 284 309 L 247 308 Z"
+      },
+      {
+        "head": 174,
+        "headW": 49,
+        "headY": 104,
+        "dx": 0,
+        "dy": 0,
+        "boot": "M 93 399 H 162 V 512 H 93 Z M 200 399 H 288 V 512 H 200 Z",
+        "glove": "M 68 188 L 111 188 L 105 245 L 97 275 L 111 289 L 83 309 L 55 289 L 52 260 Z M 236 188 L 279 189 L 294 261 L 293 290 L 268 304 L 242 288 Z"
+      },
+      {
+        "head": 176,
+        "headW": 49,
+        "headY": 105,
+        "dx": -1,
+        "dy": 0,
+        "boot": "M 92 399 H 161 V 512 H 92 Z M 190 399 H 287 V 512 H 190 Z",
+        "glove": "M 68 188 L 111 188 L 106 244 L 96 275 L 111 294 L 81 311 L 53 294 L 53 262 Z"
+      },
+      {
+        "head": 178,
+        "headW": 49,
+        "headY": 105,
+        "dx": 0,
+        "dy": 0,
+        "boot": "M 93 399 H 159 V 512 H 93 Z M 192 399 H 292 V 512 H 192 Z",
+        "glove": "M 84 179 Q 106 171 129 191 L 158 213 L 197 222 Q 211 228 209 247 L 194 255 L 157 248 L 116 228 L 91 210 Z M 211 139 Q 232 130 247 144 L 260 169 L 258 190 L 240 203 L 215 186 L 205 160 Z"
+      }
+    ],
+    "bosmer-female": [
+      {
+        "head": 184,
+        "headW": 49,
+        "headY": 105,
+        "dx": 0,
+        "dy": 0,
+        "boot": "M 104 409 H 171 V 512 H 104 Z M 202 409 H 294 V 512 H 202 Z",
+        "glove": "M 94 195 L 135 195 L 133 251 L 125 279 L 140 295 L 109 312 L 83 294 L 81 264 Z M 246 196 L 279 196 L 292 289 L 285 316 L 247 314 Z"
+      },
+      {
+        "head": 174,
+        "headW": 49,
+        "headY": 106,
+        "dx": -1,
+        "dy": 0,
+        "boot": "M 93 411 H 161 V 512 H 93 Z M 200 411 H 288 V 512 H 200 Z",
+        "glove": "M 68 193 L 111 193 L 106 251 L 98 280 L 112 294 L 83 313 L 55 293 L 52 266 Z M 236 193 L 279 194 L 294 270 L 293 296 L 267 311 L 242 294 Z"
+      },
+      {
+        "head": 176,
+        "headW": 49,
+        "headY": 106,
+        "dx": -1,
+        "dy": 0,
+        "boot": "M 92 411 H 162 V 512 H 92 Z M 190 411 H 289 V 512 H 190 Z",
+        "glove": "M 68 193 L 111 193 L 106 251 L 97 280 L 111 298 L 82 316 L 53 298 L 53 267 Z"
+      },
+      {
+        "head": 178,
+        "headW": 49,
+        "headY": 106,
+        "dx": -1,
+        "dy": 0,
+        "boot": "M 95 410 H 161 V 512 H 95 Z M 194 410 H 294 V 512 H 194 Z",
+        "glove": "M 86 180 Q 108 173 132 193 L 159 213 L 198 220 Q 213 226 210 246 L 194 254 L 157 247 L 119 229 L 93 211 Z M 211 143 Q 232 135 248 149 L 260 172 L 259 191 L 241 204 L 216 188 L 206 165 Z"
+      }
+    ]
+  },
+  "faceRegistrationScores": {
+    "bosmer-male": [
+      0.931,
+      0.928,
+      0.938,
+      0.946
+    ],
+    "bosmer-female": [
+      0.962,
+      0.962,
+      0.945,
+      0.927
+    ]
+  },
+  "notes": [
+    "Four original paired cloth/armor grip poses. Adult male upper row, female lower row. Actual ordinary sword, dual swords, flanged mace with round iron shield, and wooden staff with crystal. Frame 384x512. All opaque bounds within cell, genuine alpha. Face translations measured normalized cross correlation; manually traced shared head/boot/glove cutlines."
+  ],
+  "race": "bosmer",
+  "family": "extended"
+}

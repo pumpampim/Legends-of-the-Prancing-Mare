@@ -1,0 +1,279 @@
+{
+  "material": "iron",
+  "armor": {
+    "href": "img/scenes/actors/worn/argonian-iron-poses.webp",
+    "width": 1536,
+    "height": 1024
+  },
+  "targetAtlas": {
+    "href": "img/scenes/actors/worn/argonian-chitin-poses.webp",
+    "width": 1536,
+    "height": 1024
+  },
+  "register": {
+    "argonian-male": [
+      [
+        0.99,
+        3,
+        1
+      ],
+      [
+        0.988,
+        60,
+        2
+      ],
+      [
+        0.99,
+        55,
+        3
+      ],
+      [
+        0.99,
+        34,
+        1
+      ]
+    ],
+    "argonian-female": [
+      [
+        0.986,
+        5,
+        0
+      ],
+      [
+        0.99,
+        59,
+        0
+      ],
+      [
+        1.002,
+        54,
+        -1
+      ],
+      [
+        0.992,
+        45,
+        0
+      ]
+    ]
+  },
+  "audit": {
+    "argonian-male": [
+      {
+        "registration": [
+          0.99,
+          3,
+          1
+        ],
+        "score": 0.815,
+        "targetBounds": [
+          74,
+          11,
+          290,
+          495
+        ],
+        "sourceBounds": [
+          68,
+          9,
+          383,
+          498
+        ]
+      },
+      {
+        "registration": [
+          0.988,
+          60,
+          2
+        ],
+        "score": 0.769,
+        "targetBounds": [
+          45,
+          12,
+          314,
+          495
+        ],
+        "sourceBounds": [
+          0,
+          9,
+          383,
+          498
+        ]
+      },
+      {
+        "registration": [
+          0.99,
+          55,
+          3
+        ],
+        "score": 0.801,
+        "targetBounds": [
+          42,
+          13,
+          353,
+          495
+        ],
+        "sourceBounds": [
+          0,
+          10,
+          319,
+          497
+        ]
+      },
+      {
+        "registration": [
+          0.99,
+          34,
+          1
+        ],
+        "score": 0.797,
+        "targetBounds": [
+          45,
+          12,
+          307,
+          495
+        ],
+        "sourceBounds": [
+          5,
+          10,
+          277,
+          498
+        ]
+      }
+    ],
+    "argonian-female": [
+      {
+        "registration": [
+          0.986,
+          5,
+          0
+        ],
+        "score": 0.796,
+        "targetBounds": [
+          83,
+          7,
+          275,
+          490
+        ],
+        "sourceBounds": [
+          74,
+          5,
+          383,
+          495
+        ]
+      },
+      {
+        "registration": [
+          0.99,
+          59,
+          0
+        ],
+        "score": 0.792,
+        "targetBounds": [
+          59,
+          7,
+          293,
+          492
+        ],
+        "sourceBounds": [
+          0,
+          5,
+          383,
+          495
+        ]
+      },
+      {
+        "registration": [
+          1.002,
+          54,
+          -1
+        ],
+        "score": 0.782,
+        "targetBounds": [
+          49,
+          7,
+          334,
+          494
+        ],
+        "sourceBounds": [
+          0,
+          5,
+          297,
+          496
+        ]
+      },
+      {
+        "registration": [
+          0.992,
+          45,
+          0
+        ],
+        "score": 0.829,
+        "targetBounds": [
+          55,
+          7,
+          304,
+          491
+        ],
+        "sourceBounds": [
+          11,
+          7,
+          273,
+          495
+        ]
+      }
+    ]
+  },
+  "cropRects": {
+    "argonian-male": [
+      {
+        "x": 64,
+        "y": 6,
+        "width": 232,
+        "height": 496
+      },
+      {
+        "x": 365,
+        "y": 6,
+        "width": 288,
+        "height": 496
+      },
+      {
+        "x": 753,
+        "y": 6,
+        "width": 339,
+        "height": 496
+      },
+      {
+        "x": 1153,
+        "y": 7,
+        "width": 280,
+        "height": 495
+      }
+    ],
+    "argonian-female": [
+      {
+        "x": 71,
+        "y": 514,
+        "width": 211,
+        "height": 498
+      },
+      {
+        "x": 380,
+        "y": 514,
+        "width": 253,
+        "height": 498
+      },
+      {
+        "x": 764,
+        "y": 514,
+        "width": 305,
+        "height": 498
+      },
+      {
+        "x": 1159,
+        "y": 516,
+        "width": 270,
+        "height": 496
+      }
+    ]
+  }
+}

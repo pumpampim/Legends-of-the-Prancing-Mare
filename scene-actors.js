@@ -27,7 +27,52 @@
     return map[k]||null;
   }
   function imageFor(g,fallback){return window.MareItemVisual?.url(g?.variant)||fallback;}
-  function piece(g,id){return g?{id,material:window.MareItemVisual?.safeMaterial(g.material),variant:window.MareItemVisual?.safeIcon(g.variant)}:null;}
+  function piece(g,id){return g?{id,armorType:g.armorType||'',material:window.MareItemVisual?.safeMaterial(g.material),variant:window.MareItemVisual?.safeIcon(g.variant)}:null;}
+  // Conservative tactical atlas selection. An authored sprite is only a
+  // replacement for an exact standard outfit + weapon combination, never a
+  // cosmetic substitution for a unique item, a bound weapon or mixed gear.
+  const tacticalMaterials={nord:'iron',khajiit:'fur',orc:'orcish',argonian:'chitin',dunmer:'bonemold',imperial:'imperial',breton:'steel',redguard:'lamellar',bosmer:'leather',altmer:'elven'};
+  const tacticalAppearanceRaces=new Set(['nord','breton','imperial','redguard','orc','dunmer','bosmer','altmer','khajiit','argonian']);
+  const tacticalCloseRaces=tacticalAppearanceRaces,tacticalClosePoses=new Set(['axe-shield','dagger','dual-daggers','battleaxe']);
+  function tacticalPose(gear,hands){
+    const held=gear.filter(g=>g.held!==false&&['meleeWeapon','meleeWeaponOffhand','rangedWeapon','shield'].includes(g.id));
+    if(held.length!==hands.length||hands.some(h=>h.bound))return null;
+    if(!hands.length)return 'idle';
+    const iron=(p,kind)=>p?.kind===kind&&(kind==='greatsword'?p.material==='iron'&&(!p.variant||p.variant==='greatsword'||p.variant==='iron-greatsword'):p.variant==='iron-'+kind);
+    if(hands.length===2&&iron(hands.find(h=>h.id==='meleeWeapon'),'sword')&&iron(hands.find(h=>h.id==='shield'),'shield'))return 'sword-shield';
+    if(hands.length===1&&hands[0].id==='meleeWeapon'&&iron(hands[0],'greatsword'))return 'greatsword';
+    if(hands.length===1&&hands[0].id==='rangedWeapon'&&hands[0].kind==='bow'&&(hands[0].variant==='wood-bow'||!hands[0].variant&&hands[0].material==='wood'))return 'bow';
+    const main=hands.find(h=>h.id==='meleeWeapon'),off=hands.find(h=>h.id==='meleeWeaponOffhand'),shield=hands.find(h=>h.id==='shield');
+    if(hands.length===2&&iron(main,'axe')&&iron(shield,'shield'))return 'axe-shield';
+    if(hands.length===1&&iron(main,'dagger'))return 'dagger';
+    if(hands.length===2&&iron(main,'dagger')&&iron(off,'dagger'))return 'dual-daggers';
+    if(hands.length===1&&iron(main,'battleaxe'))return 'battleaxe';
+    return null;
+  }
+  function tacticalSprite(hero,gear,hands){
+    const c=String(hero.raceId||hero.race||'').trim().toLowerCase(),race=rus[c]||c,material=tacticalMaterials[race];
+    if(!material||hero.child===true||!Object.hasOwn(hero,'appearanceId')||item(gear,'robe')||item(gear,'circlet'))return null;
+    const wear=['helmet','chest','gloves','boots'].map(id=>item(gear,id));
+    const has=wear.filter(Boolean).length;
+    let outfit='cloth';
+    if(has){
+      if(has!==4)return null;
+      if(!wear.every((g,i)=>g.material===material&&g.variant===material+'-'+['helm','chest','gloves','boots'][i]||i===0&&g.variant==='hide-helm'&&(material==='fur'&&g.material==='fur'||material==='leather'&&['leather','hide'].includes(g.material))))return null;
+      // Same icon families are shared by both light and heavy in the catalog.
+      // These painted packs are specifically heavy legion and light chitin.
+      const strict=race==='imperial'?/тяж[её]л|^heavy$/i:race==='argonian'?/л[её]гк|^light$/i:null;
+      if(strict&&wear.some(g=>!strict.test(g.armorType||'')))return null;
+      outfit=material;
+    }
+    // A genuine helmet conceals every cosmetic head preset. Unknown preset
+    // values still use the legacy path; never construct an unverified URL.
+    if(hero.appearanceId!=='default'&&window.MareActorAppearance?.normalize(hero.appearanceId,race,hero.gender)!==hero.appearanceId)return null;
+    const custom=outfit==='cloth'&&hero.appearanceId!=='default';
+    if(custom&&!tacticalAppearanceRaces.has(race))return null;
+    const pose=tacticalPose(gear,hands);if(!pose||tacticalClosePoses.has(pose)&&(!tacticalCloseRaces.has(race)||custom))return null;
+    const gender=hero.gender==='female'?'female':'male',appearance=custom?hero.appearanceId:'default';
+    return {race,gender,outfit,pose,appearance,href:root+'tactical/'+race+'-'+gender+'-'+outfit+'-'+pose+(custom?'-'+appearance:'')+'.webp'};
+  }
   function spec(hero){
     const gear=hero.equipment||[],race=raceKey(hero),armor=armorKind(gear),head=item(gear,'helmet'),circlet=item(gear,'circlet'),chest=item(gear,'chest'),robe=item(gear,'robe'),gloves=item(gear,'gloves'),boots=item(gear,'boots');
     const held=gear.filter(g=>g.held!==false&&['meleeWeapon','meleeWeaponOffhand','rangedWeapon','shield'].includes(g.id));
@@ -37,12 +82,14 @@
     // Civilian child placeholders are their own proportions. This flag
     // is supplied only by the NPC presentation projection, not mechanics.
     const bodyKey=(hero.child===true?'child-'+(race==='redguard'?'redguard':'human')+'-cloth':bodyRace+'-'+armor)+(hero.gender==='female'?'-female':'');
+    const hands=held.flatMap(g=>{const k=artKind(g);return k?[{id:g.id,kind:k,subtype:g.visualKind,bound:g.bound===true,material:window.MareItemVisual?.safeMaterial(g.material),variant:window.MareItemVisual?.safeIcon(g.variant)}]:[];});
     return {race,armor,bodyKey,body:root+bodyKey+'.webp',head:head?(/^named-priest-/.test(head.variant||'')?'helm':/капюшон|маск/i.test(head.name)?'hood':'helm'):circlet?'circlet':null,
       headPiece:piece(head||circlet,head?'helmet':'circlet'),chestPiece:armor!=='robe'?piece(chest,'chest'):null,robePiece:piece(robe,'robe'),gloves:piece(gloves,'gloves'),boots:piece(boots,'boots'),
-      hands:held.flatMap(g=>{const k=artKind(g);return k?[{id:g.id,kind:k,subtype:g.visualKind,bound:g.bound===true,material:window.MareItemVisual?.safeMaterial(g.material),variant:window.MareItemVisual?.safeIcon(g.variant)}]:[];})};
+      hands,tactical:tacticalSprite(hero,gear,hands)};
   }
   // The SVG player view and GM canvas use identical image positions.
-  function layers(s){
+  function layers(s,{map=false}={}){
+    if(map&&s.tactical)return [{href:s.tactical.href,x:1,y:0,width:62,height:62,'data-actor-body':s.bodyKey,'data-tactical-sprite':s.tactical.race+'-'+s.tactical.outfit,'data-tactical-pose':s.tactical.pose,'data-tactical-appearance':s.tactical.appearance}];
     const out=[{href:s.body,x:1,y:0,width:62,height:62,'data-actor-body':s.bodyKey}];
     // Wearable torso plates are genuine separate, material-specific art.
     // The base silhouette keeps its race/head/limb proportions.
@@ -74,7 +121,7 @@
     return out;
   }
   function build(host,hero,{map=false}={}){
-    const s=spec(hero),sig=JSON.stringify(s);
+    const s=spec(hero),sig=JSON.stringify([s,map]);
     if(host.dataset.actorSignature===sig)return;
     host.dataset.actorSignature=sig;host.replaceChildren();
     const svg=set('svg',{viewBox:'0 0 64 64',class:'actor-figure','aria-hidden':'true','data-actor-race':s.race,'data-actor-armor':s.armor},host);
@@ -82,7 +129,12 @@
     // Source body faces down-screen. The map rotates it by the actual heading;
     // character panel remains fixed. No stretching beyond the logical cell.
     const g=set('g',{class:'actor-rig'},svg);
-    for(const layer of layers(s))set('image',layer,g);
+    for(const layer of layers(s,{map}))set('image',layer,g);
+    if(map&&s.tactical){
+      // Preserve inspection/animation metadata without a second drawn layer.
+      for(const [part,p] of [['helmet',s.headPiece],['chest',s.chestPiece],['gloves',s.gloves],['boots',s.boots]])if(p)set('g',{'data-actor-worn':part,'data-actor-material':p.material||'',...(part==='helmet'?{'data-actor-head':s.head}:{})},g);
+      for(const h of s.hands)set('g',{'data-actor-held':h.id,'data-actor-gear':h.kind,'data-actor-material':h.material||''},g);
+    }
     if(map)svg.classList.add('actor-map');
   }
   window.MareActorVisual={spec,layers,build,raceKey,armorKind};

@@ -1,0 +1,835 @@
+{
+  "cellSize": [
+    128,
+    128
+  ],
+  "registration": "Full original pose alpha bbox height and horizontal center; generated head patch replaces baseline head, polygon 1px feather; original hands/weapons/body remain exact outside mask.",
+  "masks": {
+    "orc-male": [
+      [
+        44,
+        5
+      ],
+      [
+        83,
+        5
+      ],
+      [
+        83,
+        24
+      ],
+      [
+        78,
+        34
+      ],
+      [
+        75,
+        40
+      ],
+      [
+        72,
+        47
+      ],
+      [
+        67,
+        49
+      ],
+      [
+        58,
+        48
+      ],
+      [
+        53,
+        51
+      ],
+      [
+        49,
+        47
+      ],
+      [
+        47,
+        35
+      ],
+      [
+        44,
+        24
+      ]
+    ],
+    "orc-female": [
+      [
+        44,
+        5
+      ],
+      [
+        83,
+        5
+      ],
+      [
+        83,
+        24
+      ],
+      [
+        78,
+        34
+      ],
+      [
+        74,
+        41
+      ],
+      [
+        68,
+        47
+      ],
+      [
+        58,
+        47
+      ],
+      [
+        52,
+        43
+      ],
+      [
+        48,
+        34
+      ],
+      [
+        44,
+        24
+      ]
+    ],
+    "dunmer-male": [
+      [
+        44,
+        6
+      ],
+      [
+        83,
+        6
+      ],
+      [
+        83,
+        24
+      ],
+      [
+        77,
+        34
+      ],
+      [
+        73,
+        40
+      ],
+      [
+        68,
+        45
+      ],
+      [
+        58,
+        45
+      ],
+      [
+        51,
+        40
+      ],
+      [
+        47,
+        34
+      ],
+      [
+        44,
+        24
+      ]
+    ],
+    "dunmer-female": [
+      [
+        44,
+        6
+      ],
+      [
+        83,
+        6
+      ],
+      [
+        83,
+        24
+      ],
+      [
+        78,
+        34
+      ],
+      [
+        73,
+        42
+      ],
+      [
+        68,
+        45
+      ],
+      [
+        60,
+        46
+      ],
+      [
+        55,
+        55
+      ],
+      [
+        50,
+        55
+      ],
+      [
+        48,
+        43
+      ],
+      [
+        47,
+        34
+      ],
+      [
+        44,
+        24
+      ]
+    ]
+  },
+  "files": [
+    {
+      "file": "orc-male-cloth-idle-alternate.webp",
+      "race": "orc",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "idle",
+      "bytes": 8922,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-male-cloth-sword-shield-alternate.webp",
+      "race": "orc",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "sword-shield",
+      "bytes": 10430,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-male-cloth-greatsword-alternate.webp",
+      "race": "orc",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "greatsword",
+      "bytes": 9002,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-male-cloth-bow-alternate.webp",
+      "race": "orc",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "bow",
+      "bytes": 10336,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-male-cloth-idle-veteran.webp",
+      "race": "orc",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "idle",
+      "bytes": 9072,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-male-cloth-sword-shield-veteran.webp",
+      "race": "orc",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "sword-shield",
+      "bytes": 10566,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-male-cloth-greatsword-veteran.webp",
+      "race": "orc",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "greatsword",
+      "bytes": 9192,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-male-cloth-bow-veteran.webp",
+      "race": "orc",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "bow",
+      "bytes": 10568,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-male-cloth-idle-wanderer.webp",
+      "race": "orc",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "idle",
+      "bytes": 9128,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-male-cloth-sword-shield-wanderer.webp",
+      "race": "orc",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "sword-shield",
+      "bytes": 10738,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-male-cloth-greatsword-wanderer.webp",
+      "race": "orc",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "greatsword",
+      "bytes": 9278,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-male-cloth-bow-wanderer.webp",
+      "race": "orc",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "bow",
+      "bytes": 10604,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-male-cloth-idle-warpaint.webp",
+      "race": "orc",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "idle",
+      "bytes": 9136,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-male-cloth-sword-shield-warpaint.webp",
+      "race": "orc",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "sword-shield",
+      "bytes": 10654,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-male-cloth-greatsword-warpaint.webp",
+      "race": "orc",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "greatsword",
+      "bytes": 9220,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-male-cloth-bow-warpaint.webp",
+      "race": "orc",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "bow",
+      "bytes": 10446,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-female-cloth-idle-alternate.webp",
+      "race": "orc",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "idle",
+      "bytes": 8280,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-female-cloth-sword-shield-alternate.webp",
+      "race": "orc",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "sword-shield",
+      "bytes": 9686,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-female-cloth-greatsword-alternate.webp",
+      "race": "orc",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "greatsword",
+      "bytes": 8634,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-female-cloth-bow-alternate.webp",
+      "race": "orc",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "bow",
+      "bytes": 9918,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-female-cloth-idle-veteran.webp",
+      "race": "orc",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "idle",
+      "bytes": 8452,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-female-cloth-sword-shield-veteran.webp",
+      "race": "orc",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "sword-shield",
+      "bytes": 9860,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-female-cloth-greatsword-veteran.webp",
+      "race": "orc",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "greatsword",
+      "bytes": 8682,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-female-cloth-bow-veteran.webp",
+      "race": "orc",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "bow",
+      "bytes": 10098,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-female-cloth-idle-wanderer.webp",
+      "race": "orc",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "idle",
+      "bytes": 8454,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-female-cloth-sword-shield-wanderer.webp",
+      "race": "orc",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "sword-shield",
+      "bytes": 9826,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-female-cloth-greatsword-wanderer.webp",
+      "race": "orc",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "greatsword",
+      "bytes": 8586,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-female-cloth-bow-wanderer.webp",
+      "race": "orc",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "bow",
+      "bytes": 10020,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-female-cloth-idle-warpaint.webp",
+      "race": "orc",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "idle",
+      "bytes": 8454,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-female-cloth-sword-shield-warpaint.webp",
+      "race": "orc",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "sword-shield",
+      "bytes": 9800,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-female-cloth-greatsword-warpaint.webp",
+      "race": "orc",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "greatsword",
+      "bytes": 8806,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "orc-female-cloth-bow-warpaint.webp",
+      "race": "orc",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "bow",
+      "bytes": 10010,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-male-cloth-idle-alternate.webp",
+      "race": "dunmer",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "idle",
+      "bytes": 8036,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-male-cloth-sword-shield-alternate.webp",
+      "race": "dunmer",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "sword-shield",
+      "bytes": 9462,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-male-cloth-greatsword-alternate.webp",
+      "race": "dunmer",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "greatsword",
+      "bytes": 7366,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-male-cloth-bow-alternate.webp",
+      "race": "dunmer",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "bow",
+      "bytes": 9290,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-male-cloth-idle-veteran.webp",
+      "race": "dunmer",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "idle",
+      "bytes": 8152,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-male-cloth-sword-shield-veteran.webp",
+      "race": "dunmer",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "sword-shield",
+      "bytes": 9526,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-male-cloth-greatsword-veteran.webp",
+      "race": "dunmer",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "greatsword",
+      "bytes": 7332,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-male-cloth-bow-veteran.webp",
+      "race": "dunmer",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "bow",
+      "bytes": 9356,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-male-cloth-idle-wanderer.webp",
+      "race": "dunmer",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "idle",
+      "bytes": 8182,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-male-cloth-sword-shield-wanderer.webp",
+      "race": "dunmer",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "sword-shield",
+      "bytes": 9474,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-male-cloth-greatsword-wanderer.webp",
+      "race": "dunmer",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "greatsword",
+      "bytes": 7282,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-male-cloth-bow-wanderer.webp",
+      "race": "dunmer",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "bow",
+      "bytes": 9290,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-male-cloth-idle-warpaint.webp",
+      "race": "dunmer",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "idle",
+      "bytes": 8120,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-male-cloth-sword-shield-warpaint.webp",
+      "race": "dunmer",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "sword-shield",
+      "bytes": 9390,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-male-cloth-greatsword-warpaint.webp",
+      "race": "dunmer",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "greatsword",
+      "bytes": 7318,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-male-cloth-bow-warpaint.webp",
+      "race": "dunmer",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "bow",
+      "bytes": 9182,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-female-cloth-idle-alternate.webp",
+      "race": "dunmer",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "idle",
+      "bytes": 7954,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-female-cloth-sword-shield-alternate.webp",
+      "race": "dunmer",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "sword-shield",
+      "bytes": 8764,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-female-cloth-greatsword-alternate.webp",
+      "race": "dunmer",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "greatsword",
+      "bytes": 7442,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-female-cloth-bow-alternate.webp",
+      "race": "dunmer",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "bow",
+      "bytes": 9274,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-female-cloth-idle-veteran.webp",
+      "race": "dunmer",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "idle",
+      "bytes": 7940,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-female-cloth-sword-shield-veteran.webp",
+      "race": "dunmer",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "sword-shield",
+      "bytes": 8756,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-female-cloth-greatsword-veteran.webp",
+      "race": "dunmer",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "greatsword",
+      "bytes": 7326,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-female-cloth-bow-veteran.webp",
+      "race": "dunmer",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "bow",
+      "bytes": 9280,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-female-cloth-idle-wanderer.webp",
+      "race": "dunmer",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "idle",
+      "bytes": 7816,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-female-cloth-sword-shield-wanderer.webp",
+      "race": "dunmer",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "sword-shield",
+      "bytes": 8806,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-female-cloth-greatsword-wanderer.webp",
+      "race": "dunmer",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "greatsword",
+      "bytes": 7480,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-female-cloth-bow-wanderer.webp",
+      "race": "dunmer",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "bow",
+      "bytes": 9406,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-female-cloth-idle-warpaint.webp",
+      "race": "dunmer",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "idle",
+      "bytes": 7954,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-female-cloth-sword-shield-warpaint.webp",
+      "race": "dunmer",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "sword-shield",
+      "bytes": 8766,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-female-cloth-greatsword-warpaint.webp",
+      "race": "dunmer",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "greatsword",
+      "bytes": 7308,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "dunmer-female-cloth-bow-warpaint.webp",
+      "race": "dunmer",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "bow",
+      "bytes": 9274,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    }
+  ]
+}

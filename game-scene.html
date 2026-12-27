@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Под другим углом · Гарцующая кобыла</title>
-  <link rel="stylesheet" href="game-scene.css?v=b8370286">
-<link rel="stylesheet" href="scene-combat-fx.css?v=4d1c17c6">
+  <link rel="stylesheet" href="game-scene.css?v=46416e0e">
+<link rel="stylesheet" href="scene-combat-fx.css?v=9c5acb91">
 </head>
-<body>
+<body class="scene-loading">
   <main class="scene-app" aria-label="Игровая сцена">
     <section id="scene-awaiting" class="scene-awaiting" hidden tabindex="-1" role="status"><span class="diamond"></span><h1>Ожидание мастера</h1><p>Ты в настоящей игровой сессии. Мастер ещё не открыл город или боевую сцену.</p><p>Экран обновится автоматически, когда мастер откроет карту.</p><button id="scene-wait-return" type="button">Вернуться к листу</button></section>
     <header class="scene-top">
       <div class="scene-heading">
-        <p class="eyebrow">Легенды Гарцующей Кобылы <span class="badge">Версия 10.44</span></p>
+        <p class="eyebrow">Легенды Гарцующей Кобылы <span class="badge">Версия 12.4</span></p>
         <h1 id="scene-title"></h1>
         <p id="scene-subtitle" class="muted"></p>
-        <label class="location-select">Сцена <select id="scene-select" aria-label="Выбрать тестовую сцену"></select></label>
+        <label class="location-select">Сцена <select id="scene-select" aria-label="Выбрать сцену"></select></label>
       </div>
       <div class="desktop-profile" aria-label="Состояние персонажа">
         <div class="profile-emblem"><img src="img/ui/helm.webp?v=36fd9a42" alt=""></div>
@@ -124,7 +124,7 @@
     </nav>
     <footer id="scene-footer">Движение и экипировка здесь демонстрационные. Лист персонажа, общие часы и игровая сессия не изменяются.</footer>
   </main>
-  <script src="scene-combat-fx.js?v=2c15d9b4"></script>
+  <script src="scene-combat-fx.js?v=d2e0191c"></script>
   <script src="grid-core.js?v=5a1ab640"></script>
   <script src="game-scene-data.js?v=8cac1262"></script>
   <script src="city-maps-data.js?v=1bbe075f"></script>
@@ -138,25 +138,28 @@
 <script src="map-atmosphere.js?v=f22b20b7"></script>
 <script src="map-lighting.js?v=440e8c6c"></script>
 <script src="map-containers.js?v=e7f99267"></script>
-  <script src="art-data.js?v=287f79d5"></script>
-  <script src="npc-catalog-data.js?v=e5f116bf"></script>
-  <script src="npc-catalog.js?v=b72f29b2"></script>
-<script src="npc-schedule.js?v=3d8714e9"></script>
-<script src="npc-services.js?v=6337544b"></script>
+  <script src="art-data.js?v=de80fa0d"></script>
+  <script src="npc-catalog-data.js?v=9f22bc09"></script>
+  <script src="npc-catalog.js?v=ac38ba7d"></script>
+<script src="npc-schedule.js?v=76b79baa"></script>
+<script src="npc-services.js?v=327eb3e8"></script>
 <script src="npc-voice-data.js?v=4dbfc7cc"></script>
 <script src="npc-voice.js?v=e2c8f027"></script>
-<script src="npc-theft.js?v=b487310b"></script>
-<script src="npc-dialogue.js?v=a3a32361"></script>
-<script src="npc-booking.js?v=b8191eb4"></script>
+<script src="npc-theft.js?v=ef46b301"></script>
+<script src="npc-dialogue.js?v=6d274847"></script>
+<script src="npc-booking.js?v=c05d380f"></script>
 <script src="scene-stations.js?v=59c6944a"></script>
-  <script src="item-visuals.js?v=fb14460d"></script>
-<script src="scene-actor-profile.js?v=779c9e88"></script>
-<script src="scene-actors.js?v=f1f3694a"></script>
-<script src="actor-full-anchors.js?v=a306f054"></script>
-<script src="scene-full-actor.js?v=f1ddfce8"></script>
-<script src="scene-enemy-actors.js?v=97795f65"></script>
-  <script src="scene-look.js?v=f9be614b"></script>
-  <script src="scene-motion.js?v=320b1e6b"></script>
-  <script src="game-scene.js?v=af6a9a21"></script>
+  <script src="item-visuals.js?v=2e02dcd3"></script>
+<script src="actor-appearance.js?v=35a81c32"></script>
+<script src="scene-actor-profile.js?v=26463d5e"></script>
+<script src="scene-actors.js?v=4df97926"></script>
+<script src="actor-full-anchors.js?v=63d57d48"></script>
+<script src="actor-worn-alternates.js?v=ba6cda94"></script>
+<script src="actor-worn-rig.js?v=5332648e"></script>
+<script src="scene-full-actor.js?v=fb594bbb"></script>
+<script src="scene-enemy-actors.js?v=50dffe16"></script>
+  <script src="scene-look.js?v=dacd6a0b"></script>
+  <script src="scene-motion.js?v=3b89f35b"></script>
+  <script src="game-scene.js?v=1a813f48"></script>
 </body>
 </html>

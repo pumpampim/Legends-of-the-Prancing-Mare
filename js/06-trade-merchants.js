@@ -72,6 +72,12 @@
         }
         return fromSession;
     }
+    // Only the active, location-verified local dungeon counter is exempt from
+    // the legacy outdoors flag. It never flips the hero's city status.
+    function isNpcDungeonShopAvailable(key) {
+        const C=window.CloudSync,visit=C?.getNpcTradeContext?.(),stock=visit&&C.getSessionData()?.merchantStocks?.[visit.key];
+        return !!(visit&&(!key||key===visit.key)&&stock?.dungeonSceneId&&stock.dungeonSceneId===visit.sceneId&&C.npcTradeVisitStatus?.().ok===true);
+    }
     window.onInTownToggled = function (flag) {
         if (window.CloudSync && typeof window.CloudSync.setMyInTown === 'function') {
             window.CloudSync.setMyInTown(flag).catch(e => alert('Не удалось сохранить: ' + e.message));
@@ -94,11 +100,13 @@
         window.MareCartUi?.render('buy');
         const townChk = document.getElementById('in-town-check');
         if (townChk) townChk.checked = isPlayerInTown();
-        if (!isPlayerInTown()) {
+        if (!isPlayerInTown()&&!isNpcDungeonShopAvailable()) {
             listEl.innerHTML = '';
             infoEl.innerHTML = '<p style="color:#e67e22;">🏕 Ты вне города — торговцев здесь нет. Отметь «Я в городе», когда доберёшься до поселения (или попроси мастера).</p>';
             return;
         }
+        const visitStatus=window.CloudSync?.npcTradeVisitStatus?.();
+        if(visitStatus?.ok===false){listEl.innerHTML='';infoEl.innerHTML='<p style="color:#e67e22;">'+escHtml(visitStatus.reason)+'</p>';return;}
         const key = document.getElementById('buy-merchant-type').value;
         const session = window.CloudSync ? window.CloudSync.getSessionData() : null;
         const stock = key && session && session.merchantStocks ? session.merchantStocks[key] : null;
@@ -128,7 +136,7 @@
             const canAfford = price <= (parseInt(document.getElementById('char-gold').value) || 0); // у торговца золота хватает всегда: деньги идут ему
             const qty = it.qty || 1;
             // Цена и кнопка "Купить" рядом с названием (как в списке продажи), а не на дальнем краю строки.
-            return `<div class="stat-block" style="align-items:flex-start; justify-content:flex-start; gap:12px;">
+            return `<div class="stat-block" data-workshop-buy="${idx}" data-workshop-price="${price}" style="align-items:flex-start; justify-content:flex-start; gap:12px;">
                 <span style="flex:0 1 300px; min-width:0;">${sceneShopArt(it)}<strong>${escHtml(it.name)}</strong>${qty > 1 ? ` <span style="opacity:.6; font-size:12px;">(есть: ${qty})</span>` : ''}${it.effect ? `<br><span style="font-size:12px; color:#8a8171;">${escHtml(StBonuses.shownEffect(it))}</span>` : ''}</span>
                 <span style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
                     <span style="color:var(--accent-color);">${formatNumber(price)} септ.</span>
@@ -323,7 +331,7 @@
     }
 
     window.buyFromMerchant = function (key, idx, qtyArg) {
-        if (!isPlayerInTown()) { alert('Ты вне города — закупаться у торговцев нельзя.'); return; }
+        if (!isPlayerInTown()&&!isNpcDungeonShopAvailable(key)) { alert('Ты вне города — закупаться у торговцев нельзя.'); return; }
         const session = window.CloudSync ? window.CloudSync.getSessionData() : null;
         const stock = session && session.merchantStocks ? session.merchantStocks[key] : null;
         const visit=window.CloudSync?.getNpcTradeContext?.();if(visit&&key!==visit.key){alert('Открыта другая лавка.');return;}
@@ -337,7 +345,7 @@
         const myGold = parseInt(goldInput.value) || 0;
         if (price > myGold) { alert('Не хватает золота.'); return; }
         if (!window.CloudSync || typeof window.CloudSync.buyFromMerchantStock !== 'function') { alert('Нет соединения с сессией.'); return; }
-        if (it.pet) { buyPetFromMerchant(key, idx, it, price); return; }
+        if (it.pet) { if(!isPlayerInTown()){alert('Животных можно купить только в городе.');return;} buyPetFromMerchant(key, idx, it, price); return; }
         const stockQty = it.qty || 1;
         const maxQty = Math.max(1, Math.min(stockQty, Math.floor(myGold / price)));
         // Несколько штук в наличии — спрашиваем, сколько именно взять.
@@ -393,6 +401,12 @@
         }
         renderSellMerchantSelect();
         window.MareCartUi?.render('sell');
+        const visitStatus=window.CloudSync?.npcTradeVisitStatus?.();
+        if(visitStatus?.ok===false){
+            const note=document.getElementById('sell-stock-note'),invest=document.getElementById('sell-invest-btn');
+            if(note)note.textContent=visitStatus.reason;if(invest)invest.hidden=true;
+            listEl.innerHTML='<p style="color:#e67e22;">'+escHtml(visitStatus.reason)+'</p>';return;
+        }
         const target = getSellTarget();
         const merchantType = target.profile;
         const perks = window.perkBonuses || {};
@@ -459,7 +473,7 @@
             const stolenTag = item.stolen ? '<span style="color:#c0392b;"> 🏷️ краденое</span>' : '';
             if (stolenBlocked) {
                 return `
-            <div class="party-row">
+            <div class="party-row" data-workshop-sell="${escHtml(item.itemId)}">
                 <div class="row-name">
                     <span>${sceneShopArt(item)}${escHtml(item.name)}${stolenTag} <span style="opacity:.6; font-size:13px;">(есть: ${item.count})</span></span>
                 </div>
@@ -470,7 +484,7 @@
             // разъезжались по краям (row-name = space-between), а количество и кнопка шли отдельной
             // строкой на всю ширину. Колонки фиксированной ширины — число и кнопка стоят ровным столбцом.
             return `
-            <div class="party-row" style="display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; padding:4px 8px;">
+            <div class="party-row" data-workshop-sell="${escHtml(item.itemId)}" data-workshop-price="${unitPrice}" style="display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; padding:4px 8px;">
                 <span style="flex:0 1 250px; min-width:0;">${sceneShopArt(item)}${escHtml(item.name)}${stolenTag} <span style="opacity:.6; font-size:13px;">(есть: ${item.count})</span></span>
                 <span style="flex:0 1 210px; min-width:0; font-size:14px;">${formatNumber(unitPrice)} септ./шт.${noteHtml}${poorNote}</span>
                 <span style="display:flex; gap:6px; align-items:center; margin-left:0;">
@@ -730,7 +744,7 @@
         el.innerHTML = `<div style="opacity:.75; font-size:13px; margin-bottom:4px;">В котле: ${used} / ${capU}</div>` + cookable.map(item => {
             const sel = potSelections[item.itemId] || 0;
             return `
-            <div class="stat-block">
+            <div class="stat-block" data-workshop-kitchen="${escHtml(item.itemId)}">
                 <span>${escHtml(item.name)} <span style="opacity:.6; font-size:13px;">(есть: ${item.count})</span></span>
                 <input type="number" min="0" max="${item.count}" value="${sel}" style="width:65px;"
                     onchange="setPotQty('${jsq(item.itemId)}', this.value, ${item.count})">
@@ -1081,7 +1095,7 @@
                 statLine = `Броня: ${StBonuses.shownArmor(r.resistance, r)}${StBonuses.armorNote(r.resistance, r)} · Вес: ${r.weight} · Цена: ${formatNumber(r.price)}`;
             }
             const perkNote = !hasMatPerk ? `<div style="font-size:13px; color:#e67e22;">🔒 Нужен перк «${escHtml(r.perkHint)}»</div>` : (!r.ingredients.length ? '<div style="font-size:13px; color:#e67e22;">⚠ Материалы этого рецепта не указаны в данных — ковка недоступна</div>' : '');
-            return `<div class="party-row">
+            return `<div class="party-row" data-workshop-forge="${idx}">
                 <div class="row-name"><strong>${escHtml(r.name)}</strong><span style="font-size:13px; opacity:.7;">${r.subcat ? escHtml(r.subcat) + ' · ' : ''}${escHtml(statLine)}</span></div>
                 <div style="font-size:14px; margin:4px 0;">${ingList}</div>
                 ${perkNote}
@@ -1107,7 +1121,7 @@
                     const have = countInInventory(g.name);
                     return `<span style="color:${have >= g.qty ? '#2ecc71' : '#e74c3c'};">${escHtml(g.name)} ${have}/${g.qty}</span>`;
                 }).join(' + ');
-                return `<div class="party-row" style="padding:4px 0;"><div class="row-name"><span>${ing} → <strong>${escHtml(r.name)}</strong>${r.yieldCount > 1 ? ' ×' + r.yieldCount : ''}</span></div>
+                return `<div class="party-row" data-workshop-smelt="${idx}" style="padding:4px 0;"><div class="row-name"><span>${ing} → <strong>${escHtml(r.name)}</strong>${r.yieldCount > 1 ? ' ×' + r.yieldCount : ''}</span></div>
                     <button class="btn-success" style="width:100%; padding:4px;" ${can ? '' : 'disabled'} onclick="smeltItem(${idx})">${place === 'smelter' ? 'Переплавить' : 'Выделать'}</button></div>`;
             }).join('') : '<p style="font-size:13px; opacity:.6; margin:2px 0;">В инвентаре нет подходящего сырья.</p>';
             return `<section data-smelt-place="${place}"><h4 style="margin:8px 0 2px;">${title}</h4>${body}</section>`;

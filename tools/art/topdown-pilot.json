@@ -1,0 +1,529 @@
+{
+  "format": "tactical-authored-pilot-v1",
+  "spriteSize": [
+    128,
+    128
+  ],
+  "poseOrder": [
+    "idle",
+    "sword-shield",
+    "greatsword",
+    "bow"
+  ],
+  "camera": "steep overhead orthographic, facing bottom of screen; fixed anchor across matched armor/cloth frames",
+  "assetSources": "Original generated art using repository overhead body and matching wearable pose art as references. 4 generated 4x2 atlases repacked as 32 independent WebP sprite cells; no art redraw, no per-pose scaling.",
+  "sprites": [
+    {
+      "race": "nord",
+      "gender": "male",
+      "material": "iron",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/nord-male-iron-idle.webp",
+      "sha256": "4e04821267e11ce4c169e73d7218612854883ef2f7c2e75ca955766ebabd6e9a",
+      "bytes": 8112,
+      "opaqueBoundingBox": [
+        34,
+        12,
+        93,
+        102
+      ],
+      "alphaVeryLowFraction": 0.7889
+    },
+    {
+      "race": "nord",
+      "gender": "male",
+      "material": "iron",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/nord-male-iron-sword-shield.webp",
+      "sha256": "eed1eb28c41f84067febcf9ab2a5fa54f7673ae358cd7e08209d710519a21d37",
+      "bytes": 8154,
+      "opaqueBoundingBox": [
+        30,
+        12,
+        97,
+        108
+      ],
+      "alphaVeryLowFraction": 0.7722
+    },
+    {
+      "race": "nord",
+      "gender": "male",
+      "material": "iron",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/nord-male-iron-greatsword.webp",
+      "sha256": "a6e80d6133ba76abd425cb2ef383a2c6c4f40544c27f00655842d3b73f342361",
+      "bytes": 7760,
+      "opaqueBoundingBox": [
+        39,
+        13,
+        92,
+        118
+      ],
+      "alphaVeryLowFraction": 0.7969
+    },
+    {
+      "race": "nord",
+      "gender": "male",
+      "material": "iron",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/nord-male-iron-bow.webp",
+      "sha256": "a994e94f1451fded85b7cba2060305832d2458da91dbc16467d8087745766c59",
+      "bytes": 7958,
+      "opaqueBoundingBox": [
+        35,
+        13,
+        95,
+        102
+      ],
+      "alphaVeryLowFraction": 0.7836
+    },
+    {
+      "race": "nord",
+      "gender": "female",
+      "material": "iron",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/nord-female-iron-idle.webp",
+      "sha256": "850e4b2b5f2df28cbf776f87048df230e3a4c5479027ed02b028d153c50fe073",
+      "bytes": 8292,
+      "opaqueBoundingBox": [
+        36,
+        12,
+        91,
+        104
+      ],
+      "alphaVeryLowFraction": 0.8007
+    },
+    {
+      "race": "nord",
+      "gender": "female",
+      "material": "iron",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/nord-female-iron-sword-shield.webp",
+      "sha256": "acab5bbe9d428cdaa6aceb3eb8778d5f560501f24f5834377870863c8f2f8e1f",
+      "bytes": 8230,
+      "opaqueBoundingBox": [
+        30,
+        13,
+        96,
+        109
+      ],
+      "alphaVeryLowFraction": 0.7781
+    },
+    {
+      "race": "nord",
+      "gender": "female",
+      "material": "iron",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/nord-female-iron-greatsword.webp",
+      "sha256": "7db48e226f03bcee7008c8d158cc23d0a3e02cf9fd5b8301552ca1b1faee3278",
+      "bytes": 7880,
+      "opaqueBoundingBox": [
+        42,
+        12,
+        92,
+        118
+      ],
+      "alphaVeryLowFraction": 0.8072
+    },
+    {
+      "race": "nord",
+      "gender": "female",
+      "material": "iron",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/nord-female-iron-bow.webp",
+      "sha256": "0f4c7ef0e613977e264285b20f3d16ee51948169fd7932c331c888ca42c2ed06",
+      "bytes": 8462,
+      "opaqueBoundingBox": [
+        35,
+        13,
+        95,
+        104
+      ],
+      "alphaVeryLowFraction": 0.79
+    },
+    {
+      "race": "nord",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/nord-male-cloth-idle.webp",
+      "sha256": "2bae3653c3979597792a71e533b0b667bfd5bb8193e302ce09875fee81ecf8f5",
+      "bytes": 3820,
+      "opaqueBoundingBox": [
+        35,
+        11,
+        91,
+        103
+      ],
+      "alphaVeryLowFraction": 0.7896
+    },
+    {
+      "race": "nord",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/nord-male-cloth-sword-shield.webp",
+      "sha256": "20b067c07edd6bff8f82f08fe9eaea8502f4f27c3119f7c2b7a0c80c0d925e42",
+      "bytes": 4364,
+      "opaqueBoundingBox": [
+        30,
+        11,
+        97,
+        111
+      ],
+      "alphaVeryLowFraction": 0.7657
+    },
+    {
+      "race": "nord",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/nord-male-cloth-greatsword.webp",
+      "sha256": "5be5fd59d01fa988750c02884de9827210838ffd8247ec9334bffc3983a1088c",
+      "bytes": 3794,
+      "opaqueBoundingBox": [
+        41,
+        11,
+        92,
+        119
+      ],
+      "alphaVeryLowFraction": 0.7977
+    },
+    {
+      "race": "nord",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/nord-male-cloth-bow.webp",
+      "sha256": "3840fb5b99a3d4b3e1ebc7dec14bb2c7b85cf2a8010936b6cc488f02e5ac5ca1",
+      "bytes": 4172,
+      "opaqueBoundingBox": [
+        34,
+        11,
+        96,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7762
+    },
+    {
+      "race": "nord",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/nord-female-cloth-idle.webp",
+      "sha256": "caeb20167e6ac557b581c5406912698797104ab0495bdc804b985e82bae7441d",
+      "bytes": 4006,
+      "opaqueBoundingBox": [
+        36,
+        11,
+        91,
+        107
+      ],
+      "alphaVeryLowFraction": 0.7969
+    },
+    {
+      "race": "nord",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/nord-female-cloth-sword-shield.webp",
+      "sha256": "f7fa7b4f061d61a12486a2d91a81dadbe47bed7ed3d09e65f9c151be83f8e146",
+      "bytes": 4406,
+      "opaqueBoundingBox": [
+        31,
+        11,
+        97,
+        112
+      ],
+      "alphaVeryLowFraction": 0.7659
+    },
+    {
+      "race": "nord",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/nord-female-cloth-greatsword.webp",
+      "sha256": "90626b2182848a27aa1da1b9fa0ca3a788e7d549c6ff5ea338fbf74d1de53701",
+      "bytes": 3744,
+      "opaqueBoundingBox": [
+        42,
+        11,
+        92,
+        119
+      ],
+      "alphaVeryLowFraction": 0.8039
+    },
+    {
+      "race": "nord",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/nord-female-cloth-bow.webp",
+      "sha256": "e03bfefc3da9a21bd495fffdd50a4b147fe7dae9175807ff41503cfe45849b01",
+      "bytes": 4244,
+      "opaqueBoundingBox": [
+        34,
+        11,
+        95,
+        106
+      ],
+      "alphaVeryLowFraction": 0.7792
+    },
+    {
+      "race": "khajiit",
+      "gender": "male",
+      "material": "fur",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/khajiit-male-fur-idle.webp",
+      "sha256": "d9261d83e19753034152f25ba0b8e4c80f30a430ffb024aa66c93fa173dd2559",
+      "bytes": 4502,
+      "opaqueBoundingBox": [
+        37,
+        16,
+        95,
+        112
+      ],
+      "alphaVeryLowFraction": 0.7616
+    },
+    {
+      "race": "khajiit",
+      "gender": "male",
+      "material": "fur",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/khajiit-male-fur-sword-shield.webp",
+      "sha256": "fb79ef2ef4b71ad06ffe1d263322dbc7273d598126954afa8e6dc170b298220a",
+      "bytes": 4790,
+      "opaqueBoundingBox": [
+        27,
+        16,
+        95,
+        114
+      ],
+      "alphaVeryLowFraction": 0.7303
+    },
+    {
+      "race": "khajiit",
+      "gender": "male",
+      "material": "fur",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/khajiit-male-fur-greatsword.webp",
+      "sha256": "fee0f024dca43fb2c546aa3f2a3f797a4b213f354b50ea2a0192531ec163d066",
+      "bytes": 4740,
+      "opaqueBoundingBox": [
+        31,
+        16,
+        105,
+        112
+      ],
+      "alphaVeryLowFraction": 0.7537
+    },
+    {
+      "race": "khajiit",
+      "gender": "male",
+      "material": "fur",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/khajiit-male-fur-bow.webp",
+      "sha256": "8ac2311f97d9b308647b2ddc8722a023a35548fd5be39c1ac13e7c337b12a23f",
+      "bytes": 5256,
+      "opaqueBoundingBox": [
+        27,
+        16,
+        102,
+        110
+      ],
+      "alphaVeryLowFraction": 0.7448
+    },
+    {
+      "race": "khajiit",
+      "gender": "female",
+      "material": "fur",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/khajiit-female-fur-idle.webp",
+      "sha256": "e364dc609ea8817c3bcdeb82d6fd86462d542ad1c5754d113eb58523a6348341",
+      "bytes": 4226,
+      "opaqueBoundingBox": [
+        39,
+        17,
+        89,
+        113
+      ],
+      "alphaVeryLowFraction": 0.7971
+    },
+    {
+      "race": "khajiit",
+      "gender": "female",
+      "material": "fur",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/khajiit-female-fur-sword-shield.webp",
+      "sha256": "8aa020d3c6afe2d3db94bc4ced330f6808f014c9b4483167bc918a8ebaedf248",
+      "bytes": 4368,
+      "opaqueBoundingBox": [
+        34,
+        17,
+        92,
+        113
+      ],
+      "alphaVeryLowFraction": 0.7782
+    },
+    {
+      "race": "khajiit",
+      "gender": "female",
+      "material": "fur",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/khajiit-female-fur-greatsword.webp",
+      "sha256": "e0c96313a21936894e29ec8fefeed9ad6a3b30f964c26c43b20d3d59b3eabc08",
+      "bytes": 4412,
+      "opaqueBoundingBox": [
+        33,
+        17,
+        101,
+        114
+      ],
+      "alphaVeryLowFraction": 0.8
+    },
+    {
+      "race": "khajiit",
+      "gender": "female",
+      "material": "fur",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/khajiit-female-fur-bow.webp",
+      "sha256": "18215729e8125bb38a02789ee9303754cc775922c83be822f76ae2ded8b6711f",
+      "bytes": 5062,
+      "opaqueBoundingBox": [
+        29,
+        17,
+        98,
+        113
+      ],
+      "alphaVeryLowFraction": 0.7762
+    },
+    {
+      "race": "khajiit",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/khajiit-male-cloth-idle.webp",
+      "sha256": "95f3c29576db8857f2efb9ea33de25815247aa2bb63fa58d7c9d143313b3f5b7",
+      "bytes": 4740,
+      "opaqueBoundingBox": [
+        36,
+        15,
+        95,
+        115
+      ],
+      "alphaVeryLowFraction": 0.7692
+    },
+    {
+      "race": "khajiit",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/khajiit-male-cloth-sword-shield.webp",
+      "sha256": "d4cbfea9256ef2cac246c835f55d8b9280bdeee9d9971987bd66d11c6183d4a5",
+      "bytes": 5062,
+      "opaqueBoundingBox": [
+        26,
+        15,
+        94,
+        114
+      ],
+      "alphaVeryLowFraction": 0.7354
+    },
+    {
+      "race": "khajiit",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/khajiit-male-cloth-greatsword.webp",
+      "sha256": "4c6363ae7f892a9fffaaea5ee1a8ebc7b849fd30e4ab59f902bd28a427ef2cfb",
+      "bytes": 4984,
+      "opaqueBoundingBox": [
+        29,
+        15,
+        99,
+        115
+      ],
+      "alphaVeryLowFraction": 0.7677
+    },
+    {
+      "race": "khajiit",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/khajiit-male-cloth-bow.webp",
+      "sha256": "351aa8d3b2e70c43ae40c5d09ac668283d1b82150da97c03c4331b0dd7dd0080",
+      "bytes": 5376,
+      "opaqueBoundingBox": [
+        27,
+        15,
+        103,
+        115
+      ],
+      "alphaVeryLowFraction": 0.7499
+    },
+    {
+      "race": "khajiit",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/khajiit-female-cloth-idle.webp",
+      "sha256": "6fec629952b96a67038ba9b42d6bb97c96e2ab8bedf5e8656d2ba392bb7da318",
+      "bytes": 4464,
+      "opaqueBoundingBox": [
+        39,
+        17,
+        90,
+        114
+      ],
+      "alphaVeryLowFraction": 0.8095
+    },
+    {
+      "race": "khajiit",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/khajiit-female-cloth-sword-shield.webp",
+      "sha256": "1701d5b117ef67e3956cec46bb1a5b5b3d1408c3c712216bd49656563141f5db",
+      "bytes": 4534,
+      "opaqueBoundingBox": [
+        29,
+        17,
+        89,
+        114
+      ],
+      "alphaVeryLowFraction": 0.7865
+    },
+    {
+      "race": "khajiit",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/khajiit-female-cloth-greatsword.webp",
+      "sha256": "41d14711054476cc417842144080e3f9f1a5cddadc55e8cc0dc0b68a175e7d29",
+      "bytes": 4636,
+      "opaqueBoundingBox": [
+        30,
+        17,
+        96,
+        114
+      ],
+      "alphaVeryLowFraction": 0.8112
+    },
+    {
+      "race": "khajiit",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/khajiit-female-cloth-bow.webp",
+      "sha256": "d949b388c99a7450032dbffeaa86609ea366da3dc42b9c7076d27a18aeca64f6",
+      "bytes": 5320,
+      "opaqueBoundingBox": [
+        29,
+        16,
+        100,
+        114
+      ],
+      "alphaVeryLowFraction": 0.7892
+    }
+  ]
+}

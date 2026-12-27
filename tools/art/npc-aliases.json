@@ -1,0 +1,17 @@
+{
+  "aliases": [
+    {
+      "legacyId": "npc-3301301f8526",
+      "canonicalId": "npc-thaer",
+      "legacyName": "Тир",
+      "canonicalSourceName": "Тэер",
+      "displayName": "Тир",
+      "reason": "Two localized spellings of the same original Solitude carriage driver Thaer. The service-bearing ID stays canonical; the legacy stable record and its custom conversations and receipts are preserved, but it no longer spawns a second physical resident.",
+      "sources": [
+        "https://primagames.com/eguides/elder-scrolls-v-skyrim-special-edition-eguide/the-atlas/hold-1-haafingar/hold-capital-solitude",
+        "https://skyrim-db.elderscrolls.top/people/carriagedriversolitude/"
+      ],
+      "migration": "Read both IDs, consolidate schedule overrides under canonical ID (canonical fields win conflicts); leave prior published dialogue documents untouched. If canonical published dialogue is absent, use prior legacy published dialogue and keep its identity for existing receipts and quest IDs. Master can still edit the previous dialogue via the legacy selector."
+    }
+  ]
+}

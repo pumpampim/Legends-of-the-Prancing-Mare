@@ -8,7 +8,7 @@
   const kind=c.kind||'purse',tier=T.TIERS[kind];if(!tier)throw Error('Неизвестный вид кражи.');
   const label=visit.n.name+' · '+tier.name+' · сложность '+tier.dc+(visit.witnesses.length?' · рядом '+visit.witnesses.length+' свид.':'');
   return new Promise((resolve,reject)=>{
-   const ok=MareSkillChallenge.open('theft',{label,skill:getSkillRawValue('Карманные кражи'),dex:calcAbilityMod(parseInt(document.getElementById('stat-dex').value)||10),difficulty:Math.max(0,Math.round((tier.dc-9)/3)),onCancel:()=>resolve({cancelled:true})},async precision=>{
+   const ok=MareSkillChallenge.open('theft',{label,target:visit.n.name,item:tier.name,itemKind:kind,dc:tier.dc,portrait:window.MareNpcCatalog?.portraitUrl(visit.n),witnesses:visit.witnesses.length,skill:getSkillRawValue('Карманные кражи'),dex:calcAbilityMod(parseInt(document.getElementById('stat-dex').value)||10),difficulty:Math.max(0,Math.round((tier.dc-9)/3)),onCancel:()=>resolve({cancelled:true})},async precision=>{
     try{
      const fresh=CloudSync.getSessionData(),check=T.visit(fresh,uid,c,world),pb=window.perkBonuses||{},skill=getSkillRawValue('Карманные кражи'),dex=calcAbilityMod(parseInt(document.getElementById('stat-dex').value)||10);
      const bonus=getSessionRollBonus(false),mod=dex+(skill<tier.threshold?tier.penalty:0)+(pb.pickpocketBonus||0)+(check.asleep?pb.sleepTheftBonus||0:0)+getActiveRollPenalty()+hungerRollPenalty()+getActiveSkillRollBonus('Карманные кражи')+bonus.value+MareSkillChallenge.modifier(precision);

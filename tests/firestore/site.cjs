@@ -14,10 +14,11 @@ firebase.firestore().useEmulator('127.0.0.1', 8181);
 window.FIREBASE_CONFIGURED = true;
 `;
 
-function opener(browser, errors) {
-  return async function open(path, id = randomUUID(), existing = false) {
-    const page = await browser.newPage();
+function opener(browser, errors, primary=false) {
+  return async function open(path, id = randomUUID(), existing = false, options = {}) {
+    const page = await browser.newPage(options);
     page.setDefaultTimeout(90000);
+    if(path==='index.html'&&!primary)await page.addInitScript(()=>{if(window===window.top)localStorage.setItem('mare_scene_start','sheet');});
     page.on('pageerror', e => errors.push(e.message));
     page.on('dialog', d => d.accept());
     await page.route('**/*', route => {

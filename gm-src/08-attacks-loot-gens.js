@@ -480,7 +480,7 @@
             const sheet = (await tx.get(ref)).data(), party = (await tx.get(sessionRef)).data();
             if (!sheet || !party) return null;
             const effects = (sheet.activeTimedEffects || []).slice();
-            const idx = effects.findIndex(x => x && x.ward && (x.ward.left || 0) > 0 && x.turnsRemaining !== 0 && !window.StCombat.wardExpired(x.ward, code, party.sessionTickCounter));
+            const idx = effects.findIndex(x => x && x.ward && (x.ward.left || 0) > 0 && x.turnsRemaining !== 0 && !window.StCombat.wardExpired(x.ward, code, party.sessionTickCounter,party,uid));
             if (idx < 0) return null;
             const effect = effects[idx], w = effect.ward;
             const absorbed = Math.min(incoming, Number(w.left) || 0);
@@ -529,7 +529,7 @@
         }
         return db.collection('characters').doc(targetUid).get().then(async doc => {
             const data = doc.exists ? doc.data() : {};
-            const ir = gmPlayerIncomingResist(data, dmgType, { shieldBlock: gmShieldBlockChecked() && !pendingGmAttack.blockRolled, isRangedAtk: pendingGmAttack.isRangedAtk });
+            const ir = gmPlayerIncomingResist(data, dmgType, { shieldBlock: gmShieldBlockChecked() && !pendingGmAttack.blockRolled, isRangedAtk: pendingGmAttack.isRangedAtk,targetUid });
             const resist = ir.resist;
             let finalDmg = (dmg && !ir.zero) ? Math.max(0, Math.round(dmg * (1 - resist / 100))) : 0;
             const defNotes = ir.notes.filter(n => /Отбивание|Защита от стихий|сопр\. магии/.test(n));

@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),S=require('./setup');
 (async()=>{
  const {gm,players:[p],H,code}=await S.setupSession();
- const names=['Нетч','Щетиноспин','Рыба-убийца','Ледяной атронах','Грозовой атронах','Гигантский морозный паук','Пепельный прыгун'];
+ const names=['Нетч','Щетиноспин','Рыба-убийца','Ледяной атронах','Грозовой атронах','Гигантский морозный паук','Пиявка'];
  const slugs=['netch','boar','slaughterfish','frost-atronach','storm-atronach','giant-frostbite-spider'];
  try{
   await p.evaluate(()=>{finishCreation();updateAll();saveLocalStorage(true);});
@@ -27,7 +27,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
     const portraits=[];for(const img of imgs){const slug=img.dataset.enemyActor;const n=Object.keys(ENEMY_ART).find(k=>ENEMY_ART[k]===slug);const a=new Image();a.src=enemyArtUrl(n);await a.decode();portraits.push({slug,width:a.naturalWidth,height:a.naturalHeight,updated:a.src.endsWith('?v=8.2')});}
     return {portraits,slugs:imgs.map(i=>i.dataset.enemyActor).sort(),bad,fallback:!!document.querySelector('[data-token-key="e_extra6"] img:not([data-enemy-actor])'),count:MareEnemyActor.ready.length};
   });
-  assert.deepEqual(actual.slugs,slugs.slice().sort());assert.deepEqual(actual.bad,[]);assert.ok(actual.fallback);assert.equal(actual.count,42);assert.equal(actual.portraits.length,6);assert.ok(actual.portraits.every(p=>p.width===320&&p.height===320&&p.updated));
+  assert.deepEqual(actual.slugs,slugs.slice().sort());assert.deepEqual(actual.bad,[]);assert.ok(actual.fallback);assert.equal(actual.count,108);assert.equal(actual.portraits.length,6);assert.ok(actual.portraits.every(p=>p.width===320&&p.height===320&&p.updated));
   await gm.waitForFunction(slugs=>slugs.every(s=>window.modelDraws.some(url=>url.includes('/enemy-'+s+'.webp'))),slugs);
   assert.deepEqual(H.store['sessions/'+code].doc.grid.tokens,expected);
   assert.deepEqual(await p.evaluate(()=>Array.from({length:6},(_,i)=>CloudSync.sceneSnapshot().tokens.find(t=>t.key==='e_extra'+i).size)),[1,1,1,2,2,3]);

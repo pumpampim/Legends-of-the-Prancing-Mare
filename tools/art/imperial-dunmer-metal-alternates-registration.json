@@ -1,0 +1,216 @@
+{
+  "target": "Existing Imperial imperial and Dunmer bonemold atlases, both 1585x992. Uniform scale followed by dx/dy in the primary cell coordinate space 396.25x496. Four standard pose indices 0-3.",
+  "registrationMethod": "Original material references and matching race/sex primary/cloth atlases. Measured jaw alpha silhouette at y65, ankle silhouette y455 and opaque foot bottom; performed alpha cross-correlation with head region excluded, then selected compromise transformations aligning anatomical jaw, grip/weapon and ankle/foot instead of minimizing only silhouette area. All three original atlases have genuine alpha min=0 and max=1, corner 0.",
+  "poseIds": [
+    "idle",
+    "sword-shield",
+    "greatsword",
+    "bow"
+  ],
+  "entries": [
+    {
+      "race": "imperial",
+      "primary": "imperial",
+      "material": "steel",
+      "armor": {
+        "href": "img/scenes/actors/worn/imperial-steel-poses.webp",
+        "width": 1586,
+        "height": 992
+      },
+      "register": {
+        "imperial-male": [
+          [
+            0.995,
+            -4,
+            0
+          ],
+          [
+            0.995,
+            -7,
+            0
+          ],
+          [
+            0.995,
+            -1,
+            0
+          ],
+          [
+            0.995,
+            -8,
+            0
+          ]
+        ],
+        "imperial-female": [
+          [
+            0.995,
+            -6,
+            3
+          ],
+          [
+            0.995,
+            -5,
+            4
+          ],
+          [
+            0.995,
+            -3,
+            4
+          ],
+          [
+            0.995,
+            -4,
+            4
+          ]
+        ]
+      },
+      "headMask": {
+        "requiredHalfWidth": 60
+      },
+      "gloveCutlines": {
+        "imperial-male": {
+          "0": "M 77 198 Q 103 192 130 208 L 125 243 L 119 260 L 132 284 L 129 319 Q 110 332 78 322 L 73 281 Z M 238 195 Q 267 189 295 211 L 306 283 L 303 319 Q 282 332 254 323 L 245 289 L 251 261 L 238 228 Z"
+        },
+        "imperial-female": {
+          "0": "M 77 198 Q 103 192 130 208 L 125 243 L 119 260 L 132 284 L 129 319 Q 110 332 78 322 L 73 281 Z M 238 195 Q 267 189 295 211 L 306 283 L 303 319 Q 282 332 254 323 L 245 289 L 251 261 L 238 228 Z"
+        }
+      }
+    },
+    {
+      "race": "dunmer",
+      "primary": "bonemold",
+      "material": "iron",
+      "armor": {
+        "href": "img/scenes/actors/worn/dunmer-iron-poses.webp",
+        "width": 1585,
+        "height": 992
+      },
+      "register": {
+        "dunmer-male": [
+          [
+            0.985,
+            0,
+            0
+          ],
+          [
+            0.985,
+            -2,
+            1
+          ],
+          [
+            0.988,
+            -5,
+            0
+          ],
+          [
+            0.985,
+            -24,
+            1
+          ]
+        ],
+        "dunmer-female": [
+          [
+            1,
+            0,
+            -2
+          ],
+          [
+            1,
+            -3,
+            0
+          ],
+          [
+            1,
+            -6,
+            0
+          ],
+          [
+            1,
+            -24,
+            -2
+          ]
+        ]
+      },
+      "gloveCutlines": {
+        "dunmer-male": {
+          "0": "M 80 192 Q 114 185 135 210 L 129 248 L 126 263 L 134 286 L 132 320 Q 103 333 80 316 L 74 280 Z M 239 191 Q 266 185 292 211 L 299 288 L 294 322 Q 273 330 250 319 L 243 289 L 247 262 L 235 220 Z"
+        },
+        "dunmer-female": {
+          "0": "M 80 192 Q 114 185 135 210 L 129 248 L 126 263 L 134 286 L 132 320 Q 103 333 80 316 L 74 280 Z M 239 191 Q 266 185 292 211 L 299 288 L 294 322 Q 273 330 250 319 L 243 289 L 247 262 L 235 220 Z"
+        }
+      }
+    },
+    {
+      "race": "dunmer",
+      "primary": "bonemold",
+      "material": "steel",
+      "armor": {
+        "href": "img/scenes/actors/worn/dunmer-steel-poses.webp",
+        "width": 1586,
+        "height": 992
+      },
+      "register": {
+        "dunmer-male": [
+          [
+            0.99,
+            -2,
+            0
+          ],
+          [
+            0.99,
+            -7,
+            1
+          ],
+          [
+            0.99,
+            -18,
+            1
+          ],
+          [
+            0.99,
+            -17,
+            1
+          ]
+        ],
+        "dunmer-female": [
+          [
+            1,
+            -4,
+            0
+          ],
+          [
+            1,
+            -7,
+            2
+          ],
+          [
+            1,
+            -17,
+            2
+          ],
+          [
+            1,
+            -18,
+            0
+          ]
+        ]
+      },
+      "headMask": {
+        "requiredHalfWidth": 62
+      },
+      "gloveCutlines": {
+        "dunmer-male": {
+          "0": "M 80 192 Q 114 185 135 210 L 129 248 L 126 263 L 134 286 L 132 320 Q 103 333 80 316 L 74 280 Z M 239 191 Q 266 185 292 211 L 299 288 L 294 322 Q 273 330 250 319 L 243 289 L 247 262 L 235 220 Z"
+        },
+        "dunmer-female": {
+          "0": "M 80 192 Q 114 185 135 210 L 129 248 L 126 263 L 134 286 L 132 320 Q 103 333 80 316 L 74 280 Z M 239 191 Q 266 185 292 211 L 299 288 L 294 322 Q 273 330 250 319 L 243 289 L 247 262 L 235 220 Z"
+        }
+      }
+    }
+  ],
+  "notes": [
+    "These are generic iron or engraved steel armor variants. Existing iron sword/shield/greatsword and wood bow stay unchanged. No named item substitution.",
+    "Steel helmets have short horns fitted around the head; measured transformed opaque horn extents are within 52.1 px of Imperial head center and 47.1 px Dunmer; suggested widened masks allow edge padding.",
+    "Use existing common cutlines, with separate idle glove overrides per material. Mixed slot boundaries remain approximated; avoid implying every combination is pixel-perfect.",
+    "Rendered and inspected 120 SVG composite samples: full alternate, alternate helmet only, alternate chest+boots, alternate gloves only, and alternate head+gloves with primary chest+boots, across both sexes and 4 poses. Wider idle glove cutlines prevent detached glove remnants. All heads/grips/boots remain present; minor mixed cuff/collar seam differences are still possible."
+  ]
+}

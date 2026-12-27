@@ -1,0 +1,995 @@
+{
+  "cellSize": [
+    128,
+    128
+  ],
+  "registration": "Full original pose alpha bbox height and horizontal center; generated head patch replaces baseline head, polygon 1px feather; original hands/weapons/body remain exact outside mask.",
+  "masks": {
+    "khajiit-male": [
+      [
+        49,
+        10
+      ],
+      [
+        84,
+        10
+      ],
+      [
+        84,
+        27
+      ],
+      [
+        79,
+        33
+      ],
+      [
+        76,
+        40
+      ],
+      [
+        70,
+        46
+      ],
+      [
+        62,
+        46
+      ],
+      [
+        56,
+        42
+      ],
+      [
+        51,
+        34
+      ],
+      [
+        49,
+        26
+      ]
+    ],
+    "khajiit-female": [
+      [
+        48,
+        10
+      ],
+      [
+        83,
+        10
+      ],
+      [
+        83,
+        27
+      ],
+      [
+        78,
+        33
+      ],
+      [
+        75,
+        40
+      ],
+      [
+        69,
+        46
+      ],
+      [
+        61,
+        46
+      ],
+      [
+        55,
+        42
+      ],
+      [
+        51,
+        34
+      ],
+      [
+        48,
+        26
+      ]
+    ],
+    "argonian-male": [
+      [
+        46,
+        5
+      ],
+      [
+        82,
+        5
+      ],
+      [
+        82,
+        23
+      ],
+      [
+        79,
+        30
+      ],
+      [
+        74,
+        37
+      ],
+      [
+        68,
+        43
+      ],
+      [
+        60,
+        43
+      ],
+      [
+        54,
+        37
+      ],
+      [
+        49,
+        30
+      ],
+      [
+        46,
+        23
+      ]
+    ],
+    "argonian-female": [
+      [
+        45,
+        5
+      ],
+      [
+        82,
+        5
+      ],
+      [
+        82,
+        23
+      ],
+      [
+        79,
+        30
+      ],
+      [
+        74,
+        37
+      ],
+      [
+        68,
+        43
+      ],
+      [
+        59,
+        43
+      ],
+      [
+        53,
+        37
+      ],
+      [
+        49,
+        30
+      ],
+      [
+        45,
+        23
+      ]
+    ]
+  },
+  "poseMaskOverrides": {
+    "khajiit-male": {
+      "greatsword": [
+        [
+          49,
+          10
+        ],
+        [
+          84,
+          10
+        ],
+        [
+          84,
+          25
+        ],
+        [
+          79,
+          31
+        ],
+        [
+          75,
+          38
+        ],
+        [
+          70,
+          46
+        ],
+        [
+          62,
+          46
+        ],
+        [
+          56,
+          42
+        ],
+        [
+          51,
+          34
+        ],
+        [
+          49,
+          26
+        ]
+      ]
+    },
+    "khajiit-female": {
+      "greatsword": [
+        [
+          48,
+          10
+        ],
+        [
+          83,
+          10
+        ],
+        [
+          83,
+          25
+        ],
+        [
+          78,
+          31
+        ],
+        [
+          74,
+          38
+        ],
+        [
+          69,
+          46
+        ],
+        [
+          61,
+          46
+        ],
+        [
+          55,
+          42
+        ],
+        [
+          51,
+          34
+        ],
+        [
+          48,
+          26
+        ]
+      ],
+      "bow": [
+        [
+          48,
+          10
+        ],
+        [
+          83,
+          10
+        ],
+        [
+          83,
+          27
+        ],
+        [
+          78,
+          33
+        ],
+        [
+          75,
+          40
+        ],
+        [
+          69,
+          44
+        ],
+        [
+          61,
+          44
+        ],
+        [
+          55,
+          41
+        ],
+        [
+          51,
+          34
+        ],
+        [
+          48,
+          26
+        ]
+      ]
+    },
+    "argonian-female": {
+      "sword-shield": [
+        [
+          45,
+          5
+        ],
+        [
+          82,
+          5
+        ],
+        [
+          82,
+          23
+        ],
+        [
+          79,
+          30
+        ],
+        [
+          73,
+          36
+        ],
+        [
+          68,
+          42
+        ],
+        [
+          59,
+          43
+        ],
+        [
+          53,
+          37
+        ],
+        [
+          49,
+          30
+        ],
+        [
+          45,
+          23
+        ]
+      ]
+    }
+  },
+  "files": [
+    {
+      "file": "khajiit-male-cloth-idle-alternate.webp",
+      "race": "khajiit",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "idle",
+      "bytes": 10644,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-male-cloth-sword-shield-alternate.webp",
+      "race": "khajiit",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "sword-shield",
+      "bytes": 11748,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-male-cloth-greatsword-alternate.webp",
+      "race": "khajiit",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "greatsword",
+      "bytes": 10930,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-male-cloth-bow-alternate.webp",
+      "race": "khajiit",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "bow",
+      "bytes": 11944,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-male-cloth-idle-veteran.webp",
+      "race": "khajiit",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "idle",
+      "bytes": 10992,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-male-cloth-sword-shield-veteran.webp",
+      "race": "khajiit",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "sword-shield",
+      "bytes": 11448,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-male-cloth-greatsword-veteran.webp",
+      "race": "khajiit",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "greatsword",
+      "bytes": 10690,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-male-cloth-bow-veteran.webp",
+      "race": "khajiit",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "bow",
+      "bytes": 11716,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-male-cloth-idle-wanderer.webp",
+      "race": "khajiit",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "idle",
+      "bytes": 10544,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-male-cloth-sword-shield-wanderer.webp",
+      "race": "khajiit",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "sword-shield",
+      "bytes": 11668,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-male-cloth-greatsword-wanderer.webp",
+      "race": "khajiit",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "greatsword",
+      "bytes": 10836,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-male-cloth-bow-wanderer.webp",
+      "race": "khajiit",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "bow",
+      "bytes": 11834,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-male-cloth-idle-warpaint.webp",
+      "race": "khajiit",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "idle",
+      "bytes": 10682,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-male-cloth-sword-shield-warpaint.webp",
+      "race": "khajiit",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "sword-shield",
+      "bytes": 11782,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-male-cloth-greatsword-warpaint.webp",
+      "race": "khajiit",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "greatsword",
+      "bytes": 10954,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-male-cloth-bow-warpaint.webp",
+      "race": "khajiit",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "bow",
+      "bytes": 12022,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-female-cloth-idle-alternate.webp",
+      "race": "khajiit",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "idle",
+      "bytes": 9872,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-female-cloth-sword-shield-alternate.webp",
+      "race": "khajiit",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "sword-shield",
+      "bytes": 9842,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-female-cloth-greatsword-alternate.webp",
+      "race": "khajiit",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "greatsword",
+      "bytes": 10112,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-female-cloth-bow-alternate.webp",
+      "race": "khajiit",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "bow",
+      "bytes": 11186,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-female-cloth-idle-veteran.webp",
+      "race": "khajiit",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "idle",
+      "bytes": 9822,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-female-cloth-sword-shield-veteran.webp",
+      "race": "khajiit",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "sword-shield",
+      "bytes": 9724,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-female-cloth-greatsword-veteran.webp",
+      "race": "khajiit",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "greatsword",
+      "bytes": 10094,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-female-cloth-bow-veteran.webp",
+      "race": "khajiit",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "bow",
+      "bytes": 10974,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-female-cloth-idle-wanderer.webp",
+      "race": "khajiit",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "idle",
+      "bytes": 9910,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-female-cloth-sword-shield-wanderer.webp",
+      "race": "khajiit",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "sword-shield",
+      "bytes": 9818,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-female-cloth-greatsword-wanderer.webp",
+      "race": "khajiit",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "greatsword",
+      "bytes": 9592,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-female-cloth-bow-wanderer.webp",
+      "race": "khajiit",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "bow",
+      "bytes": 11122,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-female-cloth-idle-warpaint.webp",
+      "race": "khajiit",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "idle",
+      "bytes": 9896,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-female-cloth-sword-shield-warpaint.webp",
+      "race": "khajiit",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "sword-shield",
+      "bytes": 9880,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-female-cloth-greatsword-warpaint.webp",
+      "race": "khajiit",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "greatsword",
+      "bytes": 9654,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "khajiit-female-cloth-bow-warpaint.webp",
+      "race": "khajiit",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "bow",
+      "bytes": 11180,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-male-cloth-idle-alternate.webp",
+      "race": "argonian",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "idle",
+      "bytes": 8608,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-male-cloth-sword-shield-alternate.webp",
+      "race": "argonian",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "sword-shield",
+      "bytes": 9244,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-male-cloth-greatsword-alternate.webp",
+      "race": "argonian",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "greatsword",
+      "bytes": 7990,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-male-cloth-bow-alternate.webp",
+      "race": "argonian",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "bow",
+      "bytes": 9504,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-male-cloth-idle-veteran.webp",
+      "race": "argonian",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "idle",
+      "bytes": 8500,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-male-cloth-sword-shield-veteran.webp",
+      "race": "argonian",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "sword-shield",
+      "bytes": 9232,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-male-cloth-greatsword-veteran.webp",
+      "race": "argonian",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "greatsword",
+      "bytes": 7974,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-male-cloth-bow-veteran.webp",
+      "race": "argonian",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "bow",
+      "bytes": 9514,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-male-cloth-idle-wanderer.webp",
+      "race": "argonian",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "idle",
+      "bytes": 8648,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-male-cloth-sword-shield-wanderer.webp",
+      "race": "argonian",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "sword-shield",
+      "bytes": 9328,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-male-cloth-greatsword-wanderer.webp",
+      "race": "argonian",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "greatsword",
+      "bytes": 8108,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-male-cloth-bow-wanderer.webp",
+      "race": "argonian",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "bow",
+      "bytes": 9456,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-male-cloth-idle-warpaint.webp",
+      "race": "argonian",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "idle",
+      "bytes": 8586,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-male-cloth-sword-shield-warpaint.webp",
+      "race": "argonian",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "sword-shield",
+      "bytes": 9340,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-male-cloth-greatsword-warpaint.webp",
+      "race": "argonian",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "greatsword",
+      "bytes": 8052,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-male-cloth-bow-warpaint.webp",
+      "race": "argonian",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "bow",
+      "bytes": 9552,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-female-cloth-idle-alternate.webp",
+      "race": "argonian",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "idle",
+      "bytes": 8360,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-female-cloth-sword-shield-alternate.webp",
+      "race": "argonian",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "sword-shield",
+      "bytes": 9074,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-female-cloth-greatsword-alternate.webp",
+      "race": "argonian",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "greatsword",
+      "bytes": 8088,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-female-cloth-bow-alternate.webp",
+      "race": "argonian",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "bow",
+      "bytes": 9620,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-female-cloth-idle-veteran.webp",
+      "race": "argonian",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "idle",
+      "bytes": 8334,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-female-cloth-sword-shield-veteran.webp",
+      "race": "argonian",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "sword-shield",
+      "bytes": 9036,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-female-cloth-greatsword-veteran.webp",
+      "race": "argonian",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "greatsword",
+      "bytes": 8052,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-female-cloth-bow-veteran.webp",
+      "race": "argonian",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "bow",
+      "bytes": 9568,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-female-cloth-idle-wanderer.webp",
+      "race": "argonian",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "idle",
+      "bytes": 8364,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-female-cloth-sword-shield-wanderer.webp",
+      "race": "argonian",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "sword-shield",
+      "bytes": 9128,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-female-cloth-greatsword-wanderer.webp",
+      "race": "argonian",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "greatsword",
+      "bytes": 8120,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-female-cloth-bow-wanderer.webp",
+      "race": "argonian",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "bow",
+      "bytes": 9622,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-female-cloth-idle-warpaint.webp",
+      "race": "argonian",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "idle",
+      "bytes": 8446,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-female-cloth-sword-shield-warpaint.webp",
+      "race": "argonian",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "sword-shield",
+      "bytes": 9180,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-female-cloth-greatsword-warpaint.webp",
+      "race": "argonian",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "greatsword",
+      "bytes": 8076,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "argonian-female-cloth-bow-warpaint.webp",
+      "race": "argonian",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "bow",
+      "bytes": 9666,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    }
+  ]
+}

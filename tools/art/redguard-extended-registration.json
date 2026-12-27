@@ -1,0 +1,268 @@
+{
+  "race": "redguard",
+  "family": "extended",
+  "material": "lamellar",
+  "armor": {
+    "href": "img/scenes/actors/worn/redguard-lamellar-extra-poses.webp",
+    "width": 1536,
+    "height": 1024
+  },
+  "base": {
+    "href": "img/scenes/actors/worn/redguard-cloth-extra-poses.webp",
+    "width": 1536,
+    "height": 1024
+  },
+  "poseIds": [
+    "sword",
+    "dual-swords",
+    "mace-shield",
+    "staff"
+  ],
+  "frames": {
+    "redguard-male": [
+      {
+        "head": 173,
+        "headW": 61,
+        "headY": 113,
+        "dx": -2,
+        "dy": 0,
+        "baseScale": 1,
+        "boot": "M 90 323 Q 123 331 159 323 L 151 512 L 83 512 Z M 188 323 Q 218 331 245 323 L 279 512 L 187 512 Z",
+        "glove": "M 67 172 Q 91 164 116 184 L 113 231 L 103 259 L 109 282 L 91 310 L 61 298 L 55 280 L 62 247 Z M 230 174 Q 251 167 267 193 L 284 275 L 281 307 L 265 318 L 242 310 L 232 273 Z M 57 270 L 93 269 L 114 301 L 225 428 L 211 445 L 194 432 L 74 303 Z"
+      },
+      {
+        "head": 156,
+        "headW": 61,
+        "headY": 113,
+        "dx": -2,
+        "dy": 0,
+        "baseScale": 1,
+        "boot": "M 72 323 Q 104 331 141 323 L 131 512 L 63 512 Z M 166 323 Q 198 331 231 323 L 264 512 L 165 512 Z",
+        "glove": "M 43 171 Q 68 159 99 180 L 88 229 L 79 258 L 93 278 L 73 307 L 44 299 L 28 281 L 36 246 Z M 209 171 Q 237 165 258 190 L 273 252 L 282 280 L 267 305 L 245 299 L 229 275 L 219 235 Z M 22 274 L 60 266 L 79 296 L 158 438 L 148 450 L 134 437 L 35 303 Z M 243 269 L 280 269 L 284 303 L 236 451 L 220 450 L 226 407 L 246 300 Z"
+      },
+      {
+        "head": 158,
+        "headW": 61,
+        "headY": 113,
+        "dx": -1,
+        "dy": 1,
+        "baseScale": 1,
+        "boot": "M 78 323 Q 113 331 153 323 L 145 512 L 71 512 Z M 180 323 Q 211 331 243 323 L 277 512 L 178 512 Z",
+        "glove": "M 44 170 Q 72 161 100 183 L 91 231 L 80 258 L 95 281 L 76 308 L 45 301 L 32 281 L 37 248 Z M 33 270 L 71 265 L 95 298 L 132 320 L 163 350 L 158 385 L 128 392 L 99 366 L 109 349 L 58 307 Z"
+      },
+      {
+        "head": 146,
+        "headW": 61,
+        "headY": 113,
+        "dx": -5,
+        "dy": 0,
+        "baseScale": 1,
+        "boot": "M 59 323 Q 108 331 153 323 L 143 512 L 46 512 Z M 154 323 Q 195 331 236 323 L 275 512 L 151 512 Z",
+        "glove": "M 57 164 Q 83 153 112 177 L 143 191 L 172 204 L 188 222 L 177 247 L 146 245 L 109 224 L 66 212 Z M 181 125 Q 205 118 225 140 L 245 165 L 260 189 L 250 219 L 218 219 L 206 182 L 194 161 Z M 95 434 L 133 335 L 173 230 L 207 126 L 231 70 L 240 39 L 263 3 L 299 3 L 302 35 L 283 70 L 255 125 L 218 230 L 177 335 L 137 434 L 111 512 L 59 512 Z"
+      }
+    ],
+    "redguard-female": [
+      {
+        "head": 171,
+        "headW": 61,
+        "headY": 117,
+        "dx": -1,
+        "dy": 0,
+        "baseScale": 1,
+        "boot": "M 90 323 Q 123 331 159 323 L 151 512 L 83 512 Z M 188 323 Q 218 331 245 323 L 279 512 L 187 512 Z",
+        "glove": "M 67 172 Q 91 164 116 184 L 113 231 L 103 259 L 109 282 L 91 310 L 61 298 L 55 280 L 62 247 Z M 230 174 Q 251 167 267 193 L 284 275 L 281 307 L 265 318 L 242 310 L 232 273 Z M 57 270 L 93 269 L 114 301 L 225 428 L 211 445 L 194 432 L 74 303 Z"
+      },
+      {
+        "head": 157,
+        "headW": 61,
+        "headY": 117,
+        "dx": 0,
+        "dy": 0,
+        "baseScale": 1,
+        "boot": "M 72 323 Q 104 331 141 323 L 131 512 L 63 512 Z M 166 323 Q 198 331 231 323 L 264 512 L 165 512 Z",
+        "glove": "M 43 171 Q 68 159 99 180 L 88 229 L 79 258 L 93 278 L 73 307 L 44 299 L 28 281 L 36 246 Z M 209 171 Q 237 165 258 190 L 273 252 L 282 280 L 267 305 L 245 299 L 229 275 L 219 235 Z M 22 274 L 60 266 L 79 296 L 158 438 L 148 450 L 134 437 L 35 303 Z M 243 269 L 280 269 L 284 303 L 236 451 L 220 450 L 226 407 L 246 300 Z"
+      },
+      {
+        "head": 166,
+        "headW": 61,
+        "headY": 117,
+        "dx": 2,
+        "dy": 0,
+        "baseScale": 1,
+        "boot": "M 88 323 Q 123 331 163 323 L 155 512 L 81 512 Z M 188 323 Q 219 331 251 323 L 285 512 L 186 512 Z",
+        "glove": "M 58 170 Q 82 161 113 183 L 104 231 L 92 258 L 108 281 L 89 308 L 57 301 L 44 281 L 51 248 Z M 44 270 L 81 265 L 109 297 L 144 320 L 177 350 L 172 385 L 140 395 L 111 370 L 120 349 L 69 307 Z"
+      },
+      {
+        "head": 153,
+        "headW": 61,
+        "headY": 117,
+        "dx": -1,
+        "dy": 0,
+        "baseScale": 1,
+        "boot": "M 59 323 Q 108 331 153 323 L 143 512 L 46 512 Z M 154 323 Q 195 331 236 323 L 275 512 L 151 512 Z",
+        "glove": "M 65 164 Q 92 153 120 177 L 150 191 L 179 204 L 196 222 L 185 247 L 154 245 L 117 224 L 74 212 Z M 189 125 Q 215 118 233 141 L 251 167 L 268 189 L 258 219 L 226 219 L 214 183 L 202 161 Z M 95 434 L 133 335 L 173 230 L 207 126 L 231 70 L 240 39 L 263 3 L 299 3 L 302 35 L 283 70 L 255 125 L 218 230 L 177 335 L 137 434 L 111 512 L 59 512 Z"
+      }
+    ]
+  },
+  "alphaBounds": {
+    "cloth": [
+      [
+        58,
+        16,
+        284,
+        508
+      ],
+      [
+        29,
+        16,
+        281,
+        507
+      ],
+      [
+        31,
+        16,
+        291,
+        507
+      ],
+      [
+        67,
+        13,
+        280,
+        508
+      ],
+      [
+        58,
+        11,
+        283,
+        507
+      ],
+      [
+        29,
+        11,
+        283,
+        507
+      ],
+      [
+        32,
+        11,
+        292,
+        507
+      ],
+      [
+        69,
+        11,
+        281,
+        507
+      ]
+    ],
+    "lamellar": [
+      [
+        56,
+        6,
+        285,
+        508
+      ],
+      [
+        29,
+        5,
+        275,
+        507
+      ],
+      [
+        33,
+        5,
+        297,
+        508
+      ],
+      [
+        59,
+        6,
+        287,
+        508
+      ],
+      [
+        56,
+        4,
+        283,
+        507
+      ],
+      [
+        32,
+        4,
+        278,
+        507
+      ],
+      [
+        45,
+        4,
+        308,
+        507
+      ],
+      [
+        66,
+        4,
+        291,
+        507
+      ]
+    ]
+  },
+  "packing": [
+    {
+      "row": 0,
+      "col": 0,
+      "sourceX": 48,
+      "destinationX": 48,
+      "width": 245
+    },
+    {
+      "row": 0,
+      "col": 1,
+      "sourceX": 390,
+      "destinationX": 405,
+      "width": 262
+    },
+    {
+      "row": 0,
+      "col": 2,
+      "sourceX": 744,
+      "destinationX": 793,
+      "width": 280
+    },
+    {
+      "row": 0,
+      "col": 3,
+      "sourceX": 1165,
+      "destinationX": 1203,
+      "width": 244
+    },
+    {
+      "row": 1,
+      "col": 0,
+      "sourceX": 48,
+      "destinationX": 48,
+      "width": 243
+    },
+    {
+      "row": 1,
+      "col": 1,
+      "sourceX": 390,
+      "destinationX": 408,
+      "width": 262
+    },
+    {
+      "row": 1,
+      "col": 2,
+      "sourceX": 746,
+      "destinationX": 805,
+      "width": 279
+    },
+    {
+      "row": 1,
+      "col": 3,
+      "sourceX": 1168,
+      "destinationX": 1210,
+      "width": 241
+    }
+  ],
+  "description": "Original extra grip matched surfaces. All source alpha>32 pixels retained through disjoint isolated atlas packing. Native packed alpha byte-exact persisted at Q88 WebP. Actual weapon poses and true transparency independently inspected. Per-frame head center, forearm and knee contours measured on 40px coordinate grid; cloak/armor head and boot anchor median registration. Hand/boot boundaries can still exhibit slight shifts where weapon shaft crosses mixed materials. The glove cutline encompasses the full blade, mace head or staff shaft, preventing mixed equipment from splitting a held weapon."
+}

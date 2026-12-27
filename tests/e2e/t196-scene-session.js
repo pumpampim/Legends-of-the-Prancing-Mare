@@ -81,7 +81,7 @@ const person=(uid,name)=>({uid,name,race:'nord',sign:'warrior',stats:{str:16,dex
   // Выход из сцены выключает только новый вид, не стирает карту.
   await gm.evaluate(()=>GmGrid.disableScene());await until('закрытие',()=>!read().sceneControl.enabled);
   await p2.waitForFunction(()=>!CloudSync.sceneSnapshot());
-  await f2.getByText('ТЕСТОВЫЙ РЕЖИМ',{exact:true}).waitFor();
+  await f2.locator('#scene-awaiting').waitFor({state:'visible'});assert.equal(await f2.locator('.scene-play').isVisible(),false);
   assert.equal(token('p2').y,20);assert.equal(read().grid.cells['13_20'],'wall');
   // Повторное открытие той же сцены не заменяет правки и фигуры.
   await gm.evaluate(()=>{document.getElementById('gg-scene-template').value='demo-whiterun';return GmGrid.enableScene()});

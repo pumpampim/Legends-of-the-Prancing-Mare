@@ -9,6 +9,8 @@
  'hide-chest leather-chest fur-chest iron-chest steel-chest dwarven-chest orcish-chest ebony-chest daedric-chest elven-chest glass-chest stalhrim-chest dragonbone-chest dragonscale-chest chitin-chest nordic-chest lamellar-chest bonemold-chest imperial-chest stormcloak-chest ancient-nord-chest falmer-chest forsworn-chest nightingale-chest '+
  'ancient-nord-helm imperial-helm nordic-helm nightingale-helm lamellar-helm bonemold-helm chitin-helm dragonscale-helm falmer-helm forsworn-helm stormcloak-helm fur-helm hide-helm iron-helm steel-helm dwarven-helm orcish-helm ebony-helm daedric-helm elven-helm glass-helm dragonbone-helm stalhrim-helm hood steel-gloves daedric-gloves steel-boots leather-boots robe-common robe-destr robe-restor robe-alter robe-illus robe-conj robe-necro robe-archmage dwarven-gloves ebony-gloves orcish-gloves elven-gloves glass-gloves stalhrim-gloves dragonbone-gloves leather-gloves dwarven-boots ebony-boots orcish-boots elven-boots glass-boots stalhrim-boots dragonbone-boots daedric-boots').split(' '));
  assets.add('clean-staff');
+ for(const k of ['iron-axe','iron-dagger','iron-battleaxe'])assets.add(k);
+ const exactIronClose=Object.freeze({axe:'железный боевой топор',dagger:'железный кинжал',battleaxe:'железная секира'});
  for(const m of ['azidal','morag-tong','moon','mistwatch','butcher','ancient-vampire','inquisitor','brurid'])assets.add(m+'-chest');
  for(const m of ['dragonbane','chillrend','windshear','mehrunes','nightingale-blade','umbra','bloodskal','miraak','wuuthrad','volendrung','nightingale-bow','auriel','froki','zephyr','gauldur-drain','gauldur-frost'])assets.add('artifact-'+m);
  // Individually painted material-specific head, hand and foot pieces.
@@ -185,7 +187,12 @@
   if(w==='spear'||w==='pike'||w==='kastet'||w==='greatsword'&&m!=='daedric')return w;
   if(w==='sword'&&/катан/.test(n))return 'katana';
   if(w==='sword'&&/сабл|ятаган|скимитар/.test(n))return 'scimitar';
-  if(w&&safeIcon(m+'-'+w))return m+'-'+w;
+  // These authored close-weapon assets are exact catalog silhouettes; never
+  // let a named relic inherit them merely because its upgrade material is iron.
+  if(w&&m==='iron'&&Object.hasOwn(exactIronClose,w)){
+   const base=n.replace(/\s*\((?:хорошее|качественное|отличное|безупречное|эпическое|легендарное)\)$/,'');
+   if(base===exactIronClose[w]&&!it.unique&&!/уникальн|даэдрическ/.test(norm(it.category)))return 'iron-'+w;
+  }else if(w&&safeIcon(m+'-'+w))return m+'-'+w;
   if(w==='bow'&&/охотнич|деревян/.test(n))return 'wood-bow';
   if(w==='axe'&&m==='dwarven')return 'dwarven-axe';
   if(w==='mace'&&m==='ebony')return 'ebony-mace';

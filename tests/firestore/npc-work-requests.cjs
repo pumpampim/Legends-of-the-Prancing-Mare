@@ -16,7 +16,7 @@ async function scenario(browser){
  await gm.evaluate(()=>gmAdvanceClock(60));await wait('shift done',async()=>(await read(path)).clockMinute===780);
  await a.evaluate(id=>CloudSync.requestWorkQuestClaim(id),(await job(uidA)).id);await b.evaluate(id=>CloudSync.requestWorkQuestClaim(id),(await job(uidB)).id);
  for(const c of (await read(path)).questClaims)await gm.evaluate(id=>resolveQuestClaim(id,true),c.id);await wait('work done',async()=>(await job(uidA)).status==='done'&&(await job(uidB)).status==='done'&&(await sheet(uidA)).gold===135);
- assert.equal((await sheet(uidB)).gold,100);const learned=await talk(b,'job-recipe-'+appr.id);assert.equal(learned.recipeKnowledge.name,recipe);await wait('recipe',async()=>(await sheet(uidB)).taughtCookRecipes.includes(recipe));
+ assert.equal((await sheet(uidB)).gold,100);const receipts=(await read(path)).npcJobRequests;assert.equal(receipts.find(r=>r.id===paid.id).status,'completed');assert.equal(receipts.find(r=>r.id===appr.id).status,'completed');const learned=await talk(b,'job-recipe-'+appr.id);assert.equal(learned.recipeKnowledge.name,recipe);await wait('recipe',async()=>(await sheet(uidB)).taughtCookRecipes.includes(recipe));
  await b.reload();await b.waitForFunction(r=>taughtCookRecipes.includes(r),recipe);assert.deepEqual(errors,[]);
  console.log('OK real player-initiated work and kitchen apprenticeship, explicit offered terms, shared time and exact reward, recipe and reload');
 }

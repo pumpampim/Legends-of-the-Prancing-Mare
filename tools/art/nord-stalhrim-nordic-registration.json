@@ -1,0 +1,291 @@
+{
+  "target": "Existing Nord iron atlas 1586x992. Uniform scale followed by dx/dy in the primary cell coordinate space 396.5x496. Four standard pose indices 0-3.",
+  "registrationMethod": "Original material references and matching Nord iron anatomy. Measured jaw alpha silhouette at y65, ankle silhouette y455 and opaque foot bottom; performed alpha cross-correlation with head region excluded, then selected compromise transformations aligning anatomical jaw, grip/weapon and ankle/foot instead of minimizing only silhouette area. All three original atlases have genuine alpha min=0 and max=1, corner 0.",
+  "poseIds": [
+    "idle",
+    "sword-shield",
+    "greatsword",
+    "bow"
+  ],
+  "entries": [
+    {
+      "race": "nord",
+      "primary": "iron",
+      "material": "stalhrim",
+      "variantKey": "stalhrim-heavy",
+      "armorType": "Тяжёлая",
+      "armor": {
+        "href": "img/scenes/actors/worn/nord-stalhrim-heavy-poses.webp",
+        "width": 1585,
+        "height": 992
+      },
+      "register": {
+        "nord-male": [
+          [
+            1,
+            5,
+            0
+          ],
+          [
+            1,
+            4,
+            -1
+          ],
+          [
+            1,
+            4,
+            1
+          ],
+          [
+            0.995,
+            5,
+            0
+          ]
+        ],
+        "nord-female": [
+          [
+            0.998,
+            4,
+            0
+          ],
+          [
+            0.995,
+            2,
+            0
+          ],
+          [
+            0.998,
+            3,
+            0
+          ],
+          [
+            0.995,
+            5,
+            -1
+          ]
+        ]
+      },
+      "headMask": {
+        "requiredHalfWidth": 58
+      },
+      "gloveCutlines": {
+        "nord-male": {
+          "0": "M 94 185 Q 125 181 152 198 L 149 231 L 146 256 L 154 281 L 150 295 L 91 296 Z M 246 184 Q 274 176 299 195 L 312 228 L 313 281 L 303 294 L 275 292 L 267 270 L 266 243 L 255 214 Z",
+          "1": "M 62 180 Q 96 171 136 189 L 143 236 L 132 259 L 145 280 L 128 298 L 96 278 L 65 270 Z",
+          "2": "M 143 178 Q 163 174 182 190 L 196 203 L 210 191 L 233 196 L 247 214 L 238 230 L 218 245 L 201 254 L 178 244 L 153 220 Z"
+        },
+        "nord-female": {
+          "0": "M 94 185 Q 125 181 152 198 L 149 231 L 146 256 L 154 281 L 150 295 L 91 296 Z M 246 184 Q 274 176 299 195 L 312 228 L 313 281 L 303 294 L 275 292 L 267 270 L 266 243 L 255 214 Z",
+          "1": "M 62 180 Q 96 171 136 189 L 143 236 L 132 259 L 145 280 L 128 298 L 96 278 L 65 270 Z",
+          "2": "M 143 178 Q 163 174 182 190 L 196 203 L 210 191 L 233 196 L 247 214 L 238 230 L 218 245 L 201 254 L 178 244 L 153 220 Z"
+        }
+      },
+      "bootMasks": {
+        "nord-male": [
+          "M 109 316 L 192 316 L 192 495 L 106 495 Z M 195 316 L 286 316 L 316 495 L 194 495 Z",
+          "M 93 316 L 186 316 L 172 495 L 86 495 Z M 195 316 L 285 316 L 313 495 L 189 495 Z",
+          "M 57 316 L 156 316 L 132 495 L 42 495 Z M 210 316 L 308 316 L 342 495 L 218 495 Z",
+          "M 84 316 L 170 316 L 160 495 L 78 495 Z M 194 316 L 286 316 L 309 495 L 185 495 Z"
+        ],
+        "nord-female": [
+          "M 109 316 L 192 316 L 192 495 L 106 495 Z M 195 316 L 286 316 L 316 495 L 194 495 Z",
+          "M 93 316 L 186 316 L 172 495 L 86 495 Z M 195 316 L 285 316 L 313 495 L 189 495 Z",
+          "M 57 316 L 156 316 L 132 495 L 42 495 Z M 210 316 L 308 316 L 342 495 L 218 495 Z",
+          "M 84 316 L 170 316 L 160 495 L 78 495 Z M 194 316 L 286 316 L 309 495 L 185 495 Z"
+        ]
+      },
+      "headCutlines": {
+        "nord-male": [
+          "M 140 -2 H 255 V 47 L 232 59 L 228 76 Q 224 90 218 104 L 178 104 Q 170 90 168 76 L 164 59 L 140 47 Z",
+          "M 142 -2 H 257 V 47 L 234 59 L 230 76 Q 226 90 220 104 L 180 104 Q 172 90 170 76 L 166 59 L 142 47 Z",
+          "M 127 -2 H 242 V 47 L 219 59 L 215 76 Q 211 90 205 104 L 165 104 Q 157 90 155 76 L 151 59 L 127 47 Z",
+          "M 126 -2 H 241 V 47 L 218 59 L 214 76 Q 210 90 204 104 L 164 104 Q 156 90 154 76 L 150 59 L 126 47 Z"
+        ],
+        "nord-female": [
+          "M 140 -2 H 255 V 47 L 232 59 L 228 76 Q 224 90 218 104 L 178 104 Q 170 90 168 76 L 164 59 L 140 47 Z",
+          "M 136 -2 H 251 V 47 L 228 59 L 224 76 Q 220 90 214 104 L 174 104 Q 166 90 164 76 L 160 59 L 136 47 Z",
+          "M 128 -2 H 243 V 47 L 220 59 L 216 76 Q 212 90 206 104 L 166 104 Q 158 90 156 76 L 152 59 L 128 47 Z",
+          "M 130 -2 H 245 V 47 L 222 59 L 218 76 Q 214 90 208 104 L 168 104 Q 160 90 158 76 L 154 59 L 130 47 Z"
+        ]
+      }
+    },
+    {
+      "race": "nord",
+      "primary": "iron",
+      "material": "stalhrim",
+      "variantKey": "stalhrim-light",
+      "armorType": "Лёгкая",
+      "armor": {
+        "href": "img/scenes/actors/worn/nord-stalhrim-light-poses.webp",
+        "width": 1585,
+        "height": 992
+      },
+      "register": {
+        "nord-male": [
+          [
+            0.998,
+            5,
+            0
+          ],
+          [
+            0.995,
+            6,
+            0
+          ],
+          [
+            0.995,
+            31,
+            -1
+          ],
+          [
+            0.992,
+            31,
+            0
+          ]
+        ],
+        "nord-female": [
+          [
+            0.995,
+            5,
+            -1
+          ],
+          [
+            0.995,
+            2,
+            -1
+          ],
+          [
+            0.995,
+            29,
+            -2
+          ],
+          [
+            0.99,
+            31,
+            0
+          ]
+        ]
+      },
+      "headMask": {
+        "requiredHalfWidth": 56
+      },
+      "gloveCutlines": {
+        "nord-male": {
+          "0": "M 94 185 Q 125 181 152 198 L 149 231 L 146 256 L 154 281 L 150 295 L 91 296 Z M 246 184 Q 274 176 299 195 L 312 228 L 313 281 L 303 294 L 275 292 L 267 270 L 266 243 L 255 214 Z",
+          "1": "M 62 180 Q 96 171 136 189 L 143 236 L 132 259 L 145 280 L 128 298 L 96 278 L 65 270 Z",
+          "2": "M 143 178 Q 163 174 182 190 L 196 203 L 210 191 L 233 196 L 247 214 L 238 230 L 218 245 L 201 254 L 178 244 L 153 220 Z"
+        },
+        "nord-female": {
+          "0": "M 94 185 Q 125 181 152 198 L 149 231 L 146 256 L 154 281 L 150 295 L 91 296 Z M 246 184 Q 274 176 299 195 L 312 228 L 313 281 L 303 294 L 275 292 L 267 270 L 266 243 L 255 214 Z",
+          "1": "M 62 180 Q 96 171 136 189 L 143 236 L 132 259 L 145 280 L 128 298 L 96 278 L 65 270 Z",
+          "2": "M 143 178 Q 163 174 182 190 L 196 203 L 210 191 L 233 196 L 247 214 L 238 230 L 218 245 L 201 254 L 178 244 L 153 220 Z"
+        }
+      }
+    },
+    {
+      "race": "nord",
+      "primary": "iron",
+      "material": "nordic",
+      "variantKey": "nordic",
+      "armorType": "Тяжёлая",
+      "armor": {
+        "href": "img/scenes/actors/worn/nord-nordic-poses.webp",
+        "width": 1585,
+        "height": 992
+      },
+      "register": {
+        "nord-male": [
+          [
+            0.995,
+            14,
+            -1
+          ],
+          [
+            0.99,
+            36,
+            1
+          ],
+          [
+            0.99,
+            31,
+            0
+          ],
+          [
+            0.99,
+            23,
+            0
+          ]
+        ],
+        "nord-female": [
+          [
+            0.985,
+            16,
+            0
+          ],
+          [
+            0.985,
+            30,
+            0
+          ],
+          [
+            0.985,
+            31,
+            0
+          ],
+          [
+            0.982,
+            28,
+            0
+          ]
+        ]
+      },
+      "headMask": {
+        "requiredHalfWidth": 56
+      },
+      "gloveCutlines": {
+        "nord-male": {
+          "0": "M 94 185 Q 125 181 152 198 L 149 231 L 146 256 L 154 281 L 150 295 L 91 296 Z M 246 184 Q 274 176 299 195 L 312 228 L 313 281 L 303 294 L 275 292 L 267 270 L 266 243 L 255 214 Z",
+          "1": "M 62 180 Q 96 171 136 189 L 143 236 L 132 259 L 145 280 L 128 298 L 96 278 L 65 270 Z"
+        },
+        "nord-female": {
+          "0": "M 94 185 Q 125 181 152 198 L 149 231 L 146 256 L 154 281 L 150 295 L 91 296 Z M 246 184 Q 274 176 299 195 L 312 228 L 313 281 L 303 294 L 275 292 L 267 270 L 266 243 L 255 214 Z",
+          "1": "M 62 180 Q 96 171 136 189 L 143 236 L 132 259 L 145 280 L 128 298 L 96 278 L 65 270 Z"
+        }
+      }
+    }
+  ],
+  "catalogVerification": {
+    "stalhrimHeavy": [
+      "Сталгримовый шлем",
+      "Сталгримовая броня",
+      "Сталгримовые перчатки",
+      "Сталгримовые сапоги"
+    ],
+    "stalhrimLight": [
+      "Сталгримовый легкий шлем",
+      "Сталгримовая легкая броня",
+      "Сталгримовые легкие наручи",
+      "Сталгримовые легкие сапоги",
+      "Сталгримовый щит"
+    ],
+    "nordicHeavy": [
+      "Нордский резной шлем",
+      "Нордская резная броня",
+      "Нордские резные перчатки",
+      "Нордские резные сапоги",
+      "Нордский щит"
+    ],
+    "notImplemented": [
+      "dragonbone",
+      "dragonscale"
+    ],
+    "source": "smithing-data.js actual armor rows; dragonbone/dragonscale not in ordinary smithing or item data. Art-only variant keys map to `material:stalhrim`, normalized armorType distinguishes HEAVY and LIGHT. No catalog changes."
+  },
+  "notes": [
+    "These are generic stalhrim heavy/light and carved Nordic heavy armor variants. Existing iron sword/shield/greatsword and wood bow stay unchanged. No named item substitution.",
+    "Stalhrim heavy shows substantial crystalline plate coverage on torso and thighs, high icy boots and deeper helmet guards; Stalhrim light uses visible flexible trousers, slimmer ice scales, narrower shin guards and lighter cuffs. Both retain real faces in open sections of their reference-style helmets. Do not select one via `material` alone; use armorType.",
+    "Heavy boot masks include the higher ice shin guard. Other cutlines may retain minor seams on mixed materials.",
+    "Heavy crystalline shoulder plates rise beside helmet. Use material-specific headCutlines when heavy stalhrim head/chest contributes, taper at y59 to exclude detached shoulder pixels in helmet-only combinations. Greatsword grip masks tightened for both stalhrim subtypes to avoid including the blue skirt beneath two-hand grip.",
+    "Rendered and inspected 168 SVG mixed diagnostic samples (full set, helmet only, chest+boots, gloves only, alternate helmet+gloves with iron chest+boots, boots only, chest only), both sexes and 4 poses each. Heavy head-only shoulder fragments removed with tapered path; tighter two-hand grip masks exclude previous conspicuous blue skirt remnant. No material substitution or catalog additions. Minor collar/cuff seams remain possible."
+  ]
+}

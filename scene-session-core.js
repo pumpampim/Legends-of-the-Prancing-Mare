@@ -44,6 +44,31 @@
         const stamp=tick(d),used=t.mv?.tick===stamp?Math.max(0,num(t.mv.ft)):0;
         return {key,t,speed,used,left:Math.max(0,speed-used),tick:stamp};
     }
+    // In individual sessions a battle belongs to its roster/placed actors,
+    // not to everyone sharing the session document. Legacy unscoped scenes
+    // retain the original party-wide behavior.
+    function combatScope(d){
+        const c=d?.sceneControl;
+        if(d?.worldMode!=='individual'||!c?.enabled||c.mode!=='battle')return null;
+        return {roster:Array.isArray(c.entryRoster)?c.entryRoster:null,tokens:Object.keys(d.grid?.tokens||{}).sort(),city:Object.keys(d.cityAssignments||{}).sort(),road:Object.keys(d.roadByUid||{}).sort()};
+    }
+    function outsideScope(scope,uid){
+        if(!scope||!uid||scope.tokens?.includes(G().tokenKey('p',uid)))return false;
+        if(Array.isArray(scope.roster))return !scope.roster.includes(uid);
+        return !!(scope.city?.includes(uid)||scope.road?.includes(uid));
+    }
+    function outsideBattle(d,uid){
+        const c=d?.sceneControl;
+        if(!uid||d?.worldMode!=='individual'||!c?.enabled||c.mode!=='battle')return false;
+        if(Object.hasOwn(d.grid?.tokens||{},G().tokenKey('p',uid)))return false;
+        return Array.isArray(c.entryRoster)?!c.entryRoster.includes(uid):!!(d.cityAssignments?.[uid]||d.roadByUid?.[uid]);
+    }
+    function unrelatedDungeon(d,uid){
+        return outsideBattle(d,uid)||!!(d?.worldMode==='individual'&&d.sceneControl?.enabled&&d.sceneControl.mode==='city'&&d.currentDungeon);
+    }
+    function inCombatFor(d,uid){
+        return !!(d&&!unrelatedDungeon(d,uid)&&(d.enemies||[]).some(e=>e&&Number(e.curHp)>0));
+    }
     // A summon has its own token and budget. The master's selected actor is
     // the only eligible token; the owner is never inferred from the request.
     function hasSceneSummonTurns(d){return !!(d&&d.gmUid!=='solo-master'&&d.sceneControl?.enabled&&d.sceneControl.mode!=='city');}
@@ -63,7 +88,7 @@
         for(const [uid,p] of Object.entries(d?.participants||{})){
             if(!isMember(d,uid))continue;
             const name=String(p.name||'Игрок');
-            out.push({kind:'player',ref:uid,owner:'',name,choice:uid,available:!p.fallen&&Number(p.curHp)>0});
+            out.push({kind:'player',ref:uid,owner:'',name,choice:uid,available:!outsideBattle(d,uid)&&!p.fallen&&Number(p.curHp)>0});
             for(const sm of p.summons||[]){
                 if(!sm.id||['weapon','armor'].includes(sm.category)||Number(sm.curHp)<=0||sm.turnsRemaining===0)continue;
                 const key=G().tokenKey('s',sm.id,uid);
@@ -97,7 +122,7 @@
         return c.activeOrderKind==='custom'?'Мастер':null;
     }
     function turnLabel(d,uid){
-        const c=d?.sceneControl;if(!isMember(d,uid)||!c?.enabled||c.mode==='city'||!validGrid(d.grid)||window.MareCitySession?.control(d,uid))return '';
+        const c=d?.sceneControl;if(!isMember(d,uid)||!c?.enabled||c.mode==='city'||outsideBattle(d,uid)||!validGrid(d.grid)||window.MareCitySession?.control(d,uid))return '';
         const m=selectedSummon(d,uid);if(m)return 'Ход твоего существа: '+m.sm.name;
         const p=d.participants[uid],hero=movement(d,uid);if(c.activeUid===uid&&!c.activeSummonKey&&hero&&!p.fallen&&Number(p.curHp)>0)return 'Твой ход';
         const visible=c.activeOrderKind==='enemy'&&c.fog?visibility(d,uid,hero?.t)?.visible:null;
@@ -222,7 +247,7 @@
     }
     function mapTrapView(d,uid,visible){return (d.placedTraps||[]).flatMap(tr=>{const loc=mapTrapPlacement(d,tr);if(!loc?.revealed||visible&&!visible.has(G().key(loc.x,loc.y)))return [];const t=(window.TRAP_TYPES||[]).find(t=>t.id===tr.type);return [{id:tr.id,x:loc.x,y:loc.y,name:String(t?.name||'Ловушка').slice(0,100),icon:t?.icon||'🪤',state:tr.state,inRange:mapTrapReach(d,uid,tr.id),pending:!!loc.pending}];});}
     function status(d,uid) {
-        if(!isMember(d,uid)||!d.sceneControl?.enabled||d.sceneControl.mode==='city'||!validGrid(d.grid))return null;
+        if(!isMember(d,uid)||!d.sceneControl?.enabled||d.sceneControl.mode==='city'||outsideBattle(d,uid)||!validGrid(d.grid))return null;
         const m=movement(d,uid),p=d.participants[uid],control=d.sceneControl;
         const fog=visibility(d,uid,m?.t),seen=fog?fogDecode(d.grid,uid):null;if(fog)fog.visible.forEach(k=>seen.add(k));
         const tokens=Object.entries(d.grid.tokens||{}).flatMap(([key,t])=>{
@@ -290,5 +315,5 @@
         if(Array.isArray(value))return '['+value.map(fingerprint).join(',')+']';
         return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+fingerprint(value[k])).join(',')+'}';
     }
-    window.MareSceneSession={VISION,lightProfile,lights,planLight,visibility,fogDecode,fogEncode,recordFog,playerSpeed,isMember,validGrid,tokenInfo,occupied,movement,hasSceneSummonTurns,summonActor,orderActors,orderActor,orderForChoice,activeOrderName,turnLabel,selectedSummon,planSummonMove,planSummonAttack,verifySummonAttack,corpseReach,enemyTheftReach,mapTrapPlacement,mapTrapReach,mapTrapView,status,planMove,fingerprint};
+    window.MareSceneSession={VISION,lightProfile,lights,planLight,visibility,fogDecode,fogEncode,recordFog,playerSpeed,isMember,validGrid,tokenInfo,occupied,movement,combatScope,outsideScope,outsideBattle,unrelatedDungeon,inCombatFor,hasSceneSummonTurns,summonActor,orderActors,orderActor,orderForChoice,activeOrderName,turnLabel,selectedSummon,planSummonMove,planSummonAttack,verifySummonAttack,corpseReach,enemyTheftReach,mapTrapPlacement,mapTrapReach,mapTrapView,status,planMove,fingerprint};
 })();

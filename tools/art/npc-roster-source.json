@@ -3640,7 +3640,7 @@
     "id": "npc-5e92978e76de",
     "name": "Капитан Метиллий",
     "role": "",
-    "race": "imperial",
+    "race": "nord",
     "outfit": "cloth",
     "child": false,
     "locations": [
@@ -6608,7 +6608,7 @@
     "id": "npc-d4915b00ed7e",
     "name": "Легат Эммануэль Адман",
     "role": "",
-    "race": "imperial",
+    "race": "breton",
     "outfit": "cloth",
     "child": false,
     "locations": [
@@ -7207,10 +7207,10 @@
       {
         "hold": "Маркарт (Предел)",
         "settlement": "Маркарт",
-        "place": "Дом Эндона"
+        "place": "Дом Непуса"
       }
     ],
-    "gender": "male"
+    "gender": "female"
   },
   {
     "id": "npc-def41e8199ab",

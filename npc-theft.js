@@ -20,6 +20,7 @@
  function visit(p,uid,c,world){
   if(p?.worldMode!=='individual'||p.gmUid==='solo-master'||p.status!=='active'||!p.participants?.[uid]||p.kicked?.[uid]||day(p)==null)throw Error('Карманная кража доступна в активном городе.');
   const {v,n}=MareNpcDialogue.visit(p,uid,c,world);
+  if(v.mode==='dungeon'&&MareSceneSession.inCombatFor(p,uid)&&(p.sceneControl.activeUid!==uid||p.sceneControl.activeSummonKey))throw Error('В бою дождись своего хода.');
   if(!eligible(n))throw Error('У этого жителя нельзя красть.');
   const s=daily(p,n.id,uid);
   if(s.alert||s.pending)throw Error(s.alert?'Житель настороже до конца дня.':'У этого жителя уже проверяется кража.');

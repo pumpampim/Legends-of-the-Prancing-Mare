@@ -195,18 +195,47 @@
 
     // Процент возврата берём из уже поглощённого урона, а не всего входящего.
     // 25% усиленного Малого оберега + 50% «Оберега-поглотителя» = 75%.
-    function wardExpired(ward, code, tick) {
-        return !!(ward && code && ward.sessionCode === code && Number.isFinite(ward.endsAtTick) &&
-            (Number(tick) || 0) >= ward.endsAtTick);
+    function outsideCombatScope(scope,uid) {
+        if(!scope||!uid)return false;
+        const key='p_'+String(uid).replace(/[^A-Za-z0-9-]/g,'_');
+        if(scope.tokens?.includes(key))return false;
+        return Array.isArray(scope.roster)?!scope.roster.includes(uid):!!(scope.city?.includes(uid)||scope.road?.includes(uid));
+    }
+    // Long disconnections use compressed, durable scoped intervals. The
+    // previous ten-step history is still read for sessions before migration.
+    function excludedCombatSteps(party,uid,from,to,kind=null) {
+        if(!party||!uid||!Number.isSafeInteger(from)||!Number.isSafeInteger(to)||from>to)return 0;
+        const runs=Array.isArray(party.combatScopeRuns)?party.combatScopeRuns:[];
+        let count=0;
+        for(const r of runs)if(Number.isSafeInteger(r?.from)&&Number.isSafeInteger(r?.to)&&(!kind||r.kind===kind)&&outsideCombatScope(r.scope,uid))count+=Math.max(0,Math.min(to,r.to)-Math.max(from,r.from)+1);
+        for(const s of party.combatStepHistory||[])if(s?.tick>=from&&s.tick<=to&&(!kind||s.kind===kind)&&outsideCombatScope(s.scope,uid)&&!runs.some(r=>r.from<=s.tick&&s.tick<=r.to))count++;
+        return Math.min(to-from+1,count);
+    }
+    function applicableCombatSteps(party,uid,previous,tick,fallbackOutside=false,limit=10){
+        const history=Array.isArray(party?.combatStepHistory)?party.combatStepHistory:[],runs=Array.isArray(party?.combatScopeRuns)?party.combatScopeRuns:[];
+        const out=[],firstRun=runs[0]?.from??Infinity;
+        for(let i=tick;i>previous&&out.length<limit;i--){
+            const run=runs.findLast(r=>r.from<=i&&i<=r.to),step=history.findLast(r=>r?.tick===i);
+            if(run&&outsideCombatScope(run.scope,uid)){i=Math.max(previous+1,run.from);continue;}
+            if(step&&outsideCombatScope(step.scope,uid))continue;
+            if(!run&&!step&&i<firstRun&&fallbackOutside)break;
+            out.push({tick:i,kind:step?.kind||run?.kind||null});
+        }
+        return out.reverse();
+    }
+    function wardExpired(ward, code, tick, party=null, uid=null) {
+        const deadline=ward?.endsAtTick,t=Number(tick)||0;
+        if(!ward||!code||ward.sessionCode!==code||!Number.isFinite(deadline)||t<deadline)return false;
+        return t-deadline+1>excludedCombatSteps(party,uid,deadline,t);
     }
     // Заново учитываем только броню оберега, остальной расчёт берём из
     // сохранённого листа (полезно мастеру, когда игрок отключился).
-    function wardPhysicalResist(sheet, code, tick) {
+    function wardPhysicalResist(sheet, code, tick, party=null, uid=null) {
         const base = sheet?.wardResistBase;
         if (!base || !['armorWithoutWards','nonArmor','afterCap'].every(k => Number.isFinite(base[k])))
             return sheet?.resistances?.physical || 0;
         const armor = (sheet.activeTimedEffects || []).reduce((n,e) => n +
-            (e?.ward && e.ward.left > 0 && e.turnsRemaining !== 0 && !wardExpired(e.ward, code, tick) ? Number(e.armor) || 0 : 0), 0);
+            (e?.ward && e.ward.left > 0 && e.turnsRemaining !== 0 && !wardExpired(e.ward, code, tick,party,uid) ? Number(e.armor) || 0 : 0), 0);
         const raw = base.nonArmor + Math.round((base.armorWithoutWards + armor) / 10);
         return Math.max(0, Math.min(85, raw)) + base.afterCap;
     }
@@ -224,5 +253,5 @@
         return Math.floor(Math.max(0, Number(absorbed) || 0) * pct / 100);
     }
 
-    root.StCombat = { previewDamage, previewIntrinsicWeaponHit, resistSummary, TYPE_LABEL, statusRule, statusFlags, STATUS_RULES, playerIncomingResist, enemySpeed, weaponSlowAmount, weaponSlowSummary, wardExpired, wardPhysicalResist, wardManaGain };
+    root.StCombat = { previewDamage, previewIntrinsicWeaponHit, resistSummary, TYPE_LABEL, statusRule, statusFlags, STATUS_RULES, playerIncomingResist, enemySpeed, weaponSlowAmount, weaponSlowSummary, outsideCombatScope,excludedCombatSteps,applicableCombatSteps,wardExpired, wardPhysicalResist, wardManaGain };
 })(typeof window !== 'undefined' ? window : globalThis);

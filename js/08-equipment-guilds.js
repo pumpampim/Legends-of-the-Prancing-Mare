@@ -695,6 +695,7 @@
         const q = playerQuests.find(x => x.id === id); if (!q || q.status !== 'active') return;
         if (!confirm('Отменить квест «' + q.title + '»? Он уйдёт в отдельную группу «Отменённые».')) return;
         if(q.sharedStory){return window.CloudSync.abandonSharedStory(id).then(()=>renderQuestList()).catch(e=>alert(e.message));}
+        if(q.jobRequestId&&window.MareNpcDialogue?.workKind(q.kind)){return window.CloudSync.abandonResidentWork(id).then(()=>renderQuestList()).catch(e=>alert(e.message));}
         q.status = 'abandoned'; renderQuestList(); saveLocalStorage();
     };
     window.refreshWorldQuestList=async function(){

@@ -1,0 +1,264 @@
+{
+  "race": "breton",
+  "material": "nightingale",
+  "armorType": "Лёгкая",
+  "armor": {
+    "href": "img/scenes/actors/worn/breton-nightingale-poses.webp",
+    "width": 1536,
+    "height": 1024
+  },
+  "targetAtlas": {
+    "href": "img/scenes/actors/worn/breton-steel-poses.webp",
+    "width": 1536,
+    "height": 1024
+  },
+  "register": {
+    "breton-male": [
+      [
+        1.004,
+        -0.08,
+        -3.03
+      ],
+      [
+        1.004,
+        -1.05,
+        -3.03
+      ],
+      [
+        1.004,
+        0.58,
+        -3.03
+      ],
+      [
+        1.004,
+        0.39,
+        -3.03
+      ]
+    ],
+    "breton-female": [
+      [
+        0.998,
+        0.91,
+        0.01
+      ],
+      [
+        0.998,
+        -1.62,
+        1.01
+      ],
+      [
+        0.998,
+        1.34,
+        0.01
+      ],
+      [
+        0.998,
+        -1.3,
+        0.01
+      ]
+    ]
+  },
+  "cropRects": {
+    "breton-male": [
+      {
+        "x": 71,
+        "y": 5,
+        "width": 209,
+        "height": 506
+      },
+      {
+        "x": 393,
+        "y": 5,
+        "width": 265,
+        "height": 506
+      },
+      {
+        "x": 790,
+        "y": 5,
+        "width": 310,
+        "height": 506
+      },
+      {
+        "x": 1196,
+        "y": 5,
+        "width": 257,
+        "height": 506
+      }
+    ],
+    "breton-female": [
+      {
+        "x": 76,
+        "y": 514,
+        "width": 203,
+        "height": 509
+      },
+      {
+        "x": 392,
+        "y": 514,
+        "width": 267,
+        "height": 508
+      },
+      {
+        "x": 791,
+        "y": 514,
+        "width": 308,
+        "height": 509
+      },
+      {
+        "x": 1199,
+        "y": 514,
+        "width": 254,
+        "height": 509
+      }
+    ]
+  },
+  "headCutlines": {
+    "breton-male": {
+      "0": "M 95 -8 H 253 V 52 L 247 94 Q 206 101 196 111 Q 178 117 155 113 Q 140 103 101 95 L 95 52 Z",
+      "1": "M 67 -8 H 225 V 52 L 219 94 Q 178 101 168 111 Q 150 117 127 113 Q 112 103 73 95 L 67 52 Z",
+      "2": "M 67 -8 H 225 V 52 L 219 94 Q 178 101 168 111 Q 150 117 127 113 Q 112 103 73 95 L 67 52 Z",
+      "3": "M 66 -8 H 224 V 52 L 218 94 Q 177 101 167 111 Q 149 117 126 113 Q 111 103 72 95 L 66 52 Z"
+    },
+    "breton-female": {
+      "0": "M 95 -8 H 253 V 52 L 247 94 Q 206 101 196 111 Q 178 117 155 113 Q 140 103 101 95 L 95 52 Z",
+      "1": "M 67 -8 H 225 V 52 L 219 94 Q 178 101 168 111 Q 150 117 127 113 Q 112 103 73 95 L 67 52 Z",
+      "2": "M 67 -8 H 225 V 52 L 219 94 Q 178 101 168 111 Q 150 117 127 113 Q 112 103 73 95 L 67 52 Z",
+      "3": "M 66 -8 H 224 V 52 L 218 94 Q 177 101 167 111 Q 149 117 126 113 Q 111 103 72 95 L 66 52 Z"
+    }
+  },
+  "audit": {
+    "breton-male": [
+      {
+        "targetBounds": [
+          74,
+          5,
+          279,
+          507
+        ],
+        "sourceBounds": [
+          74,
+          8,
+          277,
+          508
+        ],
+        "footSamples": 41,
+        "verticalScale": 1.004
+      },
+      {
+        "targetBounds": [
+          397,
+          5,
+          653,
+          507
+        ],
+        "sourceBounds": [
+          396,
+          8,
+          655,
+          508
+        ],
+        "footSamples": 41,
+        "verticalScale": 1.004
+      },
+      {
+        "targetBounds": [
+          791,
+          5,
+          1096,
+          507
+        ],
+        "sourceBounds": [
+          793,
+          8,
+          1097,
+          508
+        ],
+        "footSamples": 41,
+        "verticalScale": 1.004
+      },
+      {
+        "targetBounds": [
+          1199,
+          5,
+          1449,
+          507
+        ],
+        "sourceBounds": [
+          1199,
+          8,
+          1450,
+          508
+        ],
+        "footSamples": 41,
+        "verticalScale": 1.004
+      }
+    ],
+    "breton-female": [
+      {
+        "targetBounds": [
+          80,
+          517,
+          273,
+          1019
+        ],
+        "sourceBounds": [
+          79,
+          517,
+          276,
+          1020
+        ],
+        "footSamples": 41,
+        "verticalScale": 0.9980119284294234
+      },
+      {
+        "targetBounds": [
+          397,
+          517,
+          651,
+          1019
+        ],
+        "sourceBounds": [
+          395,
+          517,
+          656,
+          1019
+        ],
+        "footSamples": 41,
+        "verticalScale": 0.9980119284294234
+      },
+      {
+        "targetBounds": [
+          794,
+          517,
+          1095,
+          1019
+        ],
+        "sourceBounds": [
+          794,
+          517,
+          1096,
+          1020
+        ],
+        "footSamples": 41,
+        "verticalScale": 0.9980119284294234
+      },
+      {
+        "targetBounds": [
+          1203,
+          517,
+          1450,
+          1019
+        ],
+        "sourceBounds": [
+          1202,
+          517,
+          1450,
+          1020
+        ],
+        "footSamples": 41,
+        "verticalScale": 0.9980119284294234
+      }
+    ]
+  },
+  "webpSha256": "428f6d53dc883f61032cada0e85cc855fb0e79cbf86e9e31a4c2597e6063ac59"
+}

@@ -1,0 +1,1217 @@
+{
+  "cellSize": [
+    128,
+    128
+  ],
+  "registration": "Full original pose alpha bbox height and horizontal center; generated head patch replaces baseline head, polygon 1px feather; original hands/weapons/body remain exact outside mask.",
+  "masks": {
+    "bosmer-male": [
+      [
+        43,
+        6
+      ],
+      [
+        85,
+        6
+      ],
+      [
+        85,
+        24
+      ],
+      [
+        79,
+        32
+      ],
+      [
+        74,
+        41
+      ],
+      [
+        70,
+        47
+      ],
+      [
+        59,
+        47
+      ],
+      [
+        53,
+        41
+      ],
+      [
+        48,
+        32
+      ],
+      [
+        43,
+        24
+      ]
+    ],
+    "bosmer-female": [
+      [
+        43,
+        5
+      ],
+      [
+        85,
+        5
+      ],
+      [
+        85,
+        24
+      ],
+      [
+        80,
+        34
+      ],
+      [
+        77,
+        45
+      ],
+      [
+        74,
+        52
+      ],
+      [
+        69,
+        49
+      ],
+      [
+        58,
+        48
+      ],
+      [
+        54,
+        53
+      ],
+      [
+        48,
+        52
+      ],
+      [
+        47,
+        37
+      ],
+      [
+        43,
+        24
+      ]
+    ],
+    "altmer-male": [
+      [
+        43,
+        5
+      ],
+      [
+        86,
+        5
+      ],
+      [
+        86,
+        24
+      ],
+      [
+        80,
+        34
+      ],
+      [
+        78,
+        46
+      ],
+      [
+        73,
+        52
+      ],
+      [
+        68,
+        48
+      ],
+      [
+        59,
+        47
+      ],
+      [
+        54,
+        52
+      ],
+      [
+        49,
+        51
+      ],
+      [
+        47,
+        37
+      ],
+      [
+        43,
+        24
+      ]
+    ],
+    "altmer-female": [
+      [
+        43,
+        5
+      ],
+      [
+        86,
+        5
+      ],
+      [
+        86,
+        25
+      ],
+      [
+        80,
+        34
+      ],
+      [
+        79,
+        48
+      ],
+      [
+        77,
+        59
+      ],
+      [
+        71,
+        60
+      ],
+      [
+        69,
+        49
+      ],
+      [
+        59,
+        48
+      ],
+      [
+        57,
+        59
+      ],
+      [
+        50,
+        60
+      ],
+      [
+        48,
+        49
+      ],
+      [
+        47,
+        37
+      ],
+      [
+        43,
+        24
+      ]
+    ]
+  },
+  "poseMaskOverrides": {
+    "bosmer-female": {
+      "bow": [
+        [
+          43,
+          5
+        ],
+        [
+          85,
+          5
+        ],
+        [
+          85,
+          24
+        ],
+        [
+          80,
+          34
+        ],
+        [
+          77,
+          45
+        ],
+        [
+          74,
+          52
+        ],
+        [
+          69,
+          49
+        ],
+        [
+          60,
+          46
+        ],
+        [
+          55,
+          45
+        ],
+        [
+          49,
+          43
+        ],
+        [
+          47,
+          37
+        ],
+        [
+          43,
+          24
+        ]
+      ],
+      "sword-shield": [
+        [
+          43,
+          5
+        ],
+        [
+          85,
+          5
+        ],
+        [
+          85,
+          24
+        ],
+        [
+          80,
+          34
+        ],
+        [
+          77,
+          43
+        ],
+        [
+          71,
+          46
+        ],
+        [
+          58,
+          48
+        ],
+        [
+          54,
+          53
+        ],
+        [
+          48,
+          52
+        ],
+        [
+          47,
+          37
+        ],
+        [
+          43,
+          24
+        ]
+      ]
+    },
+    "altmer-male": {
+      "bow": [
+        [
+          43,
+          5
+        ],
+        [
+          86,
+          5
+        ],
+        [
+          86,
+          24
+        ],
+        [
+          80,
+          34
+        ],
+        [
+          78,
+          46
+        ],
+        [
+          73,
+          52
+        ],
+        [
+          68,
+          48
+        ],
+        [
+          59,
+          46
+        ],
+        [
+          53,
+          45
+        ],
+        [
+          48,
+          43
+        ],
+        [
+          47,
+          37
+        ],
+        [
+          43,
+          24
+        ]
+      ],
+      "sword-shield": [
+        [
+          43,
+          5
+        ],
+        [
+          86,
+          5
+        ],
+        [
+          86,
+          24
+        ],
+        [
+          80,
+          34
+        ],
+        [
+          77,
+          44
+        ],
+        [
+          70,
+          47
+        ],
+        [
+          59,
+          47
+        ],
+        [
+          54,
+          52
+        ],
+        [
+          49,
+          51
+        ],
+        [
+          47,
+          37
+        ],
+        [
+          43,
+          24
+        ]
+      ]
+    },
+    "altmer-female": {
+      "bow": [
+        [
+          43,
+          5
+        ],
+        [
+          86,
+          5
+        ],
+        [
+          86,
+          25
+        ],
+        [
+          80,
+          34
+        ],
+        [
+          79,
+          47
+        ],
+        [
+          77,
+          59
+        ],
+        [
+          71,
+          60
+        ],
+        [
+          69,
+          49
+        ],
+        [
+          59,
+          46
+        ],
+        [
+          55,
+          44
+        ],
+        [
+          49,
+          43
+        ],
+        [
+          47,
+          37
+        ],
+        [
+          43,
+          24
+        ]
+      ],
+      "sword-shield": [
+        [
+          43,
+          5
+        ],
+        [
+          86,
+          5
+        ],
+        [
+          86,
+          25
+        ],
+        [
+          80,
+          34
+        ],
+        [
+          77,
+          43
+        ],
+        [
+          71,
+          46
+        ],
+        [
+          68,
+          49
+        ],
+        [
+          59,
+          48
+        ],
+        [
+          57,
+          59
+        ],
+        [
+          50,
+          60
+        ],
+        [
+          48,
+          49
+        ],
+        [
+          47,
+          37
+        ],
+        [
+          43,
+          24
+        ]
+      ],
+      "greatsword": [
+        [
+          43,
+          5
+        ],
+        [
+          86,
+          5
+        ],
+        [
+          86,
+          25
+        ],
+        [
+          80,
+          34
+        ],
+        [
+          79,
+          48
+        ],
+        [
+          77,
+          56
+        ],
+        [
+          71,
+          57
+        ],
+        [
+          69,
+          49
+        ],
+        [
+          59,
+          48
+        ],
+        [
+          57,
+          56
+        ],
+        [
+          50,
+          57
+        ],
+        [
+          48,
+          49
+        ],
+        [
+          47,
+          37
+        ],
+        [
+          43,
+          24
+        ]
+      ]
+    }
+  },
+  "files": [
+    {
+      "file": "bosmer-male-cloth-idle-alternate.webp",
+      "race": "bosmer",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "idle",
+      "bytes": 8344,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-male-cloth-sword-shield-alternate.webp",
+      "race": "bosmer",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "sword-shield",
+      "bytes": 9092,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-male-cloth-greatsword-alternate.webp",
+      "race": "bosmer",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "greatsword",
+      "bytes": 8020,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-male-cloth-bow-alternate.webp",
+      "race": "bosmer",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "bow",
+      "bytes": 10152,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-male-cloth-idle-veteran.webp",
+      "race": "bosmer",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "idle",
+      "bytes": 8174,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-male-cloth-sword-shield-veteran.webp",
+      "race": "bosmer",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "sword-shield",
+      "bytes": 8916,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-male-cloth-greatsword-veteran.webp",
+      "race": "bosmer",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "greatsword",
+      "bytes": 7892,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-male-cloth-bow-veteran.webp",
+      "race": "bosmer",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "bow",
+      "bytes": 9994,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-male-cloth-idle-wanderer.webp",
+      "race": "bosmer",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "idle",
+      "bytes": 8320,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-male-cloth-sword-shield-wanderer.webp",
+      "race": "bosmer",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "sword-shield",
+      "bytes": 9074,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-male-cloth-greatsword-wanderer.webp",
+      "race": "bosmer",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "greatsword",
+      "bytes": 8038,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-male-cloth-bow-wanderer.webp",
+      "race": "bosmer",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "bow",
+      "bytes": 10150,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-male-cloth-idle-warpaint.webp",
+      "race": "bosmer",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "idle",
+      "bytes": 8244,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-male-cloth-sword-shield-warpaint.webp",
+      "race": "bosmer",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "sword-shield",
+      "bytes": 9000,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-male-cloth-greatsword-warpaint.webp",
+      "race": "bosmer",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "greatsword",
+      "bytes": 7902,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-male-cloth-bow-warpaint.webp",
+      "race": "bosmer",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "bow",
+      "bytes": 10024,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-female-cloth-idle-alternate.webp",
+      "race": "bosmer",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "idle",
+      "bytes": 8404,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-female-cloth-sword-shield-alternate.webp",
+      "race": "bosmer",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "sword-shield",
+      "bytes": 9786,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-female-cloth-greatsword-alternate.webp",
+      "race": "bosmer",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "greatsword",
+      "bytes": 8552,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-female-cloth-bow-alternate.webp",
+      "race": "bosmer",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "bow",
+      "bytes": 10418,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-female-cloth-idle-veteran.webp",
+      "race": "bosmer",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "idle",
+      "bytes": 8210,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-female-cloth-sword-shield-veteran.webp",
+      "race": "bosmer",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "sword-shield",
+      "bytes": 9594,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-female-cloth-greatsword-veteran.webp",
+      "race": "bosmer",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "greatsword",
+      "bytes": 8406,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-female-cloth-bow-veteran.webp",
+      "race": "bosmer",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "bow",
+      "bytes": 10190,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-female-cloth-idle-wanderer.webp",
+      "race": "bosmer",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "idle",
+      "bytes": 8428,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-female-cloth-sword-shield-wanderer.webp",
+      "race": "bosmer",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "sword-shield",
+      "bytes": 9796,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-female-cloth-greatsword-wanderer.webp",
+      "race": "bosmer",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "greatsword",
+      "bytes": 8600,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-female-cloth-bow-wanderer.webp",
+      "race": "bosmer",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "bow",
+      "bytes": 10366,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-female-cloth-idle-warpaint.webp",
+      "race": "bosmer",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "idle",
+      "bytes": 8326,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-female-cloth-sword-shield-warpaint.webp",
+      "race": "bosmer",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "sword-shield",
+      "bytes": 9746,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-female-cloth-greatsword-warpaint.webp",
+      "race": "bosmer",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "greatsword",
+      "bytes": 8466,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "bosmer-female-cloth-bow-warpaint.webp",
+      "race": "bosmer",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "bow",
+      "bytes": 10348,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-male-cloth-idle-alternate.webp",
+      "race": "altmer",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "idle",
+      "bytes": 8338,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-male-cloth-sword-shield-alternate.webp",
+      "race": "altmer",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "sword-shield",
+      "bytes": 9464,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-male-cloth-greatsword-alternate.webp",
+      "race": "altmer",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "greatsword",
+      "bytes": 8214,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-male-cloth-bow-alternate.webp",
+      "race": "altmer",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "bow",
+      "bytes": 9824,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-male-cloth-idle-veteran.webp",
+      "race": "altmer",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "idle",
+      "bytes": 8322,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-male-cloth-sword-shield-veteran.webp",
+      "race": "altmer",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "sword-shield",
+      "bytes": 9406,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-male-cloth-greatsword-veteran.webp",
+      "race": "altmer",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "greatsword",
+      "bytes": 8162,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-male-cloth-bow-veteran.webp",
+      "race": "altmer",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "bow",
+      "bytes": 9752,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-male-cloth-idle-wanderer.webp",
+      "race": "altmer",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "idle",
+      "bytes": 8508,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-male-cloth-sword-shield-wanderer.webp",
+      "race": "altmer",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "sword-shield",
+      "bytes": 9636,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-male-cloth-greatsword-wanderer.webp",
+      "race": "altmer",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "greatsword",
+      "bytes": 8334,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-male-cloth-bow-wanderer.webp",
+      "race": "altmer",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "bow",
+      "bytes": 9934,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-male-cloth-idle-warpaint.webp",
+      "race": "altmer",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "idle",
+      "bytes": 8446,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-male-cloth-sword-shield-warpaint.webp",
+      "race": "altmer",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "sword-shield",
+      "bytes": 9552,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-male-cloth-greatsword-warpaint.webp",
+      "race": "altmer",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "greatsword",
+      "bytes": 8286,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-male-cloth-bow-warpaint.webp",
+      "race": "altmer",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "bow",
+      "bytes": 9864,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-female-cloth-idle-alternate.webp",
+      "race": "altmer",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "idle",
+      "bytes": 8754,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-female-cloth-sword-shield-alternate.webp",
+      "race": "altmer",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "sword-shield",
+      "bytes": 9038,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-female-cloth-greatsword-alternate.webp",
+      "race": "altmer",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "greatsword",
+      "bytes": 7926,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-female-cloth-bow-alternate.webp",
+      "race": "altmer",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "bow",
+      "bytes": 9708,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-female-cloth-idle-veteran.webp",
+      "race": "altmer",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "idle",
+      "bytes": 8628,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-female-cloth-sword-shield-veteran.webp",
+      "race": "altmer",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "sword-shield",
+      "bytes": 8914,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-female-cloth-greatsword-veteran.webp",
+      "race": "altmer",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "greatsword",
+      "bytes": 7842,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-female-cloth-bow-veteran.webp",
+      "race": "altmer",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "bow",
+      "bytes": 9546,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-female-cloth-idle-wanderer.webp",
+      "race": "altmer",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "idle",
+      "bytes": 8828,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-female-cloth-sword-shield-wanderer.webp",
+      "race": "altmer",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "sword-shield",
+      "bytes": 9076,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-female-cloth-greatsword-wanderer.webp",
+      "race": "altmer",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "greatsword",
+      "bytes": 7988,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-female-cloth-bow-wanderer.webp",
+      "race": "altmer",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "bow",
+      "bytes": 9694,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-female-cloth-idle-warpaint.webp",
+      "race": "altmer",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "idle",
+      "bytes": 8830,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-female-cloth-sword-shield-warpaint.webp",
+      "race": "altmer",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "sword-shield",
+      "bytes": 9108,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-female-cloth-greatsword-warpaint.webp",
+      "race": "altmer",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "greatsword",
+      "bytes": 8030,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "altmer-female-cloth-bow-warpaint.webp",
+      "race": "altmer",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "bow",
+      "bytes": 9760,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    }
+  ]
+}

@@ -1,0 +1,264 @@
+{
+  "race": "argonian",
+  "material": "nightingale",
+  "armorType": "Лёгкая",
+  "armor": {
+    "href": "img/scenes/actors/worn/argonian-nightingale-poses.webp",
+    "width": 1536,
+    "height": 1024
+  },
+  "targetAtlas": {
+    "href": "img/scenes/actors/worn/argonian-chitin-poses.webp",
+    "width": 1536,
+    "height": 1024
+  },
+  "register": {
+    "argonian-male": [
+      [
+        0.9719,
+        7.99,
+        5.17
+      ],
+      [
+        0.9719,
+        32.34,
+        5.17
+      ],
+      [
+        0.9719,
+        17.82,
+        5.17
+      ],
+      [
+        0.9719,
+        10.62,
+        5.17
+      ]
+    ],
+    "argonian-female": [
+      [
+        0.9681,
+        11.4,
+        3.13
+      ],
+      [
+        0.9681,
+        30.85,
+        4.13
+      ],
+      [
+        0.9681,
+        20.0,
+        6.13
+      ],
+      [
+        0.9681,
+        17.5,
+        3.13
+      ]
+    ]
+  },
+  "cropRects": {
+    "argonian-male": [
+      {
+        "x": 65,
+        "y": 3,
+        "width": 226,
+        "height": 505
+      },
+      {
+        "x": 394,
+        "y": 3,
+        "width": 275,
+        "height": 505
+      },
+      {
+        "x": 800,
+        "y": 3,
+        "width": 313,
+        "height": 505
+      },
+      {
+        "x": 1184,
+        "y": 3,
+        "width": 279,
+        "height": 505
+      }
+    ],
+    "argonian-female": [
+      {
+        "x": 64,
+        "y": 513,
+        "width": 217,
+        "height": 507
+      },
+      {
+        "x": 409,
+        "y": 513,
+        "width": 249,
+        "height": 507
+      },
+      {
+        "x": 800,
+        "y": 513,
+        "width": 301,
+        "height": 507
+      },
+      {
+        "x": 1186,
+        "y": 513,
+        "width": 272,
+        "height": 507
+      }
+    ]
+  },
+  "headCutlines": {
+    "argonian-male": {
+      "0": "M 87 -8 H 267 V 52 L 257 93 Q 209 100 199 110 Q 181 116 158 112 Q 143 102 97 94 L 87 52 Z",
+      "1": "M 81 -8 H 261 V 52 L 251 93 Q 203 100 193 110 Q 175 116 152 112 Q 137 102 91 94 L 81 52 Z",
+      "2": "M 77 -8 H 257 V 52 L 247 93 Q 199 100 189 110 Q 171 116 148 112 Q 133 102 87 94 L 77 52 Z",
+      "3": "M 55 -8 H 235 V 52 L 225 93 Q 177 100 167 110 Q 149 116 126 112 Q 111 102 65 94 L 55 52 Z"
+    },
+    "argonian-female": {
+      "0": "M 93 -8 H 267 V 52 L 257 95 Q 212 102 202 112 Q 184 118 161 114 Q 146 104 103 96 L 93 52 Z",
+      "1": "M 86 -8 H 260 V 52 L 250 95 Q 205 102 195 112 Q 177 118 154 114 Q 139 104 96 96 L 86 52 Z",
+      "2": "M 83 -8 H 257 V 52 L 247 95 Q 202 102 192 112 Q 174 118 151 114 Q 136 104 93 96 L 83 52 Z",
+      "3": "M 73 -8 H 247 V 52 L 237 95 Q 192 102 182 112 Q 164 118 141 114 Q 126 104 83 96 L 73 52 Z"
+    }
+  },
+  "audit": {
+    "argonian-male": [
+      {
+        "targetBounds": [
+          74,
+          11,
+          291,
+          496
+        ],
+        "sourceBounds": [
+          68,
+          6,
+          288,
+          505
+        ],
+        "footSamples": 39,
+        "verticalScale": 0.9719438877755511
+      },
+      {
+        "targetBounds": [
+          429,
+          11,
+          699,
+          496
+        ],
+        "sourceBounds": [
+          397,
+          6,
+          666,
+          505
+        ],
+        "footSamples": 39,
+        "verticalScale": 0.9719438877755511
+      },
+      {
+        "targetBounds": [
+          810,
+          13,
+          1122,
+          496
+        ],
+        "sourceBounds": [
+          803,
+          6,
+          1110,
+          505
+        ],
+        "footSamples": 39,
+        "verticalScale": 0.9719438877755511
+      },
+      {
+        "targetBounds": [
+          1197,
+          11,
+          1460,
+          496
+        ],
+        "sourceBounds": [
+          1187,
+          6,
+          1460,
+          505
+        ],
+        "footSamples": 39,
+        "verticalScale": 0.9719438877755511
+      }
+    ],
+    "argonian-female": [
+      {
+        "targetBounds": [
+          83,
+          519,
+          276,
+          1004
+        ],
+        "sourceBounds": [
+          67,
+          516,
+          278,
+          1017
+        ],
+        "footSamples": 39,
+        "verticalScale": 0.9680638722554891
+      },
+      {
+        "targetBounds": [
+          443,
+          519,
+          678,
+          1005
+        ],
+        "sourceBounds": [
+          412,
+          516,
+          655,
+          1017
+        ],
+        "footSamples": 39,
+        "verticalScale": 0.9680638722554891
+      },
+      {
+        "targetBounds": [
+          816,
+          518,
+          1103,
+          1007
+        ],
+        "sourceBounds": [
+          803,
+          516,
+          1098,
+          1017
+        ],
+        "footSamples": 40,
+        "verticalScale": 0.9680638722554891
+      },
+      {
+        "targetBounds": [
+          1207,
+          519,
+          1457,
+          1004
+        ],
+        "sourceBounds": [
+          1189,
+          516,
+          1455,
+          1017
+        ],
+        "footSamples": 39,
+        "verticalScale": 0.9680638722554891
+      }
+    ]
+  },
+  "webpSha256": "065f5815ec845368a9c35aab1cd5bc550c4250b159a18c55f64732b726eca551"
+}

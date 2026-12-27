@@ -1,0 +1,538 @@
+{
+  "description": "Original 1536×1024 alternate fitted pose atlases. Frames are 384×512. Transform [scale, dx, dy] maps each alternate cell into corresponding steel (Breton) or lamellar (Redguard) primary frame; all alpha masks verified. Use existing cloth atlases. All three ordinary full sets confirmed in smithing-data.js (armor, helmet, gloves, boots). Glass and Dwarven sprites were packed across original empty gutters; Elven female top edge was shifted down 2px for safe clipping. No resize or repaint; all original alpha>32 source pixels retained. WebP Q88 native packed alpha verified lossless.",
+  "alternatives": {
+    "breton": {
+      "elven": {
+        "armor": {
+          "href": "img/scenes/actors/worn/breton-elven-poses.webp",
+          "width": 1536,
+          "height": 1024
+        },
+        "register": {
+          "breton-male": [
+            [
+              1,
+              0,
+              2
+            ],
+            [
+              1,
+              -1,
+              1
+            ],
+            [
+              1,
+              -1,
+              0
+            ],
+            [
+              1,
+              -1,
+              1
+            ]
+          ],
+          "breton-female": [
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              -1
+            ],
+            [
+              1,
+              1,
+              -1
+            ],
+            [
+              1,
+              1,
+              -1
+            ]
+          ]
+        },
+        "headMask": {
+          "requiredHalfWidth": 68,
+          "upperY": 56,
+          "lowerHalfWidth": 66,
+          "description": "Pointed or crested helmet requires wide upper cutline; original neck seam remains."
+        }
+      },
+      "glass": {
+        "armor": {
+          "href": "img/scenes/actors/worn/breton-glass-poses.webp",
+          "width": 1536,
+          "height": 1024
+        },
+        "register": {
+          "breton-male": [
+            [
+              1,
+              2,
+              -1
+            ],
+            [
+              1,
+              4,
+              -1
+            ],
+            [
+              1,
+              1,
+              -2
+            ],
+            [
+              1,
+              2,
+              -2
+            ]
+          ],
+          "breton-female": [
+            [
+              1,
+              2,
+              0
+            ],
+            [
+              1,
+              2,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              2,
+              -2
+            ]
+          ]
+        },
+        "headMask": {
+          "requiredHalfWidth": 68,
+          "upperY": 56,
+          "lowerHalfWidth": 66,
+          "description": "Pointed or crested helmet requires wide upper cutline; original neck seam remains."
+        }
+      }
+    },
+    "redguard": {
+      "dwarven": {
+        "armor": {
+          "href": "img/scenes/actors/worn/redguard-dwarven-poses.webp",
+          "width": 1536,
+          "height": 1024
+        },
+        "register": {
+          "redguard-male": [
+            [
+              1,
+              0,
+              3
+            ],
+            [
+              1,
+              -2,
+              2
+            ],
+            [
+              1,
+              -3,
+              2
+            ],
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          "redguard-female": [
+            [
+              1,
+              0,
+              4
+            ],
+            [
+              1,
+              -2,
+              5
+            ],
+            [
+              1,
+              -3,
+              5
+            ],
+            [
+              1,
+              2,
+              5
+            ]
+          ]
+        },
+        "headMask": {
+          "requiredHalfWidth": 71,
+          "upperY": 56,
+          "lowerHalfWidth": 61,
+          "description": "Pointed or crested helmet requires wide upper cutline; original neck seam remains."
+        }
+      }
+    }
+  },
+  "alphaBounds": {
+    "breton-elven": [
+      [
+        75,
+        3,
+        277,
+        506
+      ],
+      [
+        10,
+        3,
+        270,
+        506
+      ],
+      [
+        25,
+        3,
+        329,
+        507
+      ],
+      [
+        46,
+        3,
+        296,
+        506
+      ],
+      [
+        77,
+        3,
+        273,
+        508
+      ],
+      [
+        10,
+        2,
+        272,
+        509
+      ],
+      [
+        28,
+        2,
+        328,
+        509
+      ],
+      [
+        48,
+        2,
+        297,
+        509
+      ]
+    ],
+    "breton-glass": [
+      [
+        74,
+        4,
+        277,
+        509
+      ],
+      [
+        11,
+        4,
+        266,
+        508
+      ],
+      [
+        34,
+        4,
+        337,
+        509
+      ],
+      [
+        44,
+        4,
+        296,
+        509
+      ],
+      [
+        77,
+        3,
+        272,
+        508
+      ],
+      [
+        14,
+        3,
+        270,
+        508
+      ],
+      [
+        31,
+        3,
+        336,
+        508
+      ],
+      [
+        46,
+        3,
+        297,
+        510
+      ]
+    ],
+    "redguard-dwarven": [
+      [
+        66,
+        15,
+        284,
+        505
+      ],
+      [
+        10,
+        15,
+        280,
+        505
+      ],
+      [
+        31,
+        9,
+        335,
+        505
+      ],
+      [
+        35,
+        15,
+        307,
+        505
+      ],
+      [
+        68,
+        16,
+        283,
+        504
+      ],
+      [
+        10,
+        16,
+        281,
+        503
+      ],
+      [
+        30,
+        9,
+        333,
+        503
+      ],
+      [
+        41,
+        16,
+        308,
+        503
+      ]
+    ]
+  },
+  "packingTranslations": {
+    "breton-elven": [
+      {
+        "row": 0,
+        "col": 0,
+        "sourceX": 67,
+        "destinationX": 67,
+        "width": 218,
+        "dy": 0
+      },
+      {
+        "row": 0,
+        "col": 1,
+        "sourceX": 387,
+        "destinationX": 386,
+        "width": 276,
+        "dy": 0
+      },
+      {
+        "row": 0,
+        "col": 2,
+        "sourceX": 783,
+        "destinationX": 785,
+        "width": 320,
+        "dy": 0
+      },
+      {
+        "row": 0,
+        "col": 3,
+        "sourceX": 1192,
+        "destinationX": 1190,
+        "width": 266,
+        "dy": 0
+      },
+      {
+        "row": 1,
+        "col": 0,
+        "sourceX": 70,
+        "destinationX": 69,
+        "width": 212,
+        "dy": 2
+      },
+      {
+        "row": 1,
+        "col": 1,
+        "sourceX": 386,
+        "destinationX": 386,
+        "width": 278,
+        "dy": 2
+      },
+      {
+        "row": 1,
+        "col": 2,
+        "sourceX": 788,
+        "destinationX": 788,
+        "width": 316,
+        "dy": 2
+      },
+      {
+        "row": 1,
+        "col": 3,
+        "sourceX": 1194,
+        "destinationX": 1192,
+        "width": 265,
+        "dy": 2
+      }
+    ],
+    "breton-glass": [
+      {
+        "row": 0,
+        "col": 0,
+        "sourceX": 66,
+        "destinationX": 66,
+        "width": 219,
+        "dy": 0
+      },
+      {
+        "row": 0,
+        "col": 1,
+        "sourceX": 362,
+        "destinationX": 387,
+        "width": 271,
+        "dy": 0
+      },
+      {
+        "row": 0,
+        "col": 2,
+        "sourceX": 759,
+        "destinationX": 794,
+        "width": 319,
+        "dy": 0
+      },
+      {
+        "row": 0,
+        "col": 3,
+        "sourceX": 1158,
+        "destinationX": 1188,
+        "width": 268,
+        "dy": 0
+      },
+      {
+        "row": 1,
+        "col": 0,
+        "sourceX": 70,
+        "destinationX": 69,
+        "width": 211,
+        "dy": 0
+      },
+      {
+        "row": 1,
+        "col": 1,
+        "sourceX": 361,
+        "destinationX": 390,
+        "width": 272,
+        "dy": 0
+      },
+      {
+        "row": 1,
+        "col": 2,
+        "sourceX": 755,
+        "destinationX": 791,
+        "width": 321,
+        "dy": 0
+      },
+      {
+        "row": 1,
+        "col": 3,
+        "sourceX": 1161,
+        "destinationX": 1190,
+        "width": 267,
+        "dy": 0
+      }
+    ],
+    "redguard-dwarven": [
+      {
+        "row": 0,
+        "col": 0,
+        "sourceX": 57,
+        "destinationX": 58,
+        "width": 234,
+        "dy": 0
+      },
+      {
+        "row": 0,
+        "col": 1,
+        "sourceX": 383,
+        "destinationX": 386,
+        "width": 286,
+        "dy": 0
+      },
+      {
+        "row": 0,
+        "col": 2,
+        "sourceX": 753,
+        "destinationX": 791,
+        "width": 320,
+        "dy": 0
+      },
+      {
+        "row": 0,
+        "col": 3,
+        "sourceX": 1154,
+        "destinationX": 1179,
+        "width": 288,
+        "dy": 0
+      },
+      {
+        "row": 1,
+        "col": 0,
+        "sourceX": 59,
+        "destinationX": 60,
+        "width": 231,
+        "dy": 0
+      },
+      {
+        "row": 1,
+        "col": 1,
+        "sourceX": 383,
+        "destinationX": 386,
+        "width": 287,
+        "dy": 0
+      },
+      {
+        "row": 1,
+        "col": 2,
+        "sourceX": 754,
+        "destinationX": 790,
+        "width": 319,
+        "dy": 0
+      },
+      {
+        "row": 1,
+        "col": 3,
+        "sourceX": 1162,
+        "destinationX": 1185,
+        "width": 283,
+        "dy": 0
+      }
+    ]
+  }
+}

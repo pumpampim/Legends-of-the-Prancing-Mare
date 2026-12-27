@@ -24,7 +24,8 @@
    if(['meleeWeapon','meleeWeaponOffhand','rangedWeapon','shield'].includes(id)){if(!weapons.has(item.visualKind)||item.held===false)continue;g.visualKind=item.visualKind;g.held=true;if(item.bound===true)g.bound=true;}
    equipment.push(g);
   }
-  return {raceId:races.has(profile.raceId)?profile.raceId:'nord',gender:profile.gender==='female'?'female':'male',equipment};
+  const raceId=races.has(profile.raceId)?profile.raceId:'nord',gender=profile.gender==='female'?'female':'male',appearanceId=window.MareActorAppearance?.normalize(profile.appearanceId,raceId,gender)||'default';
+  return {raceId,gender,appearanceId,equipment};
  }
  function fromSheet(sheet){
   if(!sheet)return null;const eq=sheet.equippedSlots||{},inventory=Array.isArray(sheet.inventory)?sheet.inventory:[];
@@ -37,7 +38,7 @@
    gear.push({id,name:it.name,armorType:it.armorType||prototype?.armorType,...visual,held:true});
   }
   for(const b of boundHands(sheet)){const i=gear.findIndex(g=>g.id===b.id);if(i>=0)gear.splice(i,1);gear.push(b);}
-  return sanitize({raceId:sheet.race,gender:sheet.gender,equipment:gear});
+  return sanitize({raceId:sheet.race,gender:sheet.gender,appearanceId:sheet.appearanceId,equipment:gear});
  }
  window.MareSharedActor={fromSheet,sanitize,boundHands};
 })();

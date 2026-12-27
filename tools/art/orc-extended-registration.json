@@ -1,0 +1,379 @@
+{
+  "race": "orc",
+  "family": "extended",
+  "material": "orcish",
+  "armor": {
+    "href": "img/scenes/actors/worn/orc-orcish-extra-poses.webp",
+    "width": 1586,
+    "height": 992
+  },
+  "base": {
+    "href": "img/scenes/actors/worn/orc-cloth-extra-poses.webp",
+    "width": 1585,
+    "height": 992
+  },
+  "frames": {
+    "orc-male": [
+      {
+        "head": 189,
+        "headW": 62,
+        "headY": 99,
+        "dx": 2,
+        "dy": 1,
+        "baseScale": 0.994,
+        "boot": "M 101 349 L 166 349 L 164 496 L 92 496 Z M 200 349 L 302 349 L 307 496 L 197 496 Z",
+        "glove": "M 59 191 Q 93 177 128 192 L 130 284 Q 128 303 93 302 L 56 286 Z M 260 186 Q 289 172 319 187 L 321 287 Q 319 306 289 305 L 257 289 Z",
+        "cropRects": {
+          "armor": {
+            "x": 47,
+            "y": 0,
+            "width": 278,
+            "height": 494
+          },
+          "base": {
+            "x": 44,
+            "y": 7,
+            "width": 281,
+            "height": 487
+          }
+        }
+      },
+      {
+        "head": 191,
+        "headW": 62,
+        "headY": 99,
+        "dx": 34,
+        "dy": 2,
+        "baseScale": 0.992,
+        "boot": "M 105 349 L 179 349 L 177 496 L 96 496 Z M 210 349 L 312 349 L 317 496 L 207 496 Z",
+        "glove": "M 52 190 Q 87 176 122 191 L 124 289 Q 122 308 87 307 L 49 291 Z M 291 191 Q 320 177 350 192 L 352 294 Q 350 313 320 312 L 288 296 Z",
+        "cropRects": {
+          "armor": {
+            "x": 441,
+            "y": 0,
+            "width": 282,
+            "height": 494
+          },
+          "base": {
+            "x": 407,
+            "y": 7,
+            "width": 282,
+            "height": 487
+          }
+        }
+      },
+      {
+        "head": 188,
+        "headW": 62,
+        "headY": 99,
+        "dx": 32,
+        "dy": 1,
+        "baseScale": 0.996,
+        "boot": "M 102 349 L 175 349 L 173 496 L 93 496 Z M 205 349 L 302 349 L 307 496 L 202 496 Z",
+        "glove": "M 50 188 Q 85 174 121 189 L 123 286 Q 121 305 85 304 L 47 288 Z",
+        "cropRects": {
+          "armor": {
+            "x": 835,
+            "y": 0,
+            "width": 295,
+            "height": 494
+          },
+          "base": {
+            "x": 798,
+            "y": 7,
+            "width": 301,
+            "height": 487
+          }
+        }
+      },
+      {
+        "head": 194,
+        "headW": 62,
+        "headY": 99,
+        "dx": 33,
+        "dy": 1,
+        "baseScale": 0.994,
+        "boot": "M 104 348 L 170 348 L 168 496 L 95 496 Z M 209 348 L 309 348 L 314 496 L 206 496 Z",
+        "glove": "M 105 162 Q 156 148 207 163 L 209 236 Q 207 255 156 254 L 102 238 Z M 207 121 Q 237 107 268 122 L 270 169 Q 268 188 237 187 L 204 171 Z",
+        "cropRects": {
+          "armor": {
+            "x": 1254,
+            "y": 0,
+            "width": 258,
+            "height": 494
+          },
+          "base": {
+            "x": 1220,
+            "y": 2,
+            "width": 260,
+            "height": 492
+          }
+        }
+      }
+    ],
+    "orc-female": [
+      {
+        "head": 190,
+        "headW": 59,
+        "headY": 100,
+        "dx": 0,
+        "dy": 0,
+        "baseScale": 1.004,
+        "boot": "M 113 350 L 180 350 L 178 496 L 104 496 Z M 210 350 L 300 350 L 305 496 L 207 496 Z",
+        "glove": "M 65 192 Q 97 178 130 193 L 132 288 Q 130 307 97 306 L 62 290 Z M 266 189 Q 292 175 318 190 L 320 286 Q 318 305 292 304 L 263 288 Z",
+        "cropRects": {
+          "armor": {
+            "x": 57,
+            "y": 497,
+            "width": 252,
+            "height": 495
+          },
+          "base": {
+            "x": 53,
+            "y": 497,
+            "width": 258,
+            "height": 494
+          }
+        }
+      },
+      {
+        "head": 191,
+        "headW": 59,
+        "headY": 100,
+        "dx": 33,
+        "dy": 0,
+        "baseScale": 1.002,
+        "boot": "M 113 351 L 177 351 L 175 496 L 104 496 Z M 208 351 L 304 351 L 309 496 L 205 496 Z",
+        "glove": "M 62 192 Q 91 178 121 193 L 123 289 Q 121 308 91 307 L 59 291 Z M 285 192 Q 314 178 344 193 L 346 292 Q 344 311 314 310 L 282 294 Z",
+        "cropRects": {
+          "armor": {
+            "x": 452,
+            "y": 497,
+            "width": 257,
+            "height": 495
+          },
+          "base": {
+            "x": 413,
+            "y": 497,
+            "width": 265,
+            "height": 494
+          }
+        }
+      },
+      {
+        "head": 189,
+        "headW": 59,
+        "headY": 100,
+        "dx": 32,
+        "dy": 0,
+        "baseScale": 1.004,
+        "boot": "M 113 350 L 174 350 L 172 496 L 104 496 Z M 208 350 L 294 350 L 299 496 L 205 496 Z",
+        "glove": "M 58 191 Q 90 177 122 192 L 124 288 Q 122 307 90 306 L 55 290 Z",
+        "cropRects": {
+          "armor": {
+            "x": 840,
+            "y": 497,
+            "width": 279,
+            "height": 495
+          },
+          "base": {
+            "x": 804,
+            "y": 497,
+            "width": 286,
+            "height": 495
+          }
+        }
+      },
+      {
+        "head": 195,
+        "headW": 59,
+        "headY": 100,
+        "dx": 36,
+        "dy": 1,
+        "baseScale": 0.99,
+        "boot": "M 113 350 L 173 350 L 171 496 L 104 496 Z M 208 350 L 304 350 L 309 496 L 205 496 Z",
+        "glove": "M 111 162 Q 158 148 205 163 L 207 235 Q 205 254 158 253 L 108 237 Z M 207 123 Q 237 109 267 124 L 269 171 Q 267 190 237 189 L 204 173 Z",
+        "cropRects": {
+          "armor": {
+            "x": 1267,
+            "y": 497,
+            "width": 244,
+            "height": 495
+          },
+          "base": {
+            "x": 1231,
+            "y": 497,
+            "width": 248,
+            "height": 495
+          }
+        }
+      }
+    ]
+  },
+  "alignmentAudit": {
+    "orc-male": [
+      {
+        "registration": [
+          0.994,
+          2,
+          1
+        ],
+        "score": 0.753,
+        "targetBounds": [
+          50,
+          3,
+          320,
+          490
+        ],
+        "sourceBounds": [
+          47,
+          10,
+          321,
+          490
+        ]
+      },
+      {
+        "registration": [
+          0.992,
+          34,
+          2
+        ],
+        "score": 0.761,
+        "targetBounds": [
+          48,
+          3,
+          323,
+          489
+        ],
+        "sourceBounds": [
+          14,
+          10,
+          288,
+          490
+        ]
+      },
+      {
+        "registration": [
+          0.996,
+          32,
+          1
+        ],
+        "score": 0.735,
+        "targetBounds": [
+          45,
+          3,
+          332,
+          490
+        ],
+        "sourceBounds": [
+          9,
+          10,
+          303,
+          489
+        ]
+      },
+      {
+        "registration": [
+          0.994,
+          33,
+          1
+        ],
+        "score": 0.765,
+        "targetBounds": [
+          69,
+          3,
+          318,
+          489
+        ],
+        "sourceBounds": [
+          35,
+          5,
+          288,
+          489
+        ]
+      }
+    ],
+    "orc-female": [
+      {
+        "registration": [
+          1.004,
+          0,
+          0
+        ],
+        "score": 0.589,
+        "targetBounds": [
+          60,
+          4,
+          305,
+          492
+        ],
+        "sourceBounds": [
+          56,
+          5,
+          307,
+          491
+        ]
+      },
+      {
+        "registration": [
+          1.002,
+          33,
+          0
+        ],
+        "score": 0.585,
+        "targetBounds": [
+          60,
+          4,
+          309,
+          492
+        ],
+        "sourceBounds": [
+          21,
+          4,
+          278,
+          491
+        ]
+      },
+      {
+        "registration": [
+          1.004,
+          32,
+          0
+        ],
+        "score": 0.603,
+        "targetBounds": [
+          50,
+          4,
+          322,
+          492
+        ],
+        "sourceBounds": [
+          16,
+          5,
+          294,
+          491
+        ]
+      },
+      {
+        "registration": [
+          0.99,
+          36,
+          1
+        ],
+        "score": 0.57,
+        "targetBounds": [
+          81,
+          4,
+          318,
+          492
+        ],
+        "sourceBounds": [
+          46,
+          4,
+          287,
+          492
+        ]
+      }
+    ]
+  }
+}

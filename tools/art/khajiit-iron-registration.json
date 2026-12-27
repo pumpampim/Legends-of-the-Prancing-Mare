@@ -1,0 +1,279 @@
+{
+  "material": "iron",
+  "armor": {
+    "href": "img/scenes/actors/worn/khajiit-iron-poses.webp",
+    "width": 1536,
+    "height": 1024
+  },
+  "targetAtlas": {
+    "href": "img/scenes/actors/worn/khajiit-fur-poses.webp",
+    "width": 1536,
+    "height": 1024
+  },
+  "register": {
+    "khajiit-male": [
+      [
+        0.994,
+        2,
+        1
+      ],
+      [
+        0.992,
+        33,
+        1
+      ],
+      [
+        0.996,
+        63,
+        0
+      ],
+      [
+        0.998,
+        64,
+        0
+      ]
+    ],
+    "khajiit-female": [
+      [
+        0.998,
+        1,
+        0
+      ],
+      [
+        1.0,
+        33,
+        0
+      ],
+      [
+        1.008,
+        64,
+        -1
+      ],
+      [
+        1.0,
+        64,
+        0
+      ]
+    ]
+  },
+  "audit": {
+    "khajiit-male": [
+      {
+        "registration": [
+          0.994,
+          2,
+          1
+        ],
+        "score": 0.843,
+        "targetBounds": [
+          66,
+          11,
+          304,
+          504
+        ],
+        "sourceBounds": [
+          64,
+          10,
+          306,
+          506
+        ]
+      },
+      {
+        "registration": [
+          0.992,
+          33,
+          1
+        ],
+        "score": 0.811,
+        "targetBounds": [
+          42,
+          11,
+          321,
+          503
+        ],
+        "sourceBounds": [
+          12,
+          10,
+          383,
+          506
+        ]
+      },
+      {
+        "registration": [
+          0.996,
+          63,
+          0
+        ],
+        "score": 0.802,
+        "targetBounds": [
+          24,
+          11,
+          354,
+          503
+        ],
+        "sourceBounds": [
+          0,
+          10,
+          383,
+          504
+        ]
+      },
+      {
+        "registration": [
+          0.998,
+          64,
+          0
+        ],
+        "score": 0.698,
+        "targetBounds": [
+          31,
+          2,
+          374,
+          511
+        ],
+        "sourceBounds": [
+          0,
+          1,
+          311,
+          511
+        ]
+      }
+    ],
+    "khajiit-female": [
+      {
+        "registration": [
+          0.998,
+          1,
+          0
+        ],
+        "score": 0.857,
+        "targetBounds": [
+          81,
+          15,
+          292,
+          507
+        ],
+        "sourceBounds": [
+          78,
+          13,
+          296,
+          506
+        ]
+      },
+      {
+        "registration": [
+          1.0,
+          33,
+          0
+        ],
+        "score": 0.787,
+        "targetBounds": [
+          63,
+          17,
+          313,
+          507
+        ],
+        "sourceBounds": [
+          34,
+          16,
+          383,
+          506
+        ]
+      },
+      {
+        "registration": [
+          1.008,
+          64,
+          -1
+        ],
+        "score": 0.8,
+        "targetBounds": [
+          49,
+          11,
+          342,
+          507
+        ],
+        "sourceBounds": [
+          0,
+          8,
+          383,
+          505
+        ]
+      },
+      {
+        "registration": [
+          1.0,
+          64,
+          0
+        ],
+        "score": 0.747,
+        "targetBounds": [
+          35,
+          0,
+          370,
+          507
+        ],
+        "sourceBounds": [
+          0,
+          0,
+          308,
+          507
+        ]
+      }
+    ]
+  },
+  "cropRects": {
+    "khajiit-male": [
+      {
+        "x": 61,
+        "y": 7,
+        "width": 249,
+        "height": 504
+      },
+      {
+        "x": 393,
+        "y": 7,
+        "width": 287,
+        "height": 503
+      },
+      {
+        "x": 730,
+        "y": 7,
+        "width": 335,
+        "height": 502
+      },
+      {
+        "x": 1111,
+        "y": 0,
+        "width": 356,
+        "height": 505
+      }
+    ],
+    "khajiit-female": [
+      {
+        "x": 75,
+        "y": 522,
+        "width": 225,
+        "height": 500
+      },
+      {
+        "x": 414,
+        "y": 525,
+        "width": 256,
+        "height": 497
+      },
+      {
+        "x": 746,
+        "y": 516,
+        "width": 312,
+        "height": 505
+      },
+      {
+        "x": 1112,
+        "y": 504,
+        "width": 353,
+        "height": 519
+      }
+    ]
+  }
+}

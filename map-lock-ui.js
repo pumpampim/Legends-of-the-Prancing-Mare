@@ -9,7 +9,7 @@
   if(typeof inJailNow==='function'&&inJailNow())throw Error('В тюрьме это действие недоступно.');
   if(countInInventory('Отмычка')<=0)throw Error('Нет отмычек в инвентаре.');
   return new Promise((resolve,reject)=>{
-   const ok=root.MareSkillChallenge.open('lock',{label:c.label+' · '+c.lockName,skill:getSkillRawValue('Взлом'),dex:calcAbilityMod(parseInt(document.getElementById('stat-dex').value)||10),difficulty:c.lockTier,onCancel:()=>resolve({cancelled:true})},async precision=>{
+   const ok=root.MareSkillChallenge.open('lock',{label:c.label+' · '+c.lockName,target:c.label,rank:c.lockName,dc:[9,12,15,17][c.lockTier],picks:countInInventory('Отмычка'),skill:getSkillRawValue('Взлом'),dex:calcAbilityMod(parseInt(document.getElementById('stat-dex').value)||10),difficulty:c.lockTier,onCancel:()=>resolve({cancelled:true})},async precision=>{
     try{
      const now=root.CloudSync.sceneSnapshot(),party=root.CloudSync.getSessionData(),current=[...(now?.containers||[]),...(now?.doors||[])].find(x=>x.id===id&&x.inRange&&!x.searched&&x.locked);
      if(!current||now.id!==live.id||now.rev!==live.rev||root.MareMapContainers.identity(party.currentDungeon)!==key)throw Error('Положение или замок изменились.');

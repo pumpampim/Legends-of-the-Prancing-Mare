@@ -439,6 +439,7 @@
             name: document.getElementById('char-name').value,
             race: document.getElementById('char-race').value,
             gender: document.getElementById('char-gender')?.value==='female'?'female':'male',
+            appearanceId: window.MareActorAppearance?.current()||'default',
             orcVariant: (document.getElementById('char-orc-variant') || {}).value || 'city',
             creationState: creationState,
             sign: document.getElementById('char-sign').value,
@@ -843,9 +844,17 @@
     var combatMarks = { attack: null, swap: null };
     function inCombatNow() {
         const s = window.CloudSync && window.CloudSync.isInSession && window.CloudSync.isInSession() ? window.CloudSync.getSessionData() : null;
-        return !!(s && (s.enemies || []).some(e => (e.curHp || 0) > 0));
+        return window.MareSceneSession?.inCombatFor(s,window.CloudSync?.getCurrentUid?.())??!!(s&&(s.enemies||[]).some(e=>e&&Number(e.curHp)>0));
     }
     function turnKeyNow() { return (gameRound || 0) + ':' + (gameTurn || 0); }
+    function personalCombatTurnDistance(last,lastTick) {
+        const elapsed=(gameTurn||0)-last,s=window.CloudSync?.isInSession?.()?window.CloudSync.getSessionData():null;
+        if(!s||!Number.isSafeInteger(lastTick)||elapsed<0)return elapsed;
+        const tick=Number(s.sessionTickCounter)||0;
+        return Math.max(0,elapsed-window.StCombat.excludedCombatSteps(s,window.CloudSync.getCurrentUid(),lastTick+1,tick,'turn'));
+    }
+    function combatClockStamp() {return window.CloudSync?.isInSession?.()?(Number(window.CloudSync.getSessionData()?.sessionTickCounter)||0):null;}
+
     // Статусы, которые не дают действовать: паралич — ничего; страх/успокоение — ни атаковать, ни колдовать; немота — не колдовать.
     function blockingStatusFor(kind) {
         const live = (activeTimedEffects || []).filter(e => e && (e.turnsRemaining > 0 || e.turnsRemaining === Infinity));
@@ -856,7 +865,7 @@
         if (kind === 'cast') { e = has(['mute'], ['Немота']); if (e) return e; }
         return null;
     }
-    function sceneSummonTurnActive(){const d=window.CloudSync?.getSessionData?.();return window.MareSceneSession?.hasSceneSummonTurns(d)&&!!d.sceneControl.activeSummonKey&&window.CloudSync?.sceneSnapshot?.()?.mode!=='city';}
+    function sceneSummonTurnActive(){const d=window.CloudSync?.getSessionData?.();return window.MareSceneSession?.hasSceneSummonTurns(d)&&!!d.sceneControl.activeSummonKey&&!window.MareSceneSession.outsideBattle(d,window.CloudSync?.getCurrentUid?.())&&window.CloudSync?.sceneSnapshot?.()?.mode!=='city';}
     function combatActionReason(kind) {
         if(sceneSummonTurnActive())return 'Сейчас ход призванного существа.';
         if (boneSpiritCastPending) return 'Дождись завершения Костяного духа.';

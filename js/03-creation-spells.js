@@ -51,7 +51,7 @@
         if (creationState.bgMain < 0 || creationState.bgSecond < 0) warn.push('не выбраны навыки предыстории');
         if (!confirm('Завершить создание персонажа?' + (warn.length ? '\n\nВнимание: ' + warn.join(', ') + '. Потом это сделать будет нельзя.' : '\nДальше характеристики меняет только мастер, а навыки растут от успехов.'))) return;
         creationState.done = true;
-        updateAll(); saveLocalStorage(true);
+        updateAll(); saveLocalStorage(true);window.dispatchEvent(new Event('mare-creation-completed'));
     };
     // Чистый лист старого образца (все характеристики 10, все навыки 10, 1-й уровень): переводим на правила создания.
     function restoreCreationState(data) {

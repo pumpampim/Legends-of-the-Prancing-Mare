@@ -84,12 +84,25 @@
   for(const u of paid){const t=MareCitySession.transfer(party,trip.destinationCity,u,arrival.sceneId,arrival.pointId);patch['cityAssignments.'+u]=t.assignment;patch['cityScenes.'+trip.destinationCity+'.positions.'+u]=t.position;}
   return patch;
  }
- function restSpot(view,booking){
-  if(!view?.pos||view.mode!=='city'||view.hero?.hp<=0||!booking?.lodging||view.cityId!==booking.lodging.cityId||view.sceneId!==booking.lodging.sceneId)return false;
-  const s=MareCityMaps.get(view.sceneId);if(!s)return false;
+ function restCells(sceneId){
+  const s=MareCityMaps.get(sceneId);if(!s)return [];
   const cells=(s.points||[]).filter(p=>p.id==='rooms'||p.id==='beds');
   for(const p of s.featureProps||[])if(/^bed-/.test(p.type))cells.push(...p.cells);
-  return cells.some(p=>GridCore.feet(view.pos,p)<=5&&GridCore.losFigures(view.grid,view.pos,p));
+  return cells;
+ }
+ // Reservations are for a real usable bed/room marker on the current map.
+ // A master may move the innkeeper elsewhere, but cannot accidentally sell
+ // an impossible stay; existing reservations and refunds are unchanged.
+ function roomAvailable(view){
+  if(view?.mode!=='city'||!view.grid)return false;
+  for(const p of restCells(view.sceneId))for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+   const q={x:p.x+dx,y:p.y+dy};if(GridCore.passable(view.grid,q.x,q.y)&&GridCore.feet(q,p)<=5&&GridCore.losFigures(view.grid,q,p))return true;
+  }
+  return false;
+ }
+ function restSpot(view,booking){
+  if(!view?.pos||view.mode!=='city'||view.hero?.hp<=0||!booking?.lodging||view.cityId!==booking.lodging.cityId||view.sceneId!==booking.lodging.sceneId)return false;
+  return restCells(view.sceneId).some(p=>GridCore.feet(view.pos,p)<=5&&GridCore.losFigures(view.grid,view.pos,p));
  }
  function restRequest(party,uid,booking,c){
   const v=MareCitySession.view(party,uid);
@@ -116,13 +129,15 @@
  function providers(){return Object.keys(known).filter(id=>window.MareNpcCatalog.get(id));}
  function verify(data,uid,c,world,publicDoc){
   const visit=MareNpcDialogue.visit(data,uid,c,world);
+  if(visit.v.mode!=='city')throw Error('Бронирование в подземной локации ещё не подключено.');
   if(visit.n.available===false||visit.n.schedule&&visit.n.available===null)throw Error('Житель сейчас не принимает заказы. Проверь общее время.');
   const authored=read(publicDoc),offer=authored?.offers[c.offerId];
   if(!authored||authored.rev!==c.offerRev||!offer||offer.price!==c.price)throw Error('Условия услуги изменились или не подтверждены мастером.');
+  if(offer.kind==='room'&&MareCitySession.individual(data)&&!roomAvailable(visit.v))throw Error('Здесь нет доступной комнаты. Найди трактирщика в таверне или обратись к мастеру.');
   return offer;
  }
  function data(c,offer,uid,party){
   return {version:1,uid,npcId:c.npcId,offerId:c.offerId,offerRev:c.offerRev,kind:offer.kind,label:offer.label,details:offer.details,price:offer.price,status:'reserved',day:Number(party.gameDayCounter)||0,...(c.tripId?{tripId:c.tripId}:{}),...(offer.kind==='room'&&MareCitySession.individual(party)?{lodging:{cityId:MareCitySession.currentCity(party,uid),sceneId:c.sceneId}}:{})};
  }
- window.MareNpcBooking={kinds,baseline,providers,sanitize,read,verify,data,transport,destination,nearby,tripData,validAcceptance,arrivalPoint,suggestedMinutes,departure,arrivalPatch,MAX_PASSENGERS,restSpot,restRequest,restApproval};
+ window.MareNpcBooking={kinds,baseline,providers,sanitize,read,verify,data,transport,destination,nearby,tripData,validAcceptance,arrivalPoint,suggestedMinutes,departure,arrivalPatch,MAX_PASSENGERS,roomAvailable,restSpot,restRequest,restApproval};
 })();

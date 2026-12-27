@@ -239,7 +239,7 @@
     }
     function playerModel(en){
         if(en?.kind!=='p'||!en.actor||!window.MareActorVisual)return null;
-        const layers=window.MareActorVisual.layers(window.MareActorVisual.spec(en.actor));
+        const layers=window.MareActorVisual.layers(window.MareActorVisual.spec(en.actor),{map:true});
         const images=layers.map(layer=>({layer,image:loadTokenPic(layer.href)}));
         return images.every(l=>l.image)?images:null;
     }
@@ -351,6 +351,15 @@
         }
         if (placing && placing.type === 'zone' && placing.start && hover) {
             line(placing.start, hover, placing.maxLen).forEach(p => { c.fillStyle = 'rgba(231,76,60,.35)'; c.fillRect(p.x * cs, p.y * cs, cs, cs); });
+        }
+        // Residents in the active inhabited dungeon are visual figures, like
+        // city NPCs; never add them to the combat token/initiative data.
+        for(const n of dungeonResidents()){
+            if(!G().passable(grid,n.x,n.y))continue;
+            const cx=(n.x+.5)*cs,cy=(n.y+.5)*cs,model=playerModel({kind:'p',actor:window.MareNpcCatalog.visual(n)});
+            c.save();c.fillStyle='rgba(190,166,100,.18)';c.strokeStyle='#c9ac71';c.lineWidth=1;c.beginPath();c.arc(cx,cy,cs*.40,0,Math.PI*2);c.fill();c.stroke();
+            if(model)drawPlayerModel(c,model,cx,cy,cs*.86);else{c.fillStyle='#dbc995';c.font='bold '+Math.max(9,cs*.35)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(n.name.charAt(0),cx,cy);}
+            if(n.id===$('gg-npc-select')?.value&&npcStatus==='ready'){c.strokeStyle='#ffe0a1';c.strokeRect(n.x*cs+2,n.y*cs+2,cs-4,cs-4);}c.restore();
         }
         Object.keys(grid.tokens).forEach(k => {
             const t = grid.tokens[k], en = ents[k]; if (!en) return;
@@ -507,6 +516,10 @@
     function onDown(ev) {
         if (!grid) return; const p = cellFromEvent(ev); if (!p) return;
         ev.preventDefault();
+        if(npcPickCell&&inhabitedDungeon()){
+            if(!G().passable(grid,p.x,p.y)){$('gg-npc-status').textContent='Выбери проходимую клетку.';return;}
+            $('gg-npc-x').value=p.x;$('gg-npc-y').value=p.y;npcPickCell=false;$('gg-npc-pick-cell').setAttribute('aria-pressed','false');$('gg-npc-status').textContent='Клетка выбрана. Нажми «Переставить». ';render();return;
+        }
         if (G().TERRAIN[tool] || tool === 'erase') { painting = true; paintCell(p); return; }
         if(tool==='light'){
             const duration=Math.max(0,Math.min(200,parseInt($('gg-light-turns')?.value)||0)),radius=Math.max(5,Math.min(200,parseInt($('gg-light-range')?.value)||30));
@@ -532,18 +545,23 @@
     }
     function onMove(ev) {
         if (!grid) return; const p = cellFromEvent(ev);
+        const changed=hover?.x!==p?.x||hover?.y!==p?.y;
         hover = p;
-        if (painting && p) paintCell(p); else render();
+        // Pointer coordinates within the same 5-ft square do not change the
+        // ruler, placement preview or terrain. Keep the tooltip following
+        // the cursor, but repaint only when the hovered square changes.
+        if(changed){if (painting && p) paintCell(p); else render();}
         const tip = $('gg-tip');
         if (tip) {
             const from = rulerFrom || (selKey && grid.tokens[selKey]);
             const kk = p && anyTokenAt(p.x, p.y); const en = kk ? entities()[kk] : null;
             let t = '';
+            if(p){const n=dungeonResidents().find(n=>n.x===p.x&&n.y===p.y);if(n)t+=`<strong>${esc(n.name)}</strong> · ${esc(n.activity||'Житель')}`;}
             if (en) t += `<strong>${esc(en.name)}</strong>${en.ownerName ? ' (' + esc(en.ownerName) + ')' : ''}<br>❤ ${en.hp}/${en.maxHp}${en.maxMp ? ' · 🔷 ' + en.mp + '/' + en.maxMp : ''}${en.dmg ? ' · ⚔ ' + en.dmg : ''}${en.dead ? ' · ☠' : ''}`;
             if (p && G().cellType(grid, p.x, p.y)) t += (t ? '<br>' : '') + G().TERRAIN[G().cellType(grid, p.x, p.y)].name;
             if (p) Object.keys(grid.zones).forEach(zid => { const z = grid.zones[zid]; if (zoneDrawCells(z).some(c => c.x === p.x && c.y === p.y)) t += (t ? '<br>' : '') + (z.icon || '✴') + ' ' + esc(z.spell); });
             if (from && p && (from.x !== p.x || from.y !== p.y)) t += (t ? '<br>' : '') + `📏 ${G().feet(from, p)} фт${G().losFigures(grid, from, p) ? '' : ' · ⛔ нет видимости'}`;
-            tip.innerHTML = t; tip.style.display = t ? 'block' : 'none';
+            if(tip.innerHTML!==t)tip.innerHTML = t; tip.style.display = t ? 'block' : 'none';
             if (t) { const wrap = $('gg-wrap').getBoundingClientRect(); tip.style.left = (ev.clientX - wrap.left + 14) + 'px'; tip.style.top = (ev.clientY - wrap.top + 14) + 'px'; }
         }
     }
@@ -809,7 +827,7 @@
         Object.entries(data?.participants||{}).forEach(([uid,p])=>{
             if(!Object.hasOwn(data?.kicked||{},uid)&&!p.fallen&&Number(p.curHp)>0)opts.push(new Option(p.name||'Игрок',uid));
         });
-        const actorOpts=opts.slice();
+        const actorOpts=opts.filter(o=>!o.value||!window.MareSceneSession.outsideBattle(data,o.value));
         if(window.MareSceneSession.hasSceneSummonTurns(data))for(const [key] of Object.entries(data.grid?.tokens||{})){const actor=window.MareSceneSession.summonActor(data,key);if(actor)actorOpts.push(new Option('Призыв: '+actor.sm.name+' · '+(data.participants?.[actor.t.owner]?.name||'Игрок'),'summon@'+key));}
         const selected=control.activeSummonKey?'summon@'+control.activeSummonKey:control.activeUid||'';
         const sig=JSON.stringify([actorOpts.map(o=>[o.value,o.text]),selected]);
@@ -900,7 +918,7 @@
                     const summon=typeof choice==='string'&&choice.startsWith('summon@')?S.summonActor(d,choice.slice(7)):null;
                     if(typeof choice==='string'&&choice.startsWith('summon@')&&!summon)throw Error('Это призванное существо больше не может двигаться.');
                     const owner=summon?summon.t.owner:choice||'',key=summon?summon.key:'';
-                    if(!summon&&owner&&(!S.isMember(d,owner)||d.participants[owner].fallen||Number(d.participants[owner].curHp)<=0))throw Error('Этот герой больше не может двигаться.');
+                    if(!summon&&owner&&(!S.isMember(d,owner)||S.outsideBattle(d,owner)||d.participants[owner].fallen||Number(d.participants[owner].curHp)<=0))throw Error('Этот герой не участвует в текущей боевой сцене или не может двигаться.');
                     const activeOrderId=row?.id||'',activeOrderKind=actor?.kind||'',activeOrderRef=actor?.ref||'';
                     if(control.activeUid===owner&&(control.activeSummonKey||'')===key&&(control.activeOrderId||'')===activeOrderId&&(control.activeOrderKind||'')===activeOrderKind&&(control.activeOrderRef||'')===activeOrderRef)return;
                     patch.sceneControl={...control,activeUid:owner,activeSummonKey:key,activeOrderId,activeOrderKind,activeOrderRef,rev:(Number(control.rev)||0)+1};
@@ -912,13 +930,17 @@
 
     let cityUiSig='',cityPositionSig='',cityMapSig='',cityListSig='';
     const cityArtCache=new Map();
-    let npcWatch=null,npcWatchCode='',npcOverrides={},npcStatus='unavailable',npcEditSig='';
+    let npcWatch=null,npcWatchCode='',npcOverrides={},npcStatus='unavailable',npcEditSig='',npcPickCell=false,dungeonNpcCache=null;
+    function inhabitedDungeon(){const ctl=data?.sceneControl;return ctl?.enabled&&ctl.mode==='battle'&&window.MareDungeonMaps.list.some(d=>d.id===ctl.templateId&&d.citySceneId)&&window.MareNpcCatalog.forScene(ctl.templateId).length?ctl.templateId:null;}
+    function dungeonResidents(){const scene=inhabitedDungeon();if(!scene)return [];const uid=GameClock.personalEnabled(data)?data.sceneControl.activeUid:null,minute=uid?GameClock.heroMinute(data,uid):data?.clockMinute;if(dungeonNpcCache?.scene===scene&&dungeonNpcCache.minute===minute&&dungeonNpcCache.overrides===npcOverrides)return dungeonNpcCache.rows;
+        const rows=window.MareNpcSchedule.forScene(scene,minute,npcOverrides);dungeonNpcCache={scene,minute,overrides:npcOverrides,rows};return rows;}
+
     function watchNpcs(active){
         const code=active?B()?.code()||'':'';
         if(code===npcWatchCode)return;
         npcWatch?.();npcWatch=null;npcWatchCode=code;npcOverrides={};npcStatus=code?'loading':'unavailable';npcEditSig='';
         if(code){npcWatch=B().db().collection('sessions').doc(code).collection('npcState').doc('world').onSnapshot(doc=>{
-            if(npcWatchCode!==code)return;npcOverrides=window.MareNpcSchedule.read(doc.exists?doc.data():null);npcStatus='ready';npcEditSig='';renderCityOverview(true);renderNpcControls();
+            if(npcWatchCode!==code)return;npcOverrides=window.MareNpcSchedule.read(doc.exists?doc.data():null);npcStatus='ready';npcEditSig='';if(inhabitedDungeon())render();else renderCityOverview(true);renderNpcControls();
         },()=>{if(npcWatchCode===code){npcStatus='unavailable';renderNpcControls();}});}
     }
     function npcRosterForCity(cityId){
@@ -931,23 +953,26 @@
     }
     function renderNpcControls(){
         const select=$('gg-npc-select'),status=$('gg-npc-status');if(!select||!status)return;
-        const city=window.MareCitySession.individual(data)?$('gg-city-select')?.value:data?.sceneControl?.cityId,roster=npcRosterForCity(city),previous=select.value,sig=roster.map(n=>n.id).join('|');
-        if(select.dataset.roster!==sig){select.dataset.roster=sig;select.replaceChildren(...roster.map(n=>new Option(n.name,n.id)));if(roster.some(n=>n.id===previous))select.value=previous;npcEditSig='';}
+        const dungeon=inhabitedDungeon(),tools=$('gg-npc-tools'),host=$(dungeon?'gg-dungeon-npc-host':'gg-city-npc-host'),panel=$('gg-dungeon-npc-panel');if(panel)panel.hidden=!dungeon;if(tools&&host&&tools.parentNode!==host)host.append(tools);if(!dungeon)npcPickCell=false;
+        const position=$('gg-dungeon-npc-position');if(position)position.hidden=!dungeon;
+        const city=window.MareCitySession.individual(data)?$('gg-city-select')?.value:data?.sceneControl?.cityId,roster=dungeon?window.MareNpcCatalog.list.filter(n=>n.sceneId===dungeon||npcOverrides[n.id]?.position?.sceneId===dungeon):npcRosterForCity(city),previous=select.value,sig=roster.map(n=>n.id).join('|');
+        if(select.dataset.roster!==sig){select.dataset.roster=sig;select.replaceChildren(...roster.map(n=>new Option(window.MareNpcCatalog.aliases[n.id]?n.name+' · прежний ID (старые диалоги)':window.MareNpcCatalog.activeGet(n.id).name,n.id)));if(roster.some(n=>n.id===previous))select.value=previous;npcEditSig='';}
         status.textContent=npcStatus==='ready'?'Синхронизация подключена.':npcStatus==='loading'?'Подключаем расписание жителей…':'Синхронизация недоступна: используются исходные часы. Для записи требуется узкое правило NPC.';
-        const n=window.MareNpcCatalog.get(select.value),override=npcOverrides[select.value]||{},editable=!!n&&npcStatus==='ready';
+        const n=window.MareNpcCatalog.activeGet(select.value),override=npcOverrides[window.MareNpcCatalog.canonicalId(select.value)]||{},editable=!!n&&npcStatus==='ready';
         for(const id of ['gg-npc-save','gg-npc-move','gg-npc-reset'])$(id).disabled=!editable;
         if(!n)return;
         const pocketStatus=$('gg-npc-pocket-status');if(pocketStatus&&pocketStatus.dataset.npc!==n.id){pocketStatus.dataset.npc=n.id;pocketStatus.textContent='';}
         const key=JSON.stringify([n.id,override]);if(key!==npcEditSig){
             npcEditSig=key;const h=override.hours||window.MareNpcSchedule.defaults[n.id],time=v=>Number.isInteger(v)?window.MareNpcSchedule.textTime(v):'';
+            if(dungeon){const pos=override.position?.sceneId===dungeon?override.position:n;$('gg-npc-x').value=pos.x??'';$('gg-npc-y').value=pos.y??'';}
             $('gg-npc-from').value=h?.intervals?'':time(h?.from);$('gg-npc-to').value=h?.intervals?'':time(h?.to);$('gg-npc-hidden').checked=typeof override.hidden==='boolean'?override.hidden:n.defaultHidden===true;
         }
-        const personal=GameClock.personalEnabled(data)?$('gg-city-player')?.value:null;
+        const personal=GameClock.personalEnabled(data)?dungeon?data.sceneControl.activeUid:$('gg-city-player')?.value:null;
         const now=window.MareNpcSchedule.effective(n,personal?GameClock.heroMinute(data,personal):data?.clockMinute,npcOverrides);
         $('gg-npc-summary').textContent=(now.hidden?'Скрыт · ':'')+(window.MareDungeonMaps.get(now.sceneId||'')?.name||'Не размещён')+' · '+now.activity+(now.schedule?' · '+window.MareNpcSchedule.format(now.schedule):'')+(now.schedule?.intervals?' (пустые поля сохраняют исходные интервалы)':'');
     }
     async function saveNpc(action){
-        const code=B()?.code(),sel=$('gg-npc-select'),id=sel?.value;if(!code||!id||npcStatus!=='ready')return;
+        const code=B()?.code(),sel=$('gg-npc-select'),id=window.MareNpcCatalog.canonicalId(sel?.value);if(!code||!id||npcStatus!=='ready')return;
         const status=$('gg-npc-status'),db=B().db(),parent=db.collection('sessions').doc(code),ref=parent.collection('npcState').doc('world');
         for(const button of ['gg-npc-save','gg-npc-move','gg-npc-reset'])$(button).disabled=true;
         try{
@@ -957,6 +982,10 @@
                 const parse=v=>/^\d{2}:\d{2}$/.test(v)?Number(v.slice(0,2))*60+Number(v.slice(3)):null;
                 const from=parse($('gg-npc-from').value),to=parse($('gg-npc-to').value);if((from==null)!==(to==null))throw Error('Укажите оба времени или оставьте оба пустыми.');
                 requested.hidden=$('gg-npc-hidden').checked;if(from==null)delete requested.hours;else requested.hours={from,to};
+            }else if(action==='move'&&inhabitedDungeon()){
+                const scene=inhabitedDungeon(),x=Number($('gg-npc-x').value),y=Number($('gg-npc-y').value);
+                if(!$('gg-npc-x').value||!$('gg-npc-y').value||!Number.isInteger(x)||!Number.isInteger(y)||!G().passable(grid,x,y))throw Error('Выберите проходимую клетку подземной сцены.');
+                requested.position=window.MareNpcSchedule.position(scene,x,y);requested.control={id:data.sceneControl.id,rev:data.sceneControl.rev};
             }else if(action==='move'){
                 const s=window.MareCityMaps.get($('gg-city-area').value),point=$('gg-city-point').value,custom=/^cell:(\d+):(\d+)$/.exec(point);
                 const p=custom?{x:Number(custom[1]),y:Number(custom[2])}:s?.points.find(p=>p.id===point);
@@ -968,6 +997,7 @@
             await db.runTransaction(async tx=>{
                 const session=await tx.get(parent),snap=await tx.get(ref);
                 if(!session.exists||session.data().gmUid!==uid||session.data().status!=='active'||B().code()!==code)throw Error('Нет прав мастера активной сессии.');
+                if(requested.control){const d=session.data(),s=d.sceneControl;if(!s?.enabled||s.mode!=='battle'||s.id!==requested.control.id||s.rev!==requested.control.rev||s.templateId!==requested.position.sceneId||!G().passable(d.grid,requested.position.x,requested.position.y))throw Error('Подземная сцена изменилась. Выберите клетку заново.');}
                 const map=window.MareNpcSchedule.read(snap.exists?snap.data():null);
                 if(action==='reset')delete map[id];
                 else {
@@ -1033,7 +1063,7 @@
     function renderCityControls(){
         const ctl=data?.sceneControl||{},solo=window.MareCitySession.individual(data),chosen=$('gg-city-select')?.value,city=window.MareCitySession.validCity(solo&&chosen?chosen:ctl.cityId),on=!!(ctl.enabled&&ctl.mode==='city'&&city);
         const sel=$('gg-city-select'),open=$('gg-city-open'),box=$('gg-city-party'),status=$('gg-city-status'),party=$('gg-city-positions');
-        if(!sel||!open||!box||!status||!party)return;watchNpcs(on);renderNpcControls();
+        if(!sel||!open||!box||!status||!party)return;watchNpcs(on||!!inhabitedDungeon());renderNpcControls();
         const list=window.MareCityMaps.cities,ls=JSON.stringify(list.map(c=>[c.id,c.name]));
         if(ls!==cityListSig){const old=sel.value;sel.replaceChildren(...list.map(c=>new Option(c.name,c.id)));if(list.some(c=>c.id===old))sel.value=old;cityListSig=ls;}
         const legacy=!!(ctl.enabled&&ctl.mode==='city'&&ctl.cityId==='dawnstar-outskirts');
@@ -1273,8 +1303,9 @@
         $('gg-scene-template')?.addEventListener('change',()=>{$('gg-fog').checked=!!window.MareDungeonMaps.get($('gg-scene-template').value)?.dungeon;});
         $('gg-vision-player')?.addEventListener('change',()=>{const uid=$('gg-vision-player').value,ctl=data?.sceneControl||{};$('gg-vision').value=ctl.visionByUid?.[uid]??ctl.visionFt??15;});
         $('gg-city-point')?.addEventListener('change',()=>renderCityOverview(true));
-        $('gg-npc-select')?.addEventListener('change',()=>{npcEditSig='';renderNpcControls();});
+        $('gg-npc-select')?.addEventListener('change',()=>{npcEditSig='';renderNpcControls();if(inhabitedDungeon())render();});
         $('gg-npc-save')?.addEventListener('click',()=>saveNpc('save'));
+        $('gg-npc-pick-cell')?.addEventListener('click',()=>{if(!inhabitedDungeon()||npcStatus!=='ready')return;npcPickCell=!npcPickCell;$('gg-npc-pick-cell').setAttribute('aria-pressed',String(npcPickCell));$('gg-npc-status').textContent=npcPickCell?'Кликните по проходимой клетке поля.':'Выбор клетки отменён.';});
         $('gg-npc-move')?.addEventListener('click',()=>saveNpc('move'));
         $('gg-npc-reset')?.addEventListener('click',()=>saveNpc('reset'));
         $('gg-city-map')?.addEventListener('click',ev=>{

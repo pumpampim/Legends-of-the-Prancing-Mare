@@ -68,7 +68,7 @@
 #holiday-months details { border-top:1px solid var(--border-color); }
 #holiday-calendar { line-height:1.45; overflow-wrap:anywhere; }
 #gm-holiday-badge:focus-visible, #holiday-calendar :focus-visible { outline:2px solid currentColor; }
-</style><link rel="stylesheet" href="scene-combat-fx.css?v=4d1c17c6">
+</style><link rel="stylesheet" href="scene-combat-fx.css?v=9c5acb91">
 </head>
 <body>
 
@@ -143,7 +143,7 @@
             </select>
         </label>
         <label>Режим игры<select id="gm-world-mode"><option value="classic">Классический · общий мир отряда</option><option value="individual">Под другим углом · индивидуальные сцены</option></select></label>
-        <p id="gm-world-mode-help" class="st-muted">В режиме «Под другим углом» откройте город или боевую сцену на вкладке «Сцена». Игроки входят по обычному коду и открывают игровой экран в своём листе. Это полноценная сессия, не демонстрация.</p>
+        <p id="gm-world-mode-help" class="st-muted">В режиме «Под другим углом» откройте город или боевую сцену на вкладке «Сцена». Игроки входят по обычному коду: игровой экран открывается автоматически, старый лист остаётся резервным. Это полноценная сессия, не демонстрация.</p>
         <button id="gm-create" class="btn-success" onclick="createSession()">Создать новую сессию</button>
     </div>
 
@@ -263,6 +263,7 @@
                 <div id="gg-wrap" class="gg-wrap"><canvas id="gg-canvas"></canvas><svg id="gg-combat-fx" class="combat-fx-layer" aria-hidden="true"></svg><div id="gg-tip" class="gg-tip"></div></div>
                 <div id="gg-side" class="gg-side"></div>
             </div>
+            <div id="gg-dungeon-npc-panel" class="gg-note" hidden><h3>Жители подземной сцены</h3><div id="gg-dungeon-npc-host"></div></div>
             <p class="gg-note">Клетка = 5 фт. Игроки видят у себя расстояние до врагов: ближний бой — только в досягаемости оружия (5 фт, копья/посохи/молоты — 10 фт), луки и заклинания — 60 фт без штрафа, дальше −1 к попаданию за каждые 2 клетки. Стены, камни и деревья блокируют проход и видимость. Руна срабатывает, когда враг подходит к ней вплотную, и бьёт всех в 5 фт.</p>
         </div>
 
@@ -307,7 +308,7 @@
                     <div class="gm-map-view-controls" aria-label="Масштаб карты мастера"><button type="button" data-gm-map-zoom="-1" aria-label="Уменьшить карту мастера">−</button><button type="button" data-gm-map-zoom="0">Обзор</button><button type="button" data-gm-map-zoom="1" aria-label="Увеличить карту мастера">+</button><span id="gm-map-zoom-label" aria-live="polite">100%</span></div><div class="gm-map-scroll" id="gm-map-scroll" tabindex="0" aria-label="Прокручиваемая карта мастера"><canvas id="gg-city-map" aria-label="Обзор выбранной городской сцены и позиции игроков" style="display:block;max-width:100%;width:auto;height:auto;border:1px solid var(--border-color);margin:6px 0;background:#1a2221;"></canvas></div></div>
                     <aside class="gm-scene-sidebar" aria-label="Управление городской сценой"><h3>Управление сценой</h3><div class="gm-scene-shortcuts"><button type="button" onclick="gmDeskOpen('gm-clock')">Общие часы</button><button type="button" onclick="gmDeskOpen('weather-region-select')">Погода</button><button type="button" onclick="gmDeskOpen('gm-world-requests-panel')">Запросы</button><button type="button" onclick="gmDeskOpen('turn-order-list')">Инициатива</button></div>
                     <details class="gg-note"><summary id="gg-city-npc-count">Жители сцены</summary><div id="gg-city-npc-list"></div></details>
-                    <details class="gg-note" id="gg-npc-management"><summary>Управление жителями и расписанием</summary>
+                    <div id="gg-city-npc-host"><div id="gg-npc-tools"><details class="gg-note" id="gg-npc-management"><summary>Управление жителями и расписанием</summary>
                     <p id="gg-npc-status" aria-live="polite">Ожидаем подключения.</p>
                     <label>Житель <select id="gg-npc-select" aria-label="Выбрать жителя"></select></label>
                     <div class="grid-2">
@@ -317,6 +318,7 @@
                     <label><input type="checkbox" id="gg-npc-hidden"> Скрыть жителя</label>
                     <p id="gg-npc-summary"></p>
                     <button id="gg-npc-save" type="button">Сохранить часы и видимость</button>
+                    <div id="gg-dungeon-npc-position" hidden><div class="grid-2"><label>Клетка X <input type="number" id="gg-npc-x" step="1" min="0"></label><label>Клетка Y <input type="number" id="gg-npc-y" step="1" min="0"></label></div><button id="gg-npc-pick-cell" type="button" aria-pressed="false">Выбрать клетку на поле</button></div>
                     <button id="gg-npc-move" type="button">Переставить к выбранной точке карты</button>
                     <button id="gg-npc-reset" type="button">Вернуть исходное расписание и место</button>
                     <details class="gg-note"><summary>Личное имущество (только мастер)</summary><button type="button" onclick="gmNpcPocket(false)">Показать имущество</button>
@@ -337,7 +339,7 @@
                     <button type="button" id="gg-dialogue-story">Шаблон сюжетного поручения (5 связанных реплик)</button>
                     <button type="button" id="gg-dialogue-save">Опубликовать диалог</button>
                     <button type="button" id="gg-dialogue-unpublish">Снять с публикации</button>
-                    </div></details>
+                    </div></details></div></div>
                     <details class="gg-note" id="gg-service-editor"><summary>Услуги выбранного жителя и оплаченные брони</summary>
                     <p>Подтвердите тарифы перед публикацией. Плата создаёт бронь; общие часы, отдых и перенос группы по-прежнему запускает мастер. Возврат оплаченной брони возвращает золото один раз.</p>
                     <button type="button" id="gg-service-load">Загрузить услуги жителя</button><button type="button" id="gg-service-publish-hold">Опубликовать типовые услуги владения</button><p id="gg-service-status" aria-live="polite"></p>
@@ -1726,11 +1728,11 @@
 <script src="estate-data.js?v=6c5967e7"></script>
 <script src="estate-plans.js?v=4871052c"></script>
 <script src="estate.js?v=48c498f6"></script>
-<script src="art-data.js?v=287f79d5"></script>
+<script src="art-data.js?v=de80fa0d"></script>
 <script src="pets-data.js?v=698f56d0"></script>
 <script src="traps-data.js?v=fcc0c805"></script>
 <script src="combat-bonuses.js?v=11dc1c63"></script>
-<script src="combat-calc.js?v=284d6c67"></script>
+<script src="combat-calc.js?v=c1ba3d96"></script>
 <script src="enemy-loot.js?v=e5f318b3"></script>
 <script src="enemy-perks.js?v=373a7daf"></script>
 <script src="grid-core.js?v=5a1ab640"></script>
@@ -1741,40 +1743,41 @@
 <script src="dungeon-maps-data.js?v=007a4472"></script>
 <script src="map-materials.js?v=e4504790"></script>
 <script src="map-props.js?v=7f5f375f"></script>
-<script src="npc-catalog-data.js?v=e5f116bf"></script>
-<script src="npc-catalog.js?v=b72f29b2"></script>
+<script src="npc-catalog-data.js?v=9f22bc09"></script>
+<script src="npc-catalog.js?v=ac38ba7d"></script>
 <script src="scene-stations.js?v=59c6944a"></script>
-<script src="npc-schedule.js?v=3d8714e9"></script>
-<script src="npc-services.js?v=6337544b"></script>
+<script src="npc-schedule.js?v=76b79baa"></script>
+<script src="npc-services.js?v=327eb3e8"></script>
 <script src="npc-dialogue-defaults.js?v=615f8c5e"></script>
-<script src="npc-theft.js?v=b487310b"></script>
-<script src="npc-work-offers.js?v=791a6c57"></script>
-<script src="npc-dialogue.js?v=a3a32361"></script>
-<script src="npc-booking.js?v=b8191eb4"></script>
+<script src="npc-theft.js?v=ef46b301"></script>
+<script src="npc-work-offers.js?v=eaf5d7c9"></script>
+<script src="npc-dialogue.js?v=6d274847"></script>
+<script src="npc-booking.js?v=c05d380f"></script>
 <script defer src="gm-npc-booking.js?v=622d9fdb"></script>
-<script defer src="gm-npc-dialogue.js?v=af1a2633"></script>
+<script defer src="gm-npc-dialogue.js?v=e9d19eaa"></script>
 <script src="map-ambient-anchors.js?v=b7b472de"></script>
 <script src="map-atmosphere.js?v=f22b20b7"></script>
 <script src="map-lighting.js?v=440e8c6c"></script>
 <script src="map-containers.js?v=e7f99267"></script>
 <script src="city-session-core.js?v=3b5cd1d0"></script>
-<script src="scene-actors.js?v=f1f3694a"></script>
-<script src="item-visuals.js?v=fb14460d"></script>
-<script src="scene-actor-profile.js?v=779c9e88"></script>
-<script src="scene-combat-fx.js?v=2c15d9b4"></script>
-<script src="scene-session-core.js?v=15bf415a"></script>
+<script src="scene-actors.js?v=4df97926"></script>
+<script src="item-visuals.js?v=2e02dcd3"></script>
+<script src="actor-appearance.js?v=35a81c32"></script>
+<script src="scene-actor-profile.js?v=26463d5e"></script>
+<script src="scene-combat-fx.js?v=d2e0191c"></script>
+<script src="scene-session-core.js?v=977a7638"></script>
 <script defer src="dungeon-presets-data.js?v=5b50efb7"></script>
 <script src="rest-effects.js?v=382b14e2"></script>
-<script src="session-turn.js?v=8601257e"></script>
-<script src="game-clock.js?v=7454a7a7"></script>
+<script src="session-turn.js?v=d7c24016"></script>
+<script src="game-clock.js?v=52b16f74"></script>
 <script src="gm-bestiary.js?v=2728c2d6"></script>
-<script src="npc-economy.js?v=7cb81979"></script>
-<script src="gm-npc-economy.js?v=54dc681b"></script>
-<script src="gm.js?v=d496e6bd"></script>
+<script src="npc-economy.js?v=d3608bd0"></script>
+<script src="gm-npc-economy.js?v=d46b8f94"></script>
+<script src="gm.js?v=d16d4501"></script>
 <script src="js/17-icons.js?v=6a0ac53b"></script>
 <script src="js/gm-mobile.js?v=96805317"></script>
-<script src="scene-enemy-actors.js?v=97795f65"></script>
-<script src="gm-grid.js?v=b057ff45"></script>
+<script src="scene-enemy-actors.js?v=50dffe16"></script>
+<script src="gm-grid.js?v=0cadd041"></script>
 <script src="wayfinder.js?v=c4343b03"></script>
 </body>
 </html>

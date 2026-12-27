@@ -1,0 +1,380 @@
+{
+  "race": "argonian",
+  "family": "extended",
+  "material": "chitin",
+  "armor": {
+    "href": "img/scenes/actors/worn/argonian-chitin-extra-poses.webp",
+    "width": 1536,
+    "height": 1024
+  },
+  "base": {
+    "href": "img/scenes/actors/worn/argonian-cloth-extra-poses.webp",
+    "width": 1536,
+    "height": 1024
+  },
+  "frames": {
+    "argonian-male": [
+      {
+        "head": 179,
+        "headW": 70,
+        "headY": 108,
+        "dx": 0,
+        "dy": 0,
+        "baseScale": 1.004,
+        "boot": "M 104 360 L 171 360 L 169 512 L 95 512 Z M 191 360 L 280 360 L 285 512 L 188 512 Z",
+        "glove": "M 64 186 Q 92 172 121 187 L 123 288 Q 121 307 92 306 L 61 290 Z M 229 186 Q 258 172 287 187 L 289 289 Q 287 308 258 307 L 226 291 Z",
+        "cropRects": {
+          "armor": {
+            "x": 52,
+            "y": 6,
+            "width": 244,
+            "height": 498
+          },
+          "base": {
+            "x": 53,
+            "y": 7,
+            "width": 239,
+            "height": 495
+          }
+        }
+      },
+      {
+        "head": 170,
+        "headW": 70,
+        "headY": 108,
+        "dx": -1,
+        "dy": 0,
+        "baseScale": 1.004,
+        "boot": "M 89 360 L 158 360 L 156 512 L 80 512 Z M 183 360 L 259 360 L 264 512 L 180 512 Z",
+        "glove": "M 49 186 Q 78 172 107 187 L 109 290 Q 107 309 78 308 L 46 292 Z M 241 188 Q 269 174 298 189 L 300 285 Q 298 304 269 303 L 238 287 Z",
+        "cropRects": {
+          "armor": {
+            "x": 402,
+            "y": 6,
+            "width": 254,
+            "height": 498
+          },
+          "base": {
+            "x": 404,
+            "y": 7,
+            "width": 250,
+            "height": 495
+          }
+        }
+      },
+      {
+        "head": 174,
+        "headW": 70,
+        "headY": 108,
+        "dx": 0,
+        "dy": 0,
+        "baseScale": 1.004,
+        "boot": "M 100 360 L 169 360 L 167 512 L 91 512 Z M 186 360 L 270 360 L 275 512 L 183 512 Z",
+        "glove": "M 50 189 Q 82 175 114 190 L 116 288 Q 114 307 82 306 L 47 290 Z",
+        "cropRects": {
+          "armor": {
+            "x": 783,
+            "y": 6,
+            "width": 267,
+            "height": 498
+          },
+          "base": {
+            "x": 785,
+            "y": 7,
+            "width": 267,
+            "height": 495
+          }
+        }
+      },
+      {
+        "head": 180,
+        "headW": 70,
+        "headY": 108,
+        "dx": -1,
+        "dy": 0,
+        "baseScale": 1.004,
+        "boot": "M 97 359 L 163 359 L 161 512 L 88 512 Z M 187 359 L 276 359 L 281 512 L 184 512 Z",
+        "glove": "M 104 159 Q 151 145 199 160 L 201 233 Q 199 252 151 251 L 101 235 Z M 192 123 Q 225 109 258 124 L 260 175 Q 258 194 225 193 L 189 177 Z",
+        "cropRects": {
+          "armor": {
+            "x": 1187,
+            "y": 6,
+            "width": 267,
+            "height": 498
+          },
+          "base": {
+            "x": 1187,
+            "y": 7,
+            "width": 268,
+            "height": 495
+          }
+        }
+      }
+    ],
+    "argonian-female": [
+      {
+        "head": 183,
+        "headW": 67,
+        "headY": 108,
+        "dx": 2,
+        "dy": 2,
+        "baseScale": 0.994,
+        "boot": "M 110 365 L 168 365 L 166 512 L 101 512 Z M 195 365 L 284 365 L 289 512 L 192 512 Z",
+        "glove": "M 70 191 Q 97 177 124 192 L 126 287 Q 124 306 97 305 L 67 289 Z M 234 191 Q 258 177 282 192 L 284 290 Q 282 309 258 308 L 231 292 Z",
+        "cropRects": {
+          "armor": {
+            "x": 65,
+            "y": 518,
+            "width": 222,
+            "height": 494
+          },
+          "base": {
+            "x": 65,
+            "y": 515,
+            "width": 223,
+            "height": 497
+          }
+        }
+      },
+      {
+        "head": 172,
+        "headW": 67,
+        "headY": 108,
+        "dx": 1,
+        "dy": 1,
+        "baseScale": 0.994,
+        "boot": "M 91 364 L 158 364 L 156 512 L 82 512 Z M 181 364 L 266 364 L 271 512 L 178 512 Z",
+        "glove": "M 53 188 Q 82 174 111 189 L 113 285 Q 111 304 82 303 L 50 287 Z M 238 189 Q 266 175 295 190 L 297 290 Q 295 309 266 308 L 235 292 Z",
+        "cropRects": {
+          "armor": {
+            "x": 405,
+            "y": 517,
+            "width": 252,
+            "height": 495
+          },
+          "base": {
+            "x": 411,
+            "y": 515,
+            "width": 242,
+            "height": 497
+          }
+        }
+      },
+      {
+        "head": 175,
+        "headW": 67,
+        "headY": 108,
+        "dx": 1,
+        "dy": 1,
+        "baseScale": 0.994,
+        "boot": "M 105 365 L 162 365 L 160 512 L 96 512 Z M 183 365 L 269 365 L 274 512 L 180 512 Z",
+        "glove": "M 56 191 Q 86 177 117 192 L 119 284 Q 117 303 86 302 L 53 286 Z",
+        "cropRects": {
+          "armor": {
+            "x": 795,
+            "y": 518,
+            "width": 242,
+            "height": 494
+          },
+          "base": {
+            "x": 793,
+            "y": 515,
+            "width": 246,
+            "height": 497
+          }
+        }
+      },
+      {
+        "head": 181,
+        "headW": 67,
+        "headY": 108,
+        "dx": 1,
+        "dy": 1,
+        "baseScale": 0.994,
+        "boot": "M 104 363 L 164 363 L 162 512 L 95 512 Z M 188 363 L 270 363 L 275 512 L 185 512 Z",
+        "glove": "M 109 159 Q 153 145 198 160 L 200 233 Q 198 252 153 251 L 106 235 Z M 197 124 Q 228 110 259 125 L 261 174 Q 259 193 228 192 L 194 176 Z",
+        "cropRects": {
+          "armor": {
+            "x": 1184,
+            "y": 517,
+            "width": 262,
+            "height": 495
+          },
+          "base": {
+            "x": 1185,
+            "y": 515,
+            "width": 263,
+            "height": 497
+          }
+        }
+      }
+    ]
+  },
+  "alignmentAudit": {
+    "argonian-male": [
+      {
+        "registration": [
+          1.004,
+          0,
+          0
+        ],
+        "score": 0.816,
+        "targetBounds": [
+          56,
+          9,
+          292,
+          499
+        ],
+        "sourceBounds": [
+          56,
+          10,
+          288,
+          498
+        ]
+      },
+      {
+        "registration": [
+          1.004,
+          -1,
+          0
+        ],
+        "score": 0.81,
+        "targetBounds": [
+          22,
+          9,
+          268,
+          499
+        ],
+        "sourceBounds": [
+          23,
+          10,
+          266,
+          498
+        ]
+      },
+      {
+        "registration": [
+          1.004,
+          0,
+          0
+        ],
+        "score": 0.791,
+        "targetBounds": [
+          18,
+          9,
+          278,
+          499
+        ],
+        "sourceBounds": [
+          20,
+          10,
+          280,
+          498
+        ]
+      },
+      {
+        "registration": [
+          1.004,
+          -1,
+          0
+        ],
+        "score": 0.836,
+        "targetBounds": [
+          38,
+          9,
+          298,
+          499
+        ],
+        "sourceBounds": [
+          38,
+          10,
+          299,
+          498
+        ]
+      }
+    ],
+    "argonian-female": [
+      {
+        "registration": [
+          0.994,
+          2,
+          2
+        ],
+        "score": 0.807,
+        "targetBounds": [
+          68,
+          9,
+          282,
+          496
+        ],
+        "sourceBounds": [
+          68,
+          6,
+          284,
+          496
+        ]
+      },
+      {
+        "registration": [
+          0.994,
+          1,
+          1
+        ],
+        "score": 0.827,
+        "targetBounds": [
+          24,
+          9,
+          269,
+          496
+        ],
+        "sourceBounds": [
+          30,
+          6,
+          265,
+          496
+        ]
+      },
+      {
+        "registration": [
+          0.994,
+          1,
+          1
+        ],
+        "score": 0.836,
+        "targetBounds": [
+          30,
+          9,
+          265,
+          496
+        ],
+        "sourceBounds": [
+          29,
+          6,
+          267,
+          496
+        ]
+      },
+      {
+        "registration": [
+          0.994,
+          1,
+          1
+        ],
+        "score": 0.835,
+        "targetBounds": [
+          36,
+          9,
+          289,
+          496
+        ],
+        "sourceBounds": [
+          37,
+          6,
+          291,
+          496
+        ]
+      }
+    ]
+  },
+  "strictArmorType": "Лёгкая"
+}

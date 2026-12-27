@@ -71,13 +71,13 @@
     function getSoulCorpses() {
         const session = window.CloudSync ? window.CloudSync.getSessionData() : null;
         const currentTurn = (session && session.sessionTurnCounter) || 0;
-        return session ? (session.enemies || []).filter(e => soulCorpseEligible(e, currentTurn)) : [];
+        return session&&!window.MareSceneSession?.unrelatedDungeon(session,window.CloudSync?.getCurrentUid?.()) ? (session.enemies || []).filter(e => soulCorpseEligible(e, currentTurn)) : [];
     }
     // Живые существа, на которых можно наложить метку захвата.
     function soulLivingEligible(e) { return !!e && (e.curHp || 0) > 0 && !e.soulTaken && e.soul !== 'none'; }
     function getSoulLivingTargets() {
         const session = window.CloudSync ? window.CloudSync.getSessionData() : null;
-        return session ? (session.enemies || []).filter(soulLivingEligible) : [];
+        return session&&!window.MareSceneSession?.unrelatedDungeon(session,window.CloudSync?.getCurrentUid?.()) ? (session.enemies || []).filter(soulLivingEligible) : [];
     }
     function myCurrentUid() { return window.CloudSync && window.CloudSync.getCurrentUid ? window.CloudSync.getCurrentUid() : null; }
     // Размер души существа; для существ без данных спрашивает игрока (0 — нет души). null — отмена/нет души.

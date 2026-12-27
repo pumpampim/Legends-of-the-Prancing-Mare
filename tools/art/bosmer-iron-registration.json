@@ -1,0 +1,301 @@
+{
+  "material": "iron",
+  "armor": {
+    "href": "img/scenes/actors/worn/bosmer-iron-poses.webp",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 265044,
+    "sha256": "b1e45e9f1afa173274a9399b88e8b70009d46107c9a572d75fc194f3abbc75e9",
+    "alphaZeroFraction": 0.665,
+    "opaqueBoundingBoxes": [
+      [
+        94,
+        4,
+        288,
+        498
+      ],
+      [
+        25,
+        4,
+        276,
+        498
+      ],
+      [
+        59,
+        5,
+        295,
+        497
+      ],
+      [
+        72,
+        4,
+        285,
+        498
+      ],
+      [
+        92,
+        3,
+        287,
+        504
+      ],
+      [
+        25,
+        3,
+        279,
+        504
+      ],
+      [
+        66,
+        3,
+        297,
+        504
+      ],
+      [
+        71,
+        3,
+        283,
+        504
+      ]
+    ]
+  },
+  "targetAtlas": {
+    "href": "img/scenes/actors/worn/bosmer-leather-poses.webp",
+    "width": 1536,
+    "height": 1024
+  },
+  "register": {
+    "bosmer-male": [
+      [
+        0.998,
+        1,
+        0
+      ],
+      [
+        0.998,
+        31,
+        0
+      ],
+      [
+        1.002,
+        33,
+        0
+      ],
+      [
+        0.998,
+        33,
+        0
+      ]
+    ],
+    "bosmer-female": [
+      [
+        0.992,
+        2,
+        1
+      ],
+      [
+        0.994,
+        33,
+        1
+      ],
+      [
+        0.994,
+        33,
+        1
+      ],
+      [
+        0.992,
+        34,
+        1
+      ]
+    ]
+  },
+  "audit": {
+    "bosmer-male": [
+      {
+        "registration": [
+          0.998,
+          1,
+          0
+        ],
+        "score": 0.927,
+        "targetBounds": [
+          98,
+          8,
+          283,
+          495
+        ],
+        "sourceBounds": [
+          94,
+          4,
+          287,
+          497
+        ]
+      },
+      {
+        "registration": [
+          0.998,
+          31,
+          0
+        ],
+        "score": 0.938,
+        "targetBounds": [
+          60,
+          8,
+          302,
+          495
+        ],
+        "sourceBounds": [
+          26,
+          4,
+          275,
+          497
+        ]
+      },
+      {
+        "registration": [
+          1.002,
+          33,
+          0
+        ],
+        "score": 0.913,
+        "targetBounds": [
+          99,
+          8,
+          326,
+          495
+        ],
+        "sourceBounds": [
+          59,
+          5,
+          294,
+          496
+        ]
+      },
+      {
+        "registration": [
+          0.998,
+          33,
+          0
+        ],
+        "score": 0.936,
+        "targetBounds": [
+          106,
+          8,
+          315,
+          495
+        ],
+        "sourceBounds": [
+          72,
+          4,
+          284,
+          497
+        ]
+      }
+    ],
+    "bosmer-female": [
+      {
+        "registration": [
+          0.992,
+          2,
+          1
+        ],
+        "score": 0.896,
+        "targetBounds": [
+          97,
+          10,
+          281,
+          501
+        ],
+        "sourceBounds": [
+          92,
+          3,
+          286,
+          503
+        ]
+      },
+      {
+        "registration": [
+          0.994,
+          33,
+          1
+        ],
+        "score": 0.895,
+        "targetBounds": [
+          61,
+          10,
+          303,
+          502
+        ],
+        "sourceBounds": [
+          25,
+          3,
+          278,
+          503
+        ]
+      },
+      {
+        "registration": [
+          0.994,
+          33,
+          1
+        ],
+        "score": 0.877,
+        "targetBounds": [
+          92,
+          10,
+          325,
+          502
+        ],
+        "sourceBounds": [
+          66,
+          3,
+          295,
+          503
+        ]
+      },
+      {
+        "registration": [
+          0.992,
+          34,
+          1
+        ],
+        "score": 0.907,
+        "targetBounds": [
+          106,
+          10,
+          312,
+          501
+        ],
+        "sourceBounds": [
+          71,
+          3,
+          282,
+          503
+        ]
+      }
+    ]
+  },
+  "headMask": {
+    "requiredHalfWidth": 49,
+    "upperY": 56,
+    "description": "Conservative helmet edge coverage; retain common neck cutline."
+  },
+  "notes": [
+    "True-alpha generated eight-frame atlas; male upper/female lower; same four standard weapons and grips. Registration via face/foot fit against primary atlas, no new cloth. Mixed frame samples inspected.",
+    "Iron and steel shin guards extend above the existing leather boot masks. Use separate boot slot cutline matching selected materials (iron ~363px, steel ~337px) or leave full-set rendering intact and document partial-slot seam. Mixed QA uses raised boot boundary."
+  ],
+  "bootMasks": {
+    "bosmer-male": [
+      "M 105 363 H 173 V 512 H 105 Z M 196 363 H 289 V 512 H 196 Z",
+      "M 101 363 H 157 V 512 H 101 Z M 191 363 H 282 V 512 H 191 Z",
+      "M 95 363 H 154 V 512 H 95 Z M 204 363 H 296 V 512 H 204 Z",
+      "M 105 363 H 163 V 512 H 105 Z M 197 363 H 294 V 512 H 197 Z"
+    ],
+    "bosmer-female": [
+      "M 107 363 H 170 V 512 H 107 Z M 196 363 H 289 V 512 H 196 Z",
+      "M 97 363 H 153 V 512 H 97 Z M 190 363 H 285 V 512 H 190 Z",
+      "M 89 363 H 153 V 512 H 89 Z M 204 363 H 300 V 512 H 204 Z",
+      "M 105 363 H 165 V 512 H 105 Z M 197 363 H 295 V 512 H 197 Z"
+    ]
+  }
+}

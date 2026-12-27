@@ -1,0 +1,408 @@
+{
+  "format": "wearable-authored-rig-registration-v1",
+  "poses": [
+    "idle",
+    "sword-shield",
+    "greatsword",
+    "bow"
+  ],
+  "frameWidth": 384,
+  "frameHeight": 512,
+  "atlasWidth": 1536,
+  "atlasHeight": 1024,
+  "races": {
+    "bosmer": {
+      "material": "leather",
+      "armor": {
+        "href": "img/scenes/actors/worn/bosmer-leather-poses.webp",
+        "width": 1536,
+        "height": 1024,
+        "sha256": "f2e538005b6d64587c178c33e363be2bae5345f507e0c8990da536bf770bbc04",
+        "bytes": 251600,
+        "opaqueBoundingBoxes": [
+          [
+            98,
+            8,
+            284,
+            496
+          ],
+          [
+            60,
+            8,
+            304,
+            496
+          ],
+          [
+            99,
+            8,
+            327,
+            496
+          ],
+          [
+            106,
+            8,
+            316,
+            496
+          ],
+          [
+            97,
+            10,
+            282,
+            503
+          ],
+          [
+            61,
+            10,
+            304,
+            503
+          ],
+          [
+            91,
+            10,
+            326,
+            503
+          ],
+          [
+            106,
+            10,
+            313,
+            503
+          ]
+        ],
+        "alphaZeroFraction": 0.6543
+      },
+      "base": {
+        "href": "img/scenes/actors/worn/bosmer-cloth-poses.webp",
+        "width": 1536,
+        "height": 1024,
+        "sha256": "dee04e6b5f5b7a161ad2a822d580ade6b13eafbbed3fc82cae2bd4e1bdc668d5",
+        "bytes": 203642,
+        "opaqueBoundingBoxes": [
+          [
+            102,
+            14,
+            283,
+            495
+          ],
+          [
+            77,
+            15,
+            310,
+            495
+          ],
+          [
+            104,
+            14,
+            329,
+            495
+          ],
+          [
+            108,
+            15,
+            313,
+            495
+          ],
+          [
+            100,
+            16,
+            280,
+            502
+          ],
+          [
+            78,
+            17,
+            305,
+            502
+          ],
+          [
+            98,
+            16,
+            324,
+            502
+          ],
+          [
+            108,
+            17,
+            309,
+            501
+          ]
+        ],
+        "alphaZeroFraction": 0.6935
+      }
+    },
+    "altmer": {
+      "material": "elven",
+      "armor": {
+        "href": "img/scenes/actors/worn/altmer-elven-poses.webp",
+        "width": 1536,
+        "height": 1024,
+        "sha256": "458a73c5b9c97add81138eaa454cf1fd028b29243dc1556c3a38b501b4383191",
+        "bytes": 298192,
+        "opaqueBoundingBoxes": [
+          [
+            92,
+            2,
+            284,
+            497
+          ],
+          [
+            48,
+            1,
+            294,
+            497
+          ],
+          [
+            79,
+            2,
+            295,
+            497
+          ],
+          [
+            81,
+            2,
+            296,
+            497
+          ],
+          [
+            92,
+            3,
+            280,
+            501
+          ],
+          [
+            51,
+            3,
+            293,
+            501
+          ],
+          [
+            87,
+            3,
+            297,
+            501
+          ],
+          [
+            85,
+            3,
+            295,
+            501
+          ]
+        ],
+        "alphaZeroFraction": 0.659
+      },
+      "base": {
+        "href": "img/scenes/actors/worn/altmer-cloth-poses.webp",
+        "width": 1536,
+        "height": 1024,
+        "sha256": "3225a2352e0e8a77f4844b2187edd01fd24cd170cb3ae029d47574248d007a53",
+        "bytes": 207358,
+        "opaqueBoundingBoxes": [
+          [
+            99,
+            16,
+            287,
+            497
+          ],
+          [
+            75,
+            16,
+            308,
+            497
+          ],
+          [
+            110,
+            12,
+            319,
+            497
+          ],
+          [
+            104,
+            16,
+            313,
+            497
+          ],
+          [
+            99,
+            15,
+            284,
+            501
+          ],
+          [
+            76,
+            15,
+            306,
+            501
+          ],
+          [
+            111,
+            15,
+            319,
+            501
+          ],
+          [
+            107,
+            15,
+            310,
+            501
+          ]
+        ],
+        "alphaZeroFraction": 0.6875
+      }
+    }
+  },
+  "frames": {
+    "bosmer-male": [
+      {
+        "head": 190,
+        "headW": 44,
+        "headY": 104,
+        "dx": 0,
+        "dy": 0,
+        "boot": "M 105 398 H 173 V 512 H 105 Z M 196 398 H 289 V 512 H 196 Z",
+        "glove": "M 96 188 L 143 188 L 147 304 L 95 306 Z M 239 187 L 287 187 L 291 306 L 236 306 Z"
+      },
+      {
+        "head": 175,
+        "headW": 46,
+        "headY": 104,
+        "dx": -14,
+        "dy": 0,
+        "boot": "M 101 398 H 157 V 512 H 101 Z M 191 398 H 282 V 512 H 191 Z",
+        "glove": "M 73 188 L 114 185 L 114 254 L 107 278 L 120 296 L 96 312 L 69 296 L 60 267 Z"
+      },
+      {
+        "head": 172,
+        "headW": 46,
+        "headY": 104,
+        "dx": -17,
+        "dy": 0,
+        "boot": "M 95 399 H 154 V 512 H 95 Z M 204 399 H 296 V 512 H 204 Z",
+        "glove": "M 108 189 Q 128 181 148 196 L 178 215 L 192 189 L 239 186 L 262 205 L 244 237 L 217 245 L 180 283 L 146 263 L 119 232 Z"
+      },
+      {
+        "head": 188,
+        "headW": 46,
+        "headY": 104,
+        "dx": -1,
+        "dy": 0,
+        "boot": "M 105 398 H 163 V 512 H 105 Z M 197 398 H 294 V 512 H 197 Z",
+        "glove": "M 107 171 Q 131 166 155 179 L 183 187 L 227 192 L 232 219 L 203 234 L 153 220 L 108 209 Z M 248 185 Q 267 180 285 194 L 311 204 L 321 223 L 306 253 L 278 243 L 252 224 Z"
+      }
+    ],
+    "bosmer-female": [
+      {
+        "head": 184,
+        "headW": 47,
+        "headY": 105,
+        "dx": 0,
+        "dy": 0,
+        "boot": "M 107 411 H 170 V 512 H 107 Z M 196 411 H 289 V 512 H 196 Z",
+        "glove": "M 96 193 L 144 193 L 145 311 L 93 313 Z M 234 192 L 283 192 L 286 312 L 232 312 Z"
+      },
+      {
+        "head": 171,
+        "headW": 47,
+        "headY": 105,
+        "dx": -12,
+        "dy": 0,
+        "boot": "M 97 411 H 153 V 512 H 97 Z M 190 411 H 285 V 512 H 190 Z",
+        "glove": "M 75 193 L 118 188 L 117 259 L 109 279 L 122 299 L 97 317 L 69 300 L 60 270 Z"
+      },
+      {
+        "head": 170,
+        "headW": 47,
+        "headY": 106,
+        "dx": -16,
+        "dy": 0,
+        "boot": "M 89 411 H 153 V 512 H 89 Z M 204 411 H 300 V 512 H 204 Z",
+        "glove": "M 114 190 Q 135 183 153 197 L 178 214 L 194 190 L 232 188 L 254 204 L 243 234 L 215 245 L 181 283 L 148 263 L 123 230 Z"
+      },
+      {
+        "head": 184,
+        "headW": 47,
+        "headY": 106,
+        "dx": 1,
+        "dy": 0,
+        "boot": "M 105 411 H 165 V 512 H 105 Z M 197 411 H 295 V 512 H 197 Z",
+        "glove": "M 107 175 Q 131 168 155 181 L 183 187 L 226 192 L 231 220 L 203 236 L 151 221 L 108 210 Z M 247 186 Q 267 181 284 194 L 309 204 L 320 224 L 305 254 L 277 244 L 250 224 Z"
+      }
+    ],
+    "altmer-male": [
+      {
+        "head": 190,
+        "headW": 52,
+        "headY": 102,
+        "dx": -4,
+        "dy": -1,
+        "boot": "M 107 346 H 177 V 512 H 107 Z M 188 346 H 289 V 512 H 188 Z",
+        "glove": "M 90 164 Q 111 166 138 185 L 140 304 L 89 307 Z M 241 166 Q 258 167 274 184 L 290 304 L 239 306 Z"
+      },
+      {
+        "head": 169,
+        "headW": 52,
+        "headY": 103,
+        "dx": -21,
+        "dy": -1,
+        "boot": "M 84 346 H 156 V 512 H 84 Z M 166 346 H 266 V 512 H 166 Z",
+        "glove": "M 59 164 Q 77 165 105 181 L 110 247 L 95 277 L 111 297 L 85 306 L 48 294 L 46 262 Z"
+      },
+      {
+        "head": 168,
+        "headW": 52,
+        "headY": 103,
+        "dx": -21,
+        "dy": -1,
+        "boot": "M 92 345 H 161 V 512 H 92 Z M 173 345 H 276 V 512 H 173 Z",
+        "glove": "M 77 168 Q 105 166 133 182 L 167 208 L 178 190 L 217 173 L 251 181 L 253 205 L 231 235 L 205 251 L 178 283 L 135 263 L 100 225 Z"
+      },
+      {
+        "head": 170,
+        "headW": 52,
+        "headY": 103,
+        "dx": -20,
+        "dy": -1,
+        "boot": "M 94 346 H 159 V 512 H 94 Z M 175 346 H 276 V 512 H 175 Z",
+        "glove": "M 80 165 Q 102 161 130 175 L 167 184 L 202 191 L 213 211 L 193 233 L 143 225 L 89 210 Z M 230 170 Q 254 168 272 189 L 295 200 L 301 222 L 286 246 L 262 246 L 236 224 Z"
+      }
+    ],
+    "altmer-female": [
+      {
+        "head": 185,
+        "headW": 52,
+        "headY": 105,
+        "dx": 2,
+        "dy": 0,
+        "boot": "M 105 350 H 173 V 512 H 105 Z M 187 350 H 284 V 512 H 187 Z",
+        "glove": "M 91 175 Q 109 172 137 192 L 139 311 L 90 313 Z M 235 173 Q 257 171 277 190 L 287 311 L 235 313 Z"
+      },
+      {
+        "head": 170,
+        "headW": 52,
+        "headY": 106,
+        "dx": -14,
+        "dy": 0,
+        "boot": "M 86 352 H 154 V 512 H 86 Z M 169 352 H 271 V 512 H 169 Z",
+        "glove": "M 62 175 Q 80 173 108 188 L 112 253 L 97 281 L 113 301 L 85 311 L 51 300 L 49 268 Z"
+      },
+      {
+        "head": 169,
+        "headW": 52,
+        "headY": 106,
+        "dx": -15,
+        "dy": 0,
+        "boot": "M 94 352 H 160 V 512 H 94 Z M 169 352 H 276 V 512 H 169 Z",
+        "glove": "M 84 176 Q 110 169 139 185 L 168 209 L 183 190 L 218 175 L 249 182 L 255 205 L 231 239 L 205 251 L 180 281 L 140 259 L 104 225 Z"
+      },
+      {
+        "head": 169,
+        "headW": 52,
+        "headY": 106,
+        "dx": -15,
+        "dy": 0,
+        "boot": "M 94 352 H 161 V 512 H 94 Z M 174 352 H 278 V 512 H 174 Z",
+        "glove": "M 84 174 Q 106 170 134 184 L 169 194 L 203 198 L 215 218 L 193 239 L 144 232 L 87 219 Z M 231 178 Q 254 176 274 193 L 295 204 L 300 227 L 285 252 L 260 251 L 235 231 Z"
+      }
+    ]
+  },
+  "notes": "Both armor and cloth are original full-character paint atlases from shared racial body reference. dx/dy are integer translation offsets chosen by normalized cross-correlation of unchanged face luminance patches; 0.85–0.92 score. Glove paths cover forearms, hands and grips while retaining the main sword/bow silhouette with the torso; explicit leg boot regions preserve the naturally empty space between the legs. 4×2: adult male top, adult female bottom. Each opaque bounding box strictly inside its cell. Geometry offsets measured in 384×512 frame coordinates."
+}

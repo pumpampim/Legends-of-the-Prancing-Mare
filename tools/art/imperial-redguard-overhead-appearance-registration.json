@@ -1,0 +1,827 @@
+{
+  "cellSize": [
+    128,
+    128
+  ],
+  "registration": "Full original pose alpha bbox height and horizontal center; generated head patch replaces baseline head, polygon 1px feather; original hands/weapons/body remain exact outside mask.",
+  "masks": {
+    "imperial-male": [
+      [
+        47,
+        6
+      ],
+      [
+        79,
+        6
+      ],
+      [
+        79,
+        23
+      ],
+      [
+        75,
+        31
+      ],
+      [
+        70,
+        37
+      ],
+      [
+        68,
+        43
+      ],
+      [
+        59,
+        43
+      ],
+      [
+        53,
+        38
+      ],
+      [
+        50,
+        31
+      ],
+      [
+        47,
+        24
+      ]
+    ],
+    "imperial-female": [
+      [
+        46,
+        6
+      ],
+      [
+        80,
+        6
+      ],
+      [
+        80,
+        24
+      ],
+      [
+        76,
+        32
+      ],
+      [
+        71,
+        39
+      ],
+      [
+        68,
+        44
+      ],
+      [
+        59,
+        44
+      ],
+      [
+        52,
+        39
+      ],
+      [
+        49,
+        31
+      ],
+      [
+        46,
+        24
+      ]
+    ],
+    "redguard-male": [
+      [
+        43,
+        5
+      ],
+      [
+        85,
+        5
+      ],
+      [
+        84,
+        24
+      ],
+      [
+        79,
+        33
+      ],
+      [
+        73,
+        43
+      ],
+      [
+        68,
+        48
+      ],
+      [
+        59,
+        48
+      ],
+      [
+        53,
+        43
+      ],
+      [
+        48,
+        34
+      ],
+      [
+        44,
+        24
+      ]
+    ],
+    "redguard-female": [
+      [
+        43,
+        5
+      ],
+      [
+        85,
+        5
+      ],
+      [
+        84,
+        27
+      ],
+      [
+        79,
+        38
+      ],
+      [
+        72,
+        45
+      ],
+      [
+        66,
+        48
+      ],
+      [
+        60,
+        48
+      ],
+      [
+        56,
+        60
+      ],
+      [
+        50,
+        60
+      ],
+      [
+        47,
+        49
+      ],
+      [
+        46,
+        34
+      ],
+      [
+        43,
+        25
+      ]
+    ]
+  },
+  "files": [
+    {
+      "file": "imperial-male-cloth-idle-alternate.webp",
+      "race": "imperial",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "idle",
+      "bytes": 8690,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-male-cloth-sword-shield-alternate.webp",
+      "race": "imperial",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "sword-shield",
+      "bytes": 9662,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-male-cloth-greatsword-alternate.webp",
+      "race": "imperial",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "greatsword",
+      "bytes": 8160,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-male-cloth-bow-alternate.webp",
+      "race": "imperial",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "bow",
+      "bytes": 9366,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-male-cloth-idle-veteran.webp",
+      "race": "imperial",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "idle",
+      "bytes": 8694,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-male-cloth-sword-shield-veteran.webp",
+      "race": "imperial",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "sword-shield",
+      "bytes": 9708,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-male-cloth-greatsword-veteran.webp",
+      "race": "imperial",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "greatsword",
+      "bytes": 8244,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-male-cloth-bow-veteran.webp",
+      "race": "imperial",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "bow",
+      "bytes": 9474,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-male-cloth-idle-wanderer.webp",
+      "race": "imperial",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "idle",
+      "bytes": 8630,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-male-cloth-sword-shield-wanderer.webp",
+      "race": "imperial",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "sword-shield",
+      "bytes": 9714,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-male-cloth-greatsword-wanderer.webp",
+      "race": "imperial",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "greatsword",
+      "bytes": 8318,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-male-cloth-bow-wanderer.webp",
+      "race": "imperial",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "bow",
+      "bytes": 9404,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-male-cloth-idle-warpaint.webp",
+      "race": "imperial",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "idle",
+      "bytes": 8612,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-male-cloth-sword-shield-warpaint.webp",
+      "race": "imperial",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "sword-shield",
+      "bytes": 9774,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-male-cloth-greatsword-warpaint.webp",
+      "race": "imperial",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "greatsword",
+      "bytes": 8146,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-male-cloth-bow-warpaint.webp",
+      "race": "imperial",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "bow",
+      "bytes": 9402,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-female-cloth-idle-alternate.webp",
+      "race": "imperial",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "idle",
+      "bytes": 8716,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-female-cloth-sword-shield-alternate.webp",
+      "race": "imperial",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "sword-shield",
+      "bytes": 9868,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-female-cloth-greatsword-alternate.webp",
+      "race": "imperial",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "greatsword",
+      "bytes": 8090,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-female-cloth-bow-alternate.webp",
+      "race": "imperial",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "bow",
+      "bytes": 9504,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-female-cloth-idle-veteran.webp",
+      "race": "imperial",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "idle",
+      "bytes": 8834,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-female-cloth-sword-shield-veteran.webp",
+      "race": "imperial",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "sword-shield",
+      "bytes": 9000,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-female-cloth-greatsword-veteran.webp",
+      "race": "imperial",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "greatsword",
+      "bytes": 8218,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-female-cloth-bow-veteran.webp",
+      "race": "imperial",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "bow",
+      "bytes": 9716,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-female-cloth-idle-wanderer.webp",
+      "race": "imperial",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "idle",
+      "bytes": 8740,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-female-cloth-sword-shield-wanderer.webp",
+      "race": "imperial",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "sword-shield",
+      "bytes": 9828,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-female-cloth-greatsword-wanderer.webp",
+      "race": "imperial",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "greatsword",
+      "bytes": 8086,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-female-cloth-bow-wanderer.webp",
+      "race": "imperial",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "bow",
+      "bytes": 9590,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-female-cloth-idle-warpaint.webp",
+      "race": "imperial",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "idle",
+      "bytes": 8634,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-female-cloth-sword-shield-warpaint.webp",
+      "race": "imperial",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "sword-shield",
+      "bytes": 9730,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-female-cloth-greatsword-warpaint.webp",
+      "race": "imperial",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "greatsword",
+      "bytes": 7934,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "imperial-female-cloth-bow-warpaint.webp",
+      "race": "imperial",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "bow",
+      "bytes": 9518,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-male-cloth-idle-alternate.webp",
+      "race": "redguard",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "idle",
+      "bytes": 9504,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-male-cloth-sword-shield-alternate.webp",
+      "race": "redguard",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "sword-shield",
+      "bytes": 10796,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-male-cloth-greatsword-alternate.webp",
+      "race": "redguard",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "greatsword",
+      "bytes": 9564,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-male-cloth-bow-alternate.webp",
+      "race": "redguard",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "bow",
+      "bytes": 11512,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-male-cloth-idle-veteran.webp",
+      "race": "redguard",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "idle",
+      "bytes": 9404,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-male-cloth-sword-shield-veteran.webp",
+      "race": "redguard",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "sword-shield",
+      "bytes": 10566,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-male-cloth-greatsword-veteran.webp",
+      "race": "redguard",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "greatsword",
+      "bytes": 9472,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-male-cloth-bow-veteran.webp",
+      "race": "redguard",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "bow",
+      "bytes": 11268,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-male-cloth-idle-wanderer.webp",
+      "race": "redguard",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "idle",
+      "bytes": 9374,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-male-cloth-sword-shield-wanderer.webp",
+      "race": "redguard",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "sword-shield",
+      "bytes": 10638,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-male-cloth-greatsword-wanderer.webp",
+      "race": "redguard",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "greatsword",
+      "bytes": 9474,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-male-cloth-bow-wanderer.webp",
+      "race": "redguard",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "bow",
+      "bytes": 11378,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-male-cloth-idle-warpaint.webp",
+      "race": "redguard",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "idle",
+      "bytes": 9620,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-male-cloth-sword-shield-warpaint.webp",
+      "race": "redguard",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "sword-shield",
+      "bytes": 10892,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-male-cloth-greatsword-warpaint.webp",
+      "race": "redguard",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "greatsword",
+      "bytes": 9688,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-male-cloth-bow-warpaint.webp",
+      "race": "redguard",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "bow",
+      "bytes": 11530,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-female-cloth-idle-alternate.webp",
+      "race": "redguard",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "idle",
+      "bytes": 8994,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-female-cloth-sword-shield-alternate.webp",
+      "race": "redguard",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "sword-shield",
+      "bytes": 10486,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-female-cloth-greatsword-alternate.webp",
+      "race": "redguard",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "greatsword",
+      "bytes": 9256,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-female-cloth-bow-alternate.webp",
+      "race": "redguard",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "bow",
+      "bytes": 11170,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-female-cloth-idle-veteran.webp",
+      "race": "redguard",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "idle",
+      "bytes": 8558,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-female-cloth-sword-shield-veteran.webp",
+      "race": "redguard",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "sword-shield",
+      "bytes": 9970,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-female-cloth-greatsword-veteran.webp",
+      "race": "redguard",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "greatsword",
+      "bytes": 8856,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-female-cloth-bow-veteran.webp",
+      "race": "redguard",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "bow",
+      "bytes": 10724,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-female-cloth-idle-wanderer.webp",
+      "race": "redguard",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "idle",
+      "bytes": 9028,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-female-cloth-sword-shield-wanderer.webp",
+      "race": "redguard",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "sword-shield",
+      "bytes": 10492,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-female-cloth-greatsword-wanderer.webp",
+      "race": "redguard",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "greatsword",
+      "bytes": 9284,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-female-cloth-bow-wanderer.webp",
+      "race": "redguard",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "bow",
+      "bytes": 11150,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-female-cloth-idle-warpaint.webp",
+      "race": "redguard",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "idle",
+      "bytes": 8838,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-female-cloth-sword-shield-warpaint.webp",
+      "race": "redguard",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "sword-shield",
+      "bytes": 10344,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-female-cloth-greatsword-warpaint.webp",
+      "race": "redguard",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "greatsword",
+      "bytes": 9118,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "redguard-female-cloth-bow-warpaint.webp",
+      "race": "redguard",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "bow",
+      "bytes": 11098,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    }
+  ]
+}

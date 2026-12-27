@@ -217,6 +217,7 @@
             document.getElementById('char-name').value = data.name || '';
             document.getElementById('char-race').value = data.race || 'nord';
             { const gender=document.getElementById('char-gender');if(gender)gender.value=data.gender==='female'?'female':'male'; }
+            window.MareActorAppearance?.populate(data.race,data.gender,data.appearanceId||'default');
             { const ov = document.getElementById('char-orc-variant'); if (ov) ov.value = data.orcVariant === 'wild' ? 'wild' : 'city'; }
             document.getElementById('char-sign').value = data.sign || 'none';
             { const ss = document.getElementById('char-sign-stat'); syncSignStatSelect(); if (ss && data.signStat && Array.from(ss.options).some(o => o.value === data.signStat)) ss.value = data.signStat; if (ss) ss.setAttribute('data-saved', ss.value); }
@@ -518,6 +519,7 @@
             // заново с уже восстановленными данными — раньше это могло остаться на дефолтных
             // значениях, если персонаж подгружался асинхронно из облака.
             updateAll();
+            window.dispatchEvent(new Event('mare-appearance-restored'));
             renderLevelPanel(); // уровень/очки перков восстановлены выше — панель «Прокачка» иначе показывала значения до загрузки
             return true;
         } catch(e) {

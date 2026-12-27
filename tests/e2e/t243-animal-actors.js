@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),S=require('./setup');
 (async()=>{
  const {gm,players:[p],H,code}=await S.setupSession();
- const names=['Лошадь','Корова','Собака','Коза','Курица','Кролик','Пепельный прыгун'];
+ const names=['Лошадь','Корова','Собака','Коза','Курица','Кролик','Пиявка'];
  const slugs=['horse','cow','dog','goat','chicken','rabbit'];
  try{
   await p.evaluate(()=>{finishCreation();updateAll();saveLocalStorage(true);});
@@ -25,7 +25,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
     const imgs=[...document.querySelectorAll('[data-enemy-actor]')],bad=[];for(const img of imgs){try{await img.decode();if(img.naturalWidth!==256||img.naturalHeight!==256)bad.push(img.src);}catch{bad.push(img.src);}}
     return {slugs:imgs.map(i=>i.dataset.enemyActor).sort(),bad,fallback:!!document.querySelector('[data-token-key="e_extra6"] img:not([data-enemy-actor])'),count:MareEnemyActor.ready.length};
   });
-  assert.deepEqual(actual.slugs,slugs.slice().sort());assert.deepEqual(actual.bad,[]);assert.ok(actual.fallback);assert.equal(actual.count,42);
+  assert.deepEqual(actual.slugs,slugs.slice().sort());assert.deepEqual(actual.bad,[]);assert.ok(actual.fallback);assert.equal(actual.count,108);
   await gm.waitForFunction(slugs=>slugs.every(s=>window.modelDraws.some(url=>url.includes('/enemy-'+s+'.webp'))),slugs);
   assert.deepEqual(H.store['sessions/'+code].doc.grid.tokens,expected);
   assert.equal(await p.evaluate(()=>CloudSync.sceneSnapshot().tokens.find(t=>t.key==='e_extra0').size),2);

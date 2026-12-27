@@ -1,0 +1,222 @@
+{
+  "material": "elven",
+  "armor": {
+    "href": "img/scenes/actors/worn/altmer-elven-extra-poses.webp",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "db68aba4f2f7e34b937fdb00186d1d2ff29481eab39b879f9f565620a6b30b0e",
+    "bytes": 324990,
+    "opaqueBoundingBoxes": [
+      [
+        64,
+        3,
+        285,
+        497
+      ],
+      [
+        45,
+        3,
+        287,
+        497
+      ],
+      [
+        46,
+        2,
+        287,
+        497
+      ],
+      [
+        59,
+        3,
+        296,
+        497
+      ],
+      [
+        67,
+        5,
+        285,
+        500
+      ],
+      [
+        45,
+        4,
+        286,
+        500
+      ],
+      [
+        46,
+        4,
+        286,
+        500
+      ],
+      [
+        59,
+        4,
+        296,
+        500
+      ]
+    ],
+    "alphaVeryLowFraction": 0.7089
+  },
+  "base": {
+    "href": "img/scenes/actors/worn/altmer-cloth-extra-poses.webp",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "4b5ecb22a4d206dfc007e2ac3900c077f32b405ecf66430b2ec3bd8ce5b04120",
+    "bytes": 243998,
+    "opaqueBoundingBoxes": [
+      [
+        64,
+        12,
+        285,
+        497
+      ],
+      [
+        39,
+        12,
+        275,
+        497
+      ],
+      [
+        40,
+        12,
+        289,
+        497
+      ],
+      [
+        60,
+        6,
+        296,
+        497
+      ],
+      [
+        65,
+        13,
+        285,
+        500
+      ],
+      [
+        39,
+        13,
+        276,
+        500
+      ],
+      [
+        40,
+        14,
+        289,
+        500
+      ],
+      [
+        60,
+        5,
+        297,
+        500
+      ]
+    ],
+    "alphaVeryLowFraction": 0.7194
+  },
+  "poses": [
+    "sword",
+    "dual-swords",
+    "mace-shield",
+    "staff"
+  ],
+  "frames": {
+    "altmer-male": [
+      {
+        "head": 190,
+        "headW": 56,
+        "headY": 103,
+        "dx": 1,
+        "dy": 0,
+        "boot": "M 103 346 H 143 L 175 388 V 512 H 103 Z M 166 346 H 175 V 356 Z M 187 346 H 285 V 512 H 187 V 419 H 213 L 187 382 Z",
+        "glove": "M 85 161 Q 106 158 127 180 L 122 236 L 112 264 L 127 284 L 94 302 L 66 284 L 63 254 Z M 245 170 Q 262 165 278 185 L 289 271 L 284 304 L 246 303 Z"
+      },
+      {
+        "head": 173,
+        "headW": 56,
+        "headY": 103,
+        "dx": 9,
+        "dy": 0,
+        "boot": "M 84 346 H 104 L 147 433 H 155 V 512 H 84 Z M 126 346 H 155 V 401 Z M 167 346 H 238 L 216 430 H 167 Z M 257 346 H 267 V 430 H 233 Z M 167 430 H 267 V 512 H 167 Z",
+        "glove": "M 63 160 Q 84 158 105 178 L 100 236 L 89 265 L 105 286 L 74 303 L 46 284 L 44 251 Z M 237 168 Q 257 162 275 186 L 288 258 L 281 292 L 254 306 L 234 286 Z"
+      },
+      {
+        "head": 175,
+        "headW": 56,
+        "headY": 103,
+        "dx": 7,
+        "dy": 0,
+        "boot": "M 86 346 H 158 V 512 H 86 Z M 168 346 H 275 V 512 H 168 Z",
+        "glove": "M 67 161 Q 89 158 109 180 L 104 235 L 95 264 L 109 283 L 77 304 L 46 281 L 45 252 Z"
+      },
+      {
+        "head": 179,
+        "headW": 56,
+        "headY": 103,
+        "dx": 6,
+        "dy": 0,
+        "boot": "M 89 346 H 159 V 512 H 89 Z M 174 346 H 274 V 512 H 174 Z",
+        "glove": "M 84 168 Q 105 164 129 180 L 154 204 L 190 210 Q 205 217 204 237 L 190 249 L 158 239 L 117 223 L 90 207 Z M 204 133 Q 225 127 241 144 L 255 170 L 256 187 L 239 200 L 216 185 L 200 157 Z"
+      }
+    ],
+    "altmer-female": [
+      {
+        "head": 185,
+        "headW": 56,
+        "headY": 106,
+        "dx": 1,
+        "dy": 0,
+        "boot": "M 103 352 H 146 L 174 391 V 512 H 103 Z M 169 352 H 174 V 358 Z M 187 352 H 285 V 512 H 187 V 423 H 213 L 187 385 Z",
+        "glove": "M 85 166 Q 106 164 127 185 L 122 241 L 112 269 L 127 289 L 94 307 L 66 289 L 63 259 Z M 245 176 Q 262 170 278 190 L 289 276 L 284 309 L 246 308 Z"
+      },
+      {
+        "head": 174,
+        "headW": 56,
+        "headY": 106,
+        "dx": 6,
+        "dy": 0,
+        "boot": "M 86 352 H 106 L 147 437 H 156 V 512 H 86 Z M 127 352 H 156 V 405 Z M 169 352 H 239 L 218 434 H 169 Z M 258 352 H 268 V 434 H 234 Z M 169 434 H 268 V 512 H 169 Z",
+        "glove": "M 63 166 Q 84 164 105 184 L 100 242 L 89 270 L 105 291 L 74 308 L 46 289 L 44 256 Z M 237 173 Q 257 168 275 191 L 288 264 L 281 297 L 254 311 L 234 291 Z"
+      },
+      {
+        "head": 175,
+        "headW": 56,
+        "headY": 106,
+        "dx": 5,
+        "dy": 0,
+        "boot": "M 86 352 H 159 V 512 H 86 Z M 168 352 H 274 V 512 H 168 Z",
+        "glove": "M 67 166 Q 89 164 109 185 L 104 240 L 95 269 L 109 288 L 77 309 L 46 286 L 45 257 Z"
+      },
+      {
+        "head": 179,
+        "headW": 56,
+        "headY": 106,
+        "dx": 3,
+        "dy": 0,
+        "boot": "M 91 352 H 161 V 512 H 91 Z M 175 352 H 275 V 512 H 175 Z",
+        "glove": "M 86 173 Q 107 169 132 186 L 156 207 L 190 213 Q 206 219 205 239 L 190 251 L 159 241 L 119 226 L 93 211 Z M 204 137 Q 225 131 241 148 L 256 173 L 257 189 L 239 202 L 216 187 L 200 161 Z"
+      }
+    ]
+  },
+  "faceRegistrationScores": {
+    "altmer-male": [
+      0.883,
+      0.861,
+      0.894,
+      0.856
+    ],
+    "altmer-female": [
+      0.901,
+      0.876,
+      0.878,
+      0.889
+    ]
+  },
+  "notes": [
+    "Four original paired cloth/armor grip poses. Adult male upper row, female lower row. Actual ordinary sword, dual swords, flanged mace with round iron shield, and wooden staff with crystal. Frame 384x512. All opaque bounds within cell, genuine alpha. Face translations measured normalized cross correlation; manually traced shared head/boot/glove cutlines."
+  ],
+  "race": "altmer",
+  "family": "extended"
+}

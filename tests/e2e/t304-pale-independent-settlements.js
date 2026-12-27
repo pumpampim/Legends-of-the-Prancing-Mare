@@ -52,7 +52,8 @@ const sha=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex')
   }
   // Exercise every new real local portal, including the two ways into
   // Nightgate's cellar and the separate lumberjacks' common house.
-  if(!await p.locator('#scene-frame').isVisible())await p.locator('#scene-entry').click();
+  if(await p.locator('#scene-frame').isVisible())await p.locator('#scene-close').click();
+  await p.locator('#scene-preview').click();
   const f=p.frameLocator('#scene-frame');
   for(const city of result.cities){
    await f.locator('#scene-select').selectOption(city.root);

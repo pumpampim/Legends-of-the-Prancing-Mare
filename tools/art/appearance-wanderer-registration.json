@@ -1,0 +1,273 @@
+{
+  "preset": "wanderer",
+  "source": "exec-316590e9-05b2-4a8a-92a9-c195c0637688.png",
+  "sourceSha256": "03fef129b93c1a7e18a1115ec42cb024565070d9d5dab3a712f3270b958c6bef",
+  "sourceSize": [
+    1402,
+    1122
+  ],
+  "ratios": {
+    "nord-male": 0.721,
+    "breton-male": 0.863,
+    "imperial-male": 0.871,
+    "bosmer-male": 0.838,
+    "altmer-male": 0.834,
+    "dunmer-male": 0.786,
+    "orc-male": 0.921,
+    "redguard-male": 0.75,
+    "khajiit-male": 0.806,
+    "argonian-male": 1.031,
+    "nord-female": 0.805,
+    "breton-female": 0.914,
+    "imperial-female": 0.944,
+    "bosmer-female": 0.829,
+    "altmer-female": 0.849,
+    "dunmer-female": 0.887,
+    "orc-female": 0.921,
+    "redguard-female": 0.982,
+    "khajiit-female": 0.777,
+    "argonian-female": 0.978
+  },
+  "heads": [
+    {
+      "key": "nord-male",
+      "bounds": [
+        65,
+        19,
+        256,
+        284
+      ],
+      "width": 191,
+      "height": 265,
+      "bytes": 25068
+    },
+    {
+      "key": "breton-male",
+      "bounds": [
+        322,
+        22,
+        548,
+        284
+      ],
+      "width": 226,
+      "height": 262,
+      "bytes": 29304
+    },
+    {
+      "key": "imperial-male",
+      "bounds": [
+        583,
+        21,
+        812,
+        284
+      ],
+      "width": 229,
+      "height": 263,
+      "bytes": 28416
+    },
+    {
+      "key": "bosmer-male",
+      "bounds": [
+        869,
+        24,
+        1086,
+        283
+      ],
+      "width": 217,
+      "height": 259,
+      "bytes": 25764
+    },
+    {
+      "key": "altmer-male",
+      "bounds": [
+        1147,
+        24,
+        1363,
+        283
+      ],
+      "width": 216,
+      "height": 259,
+      "bytes": 31776
+    },
+    {
+      "key": "dunmer-male",
+      "bounds": [
+        47,
+        293,
+        253,
+        555
+      ],
+      "width": 206,
+      "height": 262,
+      "bytes": 26332
+    },
+    {
+      "key": "orc-male",
+      "bounds": [
+        295,
+        290,
+        540,
+        556
+      ],
+      "width": 245,
+      "height": 266,
+      "bytes": 30870
+    },
+    {
+      "key": "redguard-male",
+      "bounds": [
+        609,
+        303,
+        798,
+        555
+      ],
+      "width": 189,
+      "height": 252,
+      "bytes": 20574
+    },
+    {
+      "key": "khajiit-male",
+      "bounds": [
+        861,
+        288,
+        1077,
+        556
+      ],
+      "width": 216,
+      "height": 268,
+      "bytes": 33358
+    },
+    {
+      "key": "argonian-male",
+      "bounds": [
+        1107,
+        294,
+        1376,
+        555
+      ],
+      "width": 269,
+      "height": 261,
+      "bytes": 37660
+    },
+    {
+      "key": "nord-female",
+      "bounds": [
+        48,
+        563,
+        267,
+        835
+      ],
+      "width": 219,
+      "height": 272,
+      "bytes": 32352
+    },
+    {
+      "key": "breton-female",
+      "bounds": [
+        307,
+        565,
+        553,
+        834
+      ],
+      "width": 246,
+      "height": 269,
+      "bytes": 35408
+    },
+    {
+      "key": "imperial-female",
+      "bounds": [
+        572,
+        567,
+        824,
+        834
+      ],
+      "width": 252,
+      "height": 267,
+      "bytes": 30950
+    },
+    {
+      "key": "bosmer-female",
+      "bounds": [
+        868,
+        560,
+        1096,
+        835
+      ],
+      "width": 228,
+      "height": 275,
+      "bytes": 33826
+    },
+    {
+      "key": "altmer-female",
+      "bounds": [
+        1144,
+        562,
+        1375,
+        834
+      ],
+      "width": 231,
+      "height": 272,
+      "bytes": 33916
+    },
+    {
+      "key": "dunmer-female",
+      "bounds": [
+        34,
+        845,
+        269,
+        1110
+      ],
+      "width": 235,
+      "height": 265,
+      "bytes": 28538
+    },
+    {
+      "key": "orc-female",
+      "bounds": [
+        300,
+        845,
+        544,
+        1110
+      ],
+      "width": 244,
+      "height": 265,
+      "bytes": 29894
+    },
+    {
+      "key": "redguard-female",
+      "bounds": [
+        562,
+        836,
+        831,
+        1110
+      ],
+      "width": 269,
+      "height": 274,
+      "bytes": 36240
+    },
+    {
+      "key": "khajiit-female",
+      "bounds": [
+        879,
+        845,
+        1084,
+        1109
+      ],
+      "width": 205,
+      "height": 264,
+      "bytes": 31376
+    },
+    {
+      "key": "argonian-female",
+      "bounds": [
+        1111,
+        841,
+        1372,
+        1108
+      ],
+      "width": 261,
+      "height": 267,
+      "bytes": 35254
+    }
+  ]
+}

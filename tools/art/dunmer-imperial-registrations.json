@@ -1,0 +1,200 @@
+{
+  "description": "Original fitted pose packs. Cell sizes: armor 1585x992 (396.25x496), cloth 1586x992 (396.5x496). Alpha extrema 0 and 1, all eight true transparent figures checked. Male upper row, female lower row; poses indexed idle, iron sword+round shield, iron greatsword, wooden bow. Registration measured on alpha silhouette at y=48/455, opaque foot bottoms, glove and boot outlines reviewed with a 50px grid. The dx/dy values translate cloth into armor frame coordinates. No unsupported material labels.",
+  "packs": {
+    "dunmer": {
+      "material": "bonemold",
+      "armorWidth": 1585,
+      "armorHeight": 992,
+      "baseWidth": 1586,
+      "baseHeight": 992
+    },
+    "imperial": {
+      "material": "imperial",
+      "armorWidth": 1585,
+      "armorHeight": 992,
+      "baseWidth": 1586,
+      "baseHeight": 992
+    }
+  },
+  "poseIds": [
+    "idle",
+    "sword-shield",
+    "greatsword",
+    "bow"
+  ],
+  "frames": {
+    "dunmer-male": [
+      {
+        "head": 181,
+        "headW": 59,
+        "headY": 101,
+        "dx": -4,
+        "dy": 0,
+        "bootY": 350,
+        "glove": "M 86 191 L 119 191 Q 129 207 124 233 L 118 251 L 125 270 L 122 292 Q 111 306 88 300 L 80 275 L 82 245 Z M 244 190 Q 268 184 282 209 L 290 280 Q 279 307 257 302 L 246 276 L 251 252 L 238 218 Z",
+        "boot": "M 98 344 L 165 344 L 165 495 L 92 495 Z M 192 344 L 258 344 L 290 495 L 194 495 Z"
+      },
+      {
+        "head": 148,
+        "headW": 59,
+        "headY": 101,
+        "dx": -14,
+        "dy": 2,
+        "bootY": 350,
+        "glove": "M 43 187 Q 67 183 88 209 L 78 252 L 86 289 L 50 306 L 24 281 L 28 246 Z",
+        "boot": "M 61 345 L 116 345 L 117 493 L 49 493 Z M 164 343 L 224 343 L 263 493 L 158 493 Z"
+      },
+      {
+        "head": 117,
+        "headW": 59,
+        "headY": 101,
+        "dx": -32,
+        "dy": 2,
+        "bootY": 350,
+        "glove": "M 48 177 Q 69 168 90 181 L 122 199 L 145 185 L 173 190 L 196 218 L 176 243 L 147 264 L 103 252 L 67 230 Z",
+        "boot": "M 25 344 L 92 344 L 69 494 L 9 494 Z M 158 343 L 213 343 L 255 494 L 165 494 Z"
+      },
+      {
+        "head": 117,
+        "headW": 59,
+        "headY": 101,
+        "dx": -34,
+        "dy": 1,
+        "bootY": 350,
+        "glove": "M 24 169 Q 55 158 83 178 L 127 180 L 165 194 L 161 219 L 124 228 L 72 211 L 28 204 Z M 188 174 Q 215 174 235 196 L 258 203 L 275 227 L 267 249 L 228 240 L 198 220 Z",
+        "boot": "M 37 344 L 102 344 L 83 494 L 25 494 Z M 142 344 L 197 344 L 241 494 L 144 494 Z"
+      }
+    ],
+    "dunmer-female": [
+      {
+        "head": 182,
+        "headW": 59,
+        "headY": 101,
+        "dx": 0,
+        "dy": -2,
+        "bootY": 350,
+        "glove": "M 86 191 L 119 191 Q 129 207 124 233 L 118 251 L 125 270 L 122 292 Q 111 306 88 300 L 80 275 L 82 245 Z M 244 190 Q 268 184 282 209 L 290 280 Q 279 307 257 302 L 246 276 L 251 252 L 238 218 Z",
+        "boot": "M 99 344 L 163 344 L 168 495 L 94 495 Z M 193 344 L 255 344 L 290 495 L 194 495 Z"
+      },
+      {
+        "head": 148,
+        "headW": 59,
+        "headY": 101,
+        "dx": -12,
+        "dy": 0,
+        "bootY": 350,
+        "glove": "M 43 187 Q 68 181 94 206 L 80 258 L 84 288 L 51 310 L 22 282 L 25 245 Z",
+        "boot": "M 62 345 L 122 345 L 117 493 L 49 493 Z M 165 345 L 225 345 L 263 493 L 158 493 Z"
+      },
+      {
+        "head": 117,
+        "headW": 59,
+        "headY": 101,
+        "dx": -29,
+        "dy": 0,
+        "bootY": 350,
+        "glove": "M 51 177 Q 77 161 99 181 L 128 198 L 150 185 L 173 190 L 199 214 L 175 243 L 144 264 L 104 252 L 68 230 Z",
+        "boot": "M 25 344 L 92 344 L 69 494 L 9 494 Z M 158 343 L 217 343 L 256 494 L 165 494 Z"
+      },
+      {
+        "head": 117,
+        "headW": 59,
+        "headY": 101,
+        "dx": -35,
+        "dy": -2,
+        "bootY": 350,
+        "glove": "M 24 169 Q 55 158 83 178 L 127 180 L 165 194 L 161 219 L 124 228 L 72 211 L 28 204 Z M 190 174 Q 218 175 239 196 L 258 203 L 275 227 L 267 249 L 228 240 L 198 220 Z",
+        "boot": "M 37 344 L 102 344 L 83 494 L 25 494 Z M 142 344 L 199 344 L 240 494 L 144 494 Z"
+      }
+    ],
+    "imperial-male": [
+      {
+        "head": 180,
+        "headW": 56,
+        "headY": 99,
+        "dx": -8,
+        "dy": 1,
+        "bootY": 355,
+        "glove": "M 79 199 Q 101 196 119 208 L 117 241 L 111 252 L 121 271 L 120 296 Q 111 312 85 308 L 77 275 Z M 246 199 Q 266 193 288 214 L 292 281 Q 283 308 262 309 L 251 284 L 254 259 L 243 231 Z",
+        "boot": "M 99 353 L 165 353 L 158 495 L 94 495 Z M 194 353 L 259 353 L 297 495 L 199 495 Z"
+      },
+      {
+        "head": 138,
+        "headW": 56,
+        "headY": 99,
+        "dx": -14,
+        "dy": 1,
+        "bootY": 355,
+        "glove": "M 31 197 Q 60 193 85 213 L 69 253 L 80 291 L 47 307 L 15 283 L 18 245 Z",
+        "boot": "M 57 352 L 118 352 L 117 495 L 48 495 Z M 160 352 L 226 352 L 263 495 L 157 495 Z"
+      },
+      {
+        "head": 116,
+        "headW": 56,
+        "headY": 99,
+        "dx": -12,
+        "dy": 1,
+        "bootY": 355,
+        "glove": "M 73 188 Q 91 182 111 195 L 134 205 L 150 191 L 174 196 L 207 224 L 190 242 L 166 248 L 147 257 L 129 258 L 104 246 L 77 237 Z",
+        "boot": "M 28 352 L 98 352 L 70 495 L 11 495 Z M 164 352 L 225 352 L 276 495 L 169 495 Z"
+      },
+      {
+        "head": 118,
+        "headW": 56,
+        "headY": 99,
+        "dx": -13,
+        "dy": 1,
+        "bootY": 355,
+        "glove": "M 49 181 Q 71 174 91 179 L 128 185 L 164 199 L 157 228 L 124 236 L 72 216 L 40 211 Z M 198 193 Q 220 189 240 200 L 262 205 L 279 230 L 269 252 L 233 244 L 205 227 Z",
+        "boot": "M 42 351 L 115 351 L 83 495 L 25 495 Z M 148 350 L 212 350 L 260 495 L 150 495 Z"
+      }
+    ],
+    "imperial-female": [
+      {
+        "head": 176,
+        "headW": 57,
+        "headY": 99,
+        "dx": -9,
+        "dy": -1,
+        "bootY": 356,
+        "glove": "M 79 199 Q 101 196 119 208 L 117 241 L 111 252 L 121 271 L 120 296 Q 111 312 85 308 L 77 275 Z M 246 199 Q 266 193 288 214 L 292 281 Q 283 308 262 309 L 251 284 L 254 259 L 243 231 Z",
+        "boot": "M 101 354 L 168 354 L 158 495 L 95 495 Z M 195 354 L 257 354 L 296 495 L 199 495 Z"
+      },
+      {
+        "head": 136,
+        "headW": 57,
+        "headY": 99,
+        "dx": -17,
+        "dy": -1,
+        "bootY": 356,
+        "glove": "M 31 198 Q 60 193 86 213 L 70 252 L 80 292 L 47 308 L 13 282 L 18 245 Z",
+        "boot": "M 57 352 L 118 352 L 116 495 L 47 495 Z M 161 352 L 226 352 L 263 495 L 157 495 Z"
+      },
+      {
+        "head": 115,
+        "headW": 57,
+        "headY": 99,
+        "dx": -16,
+        "dy": -1,
+        "bootY": 356,
+        "glove": "M 77 191 Q 96 186 114 199 L 134 211 L 150 194 L 174 197 L 206 223 L 188 242 L 165 248 L 147 259 L 129 260 L 104 249 L 80 237 Z",
+        "boot": "M 27 354 L 98 354 L 70 495 L 10 495 Z M 163 354 L 225 354 L 276 495 L 169 495 Z"
+      },
+      {
+        "head": 124,
+        "headW": 57,
+        "headY": 99,
+        "dx": -12,
+        "dy": -2,
+        "bootY": 356,
+        "glove": "M 51 185 Q 73 176 93 183 L 133 188 L 169 202 L 161 232 L 129 238 L 73 216 L 40 212 Z M 199 193 Q 222 190 242 200 L 264 205 L 280 232 L 270 253 L 234 245 L 206 228 Z",
+        "boot": "M 43 354 L 115 354 L 83 495 L 26 495 Z M 148 354 L 216 354 L 260 495 L 150 495 Z"
+      }
+    ]
+  },
+  "notes": [
+    "Held weapons are iron/wood, not automatically bonemold or imperial. The equipment material only describes the armor slots.",
+    "When swapping boots in sword-shield/bow poses, blade/bow crosses the boot region; retain common weapon alignment and test mixed combinations, as for existing packs.",
+    "Dunmer female has long braid in cloth, tucked under helmet in armor. Unhelmeted appearance options can replace head area; a small original braid extends below head cutline."
+  ]
+}

@@ -525,18 +525,18 @@
             }
             case 'vamp_lord_bats': {
                 const last = powersUsedToday.lord_bats_turn;
-                if (inCombatNow() && typeof last === 'number' && (gameTurn || 0) - last < 2) { alert(`«Летучие мыши» перезаряжаются: ещё ${2 - ((gameTurn || 0) - last)} ход(а).`); return false; }
-                powersUsedToday.lord_bats_turn = gameTurn || 0;
+                if (inCombatNow() && typeof last==='number' && personalCombatTurnDistance(last,powersUsedToday.lord_bats_tick)<2) { alert(`«Летучие мыши» перезаряжаются: ещё ${2-personalCombatTurnDistance(last,powersUsedToday.lord_bats_tick)} ход(а).`); return false; }
+                powersUsedToday.lord_bats_turn=gameTurn||0;powersUsedToday.lord_bats_tick=combatClockStamp();
                 snLog(`🦇 ${myName} рассыпается стаей летучих мышей и перелетает на 15 футов.`);
                 alertSafe('Летучие мыши: перемести свой жетон на 15 футов (перезарядка 2 хода).');
                 return true;
             }
             case 'vamp_lord_drain': {
-                if (inCombatNow() && powersUsedToday.lord_drain_turn === (gameTurn || 0)) { alert('Поглощение жизни — раз в ход.'); return false; }
+                if (inCombatNow() && typeof powersUsedToday.lord_drain_turn==='number'&&personalCombatTurnDistance(powersUsedToday.lord_drain_turn,powersUsedToday.lord_drain_tick)===0) { alert('Поглощение жизни — раз в ход.'); return false; }
                 const e = pickEnemy(); if (!e) return false;
                 const k = getEnemyMeta(e).kind;
                 if (['undead', 'automaton'].indexOf(k) !== -1) { alert('Поглощение не действует на нежить и механизмы.'); return false; }
-                powersUsedToday.lord_drain_turn = gameTurn || 0;
+                powersUsedToday.lord_drain_turn=gameTurn||0;powersUsedToday.lord_drain_tick=combatClockStamp();
                 CS.applyDamageToEnemy(e.id, 20, myName, `🧛 ${myName} поглощает жизнь «${e.name}»: урон 20`, 'magic', 0).then(r => {
                     const hpEl = document.getElementById('cur-hp'), maxHp = parseInt(document.getElementById('max-hp').value) || 0;
                     const heal = Math.min(r.finalDmg, Math.max(0, maxHp - (parseInt(hpEl.value) || 0)));

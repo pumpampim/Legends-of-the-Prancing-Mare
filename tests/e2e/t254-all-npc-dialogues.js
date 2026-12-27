@@ -20,6 +20,6 @@ const assert=require('node:assert/strict'),S=require('./setup');
   const old=JSON.stringify(H.store['characters/p1'].doc);
   await f.locator('[data-choice]').first().click();await f.locator('#scene-npc-reply').filter({hasText:'Еду, напитки'}).waitFor();
   assert.equal(JSON.stringify(H.store['characters/p1'].doc),old);assert.deepEqual(H.issues,[]);
-  console.log('PASS all 539 unique real NPC baseline dialogues, 47 more island dialogues, no automatic gold/quest/XP/rep, real Raven Rock conversation');
+  console.log('PASS all 539 stored NPC baseline dialogues, including one preserved legacy alias, 47 more island dialogues, no automatic gold/quest/XP/rep, real Raven Rock conversation');
  }finally{await H.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

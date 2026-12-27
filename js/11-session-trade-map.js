@@ -1164,7 +1164,7 @@
         const select = document.getElementById('attack-target-select');
         if (!select) return;
         const session = window.CloudSync ? window.CloudSync.getSessionData() : null;
-        const enemies = (session && session.enemies) || [];
+        const enemies = window.MareSceneSession?.unrelatedDungeon(session,window.CloudSync?.getCurrentUid?.())?[]:(session && session.enemies) || [];
         const showingFog=!!(session?.sceneControl?.enabled&&session.sceneControl.fog&&session.sceneControl.mode!=='city');
         const uid=window.CloudSync?.getCurrentUid?.();
         const visible=showingFog?new Set((window.MareSceneSession.status(session,uid)?.tokens||[]).filter(t=>t.kind==='e').map(t=>t.key)):null;
@@ -1292,7 +1292,7 @@
     function dockInSession() { return !!(window.CloudSync && typeof window.CloudSync.isInSession === 'function' && window.CloudSync.isInSession() && window.CloudSync.getSessionData()); }
     function dockMarkedAlive() {
         const s = window.CloudSync && window.CloudSync.getSessionData && window.CloudSync.getSessionData();
-        if (!s || !s.markedTarget) return null;
+        if (!s || !s.markedTarget||window.MareSceneSession?.unrelatedDungeon(s,window.CloudSync?.getCurrentUid?.())) return null;
         return (s.enemies || []).find(e => e.id === s.markedTarget && (e.curHp || 0) > 0) || null;
     }
     window.updateCombatDock = function () {
@@ -1307,12 +1307,13 @@
         const pct = (a, b) => b > 0 ? Math.max(0, Math.min(100, Math.round(a / b * 100))) : 0;
         const nm = (document.getElementById('char-name') || {}).value || '?';
         const por = document.getElementById('dock-portrait'); if (por) por.textContent = playerPortraitThumb ? '' : nm.charAt(0).toUpperCase();
+        const turnCaption=window.MareSceneSession?.outsideBattle(window.CloudSync?.getSessionData?.(),window.CloudSync?.getCurrentUid?.())?'Бой в другой сцене':`Ход ${gameTurn} · Круг ${gameRound}`;
         const vit = document.getElementById('dock-vitals');
-        if (vit) vit.innerHTML = `<div><strong>${escHtml(nm)}</strong> <span class="st-dock-turn">· Ход ${gameTurn} · Круг ${gameRound}</span></div>` +
+        if (vit) vit.innerHTML = `<div><strong>${escHtml(nm)}</strong> <span class="st-dock-turn">· ${turnCaption}</span></div>` +
             `<div>❤ ${hp}/${maxHp}</div><div class="bar-track"><div class="bar-fill-hp" style="width:${pct(hp, maxHp)}%"></div></div>` +
             `<div>🔷 ${mp}/${maxMp}</div><div class="bar-track"><div class="bar-fill-mp" style="width:${pct(mp, maxMp)}%"></div></div>`;
         const mini = document.getElementById('dock-mini-vitals');
-        if (mini) mini.innerHTML = `❤ ${hp}/${maxHp} · 🔷 ${mp}/${maxMp} <span class="st-dock-turn">· Ход ${gameTurn} · Круг ${gameRound}</span>`;
+        if (mini) mini.innerHTML = `❤ ${hp}/${maxHp} · 🔷 ${mp}/${maxMp} <span class="st-dock-turn">· ${turnCaption}</span>`;
         const eff = document.getElementById('dock-effects');
         if (eff) {
             const list = (activeTimedEffects || []).filter(e => e.turnsRemaining > 0 || e.turnsRemaining === Infinity);
@@ -1763,7 +1764,7 @@
         if (!select) return;
         const session = window.CloudSync ? window.CloudSync.getSessionData() : null;
         const currentTurn = (session && session.sessionTurnCounter) || 0;
-        const eligible = session ? (session.enemies || []).filter(e =>
+        const eligible = session&&!window.MareSceneSession?.unrelatedDungeon(session,window.CloudSync?.getCurrentUid?.()) ? (session.enemies || []).filter(e =>
             e.isRaisable && !e.soulTaken && (e.curHp || 0) <= 0 && !e.raised &&
             (e.diedAtTurn === undefined || currentTurn - e.diedAtTurn <= 5)
         ) : [];

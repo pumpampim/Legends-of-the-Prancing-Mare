@@ -1,0 +1,445 @@
+{
+  "description": "Original 1536×1024 alternate fitted pose atlases. Frames are 384×512. Transform [scale, dx, dy] maps each alternate cell into corresponding steel (Breton) or lamellar (Redguard) primary frame; all alpha masks verified. Use existing cloth atlases. Leather helmet represents actual hide-helm. Dwarven and leather sprites were packed from isolated alpha-gutter source crops by integer translations with no scaling or repaint; all alpha>32 pixels retained. WebP Q88 native packed alpha verified lossless.",
+  "alternatives": {
+    "breton": {
+      "dwarven": {
+        "armor": {
+          "href": "img/scenes/actors/worn/breton-dwarven-poses.webp",
+          "width": 1536,
+          "height": 1024
+        },
+        "register": {
+          "breton-male": [
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              -1
+            ],
+            [
+              1,
+              0,
+              -1
+            ],
+            [
+              1,
+              3,
+              -1
+            ]
+          ],
+          "breton-female": [
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              3,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              3,
+              0
+            ]
+          ]
+        },
+        "headMask": {
+          "requiredHalfWidth": 71,
+          "upperY": 56,
+          "lowerHalfWidth": 66,
+          "description": "Dwarven enclosed helm and crest use wider upper head mask; existing neck seam remains. Nearby shoulder plates remain chest."
+        }
+      }
+    },
+    "redguard": {
+      "iron": {
+        "armor": {
+          "href": "img/scenes/actors/worn/redguard-iron-poses.webp",
+          "width": 1536,
+          "height": 1024
+        },
+        "register": {
+          "redguard-male": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              -1,
+              0
+            ],
+            [
+              1,
+              2,
+              0
+            ],
+            [
+              1,
+              -1,
+              1
+            ]
+          ],
+          "redguard-female": [
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              -1,
+              1
+            ]
+          ]
+        }
+      },
+      "leather": {
+        "armor": {
+          "href": "img/scenes/actors/worn/redguard-leather-poses.webp",
+          "width": 1536,
+          "height": 1024
+        },
+        "register": {
+          "redguard-male": [
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              -2,
+              0
+            ],
+            [
+              1,
+              1,
+              -1
+            ],
+            [
+              1,
+              3,
+              1
+            ]
+          ],
+          "redguard-female": [
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              1,
+              -4,
+              1
+            ],
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              1,
+              4,
+              1
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "alphaBounds": {
+    "breton-dwarven": [
+      [
+        72,
+        3,
+        281,
+        508
+      ],
+      [
+        10,
+        4,
+        277,
+        508
+      ],
+      [
+        29,
+        4,
+        337,
+        508
+      ],
+      [
+        32,
+        4,
+        294,
+        508
+      ],
+      [
+        73,
+        5,
+        278,
+        508
+      ],
+      [
+        10,
+        5,
+        276,
+        508
+      ],
+      [
+        33,
+        5,
+        339,
+        508
+      ],
+      [
+        35,
+        5,
+        295,
+        508
+      ]
+    ],
+    "redguard-iron": [
+      [
+        70,
+        5,
+        279,
+        508
+      ],
+      [
+        13,
+        5,
+        276,
+        507
+      ],
+      [
+        21,
+        5,
+        322,
+        507
+      ],
+      [
+        46,
+        5,
+        307,
+        507
+      ],
+      [
+        70,
+        5,
+        278,
+        507
+      ],
+      [
+        9,
+        5,
+        277,
+        507
+      ],
+      [
+        21,
+        5,
+        322,
+        507
+      ],
+      [
+        47,
+        5,
+        307,
+        507
+      ]
+    ],
+    "redguard-leather": [
+      [
+        65,
+        9,
+        279,
+        507
+      ],
+      [
+        10,
+        9,
+        273,
+        507
+      ],
+      [
+        24,
+        9,
+        318,
+        508
+      ],
+      [
+        40,
+        9,
+        302,
+        507
+      ],
+      [
+        62,
+        5,
+        276,
+        507
+      ],
+      [
+        10,
+        5,
+        277,
+        507
+      ],
+      [
+        19,
+        5,
+        317,
+        507
+      ],
+      [
+        35,
+        5,
+        298,
+        507
+      ]
+    ]
+  },
+  "packingTranslations": {
+    "breton-dwarven": [
+      {
+        "row": 0,
+        "col": 0,
+        "sourceX": 62,
+        "destinationX": 64,
+        "width": 225
+      },
+      {
+        "row": 0,
+        "col": 1,
+        "sourceX": 360,
+        "destinationX": 386,
+        "width": 283
+      },
+      {
+        "row": 0,
+        "col": 2,
+        "sourceX": 753,
+        "destinationX": 789,
+        "width": 324
+      },
+      {
+        "row": 0,
+        "col": 3,
+        "sourceX": 1151,
+        "destinationX": 1176,
+        "width": 278
+      },
+      {
+        "row": 1,
+        "col": 0,
+        "sourceX": 64,
+        "destinationX": 65,
+        "width": 221
+      },
+      {
+        "row": 1,
+        "col": 1,
+        "sourceX": 361,
+        "destinationX": 386,
+        "width": 282
+      },
+      {
+        "row": 1,
+        "col": 2,
+        "sourceX": 755,
+        "destinationX": 793,
+        "width": 322
+      },
+      {
+        "row": 1,
+        "col": 3,
+        "sourceX": 1153,
+        "destinationX": 1179,
+        "width": 276
+      }
+    ],
+    "redguard-iron": [],
+    "redguard-leather": [
+      {
+        "row": 0,
+        "col": 0,
+        "sourceX": 60,
+        "destinationX": 57,
+        "width": 230
+      },
+      {
+        "row": 0,
+        "col": 1,
+        "sourceX": 388,
+        "destinationX": 386,
+        "width": 279
+      },
+      {
+        "row": 0,
+        "col": 2,
+        "sourceX": 756,
+        "destinationX": 784,
+        "width": 310
+      },
+      {
+        "row": 0,
+        "col": 3,
+        "sourceX": 1164,
+        "destinationX": 1184,
+        "width": 278
+      },
+      {
+        "row": 1,
+        "col": 0,
+        "sourceX": 59,
+        "destinationX": 54,
+        "width": 230
+      },
+      {
+        "row": 1,
+        "col": 1,
+        "sourceX": 388,
+        "destinationX": 386,
+        "width": 283
+      },
+      {
+        "row": 1,
+        "col": 2,
+        "sourceX": 757,
+        "destinationX": 779,
+        "width": 314
+      },
+      {
+        "row": 1,
+        "col": 3,
+        "sourceX": 1164,
+        "destinationX": 1179,
+        "width": 279
+      }
+    ]
+  }
+}

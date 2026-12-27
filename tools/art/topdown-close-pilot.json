@@ -1,0 +1,4336 @@
+{
+  "format": "tactical-authored-close-v1",
+  "spriteSize": [
+    128,
+    128
+  ],
+  "poseOrder": [
+    "axe-shield",
+    "dagger",
+    "dual-daggers",
+    "battleaxe"
+  ],
+  "camera": "Same existing steep overhead orientation; each matched row uses common uniform scale and origin, no individual pose stretch.",
+  "sprites": [
+    {
+      "race": "nord",
+      "gender": "male",
+      "material": "iron",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/nord-male-iron-axe-shield.webp",
+      "sourceFile": "exec-9a6dd78b-77ef-457a-851b-214e7cfbc0c9.png",
+      "sourceSha256": "c28c026f99c062ab1dcd8bfcebfa07edc4567b62bcfb9f82d994ed976abc3268",
+      "cell": [
+        0,
+        0
+      ],
+      "wholeRowTransform": [
+        128,
+        0,
+        0
+      ],
+      "sha256": "78eafa772bfbba4ac8b7cb95088837f874423823c384cf87cef2ee1bd9a0b30d",
+      "bytes": 7690,
+      "opaqueBoundingBox": [
+        28,
+        11,
+        102,
+        108
+      ],
+      "alphaVeryLowFraction": 0.7269
+    },
+    {
+      "race": "nord",
+      "gender": "male",
+      "material": "iron",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/nord-male-iron-dagger.webp",
+      "sourceFile": "exec-9a6dd78b-77ef-457a-851b-214e7cfbc0c9.png",
+      "sourceSha256": "c28c026f99c062ab1dcd8bfcebfa07edc4567b62bcfb9f82d994ed976abc3268",
+      "cell": [
+        1,
+        0
+      ],
+      "wholeRowTransform": [
+        128,
+        0,
+        0
+      ],
+      "sha256": "4c4921d066cc23231e5c43cfe74935182ae9f1b07d1d5af92420744e46bb70c8",
+      "bytes": 7648,
+      "opaqueBoundingBox": [
+        29,
+        11,
+        96,
+        108
+      ],
+      "alphaVeryLowFraction": 0.7521
+    },
+    {
+      "race": "nord",
+      "gender": "male",
+      "material": "iron",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/nord-male-iron-dual-daggers.webp",
+      "sourceFile": "exec-9a6dd78b-77ef-457a-851b-214e7cfbc0c9.png",
+      "sourceSha256": "c28c026f99c062ab1dcd8bfcebfa07edc4567b62bcfb9f82d994ed976abc3268",
+      "cell": [
+        2,
+        0
+      ],
+      "wholeRowTransform": [
+        128,
+        0,
+        0
+      ],
+      "sha256": "e4cb8b38420d8fac76d6c1b0475d69fe775315edf949259b46b9e53ca5a994ab",
+      "bytes": 8220,
+      "opaqueBoundingBox": [
+        23,
+        11,
+        105,
+        108
+      ],
+      "alphaVeryLowFraction": 0.7466
+    },
+    {
+      "race": "nord",
+      "gender": "male",
+      "material": "iron",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/nord-male-iron-battleaxe.webp",
+      "sourceFile": "exec-9a6dd78b-77ef-457a-851b-214e7cfbc0c9.png",
+      "sourceSha256": "c28c026f99c062ab1dcd8bfcebfa07edc4567b62bcfb9f82d994ed976abc3268",
+      "cell": [
+        3,
+        0
+      ],
+      "wholeRowTransform": [
+        128,
+        0,
+        0
+      ],
+      "sha256": "ef4899cd9fe5e42c279b39a172fc31f046fd55f65972ee064aace2b062a83747",
+      "bytes": 8260,
+      "opaqueBoundingBox": [
+        34,
+        11,
+        113,
+        108
+      ],
+      "alphaVeryLowFraction": 0.739
+    },
+    {
+      "race": "nord",
+      "gender": "female",
+      "material": "iron",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/nord-female-iron-axe-shield.webp",
+      "sourceFile": "exec-9a6dd78b-77ef-457a-851b-214e7cfbc0c9.png",
+      "sourceSha256": "c28c026f99c062ab1dcd8bfcebfa07edc4567b62bcfb9f82d994ed976abc3268",
+      "cell": [
+        0,
+        1
+      ],
+      "wholeRowTransform": [
+        128,
+        0,
+        0
+      ],
+      "sha256": "a0c3ab72e45166268aa4fdf7107d7f936832f5f663141f43135fc9f99a8bdeda",
+      "bytes": 7230,
+      "opaqueBoundingBox": [
+        29,
+        12,
+        102,
+        108
+      ],
+      "alphaVeryLowFraction": 0.7349
+    },
+    {
+      "race": "nord",
+      "gender": "female",
+      "material": "iron",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/nord-female-iron-dagger.webp",
+      "sourceFile": "exec-9a6dd78b-77ef-457a-851b-214e7cfbc0c9.png",
+      "sourceSha256": "c28c026f99c062ab1dcd8bfcebfa07edc4567b62bcfb9f82d994ed976abc3268",
+      "cell": [
+        1,
+        1
+      ],
+      "wholeRowTransform": [
+        128,
+        0,
+        0
+      ],
+      "sha256": "70a563097b84b91457c729a8f92c999780b18d22bb5e51421737f5e125a01e35",
+      "bytes": 6866,
+      "opaqueBoundingBox": [
+        29,
+        12,
+        96,
+        108
+      ],
+      "alphaVeryLowFraction": 0.7627
+    },
+    {
+      "race": "nord",
+      "gender": "female",
+      "material": "iron",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/nord-female-iron-dual-daggers.webp",
+      "sourceFile": "exec-9a6dd78b-77ef-457a-851b-214e7cfbc0c9.png",
+      "sourceSha256": "c28c026f99c062ab1dcd8bfcebfa07edc4567b62bcfb9f82d994ed976abc3268",
+      "cell": [
+        2,
+        1
+      ],
+      "wholeRowTransform": [
+        128,
+        0,
+        0
+      ],
+      "sha256": "0f23806e409d48384306a64313e4f35b19945381cef7301d743a6ec813e26ac4",
+      "bytes": 8102,
+      "opaqueBoundingBox": [
+        23,
+        12,
+        105,
+        108
+      ],
+      "alphaVeryLowFraction": 0.7549
+    },
+    {
+      "race": "nord",
+      "gender": "female",
+      "material": "iron",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/nord-female-iron-battleaxe.webp",
+      "sourceFile": "exec-9a6dd78b-77ef-457a-851b-214e7cfbc0c9.png",
+      "sourceSha256": "c28c026f99c062ab1dcd8bfcebfa07edc4567b62bcfb9f82d994ed976abc3268",
+      "cell": [
+        3,
+        1
+      ],
+      "wholeRowTransform": [
+        128,
+        0,
+        0
+      ],
+      "sha256": "f9e6d638f23cff8bc921a3b04712bc6737ed8b095081629b35e465c936d85e8b",
+      "bytes": 7952,
+      "opaqueBoundingBox": [
+        33,
+        12,
+        113,
+        108
+      ],
+      "alphaVeryLowFraction": 0.7502
+    },
+    {
+      "race": "nord",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/nord-male-cloth-axe-shield.webp",
+      "sourceFile": "exec-4833dada-1aae-4a2a-b255-77efef6ee850.png",
+      "sourceSha256": "c16e499ca02667f4f009f7d64081a97c07abc0862f25425c7a41636706d9a0ec",
+      "cell": [
+        0,
+        0
+      ],
+      "wholeRowTransform": [
+        113,
+        7,
+        2
+      ],
+      "sha256": "a62bbcc6210ef1090d22fd74134a6e89182d9d90890538fd5ae23b078d3f7ca0",
+      "bytes": 5440,
+      "opaqueBoundingBox": [
+        26,
+        12,
+        98,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7557
+    },
+    {
+      "race": "nord",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/nord-male-cloth-dagger.webp",
+      "sourceFile": "exec-4833dada-1aae-4a2a-b255-77efef6ee850.png",
+      "sourceSha256": "c16e499ca02667f4f009f7d64081a97c07abc0862f25425c7a41636706d9a0ec",
+      "cell": [
+        1,
+        0
+      ],
+      "wholeRowTransform": [
+        113,
+        7,
+        2
+      ],
+      "sha256": "d02cd94332e19e376be1d3754576db62596e5df9196b05a5d2321aa33882ffa1",
+      "bytes": 5224,
+      "opaqueBoundingBox": [
+        30,
+        12,
+        94,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7822
+    },
+    {
+      "race": "nord",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/nord-male-cloth-dual-daggers.webp",
+      "sourceFile": "exec-4833dada-1aae-4a2a-b255-77efef6ee850.png",
+      "sourceSha256": "c16e499ca02667f4f009f7d64081a97c07abc0862f25425c7a41636706d9a0ec",
+      "cell": [
+        2,
+        0
+      ],
+      "wholeRowTransform": [
+        113,
+        7,
+        2
+      ],
+      "sha256": "b198553c4a0b01214bc2d0c9c348fffd053a50653015f8e4883aaf4f1c21746f",
+      "bytes": 5722,
+      "opaqueBoundingBox": [
+        23,
+        12,
+        102,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7755
+    },
+    {
+      "race": "nord",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/nord-male-cloth-battleaxe.webp",
+      "sourceFile": "exec-4833dada-1aae-4a2a-b255-77efef6ee850.png",
+      "sourceSha256": "c16e499ca02667f4f009f7d64081a97c07abc0862f25425c7a41636706d9a0ec",
+      "cell": [
+        3,
+        0
+      ],
+      "wholeRowTransform": [
+        113,
+        7,
+        2
+      ],
+      "sha256": "6733c71e57d60bac2e105ef09e3bb221d2887fd8f86f02845316c1dba38c9b77",
+      "bytes": 5698,
+      "opaqueBoundingBox": [
+        39,
+        10,
+        113,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7672
+    },
+    {
+      "race": "nord",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/nord-female-cloth-axe-shield.webp",
+      "sourceFile": "exec-4833dada-1aae-4a2a-b255-77efef6ee850.png",
+      "sourceSha256": "c16e499ca02667f4f009f7d64081a97c07abc0862f25425c7a41636706d9a0ec",
+      "cell": [
+        0,
+        1
+      ],
+      "wholeRowTransform": [
+        113,
+        7,
+        2
+      ],
+      "sha256": "309073047dcc3d02b7c01ef5ad7cd756e324ab50d100d753578c7a48e7ed843d",
+      "bytes": 5488,
+      "opaqueBoundingBox": [
+        26,
+        12,
+        99,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7572
+    },
+    {
+      "race": "nord",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/nord-female-cloth-dagger.webp",
+      "sourceFile": "exec-4833dada-1aae-4a2a-b255-77efef6ee850.png",
+      "sourceSha256": "c16e499ca02667f4f009f7d64081a97c07abc0862f25425c7a41636706d9a0ec",
+      "cell": [
+        1,
+        1
+      ],
+      "wholeRowTransform": [
+        113,
+        7,
+        2
+      ],
+      "sha256": "b076ee21d8752c9597d7c8a8fe4ac7392e6d8187a504a592f3b568b83829b1b5",
+      "bytes": 5236,
+      "opaqueBoundingBox": [
+        30,
+        12,
+        94,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7861
+    },
+    {
+      "race": "nord",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/nord-female-cloth-dual-daggers.webp",
+      "sourceFile": "exec-4833dada-1aae-4a2a-b255-77efef6ee850.png",
+      "sourceSha256": "c16e499ca02667f4f009f7d64081a97c07abc0862f25425c7a41636706d9a0ec",
+      "cell": [
+        2,
+        1
+      ],
+      "wholeRowTransform": [
+        113,
+        7,
+        2
+      ],
+      "sha256": "656265d1650b8248ce2d07bb73e157819d796331ca891ef8c6eae425e97ecf82",
+      "bytes": 5756,
+      "opaqueBoundingBox": [
+        23,
+        12,
+        104,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7804
+    },
+    {
+      "race": "nord",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/nord-female-cloth-battleaxe.webp",
+      "sourceFile": "exec-4833dada-1aae-4a2a-b255-77efef6ee850.png",
+      "sourceSha256": "c16e499ca02667f4f009f7d64081a97c07abc0862f25425c7a41636706d9a0ec",
+      "cell": [
+        3,
+        1
+      ],
+      "wholeRowTransform": [
+        113,
+        7,
+        2
+      ],
+      "sha256": "d0cbe18a9c4474b615715b6509a708edad95a4d2dc9624dfb3c28bdc45815e9d",
+      "bytes": 5790,
+      "opaqueBoundingBox": [
+        38,
+        9,
+        113,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7734
+    },
+    {
+      "race": "breton",
+      "gender": "male",
+      "material": "steel",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/breton-male-steel-axe-shield.webp",
+      "sourceFile": "exec-63f58852-dc83-4670-a40d-1ba533b4f109.png",
+      "sourceSha256": "8a438dc88eed4d5d5c3f1d8f0d9bca844e4f7170cdf8e07cef8a233ac271e56e",
+      "cell": [
+        0,
+        0
+      ],
+      "wholeRowTransform": [
+        110,
+        9,
+        6
+      ],
+      "sha256": "22de92e597da966c3ae8a013ae66914e6c2fb621ed8310438637403a8709aa42",
+      "bytes": 5866,
+      "opaqueBoundingBox": [
+        30,
+        13,
+        100,
+        107
+      ],
+      "alphaVeryLowFraction": 0.7466
+    },
+    {
+      "race": "breton",
+      "gender": "male",
+      "material": "steel",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/breton-male-steel-dagger.webp",
+      "sourceFile": "exec-63f58852-dc83-4670-a40d-1ba533b4f109.png",
+      "sourceSha256": "8a438dc88eed4d5d5c3f1d8f0d9bca844e4f7170cdf8e07cef8a233ac271e56e",
+      "cell": [
+        1,
+        0
+      ],
+      "wholeRowTransform": [
+        110,
+        9,
+        6
+      ],
+      "sha256": "67ad830ab204749ba9fb995a7080ef10018c3dcecb9878dbb64cf2a7174dac7f",
+      "bytes": 5996,
+      "opaqueBoundingBox": [
+        30,
+        13,
+        98,
+        107
+      ],
+      "alphaVeryLowFraction": 0.7687
+    },
+    {
+      "race": "breton",
+      "gender": "male",
+      "material": "steel",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/breton-male-steel-dual-daggers.webp",
+      "sourceFile": "exec-63f58852-dc83-4670-a40d-1ba533b4f109.png",
+      "sourceSha256": "8a438dc88eed4d5d5c3f1d8f0d9bca844e4f7170cdf8e07cef8a233ac271e56e",
+      "cell": [
+        2,
+        0
+      ],
+      "wholeRowTransform": [
+        110,
+        9,
+        6
+      ],
+      "sha256": "7976d73bd37f9b5a85c67f149d61908bc26c96a6ee9e7daa0aa7f7d4912e3b7c",
+      "bytes": 6290,
+      "opaqueBoundingBox": [
+        24,
+        13,
+        104,
+        107
+      ],
+      "alphaVeryLowFraction": 0.7652
+    },
+    {
+      "race": "breton",
+      "gender": "male",
+      "material": "steel",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/breton-male-steel-battleaxe.webp",
+      "sourceFile": "exec-63f58852-dc83-4670-a40d-1ba533b4f109.png",
+      "sourceSha256": "8a438dc88eed4d5d5c3f1d8f0d9bca844e4f7170cdf8e07cef8a233ac271e56e",
+      "cell": [
+        3,
+        0
+      ],
+      "wholeRowTransform": [
+        110,
+        9,
+        6
+      ],
+      "sha256": "14f464e36c96df42e5c9cb136a6d7b086757b7264af6efd962f80da9f8c6412c",
+      "bytes": 5834,
+      "opaqueBoundingBox": [
+        35,
+        13,
+        108,
+        107
+      ],
+      "alphaVeryLowFraction": 0.7676
+    },
+    {
+      "race": "breton",
+      "gender": "female",
+      "material": "steel",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/breton-female-steel-axe-shield.webp",
+      "sourceFile": "exec-63f58852-dc83-4670-a40d-1ba533b4f109.png",
+      "sourceSha256": "8a438dc88eed4d5d5c3f1d8f0d9bca844e4f7170cdf8e07cef8a233ac271e56e",
+      "cell": [
+        0,
+        1
+      ],
+      "wholeRowTransform": [
+        110,
+        9,
+        6
+      ],
+      "sha256": "f2760032b4360b37896ecc036f4162911f54645bb62cdcc7e7ed30bcde6df3ba",
+      "bytes": 5436,
+      "opaqueBoundingBox": [
+        31,
+        14,
+        99,
+        108
+      ],
+      "alphaVeryLowFraction": 0.7739
+    },
+    {
+      "race": "breton",
+      "gender": "female",
+      "material": "steel",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/breton-female-steel-dagger.webp",
+      "sourceFile": "exec-63f58852-dc83-4670-a40d-1ba533b4f109.png",
+      "sourceSha256": "8a438dc88eed4d5d5c3f1d8f0d9bca844e4f7170cdf8e07cef8a233ac271e56e",
+      "cell": [
+        1,
+        1
+      ],
+      "wholeRowTransform": [
+        110,
+        9,
+        6
+      ],
+      "sha256": "1a846aa8e0685cf031aea19bd1243c5f1c57857c5fb6a92af0245e8bd55e1f22",
+      "bytes": 5490,
+      "opaqueBoundingBox": [
+        32,
+        14,
+        94,
+        108
+      ],
+      "alphaVeryLowFraction": 0.8018
+    },
+    {
+      "race": "breton",
+      "gender": "female",
+      "material": "steel",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/breton-female-steel-dual-daggers.webp",
+      "sourceFile": "exec-63f58852-dc83-4670-a40d-1ba533b4f109.png",
+      "sourceSha256": "8a438dc88eed4d5d5c3f1d8f0d9bca844e4f7170cdf8e07cef8a233ac271e56e",
+      "cell": [
+        2,
+        1
+      ],
+      "wholeRowTransform": [
+        110,
+        9,
+        6
+      ],
+      "sha256": "5bc17b4274ac09cde1bc9e8167c2bdf226ff12a4e89502b148489641dd11591d",
+      "bytes": 5906,
+      "opaqueBoundingBox": [
+        27,
+        14,
+        101,
+        108
+      ],
+      "alphaVeryLowFraction": 0.7957
+    },
+    {
+      "race": "breton",
+      "gender": "female",
+      "material": "steel",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/breton-female-steel-battleaxe.webp",
+      "sourceFile": "exec-63f58852-dc83-4670-a40d-1ba533b4f109.png",
+      "sourceSha256": "8a438dc88eed4d5d5c3f1d8f0d9bca844e4f7170cdf8e07cef8a233ac271e56e",
+      "cell": [
+        3,
+        1
+      ],
+      "wholeRowTransform": [
+        110,
+        9,
+        6
+      ],
+      "sha256": "d726b90708d407a7ade0c8442df84d4bd47d0aee10c566b65777e99e0fe29cc1",
+      "bytes": 5718,
+      "opaqueBoundingBox": [
+        38,
+        14,
+        107,
+        108
+      ],
+      "alphaVeryLowFraction": 0.7952
+    },
+    {
+      "race": "breton",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/breton-male-cloth-axe-shield.webp",
+      "sourceFile": "exec-20b9e11c-bd49-4dc0-b4db-9f498fa1bad6.png",
+      "sourceSha256": "a5c1c1bb2962d4698059385f5683c0eb03eb877f1eacc0c337054fe378ad5396",
+      "cell": [
+        0,
+        0
+      ],
+      "wholeRowTransform": [
+        116,
+        6,
+        5
+      ],
+      "sha256": "df8dbadbfae875e0b098019909dc7ee3341f8c4941dafbe5764c57134fb23de6",
+      "bytes": 5492,
+      "opaqueBoundingBox": [
+        28,
+        14,
+        102,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7437
+    },
+    {
+      "race": "breton",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/breton-male-cloth-dagger.webp",
+      "sourceFile": "exec-20b9e11c-bd49-4dc0-b4db-9f498fa1bad6.png",
+      "sourceSha256": "a5c1c1bb2962d4698059385f5683c0eb03eb877f1eacc0c337054fe378ad5396",
+      "cell": [
+        1,
+        0
+      ],
+      "wholeRowTransform": [
+        116,
+        6,
+        5
+      ],
+      "sha256": "f0ffc9f6553ed8b5437c2f31cb14b9bf3bbeaaa12e006689c76d4379dcfec224",
+      "bytes": 5364,
+      "opaqueBoundingBox": [
+        28,
+        14,
+        95,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7715
+    },
+    {
+      "race": "breton",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/breton-male-cloth-dual-daggers.webp",
+      "sourceFile": "exec-20b9e11c-bd49-4dc0-b4db-9f498fa1bad6.png",
+      "sourceSha256": "a5c1c1bb2962d4698059385f5683c0eb03eb877f1eacc0c337054fe378ad5396",
+      "cell": [
+        2,
+        0
+      ],
+      "wholeRowTransform": [
+        116,
+        6,
+        5
+      ],
+      "sha256": "c9db3ab71871e4b5984ea1c0ec7489269f4d9a14ed4ebc15385ddecf1ccb4fc6",
+      "bytes": 5990,
+      "opaqueBoundingBox": [
+        23,
+        14,
+        105,
+        104
+      ],
+      "alphaVeryLowFraction": 0.765
+    },
+    {
+      "race": "breton",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/breton-male-cloth-battleaxe.webp",
+      "sourceFile": "exec-20b9e11c-bd49-4dc0-b4db-9f498fa1bad6.png",
+      "sourceSha256": "a5c1c1bb2962d4698059385f5683c0eb03eb877f1eacc0c337054fe378ad5396",
+      "cell": [
+        3,
+        0
+      ],
+      "wholeRowTransform": [
+        116,
+        6,
+        5
+      ],
+      "sha256": "638234bf7bca42cf0ddf66e6933facbc3590f17bd7bffa07021959e7d7e295ee",
+      "bytes": 5762,
+      "opaqueBoundingBox": [
+        31,
+        15,
+        111,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7572
+    },
+    {
+      "race": "breton",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/breton-female-cloth-axe-shield.webp",
+      "sourceFile": "exec-20b9e11c-bd49-4dc0-b4db-9f498fa1bad6.png",
+      "sourceSha256": "a5c1c1bb2962d4698059385f5683c0eb03eb877f1eacc0c337054fe378ad5396",
+      "cell": [
+        0,
+        1
+      ],
+      "wholeRowTransform": [
+        110,
+        9,
+        5
+      ],
+      "sha256": "1a931d22a18cd887bdcad0203019795f4c677eaaaf6612124d76fcea3c675f4d",
+      "bytes": 5338,
+      "opaqueBoundingBox": [
+        30,
+        14,
+        99,
+        105
+      ],
+      "alphaVeryLowFraction": 0.767
+    },
+    {
+      "race": "breton",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/breton-female-cloth-dagger.webp",
+      "sourceFile": "exec-20b9e11c-bd49-4dc0-b4db-9f498fa1bad6.png",
+      "sourceSha256": "a5c1c1bb2962d4698059385f5683c0eb03eb877f1eacc0c337054fe378ad5396",
+      "cell": [
+        1,
+        1
+      ],
+      "wholeRowTransform": [
+        110,
+        9,
+        5
+      ],
+      "sha256": "6b0433031ef8b6404248fd790ec4a1384b344fcb2f4e6576c9f380da981ffd68",
+      "bytes": 5182,
+      "opaqueBoundingBox": [
+        31,
+        14,
+        95,
+        105
+      ],
+      "alphaVeryLowFraction": 0.7875
+    },
+    {
+      "race": "breton",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/breton-female-cloth-dual-daggers.webp",
+      "sourceFile": "exec-20b9e11c-bd49-4dc0-b4db-9f498fa1bad6.png",
+      "sourceSha256": "a5c1c1bb2962d4698059385f5683c0eb03eb877f1eacc0c337054fe378ad5396",
+      "cell": [
+        2,
+        1
+      ],
+      "wholeRowTransform": [
+        110,
+        9,
+        5
+      ],
+      "sha256": "d68e98bcfc90a1b8c6bdff221cb16103b8615988e67f2c38cb8d3133f7998f25",
+      "bytes": 5542,
+      "opaqueBoundingBox": [
+        26,
+        14,
+        102,
+        105
+      ],
+      "alphaVeryLowFraction": 0.7869
+    },
+    {
+      "race": "breton",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/breton-female-cloth-battleaxe.webp",
+      "sourceFile": "exec-20b9e11c-bd49-4dc0-b4db-9f498fa1bad6.png",
+      "sourceSha256": "a5c1c1bb2962d4698059385f5683c0eb03eb877f1eacc0c337054fe378ad5396",
+      "cell": [
+        3,
+        1
+      ],
+      "wholeRowTransform": [
+        110,
+        9,
+        5
+      ],
+      "sha256": "f7429fd6b6186f2515662a2b14f4a4d13efe31adbfb02be42134a90cc9a106fc",
+      "bytes": 5446,
+      "opaqueBoundingBox": [
+        34,
+        14,
+        108,
+        105
+      ],
+      "alphaVeryLowFraction": 0.7823
+    },
+    {
+      "race": "redguard",
+      "gender": "male",
+      "material": "lamellar",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/redguard-male-lamellar-axe-shield.webp",
+      "sourceFile": "exec-b3f31834-c9e6-44a8-8ae8-ba2ea35edf89.png",
+      "sourceSha256": "dacb5caecbf7a162266f2bc071712d97c8ca4f5c738d114a95ebaf892dc8fbe8",
+      "cell": [
+        0,
+        0
+      ],
+      "wholeRowTransform": [
+        121,
+        3,
+        2
+      ],
+      "sha256": "2ec7bc481c05bc190d6bace53c3282d94306a40923ea94d08a8c39c51795a533",
+      "bytes": 6322,
+      "opaqueBoundingBox": [
+        24,
+        13,
+        104,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7206
+    },
+    {
+      "race": "redguard",
+      "gender": "male",
+      "material": "lamellar",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/redguard-male-lamellar-dagger.webp",
+      "sourceFile": "exec-b3f31834-c9e6-44a8-8ae8-ba2ea35edf89.png",
+      "sourceSha256": "dacb5caecbf7a162266f2bc071712d97c8ca4f5c738d114a95ebaf892dc8fbe8",
+      "cell": [
+        1,
+        0
+      ],
+      "wholeRowTransform": [
+        121,
+        3,
+        2
+      ],
+      "sha256": "944786e0f5db0c361a53cf36dc98bf0c1c3cbcb20968f8f268773113b7c00c5d",
+      "bytes": 6052,
+      "opaqueBoundingBox": [
+        27,
+        13,
+        99,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7542
+    },
+    {
+      "race": "redguard",
+      "gender": "male",
+      "material": "lamellar",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/redguard-male-lamellar-dual-daggers.webp",
+      "sourceFile": "exec-b3f31834-c9e6-44a8-8ae8-ba2ea35edf89.png",
+      "sourceSha256": "dacb5caecbf7a162266f2bc071712d97c8ca4f5c738d114a95ebaf892dc8fbe8",
+      "cell": [
+        2,
+        0
+      ],
+      "wholeRowTransform": [
+        121,
+        3,
+        2
+      ],
+      "sha256": "3e5f76239c2b934a00407046c7c4c9e6e8823725998d0544e8f5ce3706ff69f8",
+      "bytes": 6806,
+      "opaqueBoundingBox": [
+        26,
+        13,
+        104,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7449
+    },
+    {
+      "race": "redguard",
+      "gender": "male",
+      "material": "lamellar",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/redguard-male-lamellar-battleaxe.webp",
+      "sourceFile": "exec-b3f31834-c9e6-44a8-8ae8-ba2ea35edf89.png",
+      "sourceSha256": "dacb5caecbf7a162266f2bc071712d97c8ca4f5c738d114a95ebaf892dc8fbe8",
+      "cell": [
+        3,
+        0
+      ],
+      "wholeRowTransform": [
+        121,
+        3,
+        2
+      ],
+      "sha256": "e1ddf2b5276724155d6d13e7d87d4a1a55310afb59f02a93bf553c244d4f106c",
+      "bytes": 5800,
+      "opaqueBoundingBox": [
+        34,
+        13,
+        109,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7549
+    },
+    {
+      "race": "redguard",
+      "gender": "female",
+      "material": "lamellar",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/redguard-female-lamellar-axe-shield.webp",
+      "sourceFile": "exec-b3f31834-c9e6-44a8-8ae8-ba2ea35edf89.png",
+      "sourceSha256": "dacb5caecbf7a162266f2bc071712d97c8ca4f5c738d114a95ebaf892dc8fbe8",
+      "cell": [
+        0,
+        1
+      ],
+      "wholeRowTransform": [
+        123,
+        2,
+        0
+      ],
+      "sha256": "13f5ba1381078e47e92ef905a6a1c9ee140b225e7840d8e53d3218188ef5ad9f",
+      "bytes": 6366,
+      "opaqueBoundingBox": [
+        25,
+        11,
+        105,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7207
+    },
+    {
+      "race": "redguard",
+      "gender": "female",
+      "material": "lamellar",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/redguard-female-lamellar-dagger.webp",
+      "sourceFile": "exec-b3f31834-c9e6-44a8-8ae8-ba2ea35edf89.png",
+      "sourceSha256": "dacb5caecbf7a162266f2bc071712d97c8ca4f5c738d114a95ebaf892dc8fbe8",
+      "cell": [
+        1,
+        1
+      ],
+      "wholeRowTransform": [
+        123,
+        2,
+        0
+      ],
+      "sha256": "e46907f3d414c29d76283e765282d7580fe4ef146f6331f8e4841b431e9c9cdf",
+      "bytes": 5966,
+      "opaqueBoundingBox": [
+        28,
+        11,
+        97,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7615
+    },
+    {
+      "race": "redguard",
+      "gender": "female",
+      "material": "lamellar",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/redguard-female-lamellar-dual-daggers.webp",
+      "sourceFile": "exec-b3f31834-c9e6-44a8-8ae8-ba2ea35edf89.png",
+      "sourceSha256": "dacb5caecbf7a162266f2bc071712d97c8ca4f5c738d114a95ebaf892dc8fbe8",
+      "cell": [
+        2,
+        1
+      ],
+      "wholeRowTransform": [
+        123,
+        2,
+        0
+      ],
+      "sha256": "3ef2071823c02793c0054e27d6be2a56c6c67b435e65a8cb09a13fb4690c30fa",
+      "bytes": 6514,
+      "opaqueBoundingBox": [
+        25,
+        11,
+        104,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7542
+    },
+    {
+      "race": "redguard",
+      "gender": "female",
+      "material": "lamellar",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/redguard-female-lamellar-battleaxe.webp",
+      "sourceFile": "exec-b3f31834-c9e6-44a8-8ae8-ba2ea35edf89.png",
+      "sourceSha256": "dacb5caecbf7a162266f2bc071712d97c8ca4f5c738d114a95ebaf892dc8fbe8",
+      "cell": [
+        3,
+        1
+      ],
+      "wholeRowTransform": [
+        123,
+        2,
+        0
+      ],
+      "sha256": "e0f5402775e0918d9e91f7bfdf239740717b940970c06521b3067705d52fe1cc",
+      "bytes": 6222,
+      "opaqueBoundingBox": [
+        34,
+        11,
+        110,
+        104
+      ],
+      "alphaVeryLowFraction": 0.756
+    },
+    {
+      "race": "redguard",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/redguard-male-cloth-axe-shield.webp",
+      "sourceFile": "exec-58236a22-b058-4644-8abb-49f1c60526ef.png",
+      "sourceSha256": "f5500028607b7f22d68d3902045c63d1e88fb6e747a8823db2d2c67acfaf1242",
+      "cell": [
+        0,
+        0
+      ],
+      "wholeRowTransform": [
+        110,
+        9,
+        2
+      ],
+      "sha256": "67fc92ff71e050f5a7f156c4730c809daef062597ddbd81e74ef1b2f4cbbe501",
+      "bytes": 6570,
+      "opaqueBoundingBox": [
+        30,
+        10,
+        108,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7357
+    },
+    {
+      "race": "redguard",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/redguard-male-cloth-dagger.webp",
+      "sourceFile": "exec-58236a22-b058-4644-8abb-49f1c60526ef.png",
+      "sourceSha256": "f5500028607b7f22d68d3902045c63d1e88fb6e747a8823db2d2c67acfaf1242",
+      "cell": [
+        1,
+        0
+      ],
+      "wholeRowTransform": [
+        110,
+        9,
+        2
+      ],
+      "sha256": "8edd42ae449cc2c8b5e897773c3ae73f6135bc63177fde15ef95bb671836f5b3",
+      "bytes": 6214,
+      "opaqueBoundingBox": [
+        32,
+        10,
+        102,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7633
+    },
+    {
+      "race": "redguard",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/redguard-male-cloth-dual-daggers.webp",
+      "sourceFile": "exec-58236a22-b058-4644-8abb-49f1c60526ef.png",
+      "sourceSha256": "f5500028607b7f22d68d3902045c63d1e88fb6e747a8823db2d2c67acfaf1242",
+      "cell": [
+        2,
+        0
+      ],
+      "wholeRowTransform": [
+        110,
+        9,
+        2
+      ],
+      "sha256": "da1c05bb7a507039b1894ede04a3073129fc64fc30209fa9ebeb637203f91cea",
+      "bytes": 6858,
+      "opaqueBoundingBox": [
+        20,
+        10,
+        107,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7557
+    },
+    {
+      "race": "redguard",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/redguard-male-cloth-battleaxe.webp",
+      "sourceFile": "exec-58236a22-b058-4644-8abb-49f1c60526ef.png",
+      "sourceSha256": "f5500028607b7f22d68d3902045c63d1e88fb6e747a8823db2d2c67acfaf1242",
+      "cell": [
+        3,
+        0
+      ],
+      "wholeRowTransform": [
+        110,
+        9,
+        2
+      ],
+      "sha256": "f98ec6cf5b312af130c6930784ce3bfde3cd99cdfe94f6bef1495f996c4b9a15",
+      "bytes": 6592,
+      "opaqueBoundingBox": [
+        30,
+        6,
+        109,
+        104
+      ],
+      "alphaVeryLowFraction": 0.75
+    },
+    {
+      "race": "redguard",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/redguard-female-cloth-axe-shield.webp",
+      "sourceFile": "exec-58236a22-b058-4644-8abb-49f1c60526ef.png",
+      "sourceSha256": "f5500028607b7f22d68d3902045c63d1e88fb6e747a8823db2d2c67acfaf1242",
+      "cell": [
+        0,
+        1
+      ],
+      "wholeRowTransform": [
+        106,
+        11,
+        5
+      ],
+      "sha256": "c5809d9f54ee8878b1f60913be9547fa185853d28f147be955904fa2803a706f",
+      "bytes": 6070,
+      "opaqueBoundingBox": [
+        32,
+        11,
+        106,
+        104
+      ],
+      "alphaVeryLowFraction": 0.756
+    },
+    {
+      "race": "redguard",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/redguard-female-cloth-dagger.webp",
+      "sourceFile": "exec-58236a22-b058-4644-8abb-49f1c60526ef.png",
+      "sourceSha256": "f5500028607b7f22d68d3902045c63d1e88fb6e747a8823db2d2c67acfaf1242",
+      "cell": [
+        1,
+        1
+      ],
+      "wholeRowTransform": [
+        106,
+        11,
+        5
+      ],
+      "sha256": "e2544bd59570c3d306d4b4ae4929152bfc9d67e18ded6bb34056f3319313652d",
+      "bytes": 5800,
+      "opaqueBoundingBox": [
+        33,
+        10,
+        99,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7859
+    },
+    {
+      "race": "redguard",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/redguard-female-cloth-dual-daggers.webp",
+      "sourceFile": "exec-58236a22-b058-4644-8abb-49f1c60526ef.png",
+      "sourceSha256": "f5500028607b7f22d68d3902045c63d1e88fb6e747a8823db2d2c67acfaf1242",
+      "cell": [
+        2,
+        1
+      ],
+      "wholeRowTransform": [
+        106,
+        11,
+        5
+      ],
+      "sha256": "f8fd2d5a8511de1676c222c114cda7dca8eed0443476198a1b8457958d7a32bd",
+      "bytes": 6516,
+      "opaqueBoundingBox": [
+        21,
+        11,
+        106,
+        104
+      ],
+      "alphaVeryLowFraction": 0.779
+    },
+    {
+      "race": "redguard",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/redguard-female-cloth-battleaxe.webp",
+      "sourceFile": "exec-58236a22-b058-4644-8abb-49f1c60526ef.png",
+      "sourceSha256": "f5500028607b7f22d68d3902045c63d1e88fb6e747a8823db2d2c67acfaf1242",
+      "cell": [
+        3,
+        1
+      ],
+      "wholeRowTransform": [
+        106,
+        11,
+        5
+      ],
+      "sha256": "db6874eb8e5ec7563e420952b70ca4f2412c82a04d893d6d853416e5c4870e5a",
+      "bytes": 6240,
+      "opaqueBoundingBox": [
+        32,
+        9,
+        107,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7721
+    },
+    {
+      "race": "bosmer",
+      "gender": "male",
+      "material": "leather",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/bosmer-male-leather-axe-shield.webp",
+      "sourceFile": "exec-53e9408e-b2ac-4c20-90d6-0088301f0f40.png",
+      "sourceSha256": "f7613bd05c2b369523992add532ff1ae66768235ef2311edb0abf776e86100f9",
+      "cell": [
+        0,
+        0
+      ],
+      "wholeRowTransform": [
+        102,
+        13,
+        4
+      ],
+      "sha256": "f2120b41769365e7c67084ccfca12be2e591721c7f2e43c2f257267278f48a6b",
+      "bytes": 5808,
+      "opaqueBoundingBox": [
+        34,
+        11,
+        103,
+        99
+      ],
+      "alphaVeryLowFraction": 0.7728
+    },
+    {
+      "race": "bosmer",
+      "gender": "male",
+      "material": "leather",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/bosmer-male-leather-dagger.webp",
+      "sourceFile": "exec-53e9408e-b2ac-4c20-90d6-0088301f0f40.png",
+      "sourceSha256": "f7613bd05c2b369523992add532ff1ae66768235ef2311edb0abf776e86100f9",
+      "cell": [
+        1,
+        0
+      ],
+      "wholeRowTransform": [
+        102,
+        13,
+        4
+      ],
+      "sha256": "72ede62a82d67468fbbf8fb886fd9f8a48cdbce9ea86a646d0712adf7185a8b0",
+      "bytes": 5472,
+      "opaqueBoundingBox": [
+        33,
+        11,
+        93,
+        99
+      ],
+      "alphaVeryLowFraction": 0.8083
+    },
+    {
+      "race": "bosmer",
+      "gender": "male",
+      "material": "leather",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/bosmer-male-leather-dual-daggers.webp",
+      "sourceFile": "exec-53e9408e-b2ac-4c20-90d6-0088301f0f40.png",
+      "sourceSha256": "f7613bd05c2b369523992add532ff1ae66768235ef2311edb0abf776e86100f9",
+      "cell": [
+        2,
+        0
+      ],
+      "wholeRowTransform": [
+        102,
+        13,
+        4
+      ],
+      "sha256": "113ee73825a6df86d7eb3ecc2af208e8c84927044df7cb8ab87e95485fb1305e",
+      "bytes": 6102,
+      "opaqueBoundingBox": [
+        26,
+        11,
+        100,
+        99
+      ],
+      "alphaVeryLowFraction": 0.8048
+    },
+    {
+      "race": "bosmer",
+      "gender": "male",
+      "material": "leather",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/bosmer-male-leather-battleaxe.webp",
+      "sourceFile": "exec-53e9408e-b2ac-4c20-90d6-0088301f0f40.png",
+      "sourceSha256": "f7613bd05c2b369523992add532ff1ae66768235ef2311edb0abf776e86100f9",
+      "cell": [
+        3,
+        0
+      ],
+      "wholeRowTransform": [
+        102,
+        13,
+        4
+      ],
+      "sha256": "081d43cf2bf03784b6f61e965a1d05615b9962184f5f0d597aab5faed00f25db",
+      "bytes": 6184,
+      "opaqueBoundingBox": [
+        27,
+        8,
+        105,
+        100
+      ],
+      "alphaVeryLowFraction": 0.7879
+    },
+    {
+      "race": "bosmer",
+      "gender": "female",
+      "material": "leather",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/bosmer-female-leather-axe-shield.webp",
+      "sourceFile": "exec-53e9408e-b2ac-4c20-90d6-0088301f0f40.png",
+      "sourceSha256": "f7613bd05c2b369523992add532ff1ae66768235ef2311edb0abf776e86100f9",
+      "cell": [
+        0,
+        1
+      ],
+      "wholeRowTransform": [
+        105,
+        11,
+        3
+      ],
+      "sha256": "67854013a18a53582b561335c09a6f59e667f681873536e184dd1d2005bb47a7",
+      "bytes": 6080,
+      "opaqueBoundingBox": [
+        34,
+        11,
+        103,
+        103
+      ],
+      "alphaVeryLowFraction": 0.7623
+    },
+    {
+      "race": "bosmer",
+      "gender": "female",
+      "material": "leather",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/bosmer-female-leather-dagger.webp",
+      "sourceFile": "exec-53e9408e-b2ac-4c20-90d6-0088301f0f40.png",
+      "sourceSha256": "f7613bd05c2b369523992add532ff1ae66768235ef2311edb0abf776e86100f9",
+      "cell": [
+        1,
+        1
+      ],
+      "wholeRowTransform": [
+        105,
+        11,
+        3
+      ],
+      "sha256": "3707fc0ed7ccf504c54b45a308b0bba87c60303ee45e6e74659bd6afb5f601eb",
+      "bytes": 5518,
+      "opaqueBoundingBox": [
+        34,
+        11,
+        91,
+        103
+      ],
+      "alphaVeryLowFraction": 0.8057
+    },
+    {
+      "race": "bosmer",
+      "gender": "female",
+      "material": "leather",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/bosmer-female-leather-dual-daggers.webp",
+      "sourceFile": "exec-53e9408e-b2ac-4c20-90d6-0088301f0f40.png",
+      "sourceSha256": "f7613bd05c2b369523992add532ff1ae66768235ef2311edb0abf776e86100f9",
+      "cell": [
+        2,
+        1
+      ],
+      "wholeRowTransform": [
+        105,
+        11,
+        3
+      ],
+      "sha256": "ca9a52fd2cca7b4e1ba327c3c53dcc6c10a0daa49d9563f6a3d4a54dbd523302",
+      "bytes": 6136,
+      "opaqueBoundingBox": [
+        26,
+        11,
+        100,
+        103
+      ],
+      "alphaVeryLowFraction": 0.798
+    },
+    {
+      "race": "bosmer",
+      "gender": "female",
+      "material": "leather",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/bosmer-female-leather-battleaxe.webp",
+      "sourceFile": "exec-53e9408e-b2ac-4c20-90d6-0088301f0f40.png",
+      "sourceSha256": "f7613bd05c2b369523992add532ff1ae66768235ef2311edb0abf776e86100f9",
+      "cell": [
+        3,
+        1
+      ],
+      "wholeRowTransform": [
+        105,
+        11,
+        3
+      ],
+      "sha256": "974283f30eef4a11cff25b6b165ac5dd1ac4e59b79c9635ec10e41d400f16e91",
+      "bytes": 6308,
+      "opaqueBoundingBox": [
+        27,
+        9,
+        105,
+        103
+      ],
+      "alphaVeryLowFraction": 0.7841
+    },
+    {
+      "race": "bosmer",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/bosmer-male-cloth-axe-shield.webp",
+      "sourceFile": "exec-b5ccfab0-1fd9-4469-99c1-034765844b85.png",
+      "sourceSha256": "78b17800141488c669c8bef5c9a2cb4012846bf4ada10383b694c91e569f7393",
+      "cell": [
+        0,
+        0
+      ],
+      "wholeRowTransform": [
+        102,
+        13,
+        6
+      ],
+      "sha256": "1872fc042b1211fe63850960d8ef12db32daf28a0823f1b9e4648384d8085859",
+      "bytes": 5418,
+      "opaqueBoundingBox": [
+        35,
+        11,
+        103,
+        100
+      ],
+      "alphaVeryLowFraction": 0.783
+    },
+    {
+      "race": "bosmer",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/bosmer-male-cloth-dagger.webp",
+      "sourceFile": "exec-b5ccfab0-1fd9-4469-99c1-034765844b85.png",
+      "sourceSha256": "78b17800141488c669c8bef5c9a2cb4012846bf4ada10383b694c91e569f7393",
+      "cell": [
+        1,
+        0
+      ],
+      "wholeRowTransform": [
+        102,
+        13,
+        6
+      ],
+      "sha256": "9510bfd29c329bf00226683e8e5d2f85e66c33749f8cadc16617d64a110ef0a9",
+      "bytes": 5252,
+      "opaqueBoundingBox": [
+        38,
+        11,
+        94,
+        100
+      ],
+      "alphaVeryLowFraction": 0.8177
+    },
+    {
+      "race": "bosmer",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/bosmer-male-cloth-dual-daggers.webp",
+      "sourceFile": "exec-b5ccfab0-1fd9-4469-99c1-034765844b85.png",
+      "sourceSha256": "78b17800141488c669c8bef5c9a2cb4012846bf4ada10383b694c91e569f7393",
+      "cell": [
+        2,
+        0
+      ],
+      "wholeRowTransform": [
+        102,
+        13,
+        6
+      ],
+      "sha256": "ee348a533ca75187453869e08ea648ceb3b3368599b59aa32c85dfc4f433412b",
+      "bytes": 5550,
+      "opaqueBoundingBox": [
+        32,
+        11,
+        96,
+        99
+      ],
+      "alphaVeryLowFraction": 0.8163
+    },
+    {
+      "race": "bosmer",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/bosmer-male-cloth-battleaxe.webp",
+      "sourceFile": "exec-b5ccfab0-1fd9-4469-99c1-034765844b85.png",
+      "sourceSha256": "78b17800141488c669c8bef5c9a2cb4012846bf4ada10383b694c91e569f7393",
+      "cell": [
+        3,
+        0
+      ],
+      "wholeRowTransform": [
+        102,
+        13,
+        6
+      ],
+      "sha256": "9c0a2fdc80dba58e9bddfcb6c700883363fe67c89bb7d74f1daf1b1e5222a4b8",
+      "bytes": 5762,
+      "opaqueBoundingBox": [
+        33,
+        10,
+        106,
+        99
+      ],
+      "alphaVeryLowFraction": 0.8015
+    },
+    {
+      "race": "bosmer",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/bosmer-female-cloth-axe-shield.webp",
+      "sourceFile": "exec-b5ccfab0-1fd9-4469-99c1-034765844b85.png",
+      "sourceSha256": "78b17800141488c669c8bef5c9a2cb4012846bf4ada10383b694c91e569f7393",
+      "cell": [
+        0,
+        1
+      ],
+      "wholeRowTransform": [
+        101,
+        13,
+        5
+      ],
+      "sha256": "4a3bc20b049fec9a0385cb05d6abce13ebcbb97de924c6556d2806ca07b383d0",
+      "bytes": 5276,
+      "opaqueBoundingBox": [
+        35,
+        11,
+        100,
+        101
+      ],
+      "alphaVeryLowFraction": 0.7841
+    },
+    {
+      "race": "bosmer",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/bosmer-female-cloth-dagger.webp",
+      "sourceFile": "exec-b5ccfab0-1fd9-4469-99c1-034765844b85.png",
+      "sourceSha256": "78b17800141488c669c8bef5c9a2cb4012846bf4ada10383b694c91e569f7393",
+      "cell": [
+        1,
+        1
+      ],
+      "wholeRowTransform": [
+        101,
+        13,
+        5
+      ],
+      "sha256": "d5a3157f74d2a5c193fb44c7d823acb63d21b9da2e46bc70df9d4b41829ee5fd",
+      "bytes": 5040,
+      "opaqueBoundingBox": [
+        38,
+        11,
+        92,
+        101
+      ],
+      "alphaVeryLowFraction": 0.8204
+    },
+    {
+      "race": "bosmer",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/bosmer-female-cloth-dual-daggers.webp",
+      "sourceFile": "exec-b5ccfab0-1fd9-4469-99c1-034765844b85.png",
+      "sourceSha256": "78b17800141488c669c8bef5c9a2cb4012846bf4ada10383b694c91e569f7393",
+      "cell": [
+        2,
+        1
+      ],
+      "wholeRowTransform": [
+        101,
+        13,
+        5
+      ],
+      "sha256": "c4e3bdf9acb1fc415f455700da3b8cb77ba785465ba77c83ef25b76a5e82367f",
+      "bytes": 5280,
+      "opaqueBoundingBox": [
+        33,
+        11,
+        94,
+        101
+      ],
+      "alphaVeryLowFraction": 0.8171
+    },
+    {
+      "race": "bosmer",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/bosmer-female-cloth-battleaxe.webp",
+      "sourceFile": "exec-b5ccfab0-1fd9-4469-99c1-034765844b85.png",
+      "sourceSha256": "78b17800141488c669c8bef5c9a2cb4012846bf4ada10383b694c91e569f7393",
+      "cell": [
+        3,
+        1
+      ],
+      "wholeRowTransform": [
+        101,
+        13,
+        5
+      ],
+      "sha256": "dc29bbc06003288017cd7fcc5917772e1764f9b08e3b01349f4063015f83589c",
+      "bytes": 5436,
+      "opaqueBoundingBox": [
+        37,
+        10,
+        105,
+        101
+      ],
+      "alphaVeryLowFraction": 0.8051
+    },
+    {
+      "race": "altmer",
+      "gender": "male",
+      "material": "elven",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/altmer-male-elven-axe-shield.webp",
+      "sourceFile": "exec-9046bc15-5109-46c2-aaae-6184c2da8a9d.png",
+      "sourceSha256": "36e29efdf4944fca10bb6e81933baff386b5d7c3b0e9f2933495fef544470ad6",
+      "cell": [
+        0,
+        0
+      ],
+      "wholeRowTransform": [
+        102,
+        13,
+        5
+      ],
+      "sha256": "42e1a827bd3f2bc2e320f8fcf9f33cda2987253c5bfc6be5a6fe604ce8255b3e",
+      "bytes": 5716,
+      "opaqueBoundingBox": [
+        33,
+        10,
+        97,
+        103
+      ],
+      "alphaVeryLowFraction": 0.7897
+    },
+    {
+      "race": "altmer",
+      "gender": "male",
+      "material": "elven",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/altmer-male-elven-dagger.webp",
+      "sourceFile": "exec-9046bc15-5109-46c2-aaae-6184c2da8a9d.png",
+      "sourceSha256": "36e29efdf4944fca10bb6e81933baff386b5d7c3b0e9f2933495fef544470ad6",
+      "cell": [
+        1,
+        0
+      ],
+      "wholeRowTransform": [
+        102,
+        13,
+        5
+      ],
+      "sha256": "eebff7f395e6368df6ae82c6defcbab1f0dc4464c7210926728f7a5671500bbd",
+      "bytes": 5704,
+      "opaqueBoundingBox": [
+        34,
+        10,
+        92,
+        103
+      ],
+      "alphaVeryLowFraction": 0.8123
+    },
+    {
+      "race": "altmer",
+      "gender": "male",
+      "material": "elven",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/altmer-male-elven-dual-daggers.webp",
+      "sourceFile": "exec-9046bc15-5109-46c2-aaae-6184c2da8a9d.png",
+      "sourceSha256": "36e29efdf4944fca10bb6e81933baff386b5d7c3b0e9f2933495fef544470ad6",
+      "cell": [
+        2,
+        0
+      ],
+      "wholeRowTransform": [
+        102,
+        13,
+        5
+      ],
+      "sha256": "12b98a117ad98a11dcf2a206744812910fa12bfcc933c68d36960382b781398f",
+      "bytes": 6266,
+      "opaqueBoundingBox": [
+        30,
+        10,
+        102,
+        103
+      ],
+      "alphaVeryLowFraction": 0.8046
+    },
+    {
+      "race": "altmer",
+      "gender": "male",
+      "material": "elven",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/altmer-male-elven-battleaxe.webp",
+      "sourceFile": "exec-9046bc15-5109-46c2-aaae-6184c2da8a9d.png",
+      "sourceSha256": "36e29efdf4944fca10bb6e81933baff386b5d7c3b0e9f2933495fef544470ad6",
+      "cell": [
+        3,
+        0
+      ],
+      "wholeRowTransform": [
+        102,
+        13,
+        5
+      ],
+      "sha256": "bf83b28f240fb65af099e7fe2b4a6d027b1fda1365c17af6f3aa34c859ee8d32",
+      "bytes": 5912,
+      "opaqueBoundingBox": [
+        37,
+        10,
+        104,
+        103
+      ],
+      "alphaVeryLowFraction": 0.7989
+    },
+    {
+      "race": "altmer",
+      "gender": "female",
+      "material": "elven",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/altmer-female-elven-axe-shield.webp",
+      "sourceFile": "exec-9046bc15-5109-46c2-aaae-6184c2da8a9d.png",
+      "sourceSha256": "36e29efdf4944fca10bb6e81933baff386b5d7c3b0e9f2933495fef544470ad6",
+      "cell": [
+        0,
+        1
+      ],
+      "wholeRowTransform": [
+        100,
+        14,
+        6
+      ],
+      "sha256": "fb96e03e2b74e08a059b4494a56950f89752a006230d212b48d453e3ee25e733",
+      "bytes": 5748,
+      "opaqueBoundingBox": [
+        34,
+        11,
+        97,
+        103
+      ],
+      "alphaVeryLowFraction": 0.8015
+    },
+    {
+      "race": "altmer",
+      "gender": "female",
+      "material": "elven",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/altmer-female-elven-dagger.webp",
+      "sourceFile": "exec-9046bc15-5109-46c2-aaae-6184c2da8a9d.png",
+      "sourceSha256": "36e29efdf4944fca10bb6e81933baff386b5d7c3b0e9f2933495fef544470ad6",
+      "cell": [
+        1,
+        1
+      ],
+      "wholeRowTransform": [
+        100,
+        14,
+        6
+      ],
+      "sha256": "0ec2289ad7da43ddc2ec75664a400951e8a59e4e964eb8113c160b7588a295a5",
+      "bytes": 5486,
+      "opaqueBoundingBox": [
+        35,
+        11,
+        91,
+        103
+      ],
+      "alphaVeryLowFraction": 0.8289
+    },
+    {
+      "race": "altmer",
+      "gender": "female",
+      "material": "elven",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/altmer-female-elven-dual-daggers.webp",
+      "sourceFile": "exec-9046bc15-5109-46c2-aaae-6184c2da8a9d.png",
+      "sourceSha256": "36e29efdf4944fca10bb6e81933baff386b5d7c3b0e9f2933495fef544470ad6",
+      "cell": [
+        2,
+        1
+      ],
+      "wholeRowTransform": [
+        100,
+        14,
+        6
+      ],
+      "sha256": "03a9ae66a8917044730ba8ea0ca5d2d93ca0b520d83324f80e927d95ec6d749e",
+      "bytes": 5902,
+      "opaqueBoundingBox": [
+        31,
+        11,
+        101,
+        103
+      ],
+      "alphaVeryLowFraction": 0.8216
+    },
+    {
+      "race": "altmer",
+      "gender": "female",
+      "material": "elven",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/altmer-female-elven-battleaxe.webp",
+      "sourceFile": "exec-9046bc15-5109-46c2-aaae-6184c2da8a9d.png",
+      "sourceSha256": "36e29efdf4944fca10bb6e81933baff386b5d7c3b0e9f2933495fef544470ad6",
+      "cell": [
+        3,
+        1
+      ],
+      "wholeRowTransform": [
+        100,
+        14,
+        6
+      ],
+      "sha256": "8cda778abe0ca8ef889646f13e732cdecd6cbe55f64fcbbd143f381a5ebbf26e",
+      "bytes": 5674,
+      "opaqueBoundingBox": [
+        38,
+        11,
+        103,
+        103
+      ],
+      "alphaVeryLowFraction": 0.8145
+    },
+    {
+      "race": "altmer",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/altmer-male-cloth-axe-shield.webp",
+      "sourceFile": "exec-f5ffb060-b01c-448a-95f4-a5bcb86ed79c.png",
+      "sourceSha256": "1215f3ff040facd40793ede5e505e476e481b5baa972fe413c40b4cc118aeee2",
+      "cell": [
+        0,
+        0
+      ],
+      "wholeRowTransform": [
+        109,
+        9,
+        3
+      ],
+      "sha256": "6598947a282ca9a2af14f15eb121e05f6507893382ef4803ec3557eb6071e5ce",
+      "bytes": 5440,
+      "opaqueBoundingBox": [
+        45,
+        11,
+        109,
+        103
+      ],
+      "alphaVeryLowFraction": 0.7614
+    },
+    {
+      "race": "altmer",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/altmer-male-cloth-dagger.webp",
+      "sourceFile": "exec-f5ffb060-b01c-448a-95f4-a5bcb86ed79c.png",
+      "sourceSha256": "1215f3ff040facd40793ede5e505e476e481b5baa972fe413c40b4cc118aeee2",
+      "cell": [
+        1,
+        0
+      ],
+      "wholeRowTransform": [
+        109,
+        9,
+        3
+      ],
+      "sha256": "b7cf6eeabab5b08651ef098d01ddc3d18957a29017c750fc0770889718b221a5",
+      "bytes": 5466,
+      "opaqueBoundingBox": [
+        35,
+        11,
+        97,
+        103
+      ],
+      "alphaVeryLowFraction": 0.775
+    },
+    {
+      "race": "altmer",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/altmer-male-cloth-dual-daggers.webp",
+      "sourceFile": "exec-f5ffb060-b01c-448a-95f4-a5bcb86ed79c.png",
+      "sourceSha256": "1215f3ff040facd40793ede5e505e476e481b5baa972fe413c40b4cc118aeee2",
+      "cell": [
+        2,
+        0
+      ],
+      "wholeRowTransform": [
+        109,
+        9,
+        3
+      ],
+      "sha256": "f155fcb9817058bcac57b4eaf4f3cbf543aa5b331d9ddc67aed84c096b66f5c3",
+      "bytes": 6054,
+      "opaqueBoundingBox": [
+        25,
+        11,
+        94,
+        103
+      ],
+      "alphaVeryLowFraction": 0.7701
+    },
+    {
+      "race": "altmer",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/altmer-male-cloth-battleaxe.webp",
+      "sourceFile": "exec-f5ffb060-b01c-448a-95f4-a5bcb86ed79c.png",
+      "sourceSha256": "1215f3ff040facd40793ede5e505e476e481b5baa972fe413c40b4cc118aeee2",
+      "cell": [
+        3,
+        0
+      ],
+      "wholeRowTransform": [
+        109,
+        9,
+        3
+      ],
+      "sha256": "8f9f815da3356277a938888661bc98f643e8955fef4ad68c81180566be69f11c",
+      "bytes": 6184,
+      "opaqueBoundingBox": [
+        21,
+        11,
+        99,
+        103
+      ],
+      "alphaVeryLowFraction": 0.7629
+    },
+    {
+      "race": "altmer",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/altmer-female-cloth-axe-shield.webp",
+      "sourceFile": "exec-f5ffb060-b01c-448a-95f4-a5bcb86ed79c.png",
+      "sourceSha256": "1215f3ff040facd40793ede5e505e476e481b5baa972fe413c40b4cc118aeee2",
+      "cell": [
+        0,
+        1
+      ],
+      "wholeRowTransform": [
+        107,
+        10,
+        4
+      ],
+      "sha256": "e2077c96f52e0f6853270eef882ec75c3af1676e3bdb67d82df842e5029d1135",
+      "bytes": 5346,
+      "opaqueBoundingBox": [
+        44,
+        11,
+        107,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7751
+    },
+    {
+      "race": "altmer",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/altmer-female-cloth-dagger.webp",
+      "sourceFile": "exec-f5ffb060-b01c-448a-95f4-a5bcb86ed79c.png",
+      "sourceSha256": "1215f3ff040facd40793ede5e505e476e481b5baa972fe413c40b4cc118aeee2",
+      "cell": [
+        1,
+        1
+      ],
+      "wholeRowTransform": [
+        107,
+        10,
+        4
+      ],
+      "sha256": "bc605fa423c0efa4e5a36e0ebb1f2ee5a477a77ef66879173d8f1ef644f9792b",
+      "bytes": 5426,
+      "opaqueBoundingBox": [
+        36,
+        12,
+        96,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7951
+    },
+    {
+      "race": "altmer",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/altmer-female-cloth-dual-daggers.webp",
+      "sourceFile": "exec-f5ffb060-b01c-448a-95f4-a5bcb86ed79c.png",
+      "sourceSha256": "1215f3ff040facd40793ede5e505e476e481b5baa972fe413c40b4cc118aeee2",
+      "cell": [
+        2,
+        1
+      ],
+      "wholeRowTransform": [
+        107,
+        10,
+        4
+      ],
+      "sha256": "7d2348497268d181a6f2ce3cd3d560bf2b4db86670da10a47c2cf5e2e0e2c757",
+      "bytes": 5726,
+      "opaqueBoundingBox": [
+        24,
+        12,
+        94,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7908
+    },
+    {
+      "race": "altmer",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/altmer-female-cloth-battleaxe.webp",
+      "sourceFile": "exec-f5ffb060-b01c-448a-95f4-a5bcb86ed79c.png",
+      "sourceSha256": "1215f3ff040facd40793ede5e505e476e481b5baa972fe413c40b4cc118aeee2",
+      "cell": [
+        3,
+        1
+      ],
+      "wholeRowTransform": [
+        107,
+        10,
+        4
+      ],
+      "sha256": "12618089089cac06f79a229291696e597f1584f17d75c76bcf39c47e158aaed9",
+      "bytes": 5876,
+      "opaqueBoundingBox": [
+        21,
+        12,
+        93,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7792
+    },
+    {
+      "race": "dunmer",
+      "gender": "male",
+      "material": "bonemold",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/dunmer-male-bonemold-axe-shield.webp",
+      "sourceFile": "exec-4a9fdbef-27b3-4d5e-bc83-03481107b4fd.png",
+      "sourceSha256": "4f159aae1523cf6b9bd0fe50d422d4050e59ba9b294e46d17a08350727395a63",
+      "cell": [
+        0,
+        0
+      ],
+      "wholeRowTransform": [
+        102,
+        13,
+        6
+      ],
+      "sha256": "a83662fd4f9a10a1e2324c57515a2ba84d040372ec8b49a99c4a67eb5407d940",
+      "bytes": 5672,
+      "opaqueBoundingBox": [
+        32,
+        9,
+        95,
+        101
+      ],
+      "alphaVeryLowFraction": 0.7883
+    },
+    {
+      "race": "dunmer",
+      "gender": "male",
+      "material": "bonemold",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/dunmer-male-bonemold-dagger.webp",
+      "sourceFile": "exec-4a9fdbef-27b3-4d5e-bc83-03481107b4fd.png",
+      "sourceSha256": "4f159aae1523cf6b9bd0fe50d422d4050e59ba9b294e46d17a08350727395a63",
+      "cell": [
+        1,
+        0
+      ],
+      "wholeRowTransform": [
+        102,
+        13,
+        6
+      ],
+      "sha256": "420bf3f3f2dc009ef8a58aec9af9e25f98962c060a75014fe8936f0d2898e618",
+      "bytes": 5550,
+      "opaqueBoundingBox": [
+        36,
+        9,
+        90,
+        101
+      ],
+      "alphaVeryLowFraction": 0.8096
+    },
+    {
+      "race": "dunmer",
+      "gender": "male",
+      "material": "bonemold",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/dunmer-male-bonemold-dual-daggers.webp",
+      "sourceFile": "exec-4a9fdbef-27b3-4d5e-bc83-03481107b4fd.png",
+      "sourceSha256": "4f159aae1523cf6b9bd0fe50d422d4050e59ba9b294e46d17a08350727395a63",
+      "cell": [
+        2,
+        0
+      ],
+      "wholeRowTransform": [
+        102,
+        13,
+        6
+      ],
+      "sha256": "953ecf2ff2068efd807a65dd9969bc509cbb9667660bfcdade6f28d0b4de61ae",
+      "bytes": 5902,
+      "opaqueBoundingBox": [
+        33,
+        9,
+        96,
+        101
+      ],
+      "alphaVeryLowFraction": 0.809
+    },
+    {
+      "race": "dunmer",
+      "gender": "male",
+      "material": "bonemold",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/dunmer-male-bonemold-battleaxe.webp",
+      "sourceFile": "exec-4a9fdbef-27b3-4d5e-bc83-03481107b4fd.png",
+      "sourceSha256": "4f159aae1523cf6b9bd0fe50d422d4050e59ba9b294e46d17a08350727395a63",
+      "cell": [
+        3,
+        0
+      ],
+      "wholeRowTransform": [
+        102,
+        13,
+        6
+      ],
+      "sha256": "0bcec97ac0dccdda3a7dd28509663a854b373ec5657460dd177d52ac611d44ea",
+      "bytes": 5702,
+      "opaqueBoundingBox": [
+        41,
+        9,
+        105,
+        101
+      ],
+      "alphaVeryLowFraction": 0.8033
+    },
+    {
+      "race": "dunmer",
+      "gender": "female",
+      "material": "bonemold",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/dunmer-female-bonemold-axe-shield.webp",
+      "sourceFile": "exec-4a9fdbef-27b3-4d5e-bc83-03481107b4fd.png",
+      "sourceSha256": "4f159aae1523cf6b9bd0fe50d422d4050e59ba9b294e46d17a08350727395a63",
+      "cell": [
+        0,
+        1
+      ],
+      "wholeRowTransform": [
+        103,
+        12,
+        5
+      ],
+      "sha256": "e82ac3c7140a0b9b3fb1abe397a72d6b2f96e175d4c8fe6bc40a15c00777b22c",
+      "bytes": 5496,
+      "opaqueBoundingBox": [
+        32,
+        10,
+        93,
+        101
+      ],
+      "alphaVeryLowFraction": 0.8019
+    },
+    {
+      "race": "dunmer",
+      "gender": "female",
+      "material": "bonemold",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/dunmer-female-bonemold-dagger.webp",
+      "sourceFile": "exec-4a9fdbef-27b3-4d5e-bc83-03481107b4fd.png",
+      "sourceSha256": "4f159aae1523cf6b9bd0fe50d422d4050e59ba9b294e46d17a08350727395a63",
+      "cell": [
+        1,
+        1
+      ],
+      "wholeRowTransform": [
+        103,
+        12,
+        5
+      ],
+      "sha256": "b9ff785e82e629548c78d9f673923c0b64ddcb4ee7d3d4278b896c1c54e09771",
+      "bytes": 5502,
+      "opaqueBoundingBox": [
+        36,
+        10,
+        90,
+        101
+      ],
+      "alphaVeryLowFraction": 0.8233
+    },
+    {
+      "race": "dunmer",
+      "gender": "female",
+      "material": "bonemold",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/dunmer-female-bonemold-dual-daggers.webp",
+      "sourceFile": "exec-4a9fdbef-27b3-4d5e-bc83-03481107b4fd.png",
+      "sourceSha256": "4f159aae1523cf6b9bd0fe50d422d4050e59ba9b294e46d17a08350727395a63",
+      "cell": [
+        2,
+        1
+      ],
+      "wholeRowTransform": [
+        103,
+        12,
+        5
+      ],
+      "sha256": "1578fd34e41466625e986f9df966a68381bae2aacd404f1c9d66c7cae6c745f8",
+      "bytes": 5744,
+      "opaqueBoundingBox": [
+        32,
+        10,
+        95,
+        101
+      ],
+      "alphaVeryLowFraction": 0.8215
+    },
+    {
+      "race": "dunmer",
+      "gender": "female",
+      "material": "bonemold",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/dunmer-female-bonemold-battleaxe.webp",
+      "sourceFile": "exec-4a9fdbef-27b3-4d5e-bc83-03481107b4fd.png",
+      "sourceSha256": "4f159aae1523cf6b9bd0fe50d422d4050e59ba9b294e46d17a08350727395a63",
+      "cell": [
+        3,
+        1
+      ],
+      "wholeRowTransform": [
+        103,
+        12,
+        5
+      ],
+      "sha256": "a96b394c852994b9dc4b768b7418092ab5690eee333fb40f626692307ba7995e",
+      "bytes": 5744,
+      "opaqueBoundingBox": [
+        40,
+        10,
+        105,
+        101
+      ],
+      "alphaVeryLowFraction": 0.8141
+    },
+    {
+      "race": "dunmer",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/dunmer-male-cloth-axe-shield.webp",
+      "sourceFile": "exec-96e181e8-6b3d-44cc-837c-1fa3b414d56f.png",
+      "sourceSha256": "6b835789250391a755a59e88984475e449f17304177801adb3cf91d63d2768df",
+      "cell": [
+        0,
+        0
+      ],
+      "wholeRowTransform": [
+        115,
+        6,
+        1
+      ],
+      "sha256": "524515339d9d312d4600b75884984d246794aa6c97a9b5a324d7ae6a649f54e7",
+      "bytes": 5544,
+      "opaqueBoundingBox": [
+        27,
+        10,
+        99,
+        101
+      ],
+      "alphaVeryLowFraction": 0.7612
+    },
+    {
+      "race": "dunmer",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/dunmer-male-cloth-dagger.webp",
+      "sourceFile": "exec-96e181e8-6b3d-44cc-837c-1fa3b414d56f.png",
+      "sourceSha256": "6b835789250391a755a59e88984475e449f17304177801adb3cf91d63d2768df",
+      "cell": [
+        1,
+        0
+      ],
+      "wholeRowTransform": [
+        115,
+        6,
+        1
+      ],
+      "sha256": "01fee4aecb9db0528f2e52f010e710396540106e874961ac326a3436c9e1f852",
+      "bytes": 5130,
+      "opaqueBoundingBox": [
+        31,
+        10,
+        92,
+        101
+      ],
+      "alphaVeryLowFraction": 0.7921
+    },
+    {
+      "race": "dunmer",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/dunmer-male-cloth-dual-daggers.webp",
+      "sourceFile": "exec-96e181e8-6b3d-44cc-837c-1fa3b414d56f.png",
+      "sourceSha256": "6b835789250391a755a59e88984475e449f17304177801adb3cf91d63d2768df",
+      "cell": [
+        2,
+        0
+      ],
+      "wholeRowTransform": [
+        115,
+        6,
+        1
+      ],
+      "sha256": "a5f6ef755faa93d427989a064134ba2e788ed1bb6a6224038ad1b0463a9e9be2",
+      "bytes": 5588,
+      "opaqueBoundingBox": [
+        24,
+        10,
+        102,
+        101
+      ],
+      "alphaVeryLowFraction": 0.789
+    },
+    {
+      "race": "dunmer",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/dunmer-male-cloth-battleaxe.webp",
+      "sourceFile": "exec-96e181e8-6b3d-44cc-837c-1fa3b414d56f.png",
+      "sourceSha256": "6b835789250391a755a59e88984475e449f17304177801adb3cf91d63d2768df",
+      "cell": [
+        3,
+        0
+      ],
+      "wholeRowTransform": [
+        115,
+        6,
+        1
+      ],
+      "sha256": "f4363467a521fbc513a30370edf8ac929807755065ba93bb9b26624bc1690851",
+      "bytes": 5792,
+      "opaqueBoundingBox": [
+        36,
+        8,
+        107,
+        101
+      ],
+      "alphaVeryLowFraction": 0.7836
+    },
+    {
+      "race": "dunmer",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/dunmer-female-cloth-axe-shield.webp",
+      "sourceFile": "exec-96e181e8-6b3d-44cc-837c-1fa3b414d56f.png",
+      "sourceSha256": "6b835789250391a755a59e88984475e449f17304177801adb3cf91d63d2768df",
+      "cell": [
+        0,
+        1
+      ],
+      "wholeRowTransform": [
+        111,
+        8,
+        2
+      ],
+      "sha256": "9b62e4cccf0079f0609fb32eca786908c26a862dd9372cb1b4b6bab1dfbfba09",
+      "bytes": 5484,
+      "opaqueBoundingBox": [
+        28,
+        11,
+        98,
+        103
+      ],
+      "alphaVeryLowFraction": 0.772
+    },
+    {
+      "race": "dunmer",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/dunmer-female-cloth-dagger.webp",
+      "sourceFile": "exec-96e181e8-6b3d-44cc-837c-1fa3b414d56f.png",
+      "sourceSha256": "6b835789250391a755a59e88984475e449f17304177801adb3cf91d63d2768df",
+      "cell": [
+        1,
+        1
+      ],
+      "wholeRowTransform": [
+        111,
+        8,
+        2
+      ],
+      "sha256": "3dc232d24ef4c7458c758a59e865e19b28b0129da8d0ff7cefaceac9e4eee7b1",
+      "bytes": 5086,
+      "opaqueBoundingBox": [
+        33,
+        11,
+        92,
+        103
+      ],
+      "alphaVeryLowFraction": 0.8036
+    },
+    {
+      "race": "dunmer",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/dunmer-female-cloth-dual-daggers.webp",
+      "sourceFile": "exec-96e181e8-6b3d-44cc-837c-1fa3b414d56f.png",
+      "sourceSha256": "6b835789250391a755a59e88984475e449f17304177801adb3cf91d63d2768df",
+      "cell": [
+        2,
+        1
+      ],
+      "wholeRowTransform": [
+        111,
+        8,
+        2
+      ],
+      "sha256": "2e9b7850f8e951a81d80841e57084dcab9c8dd7787ab5130f670b9f46994d17f",
+      "bytes": 5606,
+      "opaqueBoundingBox": [
+        26,
+        11,
+        101,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7993
+    },
+    {
+      "race": "dunmer",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/dunmer-female-cloth-battleaxe.webp",
+      "sourceFile": "exec-96e181e8-6b3d-44cc-837c-1fa3b414d56f.png",
+      "sourceSha256": "6b835789250391a755a59e88984475e449f17304177801adb3cf91d63d2768df",
+      "cell": [
+        3,
+        1
+      ],
+      "wholeRowTransform": [
+        111,
+        8,
+        2
+      ],
+      "sha256": "d30a00658d8b34d03141a02697cf624a9d33efd506faeed043fd20c36cd0c336",
+      "bytes": 5496,
+      "opaqueBoundingBox": [
+        38,
+        8,
+        105,
+        103
+      ],
+      "alphaVeryLowFraction": 0.7949
+    },
+    {
+      "race": "imperial",
+      "gender": "male",
+      "material": "imperial",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/imperial-male-imperial-axe-shield.webp",
+      "sourceFile": "exec-37c1353d-a5cd-4152-a67c-dc7708ef048d.png",
+      "sourceSha256": "8da622eb02bcdaeb20a3c2d503ea580e499a8745d18e2129861a72e91e806642",
+      "cell": [
+        0,
+        0
+      ],
+      "wholeRowTransform": [
+        107,
+        10,
+        2
+      ],
+      "sha256": "d93bef8561ad8c00aeef0cbbb8f8f28594e5367e368b386150a2d091ae936ac0",
+      "bytes": 5814,
+      "opaqueBoundingBox": [
+        32,
+        10,
+        95,
+        101
+      ],
+      "alphaVeryLowFraction": 0.7894
+    },
+    {
+      "race": "imperial",
+      "gender": "male",
+      "material": "imperial",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/imperial-male-imperial-dagger.webp",
+      "sourceFile": "exec-37c1353d-a5cd-4152-a67c-dc7708ef048d.png",
+      "sourceSha256": "8da622eb02bcdaeb20a3c2d503ea580e499a8745d18e2129861a72e91e806642",
+      "cell": [
+        1,
+        0
+      ],
+      "wholeRowTransform": [
+        107,
+        10,
+        2
+      ],
+      "sha256": "b2336f815eb2c083ef80b90a660cb19191c52f28a665d8de00cf17cc87a0ddd3",
+      "bytes": 5734,
+      "opaqueBoundingBox": [
+        35,
+        10,
+        92,
+        101
+      ],
+      "alphaVeryLowFraction": 0.8104
+    },
+    {
+      "race": "imperial",
+      "gender": "male",
+      "material": "imperial",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/imperial-male-imperial-dual-daggers.webp",
+      "sourceFile": "exec-37c1353d-a5cd-4152-a67c-dc7708ef048d.png",
+      "sourceSha256": "8da622eb02bcdaeb20a3c2d503ea580e499a8745d18e2129861a72e91e806642",
+      "cell": [
+        2,
+        0
+      ],
+      "wholeRowTransform": [
+        107,
+        10,
+        2
+      ],
+      "sha256": "c4aad731e6d3fc62cb58ce7e33895f425850bdea5f35cfd96a0c8cf4170aba4d",
+      "bytes": 6138,
+      "opaqueBoundingBox": [
+        31,
+        10,
+        97,
+        101
+      ],
+      "alphaVeryLowFraction": 0.8036
+    },
+    {
+      "race": "imperial",
+      "gender": "male",
+      "material": "imperial",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/imperial-male-imperial-battleaxe.webp",
+      "sourceFile": "exec-37c1353d-a5cd-4152-a67c-dc7708ef048d.png",
+      "sourceSha256": "8da622eb02bcdaeb20a3c2d503ea580e499a8745d18e2129861a72e91e806642",
+      "cell": [
+        3,
+        0
+      ],
+      "wholeRowTransform": [
+        107,
+        10,
+        2
+      ],
+      "sha256": "66e65a8748bc7ce962cebd6d2d3a0a2c477f8f9f618de3eac88933122bd52271",
+      "bytes": 6280,
+      "opaqueBoundingBox": [
+        39,
+        9,
+        103,
+        101
+      ],
+      "alphaVeryLowFraction": 0.8029
+    },
+    {
+      "race": "imperial",
+      "gender": "female",
+      "material": "imperial",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/imperial-female-imperial-axe-shield.webp",
+      "sourceFile": "exec-37c1353d-a5cd-4152-a67c-dc7708ef048d.png",
+      "sourceSha256": "8da622eb02bcdaeb20a3c2d503ea580e499a8745d18e2129861a72e91e806642",
+      "cell": [
+        0,
+        1
+      ],
+      "wholeRowTransform": [
+        108,
+        10,
+        2
+      ],
+      "sha256": "7927767c5d889b1c1b00b5fcf5bad49743c530df3a9c3bdac3f55a1e87adaebe",
+      "bytes": 5860,
+      "opaqueBoundingBox": [
+        32,
+        10,
+        96,
+        102
+      ],
+      "alphaVeryLowFraction": 0.7894
+    },
+    {
+      "race": "imperial",
+      "gender": "female",
+      "material": "imperial",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/imperial-female-imperial-dagger.webp",
+      "sourceFile": "exec-37c1353d-a5cd-4152-a67c-dc7708ef048d.png",
+      "sourceSha256": "8da622eb02bcdaeb20a3c2d503ea580e499a8745d18e2129861a72e91e806642",
+      "cell": [
+        1,
+        1
+      ],
+      "wholeRowTransform": [
+        108,
+        10,
+        2
+      ],
+      "sha256": "62cb7fa45177aeee49749fad26cf3fa62a8f74db7094c172857ade52e293d4e3",
+      "bytes": 5654,
+      "opaqueBoundingBox": [
+        36,
+        10,
+        92,
+        102
+      ],
+      "alphaVeryLowFraction": 0.8137
+    },
+    {
+      "race": "imperial",
+      "gender": "female",
+      "material": "imperial",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/imperial-female-imperial-dual-daggers.webp",
+      "sourceFile": "exec-37c1353d-a5cd-4152-a67c-dc7708ef048d.png",
+      "sourceSha256": "8da622eb02bcdaeb20a3c2d503ea580e499a8745d18e2129861a72e91e806642",
+      "cell": [
+        2,
+        1
+      ],
+      "wholeRowTransform": [
+        108,
+        10,
+        2
+      ],
+      "sha256": "20d528013d14f43085cb4a7002979a9cc9486cd1d49c4fb5fd56cfd4076ebcec",
+      "bytes": 6028,
+      "opaqueBoundingBox": [
+        31,
+        10,
+        98,
+        102
+      ],
+      "alphaVeryLowFraction": 0.8063
+    },
+    {
+      "race": "imperial",
+      "gender": "female",
+      "material": "imperial",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/imperial-female-imperial-battleaxe.webp",
+      "sourceFile": "exec-37c1353d-a5cd-4152-a67c-dc7708ef048d.png",
+      "sourceSha256": "8da622eb02bcdaeb20a3c2d503ea580e499a8745d18e2129861a72e91e806642",
+      "cell": [
+        3,
+        1
+      ],
+      "wholeRowTransform": [
+        108,
+        10,
+        2
+      ],
+      "sha256": "377d30122a889368407fdf67a55f0ab02954ac2579183be6875b14f21a1a0f73",
+      "bytes": 6124,
+      "opaqueBoundingBox": [
+        40,
+        9,
+        104,
+        102
+      ],
+      "alphaVeryLowFraction": 0.8063
+    },
+    {
+      "race": "imperial",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/imperial-male-cloth-axe-shield.webp",
+      "sourceFile": "exec-5f297f54-8cd5-461b-8e32-0ad88a0cc543.png",
+      "sourceSha256": "1b9474765a5080e97799af9fed6f68e2f039e62f818c1368e85b039e62cff4d1",
+      "cell": [
+        0,
+        0
+      ],
+      "wholeRowTransform": [
+        112,
+        8,
+        0
+      ],
+      "sha256": "f5d61ccb622793117935c02323858d58b63910f5bc8e1c955c4a504d92fbb1b5",
+      "bytes": 5482,
+      "opaqueBoundingBox": [
+        34,
+        10,
+        96,
+        101
+      ],
+      "alphaVeryLowFraction": 0.7894
+    },
+    {
+      "race": "imperial",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/imperial-male-cloth-dagger.webp",
+      "sourceFile": "exec-5f297f54-8cd5-461b-8e32-0ad88a0cc543.png",
+      "sourceSha256": "1b9474765a5080e97799af9fed6f68e2f039e62f818c1368e85b039e62cff4d1",
+      "cell": [
+        1,
+        0
+      ],
+      "wholeRowTransform": [
+        112,
+        8,
+        0
+      ],
+      "sha256": "26e63655c2de0ff9a2374fee1eb243c1c5061e65bbd82c023ecf11e28cd653d6",
+      "bytes": 5180,
+      "opaqueBoundingBox": [
+        36,
+        10,
+        90,
+        101
+      ],
+      "alphaVeryLowFraction": 0.8159
+    },
+    {
+      "race": "imperial",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/imperial-male-cloth-dual-daggers.webp",
+      "sourceFile": "exec-5f297f54-8cd5-461b-8e32-0ad88a0cc543.png",
+      "sourceSha256": "1b9474765a5080e97799af9fed6f68e2f039e62f818c1368e85b039e62cff4d1",
+      "cell": [
+        2,
+        0
+      ],
+      "wholeRowTransform": [
+        112,
+        8,
+        0
+      ],
+      "sha256": "5cbdaaefd5f41e1bfce95f4907152fff590112dee3aec521c5df620cc43b889c",
+      "bytes": 5838,
+      "opaqueBoundingBox": [
+        31,
+        10,
+        99,
+        101
+      ],
+      "alphaVeryLowFraction": 0.8082
+    },
+    {
+      "race": "imperial",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/imperial-male-cloth-battleaxe.webp",
+      "sourceFile": "exec-5f297f54-8cd5-461b-8e32-0ad88a0cc543.png",
+      "sourceSha256": "1b9474765a5080e97799af9fed6f68e2f039e62f818c1368e85b039e62cff4d1",
+      "cell": [
+        3,
+        0
+      ],
+      "wholeRowTransform": [
+        112,
+        8,
+        0
+      ],
+      "sha256": "99f12d00f1e7d83142c9f58d51ca1333973561bd4cf2a7fef8e64ef62a61276f",
+      "bytes": 5746,
+      "opaqueBoundingBox": [
+        39,
+        10,
+        105,
+        101
+      ],
+      "alphaVeryLowFraction": 0.8036
+    },
+    {
+      "race": "imperial",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/imperial-female-cloth-axe-shield.webp",
+      "sourceFile": "exec-5f297f54-8cd5-461b-8e32-0ad88a0cc543.png",
+      "sourceSha256": "1b9474765a5080e97799af9fed6f68e2f039e62f818c1368e85b039e62cff4d1",
+      "cell": [
+        0,
+        1
+      ],
+      "wholeRowTransform": [
+        111,
+        8,
+        1
+      ],
+      "sha256": "b3bb0fd86a3f7f02d28d372a913c28d960eae35b14edfd33b9ce1e6e8475ced4",
+      "bytes": 5284,
+      "opaqueBoundingBox": [
+        33,
+        11,
+        95,
+        102
+      ],
+      "alphaVeryLowFraction": 0.8066
+    },
+    {
+      "race": "imperial",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/imperial-female-cloth-dagger.webp",
+      "sourceFile": "exec-5f297f54-8cd5-461b-8e32-0ad88a0cc543.png",
+      "sourceSha256": "1b9474765a5080e97799af9fed6f68e2f039e62f818c1368e85b039e62cff4d1",
+      "cell": [
+        1,
+        1
+      ],
+      "wholeRowTransform": [
+        111,
+        8,
+        1
+      ],
+      "sha256": "8cc6515b6ca3e63f7c08de962093e1738ae0bb16293b928095074b5e1b8b4f4f",
+      "bytes": 5014,
+      "opaqueBoundingBox": [
+        36,
+        11,
+        89,
+        102
+      ],
+      "alphaVeryLowFraction": 0.8358
+    },
+    {
+      "race": "imperial",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/imperial-female-cloth-dual-daggers.webp",
+      "sourceFile": "exec-5f297f54-8cd5-461b-8e32-0ad88a0cc543.png",
+      "sourceSha256": "1b9474765a5080e97799af9fed6f68e2f039e62f818c1368e85b039e62cff4d1",
+      "cell": [
+        2,
+        1
+      ],
+      "wholeRowTransform": [
+        111,
+        8,
+        1
+      ],
+      "sha256": "0ab6e981052c4137f2b0e67fa1d651b711009e8d79f4dd56f7a4834a43ef255f",
+      "bytes": 5664,
+      "opaqueBoundingBox": [
+        30,
+        11,
+        98,
+        102
+      ],
+      "alphaVeryLowFraction": 0.8284
+    },
+    {
+      "race": "imperial",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/imperial-female-cloth-battleaxe.webp",
+      "sourceFile": "exec-5f297f54-8cd5-461b-8e32-0ad88a0cc543.png",
+      "sourceSha256": "1b9474765a5080e97799af9fed6f68e2f039e62f818c1368e85b039e62cff4d1",
+      "cell": [
+        3,
+        1
+      ],
+      "wholeRowTransform": [
+        111,
+        8,
+        1
+      ],
+      "sha256": "c320a2a907ca91c42c8dcdc28b24a0540d551be3b76f8370d6a186c94163d9d9",
+      "bytes": 5746,
+      "opaqueBoundingBox": [
+        39,
+        11,
+        104,
+        102
+      ],
+      "alphaVeryLowFraction": 0.8229
+    },
+    {
+      "race": "orc",
+      "gender": "male",
+      "material": "orcish",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/orc-male-orcish-axe-shield.webp",
+      "sourceFile": "exec-801cf9a0-230e-470f-b08d-e3bd1340ab14.png",
+      "sourceSha256": "71acc2ab2147e80d210b0e22661ef9803f6bfa3c3c499b27f816cf208f822c0e",
+      "cell": [
+        0,
+        0
+      ],
+      "wholeRowTransform": [
+        115,
+        6,
+        -1
+      ],
+      "sha256": "e3aeea847cba6ee56463cb0bf449d6b4e9240fb90abb6143dacd8f3110dfa635",
+      "bytes": 5334,
+      "opaqueBoundingBox": [
+        29,
+        10,
+        101,
+        101
+      ],
+      "alphaVeryLowFraction": 0.7354
+    },
+    {
+      "race": "orc",
+      "gender": "male",
+      "material": "orcish",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/orc-male-orcish-dagger.webp",
+      "sourceFile": "exec-801cf9a0-230e-470f-b08d-e3bd1340ab14.png",
+      "sourceSha256": "71acc2ab2147e80d210b0e22661ef9803f6bfa3c3c499b27f816cf208f822c0e",
+      "cell": [
+        1,
+        0
+      ],
+      "wholeRowTransform": [
+        115,
+        6,
+        -1
+      ],
+      "sha256": "6dfe1e50b7ab81a4a1b64791dfacd27b968d2a8dcf11e0d256bdd587ef5bf010",
+      "bytes": 5304,
+      "opaqueBoundingBox": [
+        31,
+        10,
+        95,
+        101
+      ],
+      "alphaVeryLowFraction": 0.761
+    },
+    {
+      "race": "orc",
+      "gender": "male",
+      "material": "orcish",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/orc-male-orcish-dual-daggers.webp",
+      "sourceFile": "exec-801cf9a0-230e-470f-b08d-e3bd1340ab14.png",
+      "sourceSha256": "71acc2ab2147e80d210b0e22661ef9803f6bfa3c3c499b27f816cf208f822c0e",
+      "cell": [
+        2,
+        0
+      ],
+      "wholeRowTransform": [
+        115,
+        6,
+        -1
+      ],
+      "sha256": "de58675871b0d6146f9331d53491decf471b6cd10f5ee6dddb9770486b723f4e",
+      "bytes": 5692,
+      "opaqueBoundingBox": [
+        27,
+        10,
+        100,
+        99
+      ],
+      "alphaVeryLowFraction": 0.7564
+    },
+    {
+      "race": "orc",
+      "gender": "male",
+      "material": "orcish",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/orc-male-orcish-battleaxe.webp",
+      "sourceFile": "exec-801cf9a0-230e-470f-b08d-e3bd1340ab14.png",
+      "sourceSha256": "71acc2ab2147e80d210b0e22661ef9803f6bfa3c3c499b27f816cf208f822c0e",
+      "cell": [
+        3,
+        0
+      ],
+      "wholeRowTransform": [
+        115,
+        6,
+        -1
+      ],
+      "sha256": "0b4001ab8784a40f379de73d21f89f126c1c747e702c7b450036439d4b35d115",
+      "bytes": 5390,
+      "opaqueBoundingBox": [
+        31,
+        9,
+        104,
+        101
+      ],
+      "alphaVeryLowFraction": 0.7569
+    },
+    {
+      "race": "orc",
+      "gender": "female",
+      "material": "orcish",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/orc-female-orcish-axe-shield.webp",
+      "sourceFile": "exec-801cf9a0-230e-470f-b08d-e3bd1340ab14.png",
+      "sourceSha256": "71acc2ab2147e80d210b0e22661ef9803f6bfa3c3c499b27f816cf208f822c0e",
+      "cell": [
+        0,
+        1
+      ],
+      "wholeRowTransform": [
+        119,
+        4,
+        -1
+      ],
+      "sha256": "498a8c8049a53ff007ef26f96f9998ad21eeab1b0dcf3c5447897b19d5d8ed54",
+      "bytes": 5632,
+      "opaqueBoundingBox": [
+        29,
+        10,
+        102,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7272
+    },
+    {
+      "race": "orc",
+      "gender": "female",
+      "material": "orcish",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/orc-female-orcish-dagger.webp",
+      "sourceFile": "exec-801cf9a0-230e-470f-b08d-e3bd1340ab14.png",
+      "sourceSha256": "71acc2ab2147e80d210b0e22661ef9803f6bfa3c3c499b27f816cf208f822c0e",
+      "cell": [
+        1,
+        1
+      ],
+      "wholeRowTransform": [
+        119,
+        4,
+        -1
+      ],
+      "sha256": "507cc4160b44e2bf69ac13924079e7e56d22a138cdef2d8de246f4643f28720e",
+      "bytes": 5610,
+      "opaqueBoundingBox": [
+        31,
+        10,
+        96,
+        105
+      ],
+      "alphaVeryLowFraction": 0.7571
+    },
+    {
+      "race": "orc",
+      "gender": "female",
+      "material": "orcish",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/orc-female-orcish-dual-daggers.webp",
+      "sourceFile": "exec-801cf9a0-230e-470f-b08d-e3bd1340ab14.png",
+      "sourceSha256": "71acc2ab2147e80d210b0e22661ef9803f6bfa3c3c499b27f816cf208f822c0e",
+      "cell": [
+        2,
+        1
+      ],
+      "wholeRowTransform": [
+        119,
+        4,
+        -1
+      ],
+      "sha256": "a57d52aa5a2e63008bb96e01b7ae898b41fa3096ab28f0a1f50a9650723ae3c3",
+      "bytes": 6042,
+      "opaqueBoundingBox": [
+        26,
+        10,
+        101,
+        102
+      ],
+      "alphaVeryLowFraction": 0.7555
+    },
+    {
+      "race": "orc",
+      "gender": "female",
+      "material": "orcish",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/orc-female-orcish-battleaxe.webp",
+      "sourceFile": "exec-801cf9a0-230e-470f-b08d-e3bd1340ab14.png",
+      "sourceSha256": "71acc2ab2147e80d210b0e22661ef9803f6bfa3c3c499b27f816cf208f822c0e",
+      "cell": [
+        3,
+        1
+      ],
+      "wholeRowTransform": [
+        119,
+        4,
+        -1
+      ],
+      "sha256": "9a62108f3ef8450dcdfb542dc0056fa431ba49cbe16618577ebc2769787c297a",
+      "bytes": 5550,
+      "opaqueBoundingBox": [
+        32,
+        10,
+        105,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7559
+    },
+    {
+      "race": "orc",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/orc-male-cloth-axe-shield.webp",
+      "sourceFile": "exec-801cf9a0-230e-470f-b08d-e3bd1340ab14.png",
+      "sourceSha256": "71acc2ab2147e80d210b0e22661ef9803f6bfa3c3c499b27f816cf208f822c0e",
+      "cell": [
+        0,
+        2
+      ],
+      "wholeRowTransform": [
+        112,
+        6,
+        1
+      ],
+      "sha256": "cc2b4d3effce96fe05e1d01986c0b0b51dea9c676208fca4f041511a576d3ad0",
+      "bytes": 5318,
+      "opaqueBoundingBox": [
+        29,
+        9,
+        99,
+        102
+      ],
+      "alphaVeryLowFraction": 0.7381
+    },
+    {
+      "race": "orc",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/orc-male-cloth-dagger.webp",
+      "sourceFile": "exec-801cf9a0-230e-470f-b08d-e3bd1340ab14.png",
+      "sourceSha256": "71acc2ab2147e80d210b0e22661ef9803f6bfa3c3c499b27f816cf208f822c0e",
+      "cell": [
+        1,
+        2
+      ],
+      "wholeRowTransform": [
+        112,
+        6,
+        1
+      ],
+      "sha256": "35b0f68bf1c8cd19f29d7b40f4c01695f229cbd6e7dd8792363ef3e598d4a2d8",
+      "bytes": 5508,
+      "opaqueBoundingBox": [
+        31,
+        9,
+        95,
+        101
+      ],
+      "alphaVeryLowFraction": 0.7613
+    },
+    {
+      "race": "orc",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/orc-male-cloth-dual-daggers.webp",
+      "sourceFile": "exec-801cf9a0-230e-470f-b08d-e3bd1340ab14.png",
+      "sourceSha256": "71acc2ab2147e80d210b0e22661ef9803f6bfa3c3c499b27f816cf208f822c0e",
+      "cell": [
+        2,
+        2
+      ],
+      "wholeRowTransform": [
+        112,
+        6,
+        1
+      ],
+      "sha256": "fc7e8dd91a54110314d5f3fa27620c6de693c56fee91dbf9cac0560092dc5ce8",
+      "bytes": 5770,
+      "opaqueBoundingBox": [
+        27,
+        9,
+        100,
+        99
+      ],
+      "alphaVeryLowFraction": 0.7586
+    },
+    {
+      "race": "orc",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/orc-male-cloth-battleaxe.webp",
+      "sourceFile": "exec-801cf9a0-230e-470f-b08d-e3bd1340ab14.png",
+      "sourceSha256": "71acc2ab2147e80d210b0e22661ef9803f6bfa3c3c499b27f816cf208f822c0e",
+      "cell": [
+        3,
+        2
+      ],
+      "wholeRowTransform": [
+        112,
+        6,
+        1
+      ],
+      "sha256": "b62be1f5dc5b21029f34f1e29441c51a50d816871d5e879709fccbedfc6eed36",
+      "bytes": 5318,
+      "opaqueBoundingBox": [
+        29,
+        9,
+        104,
+        101
+      ],
+      "alphaVeryLowFraction": 0.7579
+    },
+    {
+      "race": "orc",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/orc-female-cloth-axe-shield.webp",
+      "sourceFile": "exec-801cf9a0-230e-470f-b08d-e3bd1340ab14.png",
+      "sourceSha256": "71acc2ab2147e80d210b0e22661ef9803f6bfa3c3c499b27f816cf208f822c0e",
+      "cell": [
+        0,
+        3
+      ],
+      "wholeRowTransform": [
+        113,
+        6,
+        1
+      ],
+      "sha256": "de9bc845f7041a28edb25ad284e0b3c55c490b87de990c18257fefce86e2ccde",
+      "bytes": 5288,
+      "opaqueBoundingBox": [
+        30,
+        9,
+        98,
+        102
+      ],
+      "alphaVeryLowFraction": 0.7526
+    },
+    {
+      "race": "orc",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/orc-female-cloth-dagger.webp",
+      "sourceFile": "exec-801cf9a0-230e-470f-b08d-e3bd1340ab14.png",
+      "sourceSha256": "71acc2ab2147e80d210b0e22661ef9803f6bfa3c3c499b27f816cf208f822c0e",
+      "cell": [
+        1,
+        3
+      ],
+      "wholeRowTransform": [
+        113,
+        6,
+        1
+      ],
+      "sha256": "04351d37c326fbfd265587291348af60a5ab9a1f159a9ebc3549d17fff24ee49",
+      "bytes": 5254,
+      "opaqueBoundingBox": [
+        32,
+        9,
+        95,
+        103
+      ],
+      "alphaVeryLowFraction": 0.7738
+    },
+    {
+      "race": "orc",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/orc-female-cloth-dual-daggers.webp",
+      "sourceFile": "exec-801cf9a0-230e-470f-b08d-e3bd1340ab14.png",
+      "sourceSha256": "71acc2ab2147e80d210b0e22661ef9803f6bfa3c3c499b27f816cf208f822c0e",
+      "cell": [
+        2,
+        3
+      ],
+      "wholeRowTransform": [
+        113,
+        6,
+        1
+      ],
+      "sha256": "6035de85f9af5b6a751f3b24067d4043b5aa3f579f913b05139e1090a91c2df3",
+      "bytes": 5548,
+      "opaqueBoundingBox": [
+        26,
+        9,
+        99,
+        102
+      ],
+      "alphaVeryLowFraction": 0.7713
+    },
+    {
+      "race": "orc",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/orc-female-cloth-battleaxe.webp",
+      "sourceFile": "exec-801cf9a0-230e-470f-b08d-e3bd1340ab14.png",
+      "sourceSha256": "71acc2ab2147e80d210b0e22661ef9803f6bfa3c3c499b27f816cf208f822c0e",
+      "cell": [
+        3,
+        3
+      ],
+      "wholeRowTransform": [
+        113,
+        6,
+        1
+      ],
+      "sha256": "4e8231320a674788b81edd5e6647c51072c9fba44507ae12e61690c6ae9befe3",
+      "bytes": 5338,
+      "opaqueBoundingBox": [
+        32,
+        9,
+        106,
+        102
+      ],
+      "alphaVeryLowFraction": 0.7675
+    },
+    {
+      "race": "khajiit",
+      "gender": "male",
+      "material": "fur",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/khajiit-male-fur-axe-shield.webp",
+      "sourceFile": "exec-e582f313-da0f-4aa9-b878-3a46f187bfae.png",
+      "sourceSha256": "eb130c3b29f8f6dd0f93a3c3c9e80b050131d3222e189808a7a63384768a384d",
+      "cell": [
+        0,
+        0
+      ],
+      "wholeRowTransform": [
+        107,
+        12,
+        7
+      ],
+      "sha256": "47537c0001bbafadbf86dcae9667efc9a70a64af06c06d5c3678568ec2e43b85",
+      "bytes": 5762,
+      "opaqueBoundingBox": [
+        34,
+        16,
+        103,
+        112
+      ],
+      "alphaVeryLowFraction": 0.7311
+    },
+    {
+      "race": "khajiit",
+      "gender": "male",
+      "material": "fur",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/khajiit-male-fur-dagger.webp",
+      "sourceFile": "exec-e582f313-da0f-4aa9-b878-3a46f187bfae.png",
+      "sourceSha256": "eb130c3b29f8f6dd0f93a3c3c9e80b050131d3222e189808a7a63384768a384d",
+      "cell": [
+        1,
+        0
+      ],
+      "wholeRowTransform": [
+        107,
+        12,
+        7
+      ],
+      "sha256": "518fb32bb0f55e4c0eb863f07947a642496674f4bdcfdd013ab5adf71f03ae01",
+      "bytes": 5968,
+      "opaqueBoundingBox": [
+        33,
+        16,
+        100,
+        111
+      ],
+      "alphaVeryLowFraction": 0.7364
+    },
+    {
+      "race": "khajiit",
+      "gender": "male",
+      "material": "fur",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/khajiit-male-fur-dual-daggers.webp",
+      "sourceFile": "exec-e582f313-da0f-4aa9-b878-3a46f187bfae.png",
+      "sourceSha256": "eb130c3b29f8f6dd0f93a3c3c9e80b050131d3222e189808a7a63384768a384d",
+      "cell": [
+        2,
+        0
+      ],
+      "wholeRowTransform": [
+        107,
+        12,
+        7
+      ],
+      "sha256": "4124a5ea68f3f5d4a3467a755089cea3edb3f2611946e5a9d3680545e992453b",
+      "bytes": 6496,
+      "opaqueBoundingBox": [
+        27,
+        16,
+        103,
+        111
+      ],
+      "alphaVeryLowFraction": 0.7314
+    },
+    {
+      "race": "khajiit",
+      "gender": "male",
+      "material": "fur",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/khajiit-male-fur-battleaxe.webp",
+      "sourceFile": "exec-e582f313-da0f-4aa9-b878-3a46f187bfae.png",
+      "sourceSha256": "eb130c3b29f8f6dd0f93a3c3c9e80b050131d3222e189808a7a63384768a384d",
+      "cell": [
+        3,
+        0
+      ],
+      "wholeRowTransform": [
+        107,
+        12,
+        7
+      ],
+      "sha256": "46270231c2257230aab849cb9cc71f80c86efb72b3e0f13684cc12f226b23dfa",
+      "bytes": 6516,
+      "opaqueBoundingBox": [
+        31,
+        15,
+        112,
+        111
+      ],
+      "alphaVeryLowFraction": 0.7247
+    },
+    {
+      "race": "khajiit",
+      "gender": "female",
+      "material": "fur",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/khajiit-female-fur-axe-shield.webp",
+      "sourceFile": "exec-e582f313-da0f-4aa9-b878-3a46f187bfae.png",
+      "sourceSha256": "eb130c3b29f8f6dd0f93a3c3c9e80b050131d3222e189808a7a63384768a384d",
+      "cell": [
+        0,
+        1
+      ],
+      "wholeRowTransform": [
+        109,
+        8,
+        10
+      ],
+      "sha256": "bff82774968113d5909d0ed913d71dab90af72f8ab8c510ccbad0979e20438a0",
+      "bytes": 5614,
+      "opaqueBoundingBox": [
+        34,
+        17,
+        98,
+        113
+      ],
+      "alphaVeryLowFraction": 0.7559
+    },
+    {
+      "race": "khajiit",
+      "gender": "female",
+      "material": "fur",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/khajiit-female-fur-dagger.webp",
+      "sourceFile": "exec-e582f313-da0f-4aa9-b878-3a46f187bfae.png",
+      "sourceSha256": "eb130c3b29f8f6dd0f93a3c3c9e80b050131d3222e189808a7a63384768a384d",
+      "cell": [
+        1,
+        1
+      ],
+      "wholeRowTransform": [
+        109,
+        8,
+        10
+      ],
+      "sha256": "8a29700e4e597ab4255d162d08e8fd9191d2c6956a833b80cae9fec7b31b6ac5",
+      "bytes": 5750,
+      "opaqueBoundingBox": [
+        34,
+        17,
+        94,
+        113
+      ],
+      "alphaVeryLowFraction": 0.7666
+    },
+    {
+      "race": "khajiit",
+      "gender": "female",
+      "material": "fur",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/khajiit-female-fur-dual-daggers.webp",
+      "sourceFile": "exec-e582f313-da0f-4aa9-b878-3a46f187bfae.png",
+      "sourceSha256": "eb130c3b29f8f6dd0f93a3c3c9e80b050131d3222e189808a7a63384768a384d",
+      "cell": [
+        2,
+        1
+      ],
+      "wholeRowTransform": [
+        109,
+        8,
+        10
+      ],
+      "sha256": "4cd74ec2b1e9042d3424cf1def08c896f78c491e35ae8fb186316c8aae864b9f",
+      "bytes": 6388,
+      "opaqueBoundingBox": [
+        23,
+        17,
+        101,
+        113
+      ],
+      "alphaVeryLowFraction": 0.7558
+    },
+    {
+      "race": "khajiit",
+      "gender": "female",
+      "material": "fur",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/khajiit-female-fur-battleaxe.webp",
+      "sourceFile": "exec-e582f313-da0f-4aa9-b878-3a46f187bfae.png",
+      "sourceSha256": "eb130c3b29f8f6dd0f93a3c3c9e80b050131d3222e189808a7a63384768a384d",
+      "cell": [
+        3,
+        1
+      ],
+      "wholeRowTransform": [
+        109,
+        8,
+        10
+      ],
+      "sha256": "3404cf8463919a8fa27d81137be0c38a99fe0bdc810ac3a9f79319988ae41522",
+      "bytes": 6258,
+      "opaqueBoundingBox": [
+        31,
+        17,
+        108,
+        113
+      ],
+      "alphaVeryLowFraction": 0.7447
+    },
+    {
+      "race": "khajiit",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/khajiit-male-cloth-axe-shield.webp",
+      "sourceFile": "exec-e582f313-da0f-4aa9-b878-3a46f187bfae.png",
+      "sourceSha256": "eb130c3b29f8f6dd0f93a3c3c9e80b050131d3222e189808a7a63384768a384d",
+      "cell": [
+        0,
+        2
+      ],
+      "wholeRowTransform": [
+        113,
+        7,
+        9
+      ],
+      "sha256": "e6e40981a11119881595988716217ac51a6fa0f7bfd469c83eaaaa334ea903cf",
+      "bytes": 6380,
+      "opaqueBoundingBox": [
+        30,
+        15,
+        103,
+        116
+      ],
+      "alphaVeryLowFraction": 0.715
+    },
+    {
+      "race": "khajiit",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/khajiit-male-cloth-dagger.webp",
+      "sourceFile": "exec-e582f313-da0f-4aa9-b878-3a46f187bfae.png",
+      "sourceSha256": "eb130c3b29f8f6dd0f93a3c3c9e80b050131d3222e189808a7a63384768a384d",
+      "cell": [
+        1,
+        2
+      ],
+      "wholeRowTransform": [
+        113,
+        7,
+        9
+      ],
+      "sha256": "21a2ba6fabc080945d30f76a46ae74ad17fe52c55b498e1f4457ee3f6321eb45",
+      "bytes": 6384,
+      "opaqueBoundingBox": [
+        30,
+        16,
+        100,
+        116
+      ],
+      "alphaVeryLowFraction": 0.7341
+    },
+    {
+      "race": "khajiit",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/khajiit-male-cloth-dual-daggers.webp",
+      "sourceFile": "exec-e582f313-da0f-4aa9-b878-3a46f187bfae.png",
+      "sourceSha256": "eb130c3b29f8f6dd0f93a3c3c9e80b050131d3222e189808a7a63384768a384d",
+      "cell": [
+        2,
+        2
+      ],
+      "wholeRowTransform": [
+        113,
+        7,
+        9
+      ],
+      "sha256": "42f7d4dd065161ad2d5958b064ba64af57dba895bd9a5e9bc4aff7ca74b0c718",
+      "bytes": 6884,
+      "opaqueBoundingBox": [
+        22,
+        16,
+        103,
+        116
+      ],
+      "alphaVeryLowFraction": 0.7235
+    },
+    {
+      "race": "khajiit",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/khajiit-male-cloth-battleaxe.webp",
+      "sourceFile": "exec-e582f313-da0f-4aa9-b878-3a46f187bfae.png",
+      "sourceSha256": "eb130c3b29f8f6dd0f93a3c3c9e80b050131d3222e189808a7a63384768a384d",
+      "cell": [
+        3,
+        2
+      ],
+      "wholeRowTransform": [
+        113,
+        7,
+        9
+      ],
+      "sha256": "ee1683d731867a6a526972ca178ee020927a2eed358157283b74faae48f5631d",
+      "bytes": 6910,
+      "opaqueBoundingBox": [
+        29,
+        15,
+        113,
+        116
+      ],
+      "alphaVeryLowFraction": 0.705
+    },
+    {
+      "race": "khajiit",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/khajiit-female-cloth-axe-shield.webp",
+      "sourceFile": "exec-e582f313-da0f-4aa9-b878-3a46f187bfae.png",
+      "sourceSha256": "eb130c3b29f8f6dd0f93a3c3c9e80b050131d3222e189808a7a63384768a384d",
+      "cell": [
+        0,
+        3
+      ],
+      "wholeRowTransform": [
+        109,
+        8,
+        11
+      ],
+      "sha256": "e831b25ab0a23c5b49d027dbcae66903367e1fcc52f4377123cd27996c200125",
+      "bytes": 5490,
+      "opaqueBoundingBox": [
+        34,
+        17,
+        101,
+        114
+      ],
+      "alphaVeryLowFraction": 0.7595
+    },
+    {
+      "race": "khajiit",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/khajiit-female-cloth-dagger.webp",
+      "sourceFile": "exec-e582f313-da0f-4aa9-b878-3a46f187bfae.png",
+      "sourceSha256": "eb130c3b29f8f6dd0f93a3c3c9e80b050131d3222e189808a7a63384768a384d",
+      "cell": [
+        1,
+        3
+      ],
+      "wholeRowTransform": [
+        109,
+        8,
+        11
+      ],
+      "sha256": "3f5991113c8695c28d5ff1b2f29a195ddfd3491d3f259013020d7818660ecb30",
+      "bytes": 5804,
+      "opaqueBoundingBox": [
+        35,
+        17,
+        95,
+        114
+      ],
+      "alphaVeryLowFraction": 0.7786
+    },
+    {
+      "race": "khajiit",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/khajiit-female-cloth-dual-daggers.webp",
+      "sourceFile": "exec-e582f313-da0f-4aa9-b878-3a46f187bfae.png",
+      "sourceSha256": "eb130c3b29f8f6dd0f93a3c3c9e80b050131d3222e189808a7a63384768a384d",
+      "cell": [
+        2,
+        3
+      ],
+      "wholeRowTransform": [
+        109,
+        8,
+        11
+      ],
+      "sha256": "f054ed12d705d31dfcccb159993916453fd8526a24d04e97cbeac7f8d9e8059c",
+      "bytes": 6356,
+      "opaqueBoundingBox": [
+        23,
+        17,
+        100,
+        114
+      ],
+      "alphaVeryLowFraction": 0.7705
+    },
+    {
+      "race": "khajiit",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/khajiit-female-cloth-battleaxe.webp",
+      "sourceFile": "exec-e582f313-da0f-4aa9-b878-3a46f187bfae.png",
+      "sourceSha256": "eb130c3b29f8f6dd0f93a3c3c9e80b050131d3222e189808a7a63384768a384d",
+      "cell": [
+        3,
+        3
+      ],
+      "wholeRowTransform": [
+        109,
+        8,
+        11
+      ],
+      "sha256": "508b0c32aec3bcccb59a5c8fb3de29b5b1fd81396df90fad06f9b58de9bab52d",
+      "bytes": 6344,
+      "opaqueBoundingBox": [
+        30,
+        17,
+        109,
+        114
+      ],
+      "alphaVeryLowFraction": 0.7564
+    },
+    {
+      "race": "argonian",
+      "gender": "male",
+      "material": "chitin",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/argonian-male-chitin-axe-shield.webp",
+      "sourceFile": "exec-dcf7cde3-bcd9-44e5-ab64-47c7f22e7a9f.png",
+      "sourceSha256": "602d0d225ec7ed284e913bbaf964ab10980adae330cf7f66a5fb0667251bed2f",
+      "cell": [
+        0,
+        0
+      ],
+      "wholeRowTransform": [
+        104,
+        6,
+        4
+      ],
+      "sha256": "3c989407eb91a5ccaa4a9d2287c91f932511cdbeb4444a45f17257d310611bf0",
+      "bytes": 5332,
+      "opaqueBoundingBox": [
+        30,
+        10,
+        93,
+        102
+      ],
+      "alphaVeryLowFraction": 0.7816
+    },
+    {
+      "race": "argonian",
+      "gender": "male",
+      "material": "chitin",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/argonian-male-chitin-dagger.webp",
+      "sourceFile": "exec-dcf7cde3-bcd9-44e5-ab64-47c7f22e7a9f.png",
+      "sourceSha256": "602d0d225ec7ed284e913bbaf964ab10980adae330cf7f66a5fb0667251bed2f",
+      "cell": [
+        1,
+        0
+      ],
+      "wholeRowTransform": [
+        104,
+        6,
+        4
+      ],
+      "sha256": "3f8e12c377a295545a060e046484876bca95d04f531086129e8d7d1e7fc8d1a6",
+      "bytes": 5364,
+      "opaqueBoundingBox": [
+        35,
+        10,
+        91,
+        102
+      ],
+      "alphaVeryLowFraction": 0.7973
+    },
+    {
+      "race": "argonian",
+      "gender": "male",
+      "material": "chitin",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/argonian-male-chitin-dual-daggers.webp",
+      "sourceFile": "exec-dcf7cde3-bcd9-44e5-ab64-47c7f22e7a9f.png",
+      "sourceSha256": "602d0d225ec7ed284e913bbaf964ab10980adae330cf7f66a5fb0667251bed2f",
+      "cell": [
+        2,
+        0
+      ],
+      "wholeRowTransform": [
+        104,
+        6,
+        4
+      ],
+      "sha256": "384c77a31faf14643c4a47d5d5f6a26272e2912d57250406d3982a8b4c5d7ce8",
+      "bytes": 5766,
+      "opaqueBoundingBox": [
+        30,
+        10,
+        97,
+        102
+      ],
+      "alphaVeryLowFraction": 0.7924
+    },
+    {
+      "race": "argonian",
+      "gender": "male",
+      "material": "chitin",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/argonian-male-chitin-battleaxe.webp",
+      "sourceFile": "exec-dcf7cde3-bcd9-44e5-ab64-47c7f22e7a9f.png",
+      "sourceSha256": "602d0d225ec7ed284e913bbaf964ab10980adae330cf7f66a5fb0667251bed2f",
+      "cell": [
+        3,
+        0
+      ],
+      "wholeRowTransform": [
+        104,
+        6,
+        4
+      ],
+      "sha256": "4dd4d2a694796975a34cd7fee344efe17924eaa404e3d880754cd955ac5416a2",
+      "bytes": 5756,
+      "opaqueBoundingBox": [
+        38,
+        10,
+        102,
+        102
+      ],
+      "alphaVeryLowFraction": 0.794
+    },
+    {
+      "race": "argonian",
+      "gender": "female",
+      "material": "chitin",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/argonian-female-chitin-axe-shield.webp",
+      "sourceFile": "exec-dcf7cde3-bcd9-44e5-ab64-47c7f22e7a9f.png",
+      "sourceSha256": "602d0d225ec7ed284e913bbaf964ab10980adae330cf7f66a5fb0667251bed2f",
+      "cell": [
+        0,
+        1
+      ],
+      "wholeRowTransform": [
+        104,
+        6,
+        4
+      ],
+      "sha256": "b46fbe90e5a5fa7cf536d44c4d4fa18f9b96bf2d1c57cd66f95071c63fd43876",
+      "bytes": 5362,
+      "opaqueBoundingBox": [
+        30,
+        10,
+        93,
+        102
+      ],
+      "alphaVeryLowFraction": 0.797
+    },
+    {
+      "race": "argonian",
+      "gender": "female",
+      "material": "chitin",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/argonian-female-chitin-dagger.webp",
+      "sourceFile": "exec-dcf7cde3-bcd9-44e5-ab64-47c7f22e7a9f.png",
+      "sourceSha256": "602d0d225ec7ed284e913bbaf964ab10980adae330cf7f66a5fb0667251bed2f",
+      "cell": [
+        1,
+        1
+      ],
+      "wholeRowTransform": [
+        104,
+        6,
+        4
+      ],
+      "sha256": "04d6939944960e976dcdbe84408b1c24f029ccc2a4a8f0977a458c705aea8c21",
+      "bytes": 5572,
+      "opaqueBoundingBox": [
+        36,
+        10,
+        90,
+        102
+      ],
+      "alphaVeryLowFraction": 0.813
+    },
+    {
+      "race": "argonian",
+      "gender": "female",
+      "material": "chitin",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/argonian-female-chitin-dual-daggers.webp",
+      "sourceFile": "exec-dcf7cde3-bcd9-44e5-ab64-47c7f22e7a9f.png",
+      "sourceSha256": "602d0d225ec7ed284e913bbaf964ab10980adae330cf7f66a5fb0667251bed2f",
+      "cell": [
+        2,
+        1
+      ],
+      "wholeRowTransform": [
+        104,
+        6,
+        4
+      ],
+      "sha256": "4dfb4da640e1d79d802dc0617d25e08426ba840cd894189215d292916e44f752",
+      "bytes": 5910,
+      "opaqueBoundingBox": [
+        30,
+        10,
+        97,
+        102
+      ],
+      "alphaVeryLowFraction": 0.8073
+    },
+    {
+      "race": "argonian",
+      "gender": "female",
+      "material": "chitin",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/argonian-female-chitin-battleaxe.webp",
+      "sourceFile": "exec-dcf7cde3-bcd9-44e5-ab64-47c7f22e7a9f.png",
+      "sourceSha256": "602d0d225ec7ed284e913bbaf964ab10980adae330cf7f66a5fb0667251bed2f",
+      "cell": [
+        3,
+        1
+      ],
+      "wholeRowTransform": [
+        104,
+        6,
+        4
+      ],
+      "sha256": "0b6da10ed4b7ad2f7fdfb1aced63da7b8f26e2ef057950dff61762324625656e",
+      "bytes": 5862,
+      "opaqueBoundingBox": [
+        38,
+        10,
+        101,
+        102
+      ],
+      "alphaVeryLowFraction": 0.8036
+    },
+    {
+      "race": "argonian",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/argonian-male-cloth-axe-shield.webp",
+      "sourceFile": "exec-dcf7cde3-bcd9-44e5-ab64-47c7f22e7a9f.png",
+      "sourceSha256": "602d0d225ec7ed284e913bbaf964ab10980adae330cf7f66a5fb0667251bed2f",
+      "cell": [
+        0,
+        2
+      ],
+      "wholeRowTransform": [
+        102,
+        6,
+        5
+      ],
+      "sha256": "5d98ac69208f66d3628c593eaa24c07e574c6aae313debfce92538130f99f3ce",
+      "bytes": 5334,
+      "opaqueBoundingBox": [
+        30,
+        11,
+        92,
+        101
+      ],
+      "alphaVeryLowFraction": 0.7932
+    },
+    {
+      "race": "argonian",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/argonian-male-cloth-dagger.webp",
+      "sourceFile": "exec-dcf7cde3-bcd9-44e5-ab64-47c7f22e7a9f.png",
+      "sourceSha256": "602d0d225ec7ed284e913bbaf964ab10980adae330cf7f66a5fb0667251bed2f",
+      "cell": [
+        1,
+        2
+      ],
+      "wholeRowTransform": [
+        102,
+        6,
+        5
+      ],
+      "sha256": "b85e8a8913efda9b9a083c68c9c66e72d58594798b32f4c47b4c8c365565ef83",
+      "bytes": 5156,
+      "opaqueBoundingBox": [
+        35,
+        11,
+        90,
+        101
+      ],
+      "alphaVeryLowFraction": 0.8098
+    },
+    {
+      "race": "argonian",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/argonian-male-cloth-dual-daggers.webp",
+      "sourceFile": "exec-dcf7cde3-bcd9-44e5-ab64-47c7f22e7a9f.png",
+      "sourceSha256": "602d0d225ec7ed284e913bbaf964ab10980adae330cf7f66a5fb0667251bed2f",
+      "cell": [
+        2,
+        2
+      ],
+      "wholeRowTransform": [
+        102,
+        6,
+        5
+      ],
+      "sha256": "821701d20535eaf77fb05ef17ca1e3042b8ec6093a079608e9e5672b403536f9",
+      "bytes": 5572,
+      "opaqueBoundingBox": [
+        31,
+        11,
+        94,
+        101
+      ],
+      "alphaVeryLowFraction": 0.8041
+    },
+    {
+      "race": "argonian",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/argonian-male-cloth-battleaxe.webp",
+      "sourceFile": "exec-dcf7cde3-bcd9-44e5-ab64-47c7f22e7a9f.png",
+      "sourceSha256": "602d0d225ec7ed284e913bbaf964ab10980adae330cf7f66a5fb0667251bed2f",
+      "cell": [
+        3,
+        2
+      ],
+      "wholeRowTransform": [
+        102,
+        6,
+        5
+      ],
+      "sha256": "e1b977bc2aba8ad016b54f8d3f9090e620d586adeec2cebb126581da8c45136f",
+      "bytes": 5430,
+      "opaqueBoundingBox": [
+        37,
+        11,
+        100,
+        101
+      ],
+      "alphaVeryLowFraction": 0.8048
+    },
+    {
+      "race": "argonian",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "axe-shield",
+      "href": "img/scenes/actors/tactical/argonian-female-cloth-axe-shield.webp",
+      "sourceFile": "exec-dcf7cde3-bcd9-44e5-ab64-47c7f22e7a9f.png",
+      "sourceSha256": "602d0d225ec7ed284e913bbaf964ab10980adae330cf7f66a5fb0667251bed2f",
+      "cell": [
+        0,
+        3
+      ],
+      "wholeRowTransform": [
+        106,
+        5,
+        5
+      ],
+      "sha256": "728f46e927b0d1375aa6294f53aaafe06eaf5fce3402eae45f5833de3023e4fc",
+      "bytes": 5350,
+      "opaqueBoundingBox": [
+        31,
+        11,
+        94,
+        105
+      ],
+      "alphaVeryLowFraction": 0.793
+    },
+    {
+      "race": "argonian",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "dagger",
+      "href": "img/scenes/actors/tactical/argonian-female-cloth-dagger.webp",
+      "sourceFile": "exec-dcf7cde3-bcd9-44e5-ab64-47c7f22e7a9f.png",
+      "sourceSha256": "602d0d225ec7ed284e913bbaf964ab10980adae330cf7f66a5fb0667251bed2f",
+      "cell": [
+        1,
+        3
+      ],
+      "wholeRowTransform": [
+        106,
+        5,
+        5
+      ],
+      "sha256": "3712c646a248a9237d47c1b6a7d9b813e7fde5a0f3cac9e9d1caaec699abf08e",
+      "bytes": 5332,
+      "opaqueBoundingBox": [
+        36,
+        11,
+        90,
+        105
+      ],
+      "alphaVeryLowFraction": 0.8179
+    },
+    {
+      "race": "argonian",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "dual-daggers",
+      "href": "img/scenes/actors/tactical/argonian-female-cloth-dual-daggers.webp",
+      "sourceFile": "exec-dcf7cde3-bcd9-44e5-ab64-47c7f22e7a9f.png",
+      "sourceSha256": "602d0d225ec7ed284e913bbaf964ab10980adae330cf7f66a5fb0667251bed2f",
+      "cell": [
+        2,
+        3
+      ],
+      "wholeRowTransform": [
+        106,
+        5,
+        5
+      ],
+      "sha256": "4f9484519c781d35c707e51f9df8c35c23f51c989ea780fd54d4e9f0a117c6b3",
+      "bytes": 5534,
+      "opaqueBoundingBox": [
+        32,
+        12,
+        96,
+        105
+      ],
+      "alphaVeryLowFraction": 0.8118
+    },
+    {
+      "race": "argonian",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "battleaxe",
+      "href": "img/scenes/actors/tactical/argonian-female-cloth-battleaxe.webp",
+      "sourceFile": "exec-dcf7cde3-bcd9-44e5-ab64-47c7f22e7a9f.png",
+      "sourceSha256": "602d0d225ec7ed284e913bbaf964ab10980adae330cf7f66a5fb0667251bed2f",
+      "cell": [
+        3,
+        3
+      ],
+      "wholeRowTransform": [
+        106,
+        5,
+        5
+      ],
+      "sha256": "ae1e432004593de7acdc0d99e2942f8ba1cc983c240da94b70e7e5b1ec14e8db",
+      "bytes": 5442,
+      "opaqueBoundingBox": [
+        40,
+        11,
+        101,
+        105
+      ],
+      "alphaVeryLowFraction": 0.8091
+    }
+  ]
+}

@@ -71,7 +71,7 @@ window.GameClock = (() => {
     }
     // Personal time runs on one absolute world timeline. The world anchor
     // remains GM-owned; per-hero elapsed seconds prevent rounding every footstep.
-    const rates=Object.freeze({alchemy:10,cookSimple:15,cookComplex:30,smelt:5,smithSmall:30,smithLarge:60,smithHeavy:90,temper:15,enchant:15,disenchant:10,staff:30,trade:5,dialogue:5,shortRest:60});
+    const rates=Object.freeze({alchemy:10,cookSimple:15,cookComplex:30,smelt:5,smithSmall:30,smithLarge:60,smithHeavy:60,temper:15,enchant:20,disenchant:20,staff:30,trade:5,dialogue:5,shortRest:60});
     const rateLabels=Object.freeze({alchemy:'Алхимия',cookSimple:'Простое блюдо',cookComplex:'Сложное блюдо',smelt:'Плавка / дубление',smithSmall:'Лёгкое оружие / бижутерия',smithLarge:'Двуручное / лёгкая броня',smithHeavy:'Тяжёлая броня',temper:'Улучшение',enchant:'Зачарование',disenchant:'Распыление',staff:'Посох',trade:'Торговая сделка',dialogue:'Значимый разговор',shortRest:'Короткий отдых'});
     function personalEnabled(d){return d?.personalTimeMode===true&&now(d)!==null&&d.gmUid!=='solo-master';}
     function personalSeconds(d,uid){const anchor=now(d);if(anchor===null)return null;const t=personalEnabled(d)?d.personalClockByUid?.[uid]?.seconds:null;return Math.max(anchor*60,Number.isSafeInteger(t)?t:0);}

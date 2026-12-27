@@ -546,8 +546,9 @@
     <link rel="stylesheet" href="vendor/fonts.css?v=8cf25e67">
 
     <link rel="stylesheet" href="style.css?v=a5d71288">
-    <link rel="stylesheet" href="game-scene-entry.css?v=8b061dd6">
-    <link rel="stylesheet" href="skill-minigames.css?v=b450825e">
+    <link rel="stylesheet" href="game-scene-entry.css?v=02e23e17">
+    <link rel="stylesheet" href="skyrim-workshop.css?v=4355e68c">
+    <link rel="stylesheet" href="skill-minigames.css?v=30ab6be3">
 
     <!-- Firebase SDK (см. README-FIREBASE.md для настройки своего проекта) -->
     <script src="vendor/firebase/firebase-app-compat.js?v=6430f95a"></script>
@@ -696,7 +697,7 @@
         </span>
     </div>
     <h1>Легенды Гарцующей Кобылы</h1>
-    <div class="scene-entry-row"><button type="button" id="scene-entry" hidden aria-haspopup="dialog"><span class="scene-entry-gem" aria-hidden="true">◆</span>Под другим углом</button><a class="solo-entry" href="adventure.html" target="_blank" rel="noopener">Одиночное приключение</a></div>
+    <div class="scene-entry-row"><button type="button" id="scene-entry" hidden aria-haspopup="dialog"><span class="scene-entry-gem" aria-hidden="true">◆</span><span id="scene-entry-label">Под другим углом</span></button><button type="button" id="scene-preview" class="btn-secondary" hidden>Учебная карта</button><label id="scene-auto-label" class="scene-auto-label" hidden><input type="checkbox" id="scene-auto-open" checked> Открывать игровой экран при входе</label><a class="solo-entry" href="adventure.html" target="_blank" rel="noopener">Одиночное приключение</a></div>
     
     <!-- Навигационные вкладки -->
     <div id="st-topbar" class="st-topbar">
@@ -763,7 +764,7 @@
                 <select id="char-gender" onchange="saveLocalStorage(true)" aria-label="Облик героя"><option value="male">Мужской облик</option><option value="female">Женский облик</option></select>
                 <div id="creation-actor-preview" class="creation-actor-preview" hidden>
                     <div class="creation-actor-art" id="creation-actor-art" aria-hidden="true"></div>
-                    <div class="creation-actor-caption"><small>Облик в игровом мире</small><strong id="creation-actor-name">Путник</strong><span id="creation-actor-race"></span><p>Предпросмотр модели выбранной расы и облика. Снаряжение появится на герое после экипировки.</p></div>
+                    <div class="creation-actor-caption"><small>Редактор внешности</small><strong id="creation-actor-name">Путник</strong><span id="creation-actor-race"></span><label for="char-appearance">Черты лица и причёска</label><select id="char-appearance" aria-label="Черты лица и причёска"></select><div class="creation-appearance-options" id="creation-appearance-options" role="group" aria-label="Варианты внешности"></div><span id="creation-appearance-label" class="creation-appearance-label" aria-hidden="true"></span><div id="creation-face-preview" class="creation-face-preview" role="img" aria-label="Лицо героя крупным планом"></div><p>Облик сохраняется за героем и не влияет на характеристики. Закрытая экипировка головы может скрывать его.</p></div>
                 </div>
                 <label>Раса (Автоприбавка навыков активна!)</label>
                 <select id="char-race" onchange="onRaceChanged()">
@@ -2223,34 +2224,34 @@
 
 <!-- Основной скрипт листа игрока: бывший один большой <script>, разрезан на файлы по темам без изменения кода; порядок загрузки важен -->
 <script src="rest-effects.js?v=382b14e2"></script>
-<script src="session-turn.js?v=8601257e"></script>
-<script src="game-clock.js?v=7454a7a7"></script>
+<script src="session-turn.js?v=d7c24016"></script>
+<script src="game-clock.js?v=52b16f74"></script>
 <script src="sheet-insights.js?v=052cfce1"></script>
 <script src="js/01-core-origin.js?v=b9ba995e"></script>
 <script src="js/02-powers-time.js?v=8c460907"></script>
-<script src="js/03-creation-spells.js?v=21c802ac"></script>
-<script src="js/04-spell-casting.js?v=c4c3b963"></script>
+<script src="js/03-creation-spells.js?v=82419dbe"></script>
+<script src="js/04-spell-casting.js?v=62a2af0f"></script>
 <script src="js/05-inventory.js?v=dd50a142"></script>
-<script src="js/06-trade-merchants.js?v=82f2589c"></script>
+<script src="js/06-trade-merchants.js?v=5b433ea8"></script>
 <script src="js/07-craft-enchant-equip.js?v=95c86216"></script>
-<script src="js/08-equipment-guilds.js?v=ca260acb"></script>
-<script src="js/09-combat-grid.js?v=da48ae3f"></script>
-<script src="skill-minigames.js?v=19e56176"></script>
-<script src="map-lock-ui.js?v=c1aa6921"></script>
+<script src="js/08-equipment-guilds.js?v=0cb06535"></script>
+<script src="js/09-combat-grid.js?v=4f12a01e"></script>
+<script src="skill-minigames.js?v=44d09019"></script>
+<script src="map-lock-ui.js?v=0365ce35"></script>
 <script src="js/10-resist-gear-fish-hunt.js?v=9b313e5a"></script>
-<script src="js/11-session-trade-map.js?v=96d7e052"></script>
-<script src="js/12-supernatural-lich.js?v=56cdcd57"></script>
-<script src="js/19-cultist.js?v=8dcf1680"></script>
-<script src="js/13-spell-damage-update.js?v=8bdb4900"></script>
-<script src="js/14-diary-death-combat.js?v=e08092b2"></script>
-<script src="js/15-traps-boot.js?v=4e96acfd"></script>
+<script src="js/11-session-trade-map.js?v=b2cd5372"></script>
+<script src="js/12-supernatural-lich.js?v=26f0c903"></script>
+<script src="js/19-cultist.js?v=eeea56d5"></script>
+<script src="js/13-spell-damage-update.js?v=182d7c6f"></script>
+<script src="js/14-diary-death-combat.js?v=948615da"></script>
+<script src="js/15-traps-boot.js?v=eef5e997"></script>
 
 <!-- Firebase: конфиг проекта + логика облачной синхронизации -->
 <script src="crime-core.js?v=600867f0"></script>
 <script src="solo-firebase.js?v=535d5550"></script>
 <script src="session-admission.js?v=887e11ef"></script>
 <script src="firebase-config.js?v=066dbbde"></script>
-<script src="combat-calc.js?v=284d6c67"></script>
+<script src="combat-calc.js?v=c1ba3d96"></script>
 <script src="grid-core.js?v=5a1ab640"></script>
 <script src="game-scene-data.js?v=8cac1262"></script>
 <script src="city-maps-data.js?v=1bbe075f"></script>
@@ -2263,11 +2264,12 @@
 <script src="map-lighting.js?v=440e8c6c"></script>
 <script src="map-containers.js?v=e7f99267"></script>
 <script src="city-session-core.js?v=3b5cd1d0"></script>
-<script src="item-visuals.js?v=fb14460d"></script>
-<script src="scene-actor-profile.js?v=779c9e88"></script>
-<script src="scene-combat-fx.js?v=2c15d9b4"></script>
-<script src="scene-session-core.js?v=15bf415a"></script>
-<script src="cloud.js?v=c027e3f3"></script>
+<script src="item-visuals.js?v=2e02dcd3"></script>
+<script src="actor-appearance.js?v=35a81c32"></script>
+<script src="scene-actor-profile.js?v=26463d5e"></script>
+<script src="scene-combat-fx.js?v=d2e0191c"></script>
+<script src="scene-session-core.js?v=977a7638"></script>
+<script src="cloud.js?v=0a503b29"></script>
 <script>
 /* ===== Эпик 6: UX (6.3 кубик, 6.5 поиск, 6.6 восстановление, 6.7 цифры вкладок) ===== */
 (function () {
@@ -2596,7 +2598,7 @@
 <script src="estate-data.js?v=6c5967e7"></script>
 <script src="estate-plans.js?v=4871052c"></script>
     <script src="estate.js?v=48c498f6"></script>
-    <script src="art-data.js?v=287f79d5"></script>
+    <script src="art-data.js?v=de80fa0d"></script>
 <script src="js/16-game-ui.js?v=acdab01e"></script>
 <script src="js/17-icons.js?v=6a0ac53b"></script>
 <script src="js/18-hints.js?v=a119b399"></script>
@@ -2604,28 +2606,31 @@
 <script src="wayfinder.js?v=c4343b03"></script>
 <dialog id="scene-shell" aria-label="Под другим углом">
     <div class="scene-shell-bar"><span>Под другим углом</span><button type="button" id="scene-close">← Вернуться к листу</button></div>
-    <iframe id="scene-frame" title="Игровая сцена — тестовый режим" sandbox="allow-scripts" data-src="game-scene.html?v=f149c436"></iframe>
+    <iframe id="scene-frame" title="Игровой экран «Под другим углом»" sandbox="allow-scripts" data-src="game-scene.html?v=c2e18d5a"></iframe>
 </dialog>
-<script src="npc-catalog-data.js?v=e5f116bf"></script>
-<script src="npc-catalog.js?v=b72f29b2"></script>
-<script src="npc-schedule.js?v=3d8714e9"></script>
-<script src="npc-services.js?v=6337544b"></script>
+<script src="npc-catalog-data.js?v=9f22bc09"></script>
+<script src="npc-catalog.js?v=ac38ba7d"></script>
+<script src="npc-schedule.js?v=76b79baa"></script>
+<script src="npc-services.js?v=327eb3e8"></script>
 <script src="npc-dialogue-defaults.js?v=615f8c5e"></script>
-<script src="npc-theft.js?v=b487310b"></script>
-<script src="npc-theft-ui.js?v=11841d64"></script>
-<script src="npc-work-offers.js?v=791a6c57"></script>
-<script src="npc-dialogue.js?v=a3a32361"></script>
-<script src="npc-economy.js?v=7cb81979"></script>
-<script src="npc-booking.js?v=b8191eb4"></script>
+<script src="npc-theft.js?v=ef46b301"></script>
+<script src="npc-theft-ui.js?v=307467d0"></script>
+<script src="npc-work-offers.js?v=eaf5d7c9"></script>
+<script src="npc-dialogue.js?v=6d274847"></script>
+<script src="npc-economy.js?v=d3608bd0"></script>
+<script src="npc-booking.js?v=c05d380f"></script>
 <script src="scene-stations.js?v=59c6944a"></script>
 <script src="scene-station-visit.js?v=997d83ee"></script>
-<script src="merchant-cart.js?v=e0a8aa22"></script>
-<script src="merchant-cart-ui.js?v=b8ca01c4"></script>
-<script src="scene-actors.js?v=f1f3694a"></script>
-<script src="actor-full-anchors.js?v=a306f054"></script>
-<script src="scene-full-actor.js?v=f1ddfce8"></script>
-<script src="scene-player-trade.js?v=37599e50"></script>
-<script src="scene-sheet-actions.js?v=d135c346"></script>
-<script src="game-scene-entry.js?v=575691cb"></script>
+<script src="merchant-cart.js?v=7498e203"></script>
+<script src="merchant-cart-ui.js?v=f2adf1e2"></script>
+<script src="scene-actors.js?v=4df97926"></script>
+<script src="actor-full-anchors.js?v=63d57d48"></script>
+<script src="actor-worn-alternates.js?v=ba6cda94"></script>
+<script src="actor-worn-rig.js?v=5332648e"></script>
+<script src="scene-full-actor.js?v=fb594bbb"></script>
+<script src="scene-player-trade.js?v=ed0269e9"></script>
+<script src="scene-sheet-actions.js?v=850b83bd"></script>
+<script src="game-scene-entry.js?v=9e634384"></script>
+<script src="skyrim-workshop.js?v=24d7b0c3"></script>
 </body>
 </html>

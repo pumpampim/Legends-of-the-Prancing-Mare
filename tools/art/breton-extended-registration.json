@@ -1,0 +1,211 @@
+{
+  "race": "breton",
+  "family": "extended",
+  "material": "steel",
+  "armor": {
+    "href": "img/scenes/actors/worn/breton-steel-extra-poses.webp",
+    "width": 1536,
+    "height": 1024
+  },
+  "base": {
+    "href": "img/scenes/actors/worn/breton-cloth-extra-poses.webp",
+    "width": 1536,
+    "height": 1024
+  },
+  "poseIds": [
+    "sword",
+    "dual-swords",
+    "mace-shield",
+    "staff"
+  ],
+  "frames": {
+    "breton-male": [
+      {
+        "head": 175,
+        "headW": 66,
+        "headY": 109,
+        "dx": -2,
+        "dy": 1,
+        "baseScale": 1,
+        "boot": "M 91 326 Q 126 333 165 326 L 153 512 L 84 512 Z M 190 326 Q 221 333 250 326 L 281 512 L 191 512 Z",
+        "glove": "M 70 178 Q 91 169 118 186 L 117 233 L 104 260 L 111 282 L 94 310 L 65 298 L 58 280 L 65 247 Z M 229 179 Q 252 172 268 198 L 285 280 L 279 309 L 264 319 L 243 311 L 232 275 Z M 63 270 L 94 269 L 117 302 L 218 425 L 211 443 L 194 431 L 76 302 Z"
+      },
+      {
+        "head": 175,
+        "headW": 66,
+        "headY": 109,
+        "dx": -4,
+        "dy": 1,
+        "baseScale": 1,
+        "boot": "M 89 326 Q 123 334 161 326 L 154 512 L 82 512 Z M 192 326 Q 222 334 251 326 L 278 512 L 191 512 Z",
+        "glove": "M 64 176 Q 87 168 115 189 L 108 229 L 93 258 L 104 280 L 88 303 L 58 299 L 46 281 L 55 245 Z M 227 177 Q 250 168 271 194 L 289 256 L 299 283 L 281 306 L 259 299 L 243 274 L 238 234 Z M 44 274 L 81 266 L 98 296 L 177 438 L 169 450 L 154 437 L 55 303 Z M 262 269 L 291 269 L 291 303 L 253 447 L 236 447 L 245 407 L 265 300 Z"
+      },
+      {
+        "head": 175,
+        "headW": 66,
+        "headY": 109,
+        "dx": -7,
+        "dy": 2,
+        "baseScale": 1,
+        "boot": "M 91 326 Q 124 334 161 326 L 155 512 L 83 512 Z M 193 326 Q 223 334 252 326 L 279 512 L 192 512 Z",
+        "glove": "M 66 174 Q 89 167 116 188 L 107 233 L 94 260 L 107 279 L 88 306 L 58 300 L 48 281 L 55 247 Z M 51 270 L 89 265 L 115 299 L 144 320 L 178 351 L 172 383 L 144 392 L 114 366 L 125 349 L 76 306 Z"
+      },
+      {
+        "head": 175,
+        "headW": 66,
+        "headY": 109,
+        "dx": -8,
+        "dy": 2,
+        "baseScale": 1,
+        "boot": "M 78 326 Q 121 334 166 326 L 153 512 L 67 512 Z M 180 326 Q 222 334 253 326 L 282 512 L 181 512 Z",
+        "glove": "M 79 168 Q 104 160 128 184 L 156 194 L 190 204 L 206 222 L 194 247 L 162 244 L 120 224 L 89 214 Z M 210 125 Q 232 118 250 140 L 267 165 L 281 187 L 274 219 L 240 219 L 225 187 L 215 162 Z M 87 455 L 108 410 L 149 310 L 190 210 L 235 109 L 246 72 L 257 44 L 280 3 L 307 3 L 315 30 L 295 68 L 272 110 L 231 210 L 191 310 L 150 410 L 132 456 L 110 512 L 66 512 Z"
+      }
+    ],
+    "breton-female": [
+      {
+        "head": 173,
+        "headW": 66,
+        "headY": 109,
+        "dx": -3,
+        "dy": 3,
+        "baseScale": 1,
+        "boot": "M 91 326 Q 126 333 165 326 L 153 512 L 84 512 Z M 190 326 Q 221 333 250 326 L 281 512 L 191 512 Z",
+        "glove": "M 70 178 Q 91 169 118 186 L 117 233 L 104 260 L 111 282 L 94 310 L 65 298 L 58 280 L 65 247 Z M 229 179 Q 252 172 268 198 L 285 280 L 279 309 L 264 319 L 243 311 L 232 275 Z M 63 270 L 94 269 L 117 302 L 218 425 L 211 443 L 194 431 L 76 302 Z"
+      },
+      {
+        "head": 174,
+        "headW": 66,
+        "headY": 109,
+        "dx": -7,
+        "dy": 3,
+        "baseScale": 1,
+        "boot": "M 89 326 Q 123 334 161 326 L 154 512 L 82 512 Z M 192 326 Q 222 334 251 326 L 278 512 L 191 512 Z",
+        "glove": "M 64 176 Q 87 168 115 189 L 108 229 L 93 258 L 104 280 L 88 303 L 58 299 L 46 281 L 55 245 Z M 227 177 Q 250 168 271 194 L 289 256 L 299 283 L 281 306 L 259 299 L 243 274 L 238 234 Z M 44 274 L 81 266 L 98 296 L 177 438 L 169 450 L 154 437 L 55 303 Z M 262 269 L 291 269 L 291 303 L 253 447 L 236 447 L 245 407 L 265 300 Z"
+      },
+      {
+        "head": 174,
+        "headW": 66,
+        "headY": 109,
+        "dx": -10,
+        "dy": 3,
+        "baseScale": 1,
+        "boot": "M 91 326 Q 124 334 161 326 L 155 512 L 83 512 Z M 193 326 Q 223 334 252 326 L 279 512 L 192 512 Z",
+        "glove": "M 66 174 Q 89 167 116 188 L 107 233 L 94 260 L 107 279 L 88 306 L 58 300 L 48 281 L 55 247 Z M 51 270 L 89 265 L 115 299 L 144 320 L 178 351 L 172 383 L 144 392 L 114 366 L 125 349 L 76 306 Z"
+      },
+      {
+        "head": 174,
+        "headW": 66,
+        "headY": 109,
+        "dx": -10,
+        "dy": 2,
+        "baseScale": 1,
+        "boot": "M 78 326 Q 121 334 166 326 L 153 512 L 67 512 Z M 180 326 Q 222 334 253 326 L 282 512 L 181 512 Z",
+        "glove": "M 79 168 Q 104 160 128 184 L 156 194 L 190 204 L 206 222 L 194 247 L 162 244 L 120 224 L 89 214 Z M 210 125 Q 232 118 250 140 L 267 165 L 281 187 L 274 219 L 240 219 L 225 187 L 215 162 Z M 87 455 L 108 410 L 149 310 L 190 210 L 235 109 L 246 72 L 257 44 L 280 3 L 307 3 L 315 30 L 295 68 L 272 110 L 231 210 L 191 310 L 150 410 L 132 456 L 110 512 L 66 512 Z"
+      }
+    ]
+  },
+  "alphaBounds": {
+    "cloth": [
+      [
+        64,
+        15,
+        279,
+        506
+      ],
+      [
+        48,
+        15,
+        290,
+        506
+      ],
+      [
+        51,
+        15,
+        301,
+        505
+      ],
+      [
+        80,
+        15,
+        305,
+        506
+      ],
+      [
+        65,
+        16,
+        281,
+        505
+      ],
+      [
+        49,
+        16,
+        294,
+        505
+      ],
+      [
+        51,
+        16,
+        303,
+        505
+      ],
+      [
+        76,
+        15,
+        302,
+        506
+      ]
+    ],
+    "steel": [
+      [
+        59,
+        5,
+        285,
+        507
+      ],
+      [
+        46,
+        4,
+        296,
+        507
+      ],
+      [
+        47,
+        4,
+        302,
+        507
+      ],
+      [
+        78,
+        4,
+        304,
+        508
+      ],
+      [
+        59,
+        5,
+        282,
+        508
+      ],
+      [
+        47,
+        4,
+        295,
+        508
+      ],
+      [
+        45,
+        5,
+        304,
+        508
+      ],
+      [
+        77,
+        5,
+        302,
+        508
+      ]
+    ]
+  },
+  "packing": [],
+  "description": "Original extra grip matched surfaces. All source alpha>32 pixels retained through disjoint isolated atlas packing. Native packed alpha byte-exact persisted at Q88 WebP. Actual weapon poses and true transparency independently inspected. Per-frame head center, forearm and knee contours measured on 40px coordinate grid; cloak/armor head and boot anchor median registration. Hand/boot boundaries can still exhibit slight shifts where weapon shaft crosses mixed materials. The glove cutline encompasses the full blade, mace head or staff shaft, preventing mixed equipment from splitting a held weapon."
+}

@@ -970,7 +970,7 @@
     function gmPlayerIncomingResist(data, dmgType, opts) {
         if(dmgType==='true')return {resist:0,zero:false,notes:['чистый урон: сопротивления не учитываются']};
         const res = Object.assign({}, (data && data.resistances) || {});
-        if (dmgType === 'physical') res.physical = window.StCombat.wardPhysicalResist(data, currentCode, lastData?.sessionTickCounter);
+        if (dmgType === 'physical') res.physical = window.StCombat.wardPhysicalResist(data, currentCode, lastData?.sessionTickCounter,lastData,opts?.targetUid);
         const notes = [];
         let r = res[dmgType] || 0;
         if (r) notes.push('резист ' + r + '%');
@@ -1014,7 +1014,7 @@
         db.collection('characters').doc(targetUid).get().then(doc => {
             if (attack !== pendingGmAttack) return;
             const data = doc.exists ? doc.data() : {};
-            const ir = gmPlayerIncomingResist(data, dmgType, { shieldBlock: gmShieldBlockChecked() && !pendingGmAttack.blockRolled, isRangedAtk: pendingGmAttack.isRangedAtk });
+            const ir = gmPlayerIncomingResist(data, dmgType, { shieldBlock: gmShieldBlockChecked() && !pendingGmAttack.blockRolled, isRangedAtk: pendingGmAttack.isRangedAtk,targetUid });
             const pv = ir.zero ? { finalDmg: 0, notes: [] } : window.StCombat.previewDamage({ resist: { [dmgType]: ir.resist } }, dmg, dmgType, 0);
             pv.notes = ir.notes.concat(pv.notes.filter(n => !/^резист/.test(n)));
             const pt = ((lastData && lastData.participants) || {})[targetUid] || {};

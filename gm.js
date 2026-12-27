@@ -2265,7 +2265,7 @@
     function gmPlayerIncomingResist(data, dmgType, opts) {
         if(dmgType==='true')return {resist:0,zero:false,notes:['чистый урон: сопротивления не учитываются']};
         const res = Object.assign({}, (data && data.resistances) || {});
-        if (dmgType === 'physical') res.physical = window.StCombat.wardPhysicalResist(data, currentCode, lastData?.sessionTickCounter);
+        if (dmgType === 'physical') res.physical = window.StCombat.wardPhysicalResist(data, currentCode, lastData?.sessionTickCounter,lastData,opts?.targetUid);
         const notes = [];
         let r = res[dmgType] || 0;
         if (r) notes.push('резист ' + r + '%');
@@ -2309,7 +2309,7 @@
         db.collection('characters').doc(targetUid).get().then(doc => {
             if (attack !== pendingGmAttack) return;
             const data = doc.exists ? doc.data() : {};
-            const ir = gmPlayerIncomingResist(data, dmgType, { shieldBlock: gmShieldBlockChecked() && !pendingGmAttack.blockRolled, isRangedAtk: pendingGmAttack.isRangedAtk });
+            const ir = gmPlayerIncomingResist(data, dmgType, { shieldBlock: gmShieldBlockChecked() && !pendingGmAttack.blockRolled, isRangedAtk: pendingGmAttack.isRangedAtk,targetUid });
             const pv = ir.zero ? { finalDmg: 0, notes: [] } : window.StCombat.previewDamage({ resist: { [dmgType]: ir.resist } }, dmg, dmgType, 0);
             pv.notes = ir.notes.concat(pv.notes.filter(n => !/^резист/.test(n)));
             const pt = ((lastData && lastData.participants) || {})[targetUid] || {};
@@ -3727,8 +3727,6 @@
     }
 
     function getMerchantItemPool(typeKey) {
-        const profile=lastData?.worldMode==='individual'?MareNpcServices.profiles().find(p=>p.key===typeKey&&p.hold===hold):null;
-        if(profile)return publishIndividual(profile,true).then(r=>{el('merchant-gen-result').textContent=(r.migrated?'Сохранена прежняя витрина: ':'Обновлена витрина: ')+r.label+' · '+r.count+' позиций, '+r.gold+' зол.';renderMerchantStaleness();}).catch(e=>alert('Ошибка: '+e.message));
         const def = LIVING_MERCHANT_TYPES[typeKey];
         if (!def) return [];
         let pool = (gmAllItems || []).filter(i => def.categories.includes(i.category) && typeof i.price === 'number' && i.price > 0 && !isMerchantExcluded(i));
@@ -4109,7 +4107,7 @@
     }
     function individualStock(p,items,session,old={}){
         const stock=merchantStock(p.type,p.hold,items,session,old);
-        return {...stock,npcId:p.npcId,type:p.type,key:p.key,label:individualLabel(p),cityId:p.cityId||''};
+        return {...stock,npcId:p.npcId,type:p.type,key:p.key,label:individualLabel(p),cityId:p.cityId||'',...(p.dungeonSceneId?{dungeonSceneId:p.dungeonSceneId,dungeonAnchor:p.dungeonAnchor}:{})};
     }
     async function publishIndividual(p,replace=false){
         const code=currentCode,ref=db.collection('sessions').doc(code),stockRef=ref.collection('npcMerchantStocks').doc(p.npcId);
@@ -4127,7 +4125,7 @@
                 if(matches.length){[migrateKey,old]=matches[0];}
             }
             let stock;
-            if(migrateKey){stock={...old,npcId:p.npcId,type:p.type,key:p.key,cityId:p.cityId||'',label:old.label||individualLabel(p)};}
+            if(migrateKey){stock={...old,npcId:p.npcId,type:p.type,key:p.key,cityId:p.cityId||'',label:old.label||individualLabel(p),...(p.dungeonSceneId?{dungeonSceneId:p.dungeonSceneId,dungeonAnchor:p.dungeonAnchor}:{})};}
             else{const items=buildMerchantItems(p.type,p.hold,p);if(!items.length)throw Error('Нет подходящих товаров в базе.');stock=individualStock(p,items,party,old);}
             stock.publishedAtMinute=GameClock.now(party)??(Number(party.gameDayCounter)||0)*1440;
             tx.set(stockRef,stripUndefinedDeep(stock));
@@ -4255,6 +4253,8 @@
         const typeKey = el('merchant-type-select').value;
         const hold = el('merchant-hold-select').value;
         if (!hold) { alert('Выбери владение.'); return; }
+        const profile=lastData?.worldMode==='individual'?MareNpcServices.profiles().find(p=>p.key===typeKey&&p.hold===hold):null;
+        if(profile)return publishIndividual(profile,true).then(r=>{el('merchant-gen-result').textContent=(r.migrated?'Сохранена прежняя витрина: ':'Обновлена витрина: ')+r.label+' · '+r.count+' позиций, '+r.gold+' зол.';renderMerchantStaleness();}).catch(e=>alert('Ошибка: '+e.message));
         const def = LIVING_MERCHANT_TYPES[typeKey];
         if (!def) { alert('Выбери торговца.'); return; }
         const label = merchantLabel(typeKey, hold);
@@ -4406,7 +4406,12 @@
             return `<option value="${key}">${escapeHtml(merchantLabel(key, hold))} (${escapeHtml(note)})</option>`;
         };
         const shops = all.filter(entry => !entry[1].pets && matches(entry));
-        const options = '<option value="">— выбери торговца —</option>' + shops.map(opt).join('') +
+        const individual=lastData?.worldMode==='individual',profiles=individual?MareNpcServices.profiles().filter(p=>p.cityId&&p.hold===hold):[],dungeonShops=profiles.filter(p=>p.dungeonSceneId),townShops=profiles.filter(p=>!p.dungeonSceneId);
+        const named=p=>`<option value="${escapeHtml(p.key)}">${escapeHtml(individualLabel(p))}${p.conditional?' (по решению мастера)':''}</option>`;
+        const options = '<option value="">— выбери торговца —</option>' +
+            (townShops.length?'<optgroup label="Индивидуальные городские лавки">'+townShops.map(named).join('')+'</optgroup>':'')+
+            (dungeonShops.length?'<optgroup label="Подземные лавки (выставляет мастер)">'+dungeonShops.map(named).join('')+'</optgroup>':'')+
+            (individual&&shops.length?'<optgroup label="Общие витрины старого режима">'+shops.map(opt).join('')+'</optgroup>':shops.map(opt).join(''))+
             '<optgroup label="🐾 Животные">' + all.filter(([, def]) => def.pets).map(opt).join('') + '</optgroup>';
         if (sel._merchantOptions === options) return;
         sel._merchantOptions = options;
@@ -6557,7 +6562,7 @@
             const sheet = (await tx.get(ref)).data(), party = (await tx.get(sessionRef)).data();
             if (!sheet || !party) return null;
             const effects = (sheet.activeTimedEffects || []).slice();
-            const idx = effects.findIndex(x => x && x.ward && (x.ward.left || 0) > 0 && x.turnsRemaining !== 0 && !window.StCombat.wardExpired(x.ward, code, party.sessionTickCounter));
+            const idx = effects.findIndex(x => x && x.ward && (x.ward.left || 0) > 0 && x.turnsRemaining !== 0 && !window.StCombat.wardExpired(x.ward, code, party.sessionTickCounter,party,uid));
             if (idx < 0) return null;
             const effect = effects[idx], w = effect.ward;
             const absorbed = Math.min(incoming, Number(w.left) || 0);
@@ -6606,7 +6611,7 @@
         }
         return db.collection('characters').doc(targetUid).get().then(async doc => {
             const data = doc.exists ? doc.data() : {};
-            const ir = gmPlayerIncomingResist(data, dmgType, { shieldBlock: gmShieldBlockChecked() && !pendingGmAttack.blockRolled, isRangedAtk: pendingGmAttack.isRangedAtk });
+            const ir = gmPlayerIncomingResist(data, dmgType, { shieldBlock: gmShieldBlockChecked() && !pendingGmAttack.blockRolled, isRangedAtk: pendingGmAttack.isRangedAtk,targetUid });
             const resist = ir.resist;
             let finalDmg = (dmg && !ir.zero) ? Math.max(0, Math.round(dmg * (1 - resist / 100))) : 0;
             const defNotes = ir.notes.filter(n => /Отбивание|Защита от стихий|сопр\. магии/.test(n));

@@ -537,9 +537,25 @@
  function initRoutines(){
   if(routinesReady)return;routinesReady=true;
   const maps=window.MareCityMaps;if(!maps)return;
+  // Every resident used to repeat the same catalogue/service scans for
+  // their settlement. Build these ordered static lists once per city;
+  // exclude the particular resident's own building below as before.
+  const publicRooms=new Map();
+  function rooms(cityId){
+   if(publicRooms.has(cityId))return publicRooms.get(cityId);
+   const local=maps.scenes.filter(s=>s.cityId===cityId);
+   const inns=local.filter(s=>pointOf(s,['bar'])&&pointOf(s,['hearth']));
+   const shops=local.filter(s=>s.interior&&s.points.some(p=>p.id==='counter')&&C().forScene(s.id).some(q=>{
+    const profile=window.MareNpcServices?.profile(q);
+    if(profile?.conditional||(!serviceRole.test(roleText(q))&&!profile)||excluded(q))return false;
+    const d=defaults[q.id];if(d&&!(d.intervals||[d]).some(i=>contains(720,i.from,i.to)))return false;
+    return !phase[q.id]?.some(([a,b,id])=>contains(720,Math.round(a*60)%1440,Math.round(b*60)%1440)&&id!==s.id);
+   }));
+   const value={inns,shops};publicRooms.set(cityId,value);return value;
+  }
   // Build real same-settlement destinations. Shopkeepers use their
   // original counters; visits only happen within a common daytime slot.
-  for(const n of C().list){
+  for(const n of C().active){
    if(excluded(n))continue;
    if(restricted(n)){
     if(/cidna/.test(n.sceneId)||n.child)continue;
@@ -557,14 +573,9 @@
    // Assemblage unless the GM overrides them; their documented work
    // phase must not lead to an invented visit inside the restricted city.
    const dockRestricted=n.sceneId==='windhelm-argonian';
-   const inns=maps.scenes.filter(s=>!dockRestricted&&s.cityId===city.id&&pointOf(s,['bar'])&&pointOf(s,['hearth'])&&s.id!==home.id);
+   const inns=dockRestricted?[]:rooms(city.id).inns.filter(s=>s.id!==home.id);
    const inn=inns[h%Math.max(1,inns.length)];
-   const shops=maps.scenes.filter(s=>!dockRestricted&&s.cityId===city.id&&s.id!==home.id&&s.interior&&s.points.some(p=>p.id==='counter')&&C().forScene(s.id).some(q=>{
-    const profile=window.MareNpcServices?.profile(q);
-    if(profile?.conditional||(!serviceRole.test(roleText(q))&&!profile)||excluded(q))return false;
-    const d=defaults[q.id];if(d&&!(d.intervals||[d]).some(i=>contains(720,i.from,i.to)))return false;
-    return !phase[q.id]?.some(([a,b,id])=>contains(720,Math.round(a*60)%1440,Math.round(b*60)%1440)&&id!==s.id);
-   }));
+   const shops=dockRestricted?[]:rooms(city.id).shops.filter(s=>s.id!==home.id);
    const shop=shops[h%Math.max(1,shops.length)],walk=10+(h%4)*.5,evening=19+(h%3)*.5;
    // For verified people only add social activity during a *gap* of
    // their documented itinerary; an actual source work/bed phase is
@@ -594,14 +605,19 @@
  function contains(m,a,b){return minuteOk(m)&&minuteOk(a)&&minuteOk(b)&&(a===b||a<b&&m>=a&&m<b||a>b&&(m>=a||m<b));}
  const textTime=m=>minuteOk(m)?String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'):'—';
  const scene=id=>window.MareDungeonMaps?.get(id)||null;
+ // Catalogue geometry is immutable; neither NPC movement nor live battle
+ // terrain is written to these grids. Reuse it for each destination and
+ // position validation instead of constructing it for every NPC.
+ const phaseGeometry=new WeakMap();
+ function geometry(s){let value=phaseGeometry.get(s);if(!value){value=window.MareSceneData.makeGrid(s);phaseGeometry.set(s,value);}return value;}
  function validPosition(pos){
   if(!pos||typeof pos.sceneId!=='string'||!Number.isInteger(pos.x)||!Number.isInteger(pos.y))return false;
   const s=scene(pos.sceneId);if(!s)return false;
   if(window.MareCityMaps?.get(s.id)&&pos.mapVersion!==window.MareCityMaps.sceneVersion(s.id))return false;
-  return G().passable(window.MareSceneData.makeGrid(s).grid,pos.x,pos.y);
+  return G().passable(geometry(s).grid,pos.x,pos.y);
  }
  function position(sceneId,x,y){const p={sceneId,x,y,mapVersion:window.MareCityMaps?.get(sceneId)?window.MareCityMaps.sceneVersion(sceneId):null};if(!validPosition(p))throw Error('Клетка для жителя недоступна.');return p;}
- const phaseCache=new Map(),phaseOccupied=new Map();let phasesReady=false;
+ const phaseCache=new Map(),phaseOccupied=new Map(),destinations=new Map(),allocated=new Set();let destinationsReady=false;
  // Allocate every scheduled destination in a stable order once, reserving
  // both existing living positions and earlier schedule destinations. This
  // avoids all market traders jumping into the same free cell at 06:00.
@@ -614,7 +630,7 @@
    ||(point==='works'&&s?.dungeon&&s.category==='Шахты'?s.points?.find(x=>x.id==='work'):null)
    ||(point==='entry'?s?.points?.find(x=>x.id===s.entry):null);
   if(!s||!p){phaseCache.set(key,null);return;}
-  const {grid,entry}=window.MareSceneData.makeGrid(s);
+  const {grid,entry}=geometry(s);
   let busy=phaseOccupied.get(id);
   if(!busy){
    busy=new Set([...(s.portals||[]).map(t=>G().key(t.x,t.y)),...C().forScene(id).map(n=>G().key(n.x,n.y))]);
@@ -642,8 +658,17 @@
    found=position(id,x,y);busy.add(G().key(x,y));break;
   }phaseCache.set(key,found);
  }
+ function indexDestinations(){
+  if(destinationsReady)return;destinationsReady=true;initRoutines();
+  const add=(id,point,npcId)=>{if(!destinations.has(id))destinations.set(id,{rows:[],npcs:new Set()});const d=destinations.get(id);d.rows.push([point,npcId]);d.npcs.add(npcId);};
+  // Preserve the original ordering exactly: documented phases first,
+  // then routine destinations. Reservations only interact within one map.
+  for(const [npcId,intervals] of Object.entries(phase))for(const [, ,id,point] of intervals)add(id,point,npcId);
+  for(const [npcId,r] of routines)for(const e of r.extra)add(e.id,e.point,npcId);
+ }
  function near(id,point,npcId){
-  if(!phasesReady){phasesReady=true;for(const [npcId,intervals] of Object.entries(phase))for(const [, ,id,point] of intervals)allocate(id,point,npcId);initRoutines();for(const [npcId,r] of routines)for(const e of r.extra)allocate(e.id,e.point,npcId);}
+  indexDestinations();
+  if(!allocated.has(id)){allocated.add(id);for(const [point,npcId] of destinations.get(id)?.rows||[])allocate(id,point,npcId);}
   return phaseCache.get(id+'|'+point+'|'+npcId)||null;
  }
  function sanitize(id,v){
@@ -653,8 +678,16 @@
   if(v.hours!=null){if(!minuteOk(v.hours.from)||!minuteOk(v.hours.to))throw Error('Неверные часы.');result.hours={from:v.hours.from,to:v.hours.to};}
   return result;
  }
- function read(doc){const map={};for(const [id,v] of Object.entries(doc?.overrides||{})){if(!v||typeof v!=='object')continue;const copy={...v};if(copy.position&&!validPosition(copy.position))delete copy.position;try{map[id]=sanitize(id,copy);}catch{}}return map;}
+ function read(doc){const original={},map={};for(const [id,v] of Object.entries(doc?.overrides||{})){if(!v||typeof v!=='object')continue;const copy={...v};if(copy.position&&!validPosition(copy.position))delete copy.position;try{original[id]=sanitize(id,copy);}catch{}}
+  // Merge legacy values first, then current values, so no reset can bring
+  // a hidden duplicate back and explicit canonical overrides win conflicts.
+  for(const [id,v] of Object.entries(original))if(C().canonicalId(id)!==id)map[C().canonicalId(id)]={...map[C().canonicalId(id)],...v};
+  for(const [id,v] of Object.entries(original))if(C().canonicalId(id)===id)map[id]={...map[id],...v};return map;}
+
  function effective(n,m,overrides={}){
+  if(C().canonicalId(n.id)!==n.id)return {...n,hidden:true,available:false,activity:'Прежняя запись того же жителя',routineKind:null,scheduleSource:'alias',schedule:null,custom:false};
+  // Use the canonical localized display name for physical records.
+  if(n.id==='npc-thaer')n={...n,name:C().activeGet(n.id).name};
   initRoutines();const routine=routines.get(n.id),override=overrides[n.id]||{},base=defaults[n.id]||routine?.schedule,schedule=override.hours?{...override.hours,label:'По расписанию мастера'}:base;
   let p=n.sceneId?{sceneId:n.sceneId,x:n.x,y:n.y}:null,activity=null,kind=null,exact=false;
   if(minuteOk(m)&&!override.position&&phase[n.id])for(const [a,b,id,point] of phase[n.id])if(contains(m,Math.round(a*60)%1440,Math.round(b*60)%1440)){p=near(id,point,n.id)||p;exact=true;break;}
@@ -687,7 +720,14 @@
   }return result;
  }
  function routineAudit(){initRoutines();return [...routines].map(([id,r])=>({id,source:r.source,kind:r.kind,extra:r.extra.map(e=>({...e,position:near(e.id,e.point,id)}))}));}
- function forScene(id,m,overrides={}){return C().list.map(n=>effective(n,m,overrides)).filter(n=>n.sceneId===id&&!n.hidden);}
+ function forScene(id,m,overrides={}){
+  indexDestinations();const visitors=destinations.get(id)?.npcs;
+  // A resident can only arrive from their catalogue location, a known
+  // phase/routine destination, or a master position override. Keep the
+  // catalogue order and compute the same authoritative effective record;
+  // unrelated settlements need no position allocation or pathfinding.
+  return C().active.filter(n=>(n.sceneId||null)===id||visitors?.has(n.id)||overrides[n.id]?.position?.sceneId===id).map(n=>effective(n,m,overrides)).filter(n=>n.sceneId===id&&!n.hidden);
+ }
  function auditDestinations(){const issues=[];for(const [npcId,intervals] of Object.entries(phase))for(const [, ,id,point] of intervals){const dest=near(id,point,npcId);if(!dest||!validPosition(dest))issues.push({npcId,sceneId:id,point});}return issues;}
  function format(s){return !s?'Не задано':s.intervals?s.intervals.map(h=>format(h)).join(', '):s.from===s.to?'Круглосуточно':textTime(s.from)+'–'+textTime(s.to);}
  window.MareNpcSchedule={defaults,contains,position,validPosition,sanitize,read,effective,forScene,textTime,format,auditDestinations,conversations,routineAudit};

@@ -1,0 +1,132 @@
+{
+  "material": "leather",
+  "armor": {
+    "href": "img/scenes/actors/worn/nord-leather-extra-poses.webp",
+    "width": 1536,
+    "height": 1024
+  },
+  "targetAtlas": {
+    "href": "img/scenes/actors/worn/nord-iron-extra-poses.webp",
+    "width": 1536,
+    "height": 1024
+  },
+  "poseIds": [
+    "sword",
+    "dual-swords",
+    "mace-shield",
+    "staff"
+  ],
+  "firstPoseIndex": 4,
+  "register": {
+    "nord-male": [
+      [
+        1,
+        2,
+        1
+      ],
+      [
+        1.005,
+        30,
+        -1
+      ],
+      [
+        1.005,
+        29,
+        -1
+      ],
+      [
+        1,
+        32,
+        -1
+      ]
+    ],
+    "nord-female": [
+      [
+        1.006,
+        1,
+        1
+      ],
+      [
+        1.01,
+        30,
+        -1
+      ],
+      [
+        1.008,
+        30,
+        0
+      ],
+      [
+        1.008,
+        31,
+        0
+      ]
+    ]
+  },
+  "registrationMethod": "Measured the 8 source/target alpha silhouettes at jaw y=65, left ankle y=461 and opaque foot bottom, checked against alpha cross-correlation with head region excluded; shared uniform scale and dx/dy in the iron extra-cell coordinate system 384x512. Brown background is transparent outside silhouettes (alpha min=0 and max~.996, corner alpha=0), verified by actual dark composite. Four weapons and both grips retain their specific authored shape/placement.",
+  "notes": [
+    "Exactly the four additional poses, not a reskin of existing basics. Armor only is leather; held sword, mace and shield remain iron, staff remains wooden crystal staff.",
+    "Existing primary extra poses have helmet/glove/boot masks. Leather is lower-profile than iron; mixed cutlines may retain the existing masks, but short leather cuff and fur boot shaft positions need visual verification.",
+    "Apply these 4 registrations to pose indices 4\u20137 (index by c-4), not indices 0\u20133. Existing primary leather atlas stays in its own registration.",
+    "40 diagnostic mixed mask composites were rendered and inspected. Female staff lower grip extends to x\u2248199 after registration; original glove mask x185 covered only part of her hand. Suggested frame 7 override includes actual lower grip while retaining upper grip. Other combinations are coherent."
+  ],
+  "suggestedGloveCutlineOverride": {
+    "nord-female": {
+      "7": "M 75 174 Q 99 167 119 182 L 151 194 L 169 195 L 190 205 L 208 226 L 200 245 L 180 254 L 154 243 L 125 225 L 91 206 Z M 194 117 Q 218 120 239 141 L 248 162 L 240 184 L 216 192 L 199 171 L 188 146 Z"
+    }
+  },
+  "cropRects": {
+    "nord-male": [
+      {
+        "x": 60,
+        "y": 7,
+        "width": 250,
+        "height": 480
+      },
+      {
+        "x": 414,
+        "y": 7,
+        "width": 249,
+        "height": 480
+      },
+      {
+        "x": 760,
+        "y": 7,
+        "width": 271,
+        "height": 480
+      },
+      {
+        "x": 1171,
+        "y": 4,
+        "width": 249,
+        "height": 484
+      }
+    ],
+    "nord-female": [
+      {
+        "x": 68,
+        "y": 519,
+        "width": 242,
+        "height": 483
+      },
+      {
+        "x": 413,
+        "y": 519,
+        "width": 249,
+        "height": 483
+      },
+      {
+        "x": 769,
+        "y": 519,
+        "width": 263,
+        "height": 483
+      },
+      {
+        "x": 1175,
+        "y": 514,
+        "width": 246,
+        "height": 488
+      }
+    ]
+  }
+}

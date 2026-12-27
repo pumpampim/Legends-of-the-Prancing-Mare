@@ -1,0 +1,272 @@
+{
+  "target": "Existing Nord iron atlas 1586x992. Uniform scale followed by dx/dy in the primary cell coordinate space 396.5x496. Four standard pose indices 0-3.",
+  "registrationMethod": "Original material references and matching Nord iron anatomy. Measured jaw alpha silhouette at y65, ankle silhouette y455 and opaque foot bottom; performed alpha cross-correlation with head region excluded, then selected compromise transformations aligning anatomical jaw, grip/weapon and ankle/foot instead of minimizing only silhouette area. All three original atlases have genuine alpha min=0 and max=1, corner 0.",
+  "poseIds": [
+    "idle",
+    "sword-shield",
+    "greatsword",
+    "bow"
+  ],
+  "entries": [
+    {
+      "race": "nord",
+      "primary": "iron",
+      "material": "dwarven",
+      "armor": {
+        "href": "img/scenes/actors/worn/nord-dwarven-poses.webp",
+        "width": 1585,
+        "height": 992
+      },
+      "register": {
+        "nord-male": [
+          [
+            0.995,
+            14,
+            0
+          ],
+          [
+            0.99,
+            32,
+            1
+          ],
+          [
+            0.99,
+            32,
+            0
+          ],
+          [
+            0.99,
+            20,
+            0
+          ]
+        ],
+        "nord-female": [
+          [
+            0.995,
+            14,
+            0
+          ],
+          [
+            0.995,
+            29,
+            0
+          ],
+          [
+            0.995,
+            32,
+            -1
+          ],
+          [
+            0.99,
+            24,
+            1
+          ]
+        ]
+      },
+      "headMask": {
+        "requiredHalfWidth": 60,
+        "suggestedHeight": 108
+      },
+      "gloveCutlines": {
+        "nord-male": {
+          "0": "M 93 173 Q 124 163 156 185 L 149 231 L 146 256 L 154 281 L 150 295 L 91 296 Z M 249 174 Q 280 165 303 188 L 318 225 L 320 278 L 307 294 L 275 292 L 267 270 L 266 243 L 255 214 Z",
+          "1": "M 62 174 Q 96 165 136 187 L 143 236 L 132 259 L 145 280 L 128 298 L 96 278 L 65 270 Z"
+        },
+        "nord-female": {
+          "0": "M 93 173 Q 124 163 156 185 L 149 231 L 146 256 L 154 281 L 150 295 L 91 296 Z M 249 174 Q 280 165 303 188 L 318 225 L 320 278 L 307 294 L 275 292 L 267 270 L 266 243 L 255 214 Z",
+          "1": "M 62 174 Q 96 165 136 187 L 143 236 L 132 259 L 145 280 L 128 298 L 96 278 L 65 270 Z"
+        }
+      }
+    },
+    {
+      "race": "nord",
+      "primary": "iron",
+      "material": "ebony",
+      "armor": {
+        "href": "img/scenes/actors/worn/nord-ebony-poses.webp",
+        "width": 1585,
+        "height": 992
+      },
+      "register": {
+        "nord-male": [
+          [
+            1,
+            8,
+            1
+          ],
+          [
+            1,
+            8,
+            1
+          ],
+          [
+            0.998,
+            25,
+            0
+          ],
+          [
+            0.998,
+            29,
+            0
+          ]
+        ],
+        "nord-female": [
+          [
+            1,
+            8,
+            0
+          ],
+          [
+            1,
+            2,
+            0
+          ],
+          [
+            0.998,
+            25,
+            0
+          ],
+          [
+            0.995,
+            28,
+            0
+          ]
+        ]
+      },
+      "headMask": {
+        "requiredHalfWidth": 60,
+        "suggestedHeight": 108
+      },
+      "gloveCutlines": {
+        "nord-male": {
+          "0": "M 93 173 Q 124 163 156 185 L 149 231 L 146 256 L 154 281 L 150 295 L 91 296 Z M 249 174 Q 280 165 303 188 L 318 225 L 320 278 L 307 294 L 275 292 L 267 270 L 266 243 L 255 214 Z",
+          "1": "M 62 174 Q 96 165 136 187 L 143 236 L 132 259 L 145 280 L 128 298 L 96 278 L 65 270 Z"
+        },
+        "nord-female": {
+          "0": "M 93 173 Q 124 163 156 185 L 149 231 L 146 256 L 154 281 L 150 295 L 91 296 Z M 249 174 Q 280 165 303 188 L 318 225 L 320 278 L 307 294 L 275 292 L 267 270 L 266 243 L 255 214 Z",
+          "1": "M 62 174 Q 96 165 136 187 L 143 236 L 132 259 L 145 280 L 128 298 L 96 278 L 65 270 Z"
+        }
+      },
+      "bootMasks": {
+        "nord-male": [
+          "M 115 327 L 187 327 L 186 495 L 111 495 Z M 200 327 L 283 327 L 311 495 L 199 495 Z",
+          "M 98 327 L 173 327 L 166 495 L 91 495 Z M 201 327 L 278 327 L 306 495 L 194 495 Z",
+          "M 62 327 L 141 327 L 115 495 L 47 495 Z M 220 327 L 302 327 L 337 495 L 224 495 Z",
+          "M 88 327 L 164 327 L 155 495 L 82 495 Z M 199 327 L 275 327 L 304 495 L 190 495 Z"
+        ],
+        "nord-female": [
+          "M 115 327 L 187 327 L 186 495 L 111 495 Z M 200 327 L 283 327 L 311 495 L 199 495 Z",
+          "M 98 327 L 173 327 L 166 495 L 91 495 Z M 201 327 L 278 327 L 306 495 L 194 495 Z",
+          "M 62 327 L 141 327 L 115 495 L 47 495 Z M 220 327 L 302 327 L 337 495 L 224 495 Z",
+          "M 88 327 L 164 327 L 155 495 L 82 495 Z M 199 327 L 275 327 L 304 495 L 190 495 Z"
+        ]
+      }
+    },
+    {
+      "race": "nord",
+      "primary": "iron",
+      "material": "daedric",
+      "armor": {
+        "href": "img/scenes/actors/worn/nord-daedric-poses.webp",
+        "width": 1585,
+        "height": 992
+      },
+      "register": {
+        "nord-male": [
+          [
+            0.99,
+            7,
+            1
+          ],
+          [
+            0.99,
+            8,
+            0
+          ],
+          [
+            0.99,
+            14,
+            -1
+          ],
+          [
+            0.985,
+            4,
+            0
+          ]
+        ],
+        "nord-female": [
+          [
+            0.995,
+            6,
+            0
+          ],
+          [
+            0.995,
+            3,
+            0
+          ],
+          [
+            0.995,
+            4,
+            0
+          ],
+          [
+            0.99,
+            4,
+            1
+          ]
+        ]
+      },
+      "headMask": {
+        "requiredHalfWidth": 56,
+        "suggestedHeight": 108
+      },
+      "gloveCutlines": {
+        "nord-male": {
+          "0": "M 93 173 Q 124 163 156 185 L 149 231 L 146 256 L 154 281 L 150 295 L 91 296 Z M 249 174 Q 280 165 303 188 L 318 225 L 320 278 L 307 294 L 275 292 L 267 270 L 266 243 L 255 214 Z",
+          "1": "M 62 174 Q 96 165 136 187 L 143 236 L 132 259 L 145 280 L 128 298 L 96 278 L 65 270 Z"
+        },
+        "nord-female": {
+          "0": "M 93 173 Q 124 163 156 185 L 149 231 L 146 256 L 154 281 L 150 295 L 91 296 Z M 249 174 Q 280 165 303 188 L 318 225 L 320 278 L 307 294 L 275 292 L 267 270 L 266 243 L 255 214 Z",
+          "1": "M 62 174 Q 96 165 136 187 L 143 236 L 132 259 L 145 280 L 128 298 L 96 278 L 65 270 Z"
+        }
+      },
+      "bootMasks": {
+        "nord-male": [
+          "M 115 327 L 187 327 L 186 495 L 111 495 Z M 200 327 L 283 327 L 311 495 L 199 495 Z",
+          "M 98 327 L 173 327 L 166 495 L 91 495 Z M 201 327 L 278 327 L 306 495 L 194 495 Z",
+          "M 62 327 L 141 327 L 115 495 L 47 495 Z M 220 327 L 302 327 L 337 495 L 224 495 Z",
+          "M 88 327 L 164 327 L 155 495 L 82 495 Z M 199 327 L 275 327 L 304 495 L 190 495 Z"
+        ],
+        "nord-female": [
+          "M 115 327 L 187 327 L 186 495 L 111 495 Z M 200 327 L 283 327 L 311 495 L 199 495 Z",
+          "M 98 327 L 173 327 L 166 495 L 91 495 Z M 201 327 L 278 327 L 306 495 L 194 495 Z",
+          "M 62 327 L 141 327 L 115 495 L 47 495 Z M 220 327 L 302 327 L 337 495 L 224 495 Z",
+          "M 88 327 L 164 327 L 155 495 L 82 495 Z M 199 327 L 275 327 L 304 495 L 190 495 Z"
+        ]
+      },
+      "headCutlines": {
+        "nord-male": [
+          "M 136 -2 H 258 V 47 L 234 59 L 229 76 Q 224 90 218 104 L 178 104 Q 167 90 162 76 L 162 59 L 136 47 Z",
+          "M 138 -2 H 260 V 47 L 236 59 L 231 76 Q 226 90 220 104 L 180 104 Q 169 90 164 76 L 164 59 L 138 47 Z",
+          "M 123 -2 H 245 V 47 L 221 59 L 216 76 Q 211 90 205 104 L 165 104 Q 144 90 139 76 L 139 59 L 123 47 Z",
+          "M 122 -2 H 244 V 47 L 220 59 L 215 76 Q 210 90 204 104 L 164 104 Q 153 90 148 76 L 148 59 L 122 47 Z"
+        ],
+        "nord-female": [
+          "M 136 -2 H 258 V 47 L 234 59 L 229 76 Q 224 90 218 104 L 178 104 Q 167 90 162 76 L 162 59 L 136 47 Z",
+          "M 132 -2 H 254 V 47 L 230 59 L 225 76 Q 220 90 214 104 L 174 104 Q 163 90 158 76 L 158 59 L 132 47 Z",
+          "M 124 -2 H 246 V 47 L 222 59 L 217 76 Q 212 90 206 104 L 166 104 Q 155 90 150 76 L 150 59 L 124 47 Z",
+          "M 126 -2 H 248 V 47 L 224 59 L 219 76 Q 214 90 208 104 L 168 104 Q 157 90 152 76 L 152 59 L 126 47 Z"
+        ]
+      }
+    }
+  ],
+  "notes": [
+    "These are generic dwarven, ebony and daedric armor variants. Existing iron sword/shield/greatsword and wood bow stay unchanged. No named item substitution.",
+    "Full enclosed helmets hide the face. Distinct original brass mechanical, charcoal engraved, and volcanic barbed/red-groove designs. They are actual painted armor surfaces and grips, not palette swaps.",
+    "Ebony and daedric shin guards begin above regular iron bootY; suggested polygon bootMasks preserve complete upper shin edge while alternate/chest boundary is active. All glove cutlines are source-coordinate union approximations.",
+    "Daedric male greatsword frame has a larger helmet-to-body shift than other poses; dx=14 is a compromise for whole-body registration, mixed helmet-only should be inspected. All enclosed helmet lower chin points extend approximately to y105–110; suggestedHeight can be used if the existing neck cutline crops their tip.",
+    "Daedric shoulder spikes can rise to y70 beside the helmet. Use the optional material-specific shared headCutlines when daedric head/chest contributes; they taper the upper crown outline at y59 to isolate the helmet without including floating shoulder fragments, especially on helmet-only mixed renders.",
+    "Rendered and inspected mixed SVG diagnostic sheets including full alternate, alternate helmet only, alternate chest+boots, alternate gloves only, alternate head+gloves with iron chest+boots, alternate boots only, and alternate chest only: 168 combinations. Daedric custom head outlines removed previously visible detached shoulder spikes; narrower gauntlet contours reduced chest-edge fragments. Full sets and weapon grips remain coherent. Minor mixed slot seam/plate remnants can still occur (notably a thin edge near dwarven idle right glove)."
+  ]
+}

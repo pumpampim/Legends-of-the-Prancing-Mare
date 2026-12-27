@@ -429,7 +429,7 @@
             var now = Date.now(), tick = parseInt(sess.sessionTickCounter) || 0, seen = c.fallenSeen || {};
             var list = Object.keys(ps).filter(function (u) { return u !== window.CloudSync.getCurrentUid() && ps[u].fallen; }).filter(function (u) {
                 var s = seen[u]; if (!s) return true; // не видели момент смерти: доверяем (мастер следит)
-                return (tick - s.tick <= 12) || (!inCombatNow() && now - s.ts <= 120000);
+                return (tick - s.tick - window.StCombat.excludedCombatSteps(sess,u,s.tick+1,tick) <= 12) || (!window.MareSceneSession?.inCombatFor(sess,u) && now - s.ts <= 120000);
             }).map(function (u) { return { uid: u, name: ps[u].name || 'союзник' }; });
             if (!list.length) { alert('Нет павшего союзника, которого ещё можно вернуть (12 ходов боя; после боя — 2 минуты).'); return false; }
             var al = list[0];

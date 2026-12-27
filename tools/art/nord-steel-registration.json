@@ -1,0 +1,70 @@
+{
+  "material": "steel",
+  "armor": {
+    "href": "img/scenes/actors/worn/nord-steel-poses.webp",
+    "width": 1585,
+    "height": 992
+  },
+  "targetAtlas": {
+    "href": "img/scenes/actors/worn/nord-iron-poses.webp",
+    "width": 1586,
+    "height": 992
+  },
+  "register": {
+    "nord-male": [
+      [
+        0.99,
+        7,
+        3
+      ],
+      [
+        0.99,
+        12,
+        2
+      ],
+      [
+        0.985,
+        6,
+        3
+      ],
+      [
+        0.985,
+        3,
+        2
+      ]
+    ],
+    "nord-female": [
+      [
+        0.99,
+        7,
+        2
+      ],
+      [
+        0.99,
+        8,
+        2
+      ],
+      [
+        0.99,
+        3,
+        1
+      ],
+      [
+        0.985,
+        8,
+        2
+      ]
+    ]
+  },
+  "headMask": {
+    "requiredHalfWidth": 62,
+    "upperY": 56,
+    "lowerHalfWidth": 52,
+    "description": "Steel helm has side horns. Expand the common head cutline at top to ±62px until y=56, taper to existing ±52 at y=79, then keep the existing neck curve. The male sword/shield left horn extends 55.3px beyond head center; old 52px clips it."
+  },
+  "registrationMethod": "Measured the 8 source/target alpha silhouettes at jaw y=65, left ankle y=455 and opaque foot bottom, checked against silhouette cross-correlation with the head region excluded; preferred fixed height/face/feet alignment rather than shrinking thicker/lighter armor to maximize overlap. Uniform scale followed by dx/dy in the iron-cell coordinate system. Original art sources include project steel cuirass, helm, gloves and boots. Both atlases use 4 columns, 2 rows, same four poses. Alpha extrema 0 and 1, all eight figures inspected.",
+  "notes": [
+    "Iron weapons remain iron, shield unchanged; wood bow unchanged. This is a material for armor slots only.",
+    "Existing iron cutlines can be retained for gloves and boots, broaden upper head mask for steel helm. Some poses differ in subtle anatomical registration by a few pixels; visually check mixed combinations."
+  ]
+}

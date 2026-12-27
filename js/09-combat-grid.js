@@ -616,7 +616,7 @@
     function playerSoakIncoming(dmg, isSpell) {
         const notes = [];
         if (dmg > 0 && isSpell) {
-            const w = (activeTimedEffects || []).find(x => x && x.ward && (x.ward.left || 0) > 0 && x.turnsRemaining !== 0 && !window.StCombat.wardExpired(x.ward, sessionTurnSync.code, window.CloudSync?.getSessionData()?.sessionTickCounter));
+            const w = (activeTimedEffects || []).find(x => x && x.ward && (x.ward.left || 0) > 0 && x.turnsRemaining !== 0 && !window.StCombat.wardExpired(x.ward, sessionTurnSync.code, window.CloudSync?.getSessionData()?.sessionTickCounter,window.CloudSync?.getSessionData(),window.CloudSync?.getCurrentUid()));
             if (w) {
                 const ab = Math.min(dmg, parseInt(w.ward.left) || 0);
                 dmg -= ab; w.ward.left = Math.max(0, (w.ward.left || 0) - ab);
@@ -925,7 +925,8 @@
     }
 
     function updateTurnRoundDisplay() {
-        const text = `Ход: ${gameTurn} | Круг: ${gameRound}`;
+        const remote=window.MareSceneSession?.outsideBattle(window.CloudSync?.getSessionData?.(),window.CloudSync?.getCurrentUid?.());
+        const text=remote?'Бой в другой сцене':`Ход: ${gameTurn} | Круг: ${gameRound}`;
         const el = document.getElementById('turn-round-display');
         if (el) el.textContent = text;
         const elMain = document.getElementById('turn-round-display-main');
@@ -1028,11 +1029,19 @@
             // новая сессия (или мастер начал заново) — подхватываем счётчик без прокрутки эффектов задним числом
             sessionTurnSync = { code, tick }; changed = true;
         } else if (tick > sessionTurnSync.tick) {
-            const n = Math.min(10, tick - sessionTurnSync.tick); // долго не было на связи — не крутим больше 10 ходов разом
-            sessionTurnSync.tick = tick;
-            const rd = Math.max(0, round - gameRound); // сколько из этих тиков — смена круга (счётчик кругов ещё не обновлён)
-            for (let i = 0; i < n; i++) localTurnTick(i >= n - rd);
-            if (gearPartName(playerInventory.find(i=>i.itemId===equippedSlots.ring)) === 'Вампирическое кольцо Сильда')
+            const prior=sessionTurnSync.tick;sessionTurnSync.tick=tick;
+            const S=window.MareSceneSession,C=window.StCombat,uid=window.CloudSync?.getCurrentUid?.();
+            // The original ten-step catch-up cap counts applicable steps,
+            // not ticks belonging to a different hero's scene.
+            const steps=C.applicableCombatSteps(data,uid,prior,tick,S.outsideBattle(data,uid),10);
+            const rd=Math.max(0,round-gameRound-C.excludedCombatSteps(data,uid,prior+1,tick,'round'));
+            let unknownRounds=Math.max(0,rd-steps.filter(s=>s.kind==='round').length),
+                unknown=steps.filter(s=>!s.kind).length;
+            for(const step of steps){
+                const isRound=step.kind?step.kind==='round':unknown--<=unknownRounds;
+                localTurnTick(isRound);
+            }
+            if(steps.some(s=>s.tick===tick)&&!S.outsideBattle(data,uid)&&gearPartName(playerInventory.find(i=>i.itemId===equippedSlots.ring)) === 'Вампирическое кольцо Сильда')
                 window.CloudSync.applySildRingTick(tick).catch(e=>console.warn('Кольцо Сильда:',e.message));
             changed = true;
         }

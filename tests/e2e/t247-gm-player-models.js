@@ -27,9 +27,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
     const tokens={p_p1:{kind:'p',ref:'p1',...cells[0]},p_p2:{kind:'p',ref:'p2',...cells[1]}};
     await ref.update({grid:{...grid,tokens}});return tokens;
   },code);
-  await gm.waitForFunction(()=>['khajiit-heavy.webp','orc-cloth.webp','steel-axe.webp'].every(s=>window.actorFrame.some(x=>x.src===s)));
+  await gm.waitForFunction(()=>['khajiit-heavy.webp','orc-male-cloth-idle.webp','steel-axe.webp'].every(s=>window.actorFrame.some(x=>x.src===s)));
   for(const p of [p1,p2]){await p.waitForFunction(()=>CloudSync.sceneSnapshot()?.tokens?.length===2);await p.locator('#scene-entry').click();}
   const ally=p2.frameLocator('#scene-frame').locator('[data-token-key="p_p1"]');
+  const orc=p1.frameLocator('#scene-frame').locator('[data-token-key="p_p2"] [data-tactical-sprite="orc-cloth"]');
+  await orc.waitFor({state:'attached'});assert.match(await orc.getAttribute('href'),/orc-male-cloth-idle\.webp$/);
   await ally.locator('[data-actor-body="khajiit-heavy"]').waitFor();await ally.locator('[data-actor-gear="axe"]').waitFor({state:'attached'});
   await p1.evaluate(()=>{performSummon(summonTemplates.find(x=>x.name==='Призванный меч'),false);saveLocalStorage(true);});
   await ally.locator('[data-actor-bound="true"][data-actor-gear="sword"]').waitFor({state:'attached'});
@@ -43,7 +45,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   assert.deepEqual(party().grid.tokens,expected);
   // Fallen figure is a corpse marker, not a living sprite.
   await gm.evaluate(code=>firebase.firestore().doc('sessions/'+code).update({'participants.p1.fallen':true}),code);
-  await gm.waitForFunction(()=>!window.actorFrame.some(x=>x.src==='khajiit-heavy.webp')&&window.actorFrame.some(x=>x.src==='orc-cloth.webp'));
+  await gm.waitForFunction(()=>!window.actorFrame.some(x=>x.src==='khajiit-heavy.webp')&&window.actorFrame.some(x=>x.src==='orc-male-cloth-idle.webp'));
   assert.deepEqual(H.issues,[]);
   console.log('PASS matching player and GM models and equipment, bound glow and restoration, death and unchanged grid');
  }finally{await H.close();}

@@ -1,0 +1,279 @@
+{
+  "material": "iron",
+  "armor": {
+    "href": "img/scenes/actors/worn/orc-iron-poses.webp",
+    "width": 1585,
+    "height": 992
+  },
+  "targetAtlas": {
+    "href": "img/scenes/actors/worn/orc-orcish-poses.webp",
+    "width": 1585,
+    "height": 992
+  },
+  "register": {
+    "orc-male": [
+      [
+        0.992,
+        1,
+        1
+      ],
+      [
+        0.994,
+        0,
+        0
+      ],
+      [
+        0.994,
+        1,
+        2
+      ],
+      [
+        0.994,
+        0,
+        1
+      ]
+    ],
+    "orc-female": [
+      [
+        0.996,
+        1,
+        0
+      ],
+      [
+        0.996,
+        0,
+        0
+      ],
+      [
+        0.996,
+        0,
+        -1
+      ],
+      [
+        0.998,
+        0,
+        -1
+      ]
+    ]
+  },
+  "audit": {
+    "orc-male": [
+      {
+        "registration": [
+          0.992,
+          1,
+          1
+        ],
+        "score": 0.829,
+        "targetBounds": [
+          78,
+          6,
+          310,
+          489
+        ],
+        "sourceBounds": [
+          74,
+          4,
+          312,
+          491
+        ]
+      },
+      {
+        "registration": [
+          0.994,
+          0,
+          0
+        ],
+        "score": 0.847,
+        "targetBounds": [
+          43,
+          5,
+          324,
+          489
+        ],
+        "sourceBounds": [
+          41,
+          4,
+          328,
+          491
+        ]
+      },
+      {
+        "registration": [
+          0.994,
+          1,
+          2
+        ],
+        "score": 0.76,
+        "targetBounds": [
+          46,
+          6,
+          364,
+          490
+        ],
+        "sourceBounds": [
+          47,
+          4,
+          366,
+          491
+        ]
+      },
+      {
+        "registration": [
+          0.994,
+          0,
+          1
+        ],
+        "score": 0.819,
+        "targetBounds": [
+          63,
+          5,
+          336,
+          489
+        ],
+        "sourceBounds": [
+          62,
+          4,
+          339,
+          491
+        ]
+      }
+    ],
+    "orc-female": [
+      {
+        "registration": [
+          0.996,
+          1,
+          0
+        ],
+        "score": 0.828,
+        "targetBounds": [
+          93,
+          6,
+          286,
+          491
+        ],
+        "sourceBounds": [
+          90,
+          4,
+          289,
+          491
+        ]
+      },
+      {
+        "registration": [
+          0.996,
+          0,
+          0
+        ],
+        "score": 0.834,
+        "targetBounds": [
+          50,
+          6,
+          309,
+          490
+        ],
+        "sourceBounds": [
+          48,
+          4,
+          315,
+          490
+        ]
+      },
+      {
+        "registration": [
+          0.996,
+          0,
+          -1
+        ],
+        "score": 0.804,
+        "targetBounds": [
+          46,
+          6,
+          354,
+          490
+        ],
+        "sourceBounds": [
+          45,
+          5,
+          358,
+          491
+        ]
+      },
+      {
+        "registration": [
+          0.998,
+          0,
+          -1
+        ],
+        "score": 0.893,
+        "targetBounds": [
+          82,
+          5,
+          326,
+          490
+        ],
+        "sourceBounds": [
+          82,
+          5,
+          330,
+          491
+        ]
+      }
+    ]
+  },
+  "cropRects": {
+    "orc-male": [
+      {
+        "x": 71,
+        "y": 0,
+        "width": 246,
+        "height": 495
+      },
+      {
+        "x": 433,
+        "y": 0,
+        "width": 295,
+        "height": 495
+      },
+      {
+        "x": 836,
+        "y": 0,
+        "width": 326,
+        "height": 495
+      },
+      {
+        "x": 1247,
+        "y": 0,
+        "width": 284,
+        "height": 495
+      }
+    ],
+    "orc-female": [
+      {
+        "x": 86,
+        "y": 497,
+        "width": 207,
+        "height": 494
+      },
+      {
+        "x": 441,
+        "y": 497,
+        "width": 274,
+        "height": 493
+      },
+      {
+        "x": 834,
+        "y": 497,
+        "width": 320,
+        "height": 494
+      },
+      {
+        "x": 1266,
+        "y": 498,
+        "width": 256,
+        "height": 493
+      }
+    ]
+  }
+}

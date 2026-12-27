@@ -147,30 +147,91 @@ service cloud.firestore {
     // A player's ordinary next-turn/next-round action is one atomic step.
     // Keep the selected summon turn master-controlled: a player must not
     // manufacture fresh movement or attack-receipt ticks for that creature.
+    function validCombatStepHistory(old,next,advance,tick,changed) {
+      let prior=old.get('combatStepHistory',[]);
+      let history=next.get('combatStepHistory',[]);
+      let ctl=old.get('sceneControl',{});
+      let scoped=old.get('worldMode','classic')=='individual'&&ctl.get('enabled',false)&&ctl.get('mode','')=='battle';
+      return !changed.hasAny(['combatStepHistory']) || (history is list && history.size()>0 && history.size()<=10
+        && history== (prior.size()>=10 ? prior.removeAll([prior[0]]) : prior).concat([history[history.size()-1]])
+        && validCombatStepReceipt(old,ctl,history[history.size()-1],tick,advance.kind,scoped));
+    }
+    function validCombatStepReceipt(old,ctl,entry,tick,kind,scoped) {
+      let scope=entry.get('scope',null);
+      return entry.keys().hasOnly(['tick','kind','scope'])&&entry.tick==tick+1&&entry.kind==kind
+        && (!scoped ? scope==null : (scope is map&&scope.keys().hasOnly(['roster','tokens','city','road'])
+          && scope.roster==ctl.get('entryRoster',null)
+          && scope.tokens is list&&scope.tokens.size()==old.get('grid',{}).get('tokens',{}).keys().size()&&scope.tokens.toSet()==old.get('grid',{}).get('tokens',{}).keys().toSet()
+          && scope.city is list&&scope.city.size()==old.get('cityAssignments',{}).keys().size()&&scope.city.toSet()==old.get('cityAssignments',{}).keys().toSet()
+          && scope.road is list&&scope.road.size()==old.get('roadByUid',{}).keys().size()&&scope.road.toSet()==old.get('roadByUid',{}).keys().toSet()));
+    }
+    function validCombatScopeRuns(old,next,tick,changed) {
+      let prior=old.get('combatScopeRuns',[]);
+      let runs=next.get('combatScopeRuns',[]);
+      let history=next.get('combatStepHistory',[]);
+      let last=prior.size()>0?prior[prior.size()-1]:null;
+      let step=history.size()>0?history[history.size()-1]:null;
+      let same=last!=null&&step!=null&&last.to==tick&&last.kind==step.kind&&last.scope==step.scope;
+      return !changed.hasAny(['combatScopeRuns'])||(changed.hasAny(['combatStepHistory'])&&step!=null&&step.scope!=null
+        && runs is list&&runs==(same?prior.removeAll([last]):prior).concat([{'from':same?last.from:tick+1,'to':tick+1,'kind':step.kind,'scope':step.scope}]));
+    }
     function playerCombatStep(old,next,changed) {
       let uid=request.auth.uid;
       let turn=old.get('sessionTurnCounter',0);
       let round=old.get('sessionRoundCounter',0);
       let tick=old.get('sessionTickCounter',0);
       let advance=next.get('lastAdvance',{});
+      let ctl=old.get('sceneControl',{});
+      let roster=ctl.get('entryRoster',null);
+      let token=old.get('grid',{}).get('tokens',{}).get('p_'+uid,{});
       return old.status=='active' && uid in old.get('participants',{}) && !(uid in old.get('kicked',{}))
-        && old.get('sceneControl',{}).get('activeSummonKey','')==''
-        && changed.hasOnly(['sessionTurnCounter','sessionRoundCounter','sessionTickCounter','lastAdvance','combatLog'])
+        && ctl.get('activeSummonKey','')==''
+        && (old.get('worldMode','classic')!='individual'||!ctl.get('enabled',false)||ctl.get('mode','')!='battle'
+          || (token.get('kind','')=='p'&&token.get('ref','')==uid)
+          || (roster is list ? uid in roster : (!(uid in old.get('cityAssignments',{}))&&!(uid in old.get('roadByUid',{})))))
+        && changed.hasOnly(['sessionTurnCounter','sessionRoundCounter','sessionTickCounter','lastAdvance','combatLog','combatStepHistory','combatScopeRuns'])
         && next.sessionTickCounter is int && next.sessionTickCounter==tick+1
         && next.sessionTurnCounter is int && next.sessionRoundCounter is int
         && advance.keys().hasOnly(['at','by','kind']) && advance.at is number && advance.by is string
+        && validCombatStepHistory(old,next,advance,tick,changed)
+        && validCombatScopeRuns(old,next,tick,changed)
         && ((advance.kind=='turn' && next.sessionTurnCounter==turn+1 && next.sessionRoundCounter==round)
           || (advance.kind=='round' && next.sessionTurnCounter==turn && next.sessionRoundCounter==round+1));
     }
-    function individualWorldWrite() {
+    // Shared narrative reservations: only the master can open/close civic
+    // requests or complete story state. A member may claim one available
+    // offer for themselves or release their own uncompleted reservation.
+    function ownStoryReservation(old,next,code) {
+      let uid=request.auth.uid;
+      let key=next.get('npcStoryMutationKey','');
+      let before=old.get('npcStoryState',{});
+      let after=next.get('npcStoryState',{});
+      let from=before.get(key,{});
+      let to=after.get(key,{});
+      let npc=to.get('npcId','');
+      let option=to.get('optionId','');
+      return old.status=='active' && uid in old.get('participants',{}) && !(uid in old.get('kicked',{}))
+        && key is string && key.size()<=180 && npc is string && npc.matches('npc-[a-zA-Z0-9-]+')
+        && option is string && option.matches('opt-[a-zA-Z0-9-]{8,80}') && key==npc+'|'+option
+        && after is map && after.size()<=1000 && after.diff(before).affectedKeys().size()==1 && after.diff(before).affectedKeys().hasOnly([key])
+        && from.get('npcId',npc)==npc && from.get('optionId',option)==option
+        && to.get('openedMinute',-1)==from.get('openedMinute',-1)
+        && ((to.get('state','')=='claimed' && to.keys().hasOnly(['state','npcId','optionId','uid','questId','openedMinute'])
+          && to.get('uid','')==uid && to.get('questId','')=='npcquest:'+code+':'+npc+':'+option
+          && (from.get('state','')=='available' || (!(key in before)&&!option.matches('opt-story-community-.*'))))
+          || (from.get('state','')=='claimed' && from.get('uid','')==uid && to.get('state','')=='available'
+            && to.keys().hasOnly(['state','npcId','optionId','openedMinute'])));
+    }
+    function individualWorldWrite(code) {
       let old = resource.data;
       let next = request.resource.data;
       let changed = next.diff(old).affectedKeys();
-      return changed.hasAny(['sessionTurnCounter','sessionRoundCounter','sessionTickCounter','lastAdvance'])
+      return changed.hasAny(['sessionTurnCounter','sessionRoundCounter','sessionTickCounter','lastAdvance','combatStepHistory','combatScopeRuns'])
         ? playerCombatStep(old,next,changed)
         : (!changed.hasAny(['worldMode','cityAssignments','merchantDirectory','roadActiveTrips','roadByUid','roadCarry','personalTimeMode','personalTimeRates','personalRoundDone','sceneControl'])
         && (!changed.hasAny(['personalClockByUid']) || ownPersonalClock(old,next))
         && (!changed.hasAny(['npcPerformances','npcLastPerformanceId']) || bardPerformanceWrite(old,next))
+        && (!changed.hasAny(['npcStoryState','npcStoryMutationKey']) || ownStoryReservation(old,next,code))
         && (!changed.hasAny(['campState']) || roadCampWrite(old,next))
         && (!changed.hasAny(['groupCheck']) || groupCheckAnswer(old,next))
         && (!changed.hasAny(['trapRequests']) || ownMapTrapRequest(old,next))
@@ -226,7 +287,7 @@ service cloud.firestore {
         && (
           resource.data.gmUid == request.auth.uid ||
           (!(request.auth.uid in resource.data.get('kicked', {})) &&
-           request.resource.data.get('kicked', {}) == resource.data.get('kicked', {}) && individualWorldWrite())
+           request.resource.data.get('kicked', {}) == resource.data.get('kicked', {}) && individualWorldWrite(code))
         );
       // Раньше delete был запрещён вообще для всех — теперь мастер может удалить СВОЮ ЖЕ сессию
       // (нужно для автоматической чистки старых закрытых сессий, см. cleanupOldClosedSessions
@@ -312,9 +373,54 @@ service cloud.firestore {
     match /sessions/{code}/npcMerchantStocks/{npcId} {
       function party() { return get(/databases/$(database)/documents/sessions/$(code)).data; }
       function master() { return request.auth != null && isSessionGm(code); }
-      function member() { return request.auth != null && party().status == 'active' && request.auth.uid in party().get('participants', {}) && !(request.auth.uid in party().get('kicked', {})); }
+      function memberOf(p,uid) { return p.status=='active'&&uid in p.get('participants',{})&&!(uid in p.get('kicked',{})); }
+      function dungeonStock(d) {
+        let a=d.get('dungeonAnchor',{});
+        return d.get('dungeonSceneId','')=='dungeon-local-riften-canal-flagon' && d.cityId=='riften' && a.keys().hasOnly(['x','y'])
+          && ((npcId=='npc-92ee5bcddef7'&&a.x==15&&a.y==11)||(npcId=='npc-acd7053dbc84'&&a.x==13&&a.y==11)
+          ||(npcId=='npc-ba53e13f3d7b'&&a.x==15&&a.y==10)||(npcId=='npc-bcf8f844a59f'&&a.x==14&&a.y==9)
+          ||(npcId=='npc-d9680960b9b7'&&a.x==15&&a.y==9)||(npcId=='npc-f1a0e7366ad0'&&a.x==13&&a.y==9));
+      }
+      function localOverride() {
+        let path=/databases/$(database)/documents/sessions/$(code)/npcState/world;
+        return exists(path)?get(path).data.get('overrides',{}).get(npcId,{}):{};
+      }
+      function dungeonToken(p,uid) {return p.get('grid',{}).get('tokens',{}).get('p_'+uid.replace('[^A-Za-z0-9-]','_'),{});}
+      function cell(g,x,y) {return g.get('cells',{}).get(string(x)+'_'+string(y),'');}
+      function passable(g,x,y) {return x is int&&y is int&&x>=0&&y>=0&&x<g.get('w',0)&&y<g.get('h',0)&&!(cell(g,x,y) in ['wall','rock','tree','water','door','container','furniture']);}
+      function dungeonNear(p,d,uid) {
+        let c=p.get('sceneControl',{});
+        let g=p.get('grid',{});
+        let t=dungeonToken(p,uid);
+        let o=localOverride();
+        let a=o.get('position',d.get('dungeonAnchor',{}));
+        return d.get('dungeonSceneId','')=='dungeon-local-riften-canal-flagon'&&c.get('enabled',false)&&c.get('mode','')=='battle'&&c.get('templateId','')==d.dungeonSceneId
+          &&(!('entryRoster' in c)||uid in c.entryRoster)&&t.get('kind','')=='p'&&t.get('ref','')==uid
+          &&!p.participants[uid].get('fallen',false)&&p.participants[uid].get('curHp',0)>0&&!o.get('hidden',false)
+          &&a.get('sceneId',d.dungeonSceneId)==d.dungeonSceneId&&passable(g,t.x,t.y)&&passable(g,a.x,a.y)
+          &&t.x>=a.x-1&&t.x<=a.x+1&&t.y>=a.y-1&&t.y<=a.y+1
+          &&(t.x==a.x||t.y==a.y||!(cell(g,t.x,a.y) in ['wall','rock','tree','door'])||!(cell(g,a.x,t.y) in ['wall','rock','tree','door']));
+      }
+      function dungeonOpen(p,uid) {
+        let m=int(personalSeconds(p,uid) / 60) % 1440;
+        let base=npcId=='npc-acd7053dbc84'?{'from':600,'to':60}:npcId in ['npc-bcf8f844a59f','npc-d9680960b9b7']?{'from':540,'to':1200}:{'from':480,'to':1140};
+        let h=localOverride().get('hours',base);
+        return p.get('clockMinute',-1) is int&&p.get('clockMinute',-1)>=0&&h.from is int&&h.to is int
+          &&(h.from==h.to||(h.from<h.to?m>=h.from&&m<h.to:m>=h.from||m<h.to));
+      }
+      function dungeonTradeStamp(p,uid,t) {
+        let c=p.get('sceneControl',{});
+        let token=dungeonToken(p,uid);
+        let tick=p.get('sessionTickCounter',0);
+        let mv=token.get('mv',{});
+        let used=mv.get('tick',-1)==tick&&mv.get('ft',0)>0?mv.ft:0;
+        return t.keys().hasOnly(['uid','delta','sceneId','positionRev','receipt','controlId','controlRev'])
+          &&t.controlId==c.id&&t.controlRev==c.rev&&t.sceneId==c.templateId
+          &&t.positionRev==string(tick)+':'+string(token.x)+':'+string(token.y)+':'+string(used)&&dungeonOpen(p,uid);
+      }
       function validStock(d) {
-        return d.keys().hasOnly(['npcId','type','key','cityId','hold','label','items','gold','updatedAt','generatedOnDay','publishedAtMinute','worldOrders','disposition','investors','lastTrade','pets'])
+        return d.keys().hasOnly(['npcId','type','key','cityId','hold','label','items','gold','updatedAt','generatedOnDay','publishedAtMinute','worldOrders','disposition','investors','lastTrade','pets','dungeonSceneId','dungeonAnchor'])
+          &&(d.get('dungeonSceneId','')==''&&!('dungeonAnchor' in d)||dungeonStock(d))
           && d.npcId == npcId && npcId.matches('npc-[a-z0-9-]+')
           && d.type in ['innkeeper','alchemist2','grocer','blacksmith2','clothier','fletcher','jeweler','foodVendor','courtWizard','khajiitCaravan','pawnbrokerLive']
           && d.hold is string && d.key == d.type+'@'+d.hold+'@'+npcId
@@ -323,11 +429,12 @@ service cloud.firestore {
           && d.updatedAt is int && d.generatedOnDay is int && d.get('publishedAtMinute',0) is int && d.disposition is int && d.disposition >= -2 && d.disposition <= 2
           && d.get('investors',[]) is list && d.get('worldOrders',[]) is list && d.get('worldOrders',[]).size() <= 6 && d.get('pets',false) == false;
       }
-      function localMember() {
-        let p = party();
-        let city = p.get('cityAssignments',{}).get(request.auth.uid,{}).get('cityId','');
-        return member() && p.get('worldMode','classic') == 'individual' && city != '' && city == resource.data.cityId;
+      function canAccess(p,uid) {
+        let city=p.get('cityAssignments',{}).get(uid,{}).get('cityId','');
+        return memberOf(p,uid)&&p.get('worldMode','classic')=='individual'
+          &&(resource.data.get('dungeonSceneId','')!=''?dungeonNear(p,resource.data,uid):(city!=''&&city==resource.data.cityId));
       }
+      function localMember() {return request.auth!=null&&canAccess(party(),request.auth.uid);}
       function settleTrade(d) {
         let uid = request.auth.uid;
         let p = party();
@@ -337,11 +444,11 @@ service cloud.firestore {
         let after = getAfter(/databases/$(database)/documents/characters/$(uid)).data;
         let oldInvestors = resource.data.get('investors',[]);
         let newInvestors = d.get('investors',[]);
-        return localMember() && resource.data.disposition > -2
-          && !p.participants[uid].get('fallen',false) && p.participants[uid].get('inTown',true)
+        return canAccess(p,uid) && resource.data.disposition > -2
+          && !p.participants[uid].get('fallen',false)
           && d.diff(resource.data).affectedKeys().hasOnly(['items','gold','investors','lastTrade'])
-          && t.keys().hasOnly(['uid','delta','sceneId','positionRev','receipt'])
-          && t.uid == uid && t.sceneId == pos.get('sceneId','') && t.positionRev == pos.get('rev',0)
+          && t.uid == uid
+          &&(resource.data.get('dungeonSceneId','')!=''?dungeonTradeStamp(p,uid,t):(p.participants[uid].get('inTown',true)&&t.keys().hasOnly(['uid','delta','sceneId','positionRev','receipt'])&&t.sceneId==pos.get('sceneId','')&&t.positionRev==pos.get('rev',0)))
           && t.receipt is string && t.receipt != resource.data.get('lastTrade',{}).get('receipt','')
           && t.delta is int && d.gold == resource.data.gold+t.delta && after.gold == before.gold-t.delta
           && after.gold >= 0
@@ -351,7 +458,13 @@ service cloud.firestore {
       allow get: if master() || localMember();
       allow list: if master();
       allow create: if master() && validStock(request.resource.data);
-      allow update: if validStock(request.resource.data) && (master() || settleTrade(request.resource.data));
+      // Dungeon transactions cannot change identity, anchor, schedule, or
+      // metadata; validate only mutable fields, avoiding a second validation
+      // of the immutable GM-published catalog for the rule expression limit.
+      function validTradeFields(d) {return d.items is list&&d.items.size()<=300&&d.gold is int&&d.gold>=0&&d.get('investors',[]) is list&&d.lastTrade is map;}
+      allow update: if (master() && validStock(request.resource.data)) || (request.auth!=null
+        && (resource.data.get('dungeonSceneId','')!=''?validTradeFields(request.resource.data):validStock(request.resource.data))
+        && settleTrade(request.resource.data));
       allow delete: if master();
     }
 

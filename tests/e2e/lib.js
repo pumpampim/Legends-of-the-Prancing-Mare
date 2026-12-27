@@ -139,6 +139,7 @@ async function openPage(file, user, opts = {}) {
   const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1400, height: 900 }, hasTouch: !!opts.touch, isMobile: !!opts.touch });
   await ctx.exposeBinding('__fsCall', async ({ page }, op, a) => handle(page, op, a));
   await ctx.addInitScript(`window.__FAKE_USER = ${JSON.stringify(user)};`);
+  if(file==='index.html'&&!opts.primary)await ctx.addInitScript(()=>{if(window===window.top)localStorage.setItem('mare_scene_start','sheet');});
   await ctx.route(/^https?:\/\/(?!localhost)/, r => r.fulfill({ status: 204, body: '' }));
   await ctx.route(/gstatic\.com\/firebasejs\//, r => r.fulfill({ contentType: 'application/javascript', body: '' }));
   await ctx.route(/gstatic\.com\/firebasejs\/.*firebase-app-compat\.js/, r => r.fulfill({ contentType: 'application/javascript', body: FAKE }));

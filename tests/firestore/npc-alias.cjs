@@ -1,0 +1,26 @@
+'use strict';
+const A=require('node:assert/strict'),{randomUUID}=require('node:crypto'),{opener,run}=require('./site.cjs');
+run(async browser=>{
+ const errors=[],open=opener(browser,errors,true),gm=await open('gm.html');
+ await gm.waitForSelector('#no-session-block');if(!await gm.locator('#gm-world-mode').isVisible())await gm.locator('#no-session-block h2').click();await gm.locator('#gm-world-mode').selectOption('individual');await gm.locator('#gm-create').click();
+ await gm.waitForFunction(()=>window.GmBridge?.data()?.worldMode==='individual');
+ const code=await gm.evaluate(()=>GmBridge.code()),ref='sessions/'+code,old='npc-3301301f8526',id='npc-thaer',legacyPath=ref+'/npcDialogues/'+old,canonPath=ref+'/npcDialogues/'+id;
+ const read=p=>gm.evaluate(async p=>(await firebase.firestore().doc(p).get({source:'server'})).data(),p);
+ const wait=async(label,check)=>{const end=Date.now()+60000;for(;;){if(await check())return;if(Date.now()>end)A.fail(label);await new Promise(r=>setTimeout(r,150));}};
+ const p=await open('index.html',randomUUID(),false,{viewport:{width:1440,height:900}});await p.waitForFunction(()=>CloudSync.isDataReady());
+ await p.evaluate(()=>{document.getElementById('char-name').value='Путник';finishCreation();updateAll();saveLocalStorage(true);});await p.waitForFunction(()=>document.querySelector('#st-save-badge.st-save-saved'));const uid=await p.evaluate(()=>CloudSync.getCurrentUid());
+ await p.evaluate(code=>{document.getElementById('session-code-input').value=code;joinSession();},code);await p.waitForFunction(()=>CloudSync.getSessionData()?.status==='active'&&document.getElementById('scene-shell').open);
+ await gm.evaluate(()=>{document.getElementById('gg-city-select').value='solitude';return GmGrid.openCity();});const f=p.frameLocator('#scene-frame');await f.locator('#scene-city-enter').click();await p.waitForFunction(()=>CloudSync.sceneSnapshot()?.pos);
+ const custom={version:1,rev:1,greeting:'Старая реплика Тира',choices:[{id:'opt-old-thaer-unique',label:'Старое решение',reply:'Помню наше соглашение',delta:1,quest:null}]};
+ await gm.evaluate(([path,doc])=>firebase.firestore().doc(path).set(doc),[legacyPath,custom]);
+ const loc=await p.evaluate(id=>{const C=MareNpcCatalog,M=MareCityMaps,G=GridCore,n=MareNpcSchedule.effective(C.get(id),720),g=M.grid(n.sceneId),used=new Set(MareNpcSchedule.forScene(n.sceneId,720,{}).map(q=>G.key(q.x,q.y)));for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++)if(G.passable(g,x,y)&&!used.has(G.key(x,y))&&G.feet({x,y},n)===5&&G.losFigures(g,{x,y},n))return{sceneId:n.sceneId,mapVersion:M.sceneVersion(n.sceneId),x,y};},id);
+ const rev=await p.evaluate(()=>CloudSync.sceneSnapshot()?.positionRev||0)+1;await gm.evaluate(([ref,uid,loc,rev])=>firebase.firestore().doc(ref).update({['cityScenes.solitude.positions.'+uid]:{...loc,rev},clockMinute:720,timePeriod:'День'}),[ref,uid,loc,rev]);
+ await p.waitForFunction(([rev,scene])=>CloudSync.sceneSnapshot()?.positionRev===rev&&CloudSync.sceneSnapshot()?.sceneId===scene,[rev,loc.sceneId]);
+ await f.locator('[data-npc-id='+id+']').waitFor();A.equal(await f.locator('[data-npc-id='+old+']').count(),0);
+ await f.locator('[data-npc-id='+id+']').evaluate(e=>e.click());await f.locator('#scene-npc-talk:enabled').click();await f.locator('[data-choice=opt-old-thaer-unique]').click();
+ const own=()=>p.evaluate(async uid=>(await firebase.firestore().doc('characters/'+uid).get({source:'server'})).data(),uid);
+ await wait('legacy grant persisted',async()=>(await own()).npcDialogueReceipts?.includes(code+':'+old+':opt-old-thaer-unique'));A.equal((await own()).reputationByRegion?.['Хаафингар'],1);
+ await gm.evaluate(([path])=>firebase.firestore().doc(path).set({version:1,rev:1,greeting:'Новый диалог',choices:[{id:'opt-new-thaer-unique',label:'Новое решение',reply:'Новая реплика',delta:0,quest:null}]}),[canonPath]);
+ await f.locator('#scene-npc-close').click();await f.locator('[data-npc-id='+id+']').evaluate(e=>e.click());await f.locator('#scene-npc-talk:enabled').click();await f.locator('[data-choice=opt-new-thaer-unique]').waitFor();A.deepEqual(await read(legacyPath),custom);
+ A.deepEqual(errors,[]);console.log('PASS real Auth/Firestore: legacy NPC conversation and receipt preserved, single canonical carriage driver, publication priority, no legacy deletion');
+}).catch(e=>{console.error(e);process.exitCode=1;});

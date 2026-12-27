@@ -22,7 +22,7 @@ const assert=require('node:assert/strict'),S=require('./setup');
   await p.waitForFunction(()=>CloudSync.sceneSnapshot()?.positionRev===2);
   await f.locator('[data-npc-id="'+dog+'"] .npc-animal img').waitFor();
   await f.locator('[data-npc-id="'+dog+'"]').evaluate(el=>el.click());
-  assert.match(await f.locator('#scene-npc-portrait img').getAttribute('src'),/dog\.webp/);
+  assert.equal(await f.locator('#scene-npc-portrait img').getAttribute('src'),'img/npcs/'+dog+'.webp');await f.locator('#scene-npc-portrait img').evaluate(i=>i.decode());
   await f.locator('#scene-npc-talk:enabled').click();await f.locator('#scene-npc-greeting').filter({hasText:'Собака Исграмор'}).waitFor();
   assert.equal(await f.locator('[data-choice]').count(),2);
   assert.deepEqual(H.issues,[]);

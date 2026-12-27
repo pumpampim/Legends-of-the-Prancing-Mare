@@ -15,9 +15,18 @@ const assert=require('node:assert/strict'),path=require('node:path'),H=require('
     const hero={raceId,gender,equipment:[{id:g.robe?'robe':'chest',material:g.robe?'cloth':'steel',variant:g.variant,armorType:g.robe?'':'Тяжёлая'}]};
     MareFullActorVisual.build(host,hero);const svg=host.querySelector('svg'),mesh=svg.querySelector('[data-fitted-garment]'),patches=[...svg.querySelectorAll('[data-full-fit-patch]')],worn=svg.querySelector('[data-full-layer='+ (g.robe?'robe':'chest')+']');
     const data=MareFullActorFit.garments[g.kind];
-    if(!mesh||mesh.getAttribute('data-fitted-garment')!==g.kind||patches.length!==(g.robe?8:6)||!worn?.getAttribute('href')?.endsWith('/'+g.kind+'.webp'))errors.push([key,g.kind,'wrong mesh']);
-    if(!svg.querySelector('[data-full-neck-front]'))errors.push([key,g.kind,'no neck occlusion']);
-    if(!g.robe&&(!svg.querySelector('[data-full-underlayer]')||!svg.querySelector('[data-full-trouser-extension]')))errors.push([key,g.kind,'no worn underlayer']);
+    if(svg.hasAttribute('data-worn-rig')){
+     // Exact steel cuirass may use the independently painted anatomy rather
+     // than the older affine mesh. It must not add absent armor slots.
+     const parts=[...svg.querySelectorAll('[data-worn-part]')],surfaces=[...svg.querySelectorAll('[data-authored-surface]')];
+     if(g.robe||g.kind!=='armor-steel'||svg.dataset.fullActorRace!==key||svg.dataset.wornPose!=='idle'||parts.length!==1||parts[0]?.dataset.wornPart!=='chest'||parts[0]?.dataset.authoredMaterial!=='steel')errors.push([key,g.kind,'wrong authored part']);
+     if(!surfaces.some(n=>n.dataset.authoredSurface==='steel'&&n.getAttribute('mask'))||!surfaces.some(n=>n.dataset.authoredSurface==='base'&&n.getAttribute('mask')))errors.push([key,g.kind,'missing independent cloth/armor masks']);
+     for(const n of surfaces){refs.add(n.getAttribute('href'));const mask=n.getAttribute('mask')?.match(/^url\(#(.+)\)$/)?.[1];if(mask&&!svg.querySelector('#'+CSS.escape(mask)))errors.push([key,g.kind,'missing authored mask']);}
+    }else{
+     if(!mesh||mesh.getAttribute('data-fitted-garment')!==g.kind||patches.length!==(g.robe?8:6)||!worn?.getAttribute('href')?.endsWith('/'+g.kind+'.webp'))errors.push([key,g.kind,'wrong mesh']);
+     if(!svg.querySelector('[data-full-neck-front]'))errors.push([key,g.kind,'no neck occlusion']);
+     if(!g.robe&&(!svg.querySelector('[data-full-underlayer]')||!svg.querySelector('[data-full-trouser-extension]')))errors.push([key,g.kind,'no worn underlayer']);
+    }
     if(g.robe&&svg.querySelector('[data-full-trouser-extension]'))errors.push([key,g.kind,'robe should not expose trousers']);
     for(const node of patches){
      const matrix=node.getAttribute('transform')?.match(/^matrix\(([^)]+)\)$/)?.[1].split(' ');
@@ -34,5 +43,5 @@ const assert=require('node:assert/strict'),path=require('node:path'),H=require('
   return {rendered,armor,robes,bodyCount,garments:actual.length,refs:refs.size,errors,missing};
  });
  assert.equal(result.bodyCount,20);assert(result.garments>=45,JSON.stringify(result));assert.equal(result.rendered,result.garments*20);assert.deepEqual(result.errors,[]);assert.deepEqual(result.missing,[]);assert.deepEqual(H.issues,[]);
- console.log('PASS measured garment fits across',result.bodyCount,'bodies,',result.garments,'garments,',result.rendered,'combinations; six/eight surface pieces, occlusion, undergarment, no duplicate render,',result.refs,'decoded sources');
+ console.log('PASS measured garment fits across',result.bodyCount,'bodies,',result.garments,'garments,',result.rendered,'combinations; six/eight surface pieces or exact independently masked atlas, occlusion, undergarment, no duplicate render,',result.refs,'decoded sources');
 }finally{await H.close()}})().catch(e=>{console.error(e);process.exitCode=1});

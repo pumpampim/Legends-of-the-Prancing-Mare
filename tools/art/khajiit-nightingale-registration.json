@@ -1,0 +1,264 @@
+{
+  "race": "khajiit",
+  "material": "nightingale",
+  "armorType": "Лёгкая",
+  "armor": {
+    "href": "img/scenes/actors/worn/khajiit-nightingale-poses.webp",
+    "width": 1536,
+    "height": 1024
+  },
+  "targetAtlas": {
+    "href": "img/scenes/actors/worn/khajiit-fur-poses.webp",
+    "width": 1536,
+    "height": 1024
+  },
+  "register": {
+    "khajiit-male": [
+      [
+        0.99,
+        2.65,
+        3.07
+      ],
+      [
+        0.99,
+        27.48,
+        1.07
+      ],
+      [
+        0.99,
+        26.12,
+        2.06
+      ],
+      [
+        0.99,
+        30.6,
+        0.04
+      ]
+    ],
+    "khajiit-female": [
+      [
+        0.988,
+        4.35,
+        4.13
+      ],
+      [
+        0.988,
+        31.11,
+        6.11
+      ],
+      [
+        0.988,
+        27.9,
+        6.11
+      ],
+      [
+        0.988,
+        26.62,
+        6.11
+      ]
+    ]
+  },
+  "cropRects": {
+    "khajiit-male": [
+      {
+        "x": 61,
+        "y": 4,
+        "width": 249,
+        "height": 507
+      },
+      {
+        "x": 391,
+        "y": 4,
+        "width": 287,
+        "height": 507
+      },
+      {
+        "x": 764,
+        "y": 4,
+        "width": 331,
+        "height": 506
+      },
+      {
+        "x": 1142,
+        "y": 0,
+        "width": 363,
+        "height": 508
+      }
+    ],
+    "khajiit-female": [
+      {
+        "x": 76,
+        "y": 520,
+        "width": 223,
+        "height": 504
+      },
+      {
+        "x": 411,
+        "y": 520,
+        "width": 259,
+        "height": 503
+      },
+      {
+        "x": 783,
+        "y": 516,
+        "width": 303,
+        "height": 507
+      },
+      {
+        "x": 1161,
+        "y": 507,
+        "width": 341,
+        "height": 516
+      }
+    ]
+  },
+  "headCutlines": {
+    "khajiit-male": {
+      "0": "M 113 -8 H 277 V 52 L 267 108 Q 227 115 217 125 Q 199 131 176 127 Q 161 117 123 109 L 113 52 Z",
+      "1": "M 110 -8 H 274 V 52 L 264 105 Q 224 112 214 122 Q 196 128 173 124 Q 158 114 120 106 L 110 52 Z",
+      "2": "M 103 -8 H 267 V 52 L 257 105 Q 217 112 207 122 Q 189 128 166 124 Q 151 114 113 106 L 103 52 Z",
+      "3": "M 78 -8 H 232 V 52 L 222 104 Q 187 111 177 121 Q 159 127 136 123 Q 121 113 88 105 L 78 52 Z"
+    },
+    "khajiit-female": {
+      "0": "M 117 -8 H 271 V 52 L 261 108 Q 226 115 216 125 Q 198 131 175 127 Q 160 117 127 109 L 117 52 Z",
+      "1": "M 111 -8 H 265 V 52 L 255 105 Q 220 112 210 122 Q 192 128 169 124 Q 154 114 121 106 L 111 52 Z",
+      "2": "M 108 -8 H 262 V 52 L 252 105 Q 217 112 207 122 Q 189 128 166 124 Q 151 114 118 106 L 108 52 Z",
+      "3": "M 78 -8 H 232 V 52 L 222 108 Q 187 115 177 125 Q 159 131 136 127 Q 121 117 88 109 L 78 52 Z"
+    }
+  },
+  "audit": {
+    "khajiit-male": [
+      {
+        "targetBounds": [
+          66,
+          10,
+          305,
+          506
+        ],
+        "sourceBounds": [
+          64,
+          7,
+          307,
+          508
+        ],
+        "footSamples": 40,
+        "verticalScale": 0.9900199600798403
+      },
+      {
+        "targetBounds": [
+          425,
+          10,
+          706,
+          504
+        ],
+        "sourceBounds": [
+          394,
+          7,
+          675,
+          508
+        ],
+        "footSamples": 40,
+        "verticalScale": 0.9900199600798403
+      },
+      {
+        "targetBounds": [
+          792,
+          11,
+          1124,
+          504
+        ],
+        "sourceBounds": [
+          767,
+          7,
+          1092,
+          507
+        ],
+        "footSamples": 40,
+        "verticalScale": 0.9900199600798403
+      },
+      {
+        "targetBounds": [
+          1182,
+          2,
+          1527,
+          500
+        ],
+        "sourceBounds": [
+          1145,
+          0,
+          1502,
+          505
+        ],
+        "footSamples": 40,
+        "verticalScale": 0.9900199600798403
+      }
+    ],
+    "khajiit-female": [
+      {
+        "targetBounds": [
+          80,
+          527,
+          293,
+          1020
+        ],
+        "sourceBounds": [
+          79,
+          523,
+          296,
+          1022
+        ],
+        "footSamples": 40,
+        "verticalScale": 0.9879759519038076
+      },
+      {
+        "targetBounds": [
+          447,
+          528,
+          698,
+          1020
+        ],
+        "sourceBounds": [
+          414,
+          523,
+          667,
+          1020
+        ],
+        "footSamples": 40,
+        "verticalScale": 0.9879759519038076
+      },
+      {
+        "targetBounds": [
+          816,
+          522,
+          1111,
+          1020
+        ],
+        "sourceBounds": [
+          786,
+          519,
+          1083,
+          1020
+        ],
+        "footSamples": 40,
+        "verticalScale": 0.9879759519038076
+      },
+      {
+        "targetBounds": [
+          1186,
+          506,
+          1523,
+          1020
+        ],
+        "sourceBounds": [
+          1164,
+          510,
+          1499,
+          1020
+        ],
+        "footSamples": 42,
+        "verticalScale": 0.9879759519038076
+      }
+    ]
+  },
+  "webpSha256": "e4b1e0c8f39b5b297d3a84b5f5e2ffedf32788c6778a64c0391eff5f9964f7eb"
+}

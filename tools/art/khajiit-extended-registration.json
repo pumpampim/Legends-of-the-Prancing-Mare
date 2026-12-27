@@ -1,0 +1,379 @@
+{
+  "race": "khajiit",
+  "family": "extended",
+  "material": "fur",
+  "armor": {
+    "href": "img/scenes/actors/worn/khajiit-fur-extra-poses.webp",
+    "width": 1536,
+    "height": 1024
+  },
+  "base": {
+    "href": "img/scenes/actors/worn/khajiit-cloth-extra-poses.webp",
+    "width": 1536,
+    "height": 1024
+  },
+  "frames": {
+    "khajiit-male": [
+      {
+        "head": 192,
+        "headW": 65,
+        "headY": 123,
+        "dx": -1,
+        "dy": 0,
+        "baseScale": 1.006,
+        "boot": "M 108 378 L 170 378 L 168 512 L 99 512 Z M 208 378 L 295 378 L 300 512 L 205 512 Z",
+        "glove": "M 65 203 Q 98 189 132 204 L 134 292 Q 132 311 98 310 L 62 294 Z M 263 203 Q 287 189 311 204 L 313 292 Q 311 311 287 310 L 260 294 Z",
+        "cropRects": {
+          "armor": {
+            "x": 56,
+            "y": 8,
+            "width": 261,
+            "height": 500
+          },
+          "base": {
+            "x": 55,
+            "y": 5,
+            "width": 257,
+            "height": 502
+          }
+        }
+      },
+      {
+        "head": 161,
+        "headW": 65,
+        "headY": 123,
+        "dx": 32,
+        "dy": 0,
+        "baseScale": 0.998,
+        "boot": "M 78 377 L 148 377 L 146 512 L 69 512 Z M 192 377 L 270 377 L 275 512 L 189 512 Z",
+        "glove": "M 42 203 Q 76 189 111 204 L 113 290 Q 111 309 76 308 L 39 292 Z M 236 203 Q 262 189 289 204 L 291 296 Q 289 315 262 314 L 233 298 Z",
+        "cropRects": {
+          "armor": {
+            "x": 403,
+            "y": 7,
+            "width": 277,
+            "height": 501
+          },
+          "base": {
+            "x": 370,
+            "y": 5,
+            "width": 277,
+            "height": 502
+          }
+        }
+      },
+      {
+        "head": 162,
+        "headW": 65,
+        "headY": 123,
+        "dx": 31,
+        "dy": 0,
+        "baseScale": 1.006,
+        "boot": "M 82 378 L 151 378 L 149 512 L 73 512 Z M 192 378 L 260 378 L 265 512 L 189 512 Z",
+        "glove": "M 36 200 Q 71 186 107 201 L 109 289 Q 107 308 71 307 L 33 291 Z",
+        "cropRects": {
+          "armor": {
+            "x": 788,
+            "y": 7,
+            "width": 282,
+            "height": 501
+          },
+          "base": {
+            "x": 754,
+            "y": 5,
+            "width": 289,
+            "height": 502
+          }
+        }
+      },
+      {
+        "head": 165,
+        "headW": 65,
+        "headY": 123,
+        "dx": 32,
+        "dy": 1,
+        "baseScale": 1.0,
+        "boot": "M 80 376 L 149 376 L 147 512 L 71 512 Z M 189 376 L 272 376 L 277 512 L 186 512 Z",
+        "glove": "M 103 180 Q 143 166 184 181 L 186 237 Q 184 256 143 255 L 100 239 Z M 199 128 Q 222 114 246 129 L 248 165 Q 246 184 222 183 L 196 167 Z",
+        "cropRects": {
+          "armor": {
+            "x": 1184,
+            "y": 4,
+            "width": 275,
+            "height": 504
+          },
+          "base": {
+            "x": 1172,
+            "y": 2,
+            "width": 288,
+            "height": 505
+          }
+        }
+      }
+    ],
+    "khajiit-female": [
+      {
+        "head": 196,
+        "headW": 60,
+        "headY": 123,
+        "dx": -1,
+        "dy": -1,
+        "baseScale": 1.006,
+        "boot": "M 116 380 L 176 380 L 174 512 L 107 512 Z M 213 380 L 286 380 L 291 512 L 210 512 Z",
+        "glove": "M 75 203 Q 105 189 135 204 L 137 292 Q 135 311 105 310 L 72 294 Z M 253 203 Q 277 189 302 204 L 304 293 Q 302 312 277 311 L 250 295 Z",
+        "cropRects": {
+          "armor": {
+            "x": 67,
+            "y": 524,
+            "width": 238,
+            "height": 499
+          },
+          "base": {
+            "x": 63,
+            "y": 519,
+            "width": 246,
+            "height": 501
+          }
+        }
+      },
+      {
+        "head": 163,
+        "headW": 60,
+        "headY": 123,
+        "dx": 32,
+        "dy": -1,
+        "baseScale": 1.006,
+        "boot": "M 92 380 L 155 380 L 153 512 L 83 512 Z M 193 380 L 270 380 L 275 512 L 190 512 Z",
+        "glove": "M 52 205 Q 83 191 114 206 L 116 293 Q 114 312 83 311 L 49 295 Z M 231 205 Q 258 191 286 206 L 288 298 Q 286 317 258 316 L 228 300 Z",
+        "cropRects": {
+          "armor": {
+            "x": 418,
+            "y": 524,
+            "width": 251,
+            "height": 499
+          },
+          "base": {
+            "x": 383,
+            "y": 519,
+            "width": 257,
+            "height": 501
+          }
+        }
+      },
+      {
+        "head": 164,
+        "headW": 60,
+        "headY": 123,
+        "dx": 34,
+        "dy": 0,
+        "baseScale": 1.004,
+        "boot": "M 95 381 L 156 381 L 154 512 L 86 512 Z M 194 381 L 259 381 L 264 512 L 191 512 Z",
+        "glove": "M 43 203 Q 76 189 110 204 L 112 292 Q 110 311 76 310 L 40 294 Z",
+        "cropRects": {
+          "armor": {
+            "x": 799,
+            "y": 524,
+            "width": 268,
+            "height": 499
+          },
+          "base": {
+            "x": 766,
+            "y": 519,
+            "width": 275,
+            "height": 501
+          }
+        }
+      },
+      {
+        "head": 168,
+        "headW": 60,
+        "headY": 123,
+        "dx": 33,
+        "dy": 0,
+        "baseScale": 1.004,
+        "boot": "M 92 380 L 153 380 L 151 512 L 83 512 Z M 190 380 L 269 380 L 274 512 L 187 512 Z",
+        "glove": "M 106 179 Q 145 165 184 180 L 186 235 Q 184 254 145 253 L 103 237 Z M 197 126 Q 219 112 242 127 L 244 164 Q 242 183 219 182 L 194 166 Z",
+        "cropRects": {
+          "armor": {
+            "x": 1195,
+            "y": 515,
+            "width": 263,
+            "height": 508
+          },
+          "base": {
+            "x": 1175,
+            "y": 514,
+            "width": 285,
+            "height": 506
+          }
+        }
+      }
+    ]
+  },
+  "alignmentAudit": {
+    "khajiit-male": [
+      {
+        "registration": [
+          1.006,
+          -1,
+          0
+        ],
+        "score": 0.858,
+        "targetBounds": [
+          59,
+          11,
+          313,
+          504
+        ],
+        "sourceBounds": [
+          58,
+          8,
+          383,
+          503
+        ]
+      },
+      {
+        "registration": [
+          0.998,
+          32,
+          0
+        ],
+        "score": 0.865,
+        "targetBounds": [
+          22,
+          10,
+          292,
+          504
+        ],
+        "sourceBounds": [
+          0,
+          8,
+          383,
+          503
+        ]
+      },
+      {
+        "registration": [
+          1.006,
+          31,
+          0
+        ],
+        "score": 0.876,
+        "targetBounds": [
+          23,
+          11,
+          298,
+          504
+        ],
+        "sourceBounds": [
+          0,
+          8,
+          271,
+          503
+        ]
+      },
+      {
+        "registration": [
+          1.0,
+          32,
+          1
+        ],
+        "score": 0.841,
+        "targetBounds": [
+          36,
+          7,
+          303,
+          504
+        ],
+        "sourceBounds": [
+          23,
+          6,
+          304,
+          503
+        ]
+      }
+    ],
+    "khajiit-female": [
+      {
+        "registration": [
+          1.006,
+          -1,
+          -1
+        ],
+        "score": 0.853,
+        "targetBounds": [
+          70,
+          15,
+          300,
+          506
+        ],
+        "sourceBounds": [
+          67,
+          11,
+          305,
+          504
+        ]
+      },
+      {
+        "registration": [
+          1.006,
+          32,
+          -1
+        ],
+        "score": 0.83,
+        "targetBounds": [
+          38,
+          15,
+          281,
+          506
+        ],
+        "sourceBounds": [
+          2,
+          11,
+          252,
+          504
+        ]
+      },
+      {
+        "registration": [
+          1.004,
+          34,
+          0
+        ],
+        "score": 0.813,
+        "targetBounds": [
+          35,
+          16,
+          295,
+          506
+        ],
+        "sourceBounds": [
+          1,
+          11,
+          268,
+          504
+        ]
+      },
+      {
+        "registration": [
+          1.004,
+          33,
+          0
+        ],
+        "score": 0.783,
+        "targetBounds": [
+          47,
+          6,
+          302,
+          507
+        ],
+        "sourceBounds": [
+          26,
+          5,
+          303,
+          504
+        ]
+      }
+    ]
+  }
+}

@@ -15,8 +15,10 @@
  }
  function target(mode){return mode==='buy'?document.getElementById('buy-merchant-type')?.value:getSellTarget().key;}
  function recalc(cart){
+  const status=window.CloudSync?.npcTradeVisitStatus?.();
+  if(status?.ok===false)return {error:status.reason};
   const d=session(), stock=d?.merchantStocks?.[cart.key], out=[], ledger=JSON.parse(JSON.stringify(marketBought||{}));
-  if(!d||!stock||stock.pets||stock.disposition<=-2||!isPlayerInTown())return {error:'Лавка недоступна.'};
+  if(!d||!stock||stock.pets||stock.disposition<=-2||!isPlayerInTown()&&!isNpcDungeonShopAvailable(cart.key))return {error:'Лавка недоступна.'};
   for(const row of cart.rows){
    if(cart.mode==='buy'){
     const it=stock.items.find(i=>C.identity(i,'qty')===row.id);
@@ -94,7 +96,7 @@
    if(target(mode)!==cart.key||next.error||!sameLines(cart.reviewed,next.lines)){cart.error=next.error||'Цена изменилась, проверь корзину.';render(mode);return false;}
    const state=window.CloudSync.cartQuoteState();
    if(!state){cart.error='Дождись сохранения листа.';render(mode);return false;}
-   cart.quote={id:id(),mode,key:cart.key,sessionKey:cart.sessionKey,uid:cart.uid,lines:next.lines,total:next.total,sheetState:state,partyState:C.partyState(session(),next.stock),visit:window.CloudSync.getNpcTradeContext?.()};
+   cart.quote={id:id(),mode,key:cart.key,sessionKey:cart.sessionKey,uid:cart.uid,lines:next.lines,total:next.total,sheetState:state,partyState:C.partyState(session(),next.stock,cart.uid),visit:window.CloudSync.getNpcTradeContext?.()};
   }
   cart.busy=true;cart.error='';render(mode);
   try{

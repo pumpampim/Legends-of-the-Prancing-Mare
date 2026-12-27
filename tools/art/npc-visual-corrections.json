@@ -292,8 +292,8 @@
         },
         "race": {
           "from": "",
-          "to": "imperial",
-          "source": "holds-data: имперский солдат"
+          "to": "nord",
+          "source": "Skyrim game record 0001C9F7, Race Nord / Gender male: https://www.elderscrollsportal.de/almanach/Skyrim:Hauptmann_Metilius ; corroborated by https://skyrim-db.elderscrolls.top/people/captainmetilius/"
         }
       }
     },

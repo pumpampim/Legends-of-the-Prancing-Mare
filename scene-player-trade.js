@@ -28,7 +28,7 @@
  }
  // The existing cooperation bonus uses the same physical adjacency as an exchange.
  function helpProximity(d,from,to){
-  if(d?.sceneControl?.activeSummonKey)return fail('Сейчас ход призванного существа.');
+  if(d?.sceneControl?.activeSummonKey&&!S().outsideBattle(d,from))return fail('Сейчас ход призванного существа.');
   const r=proximity(d,from,to);return r.ok?r:{...r,reason:r.reason.replace('не может обмениваться','не может помогать')};
  }
  function lockedItem(sheet,id){

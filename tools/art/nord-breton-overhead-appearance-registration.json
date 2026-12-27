@@ -1,0 +1,819 @@
+{
+  "cellSize": [
+    128,
+    128
+  ],
+  "registration": "Full original pose alpha bbox height and horizontal center; generated head patch replaces baseline head, polygon 1px feather; original hands/weapons/body remain exact outside mask.",
+  "masks": {
+    "nord-male": [
+      [
+        47,
+        6
+      ],
+      [
+        80,
+        6
+      ],
+      [
+        80,
+        24
+      ],
+      [
+        77,
+        33
+      ],
+      [
+        73,
+        40
+      ],
+      [
+        70,
+        47
+      ],
+      [
+        59,
+        47
+      ],
+      [
+        54,
+        42
+      ],
+      [
+        49,
+        34
+      ],
+      [
+        46,
+        24
+      ]
+    ],
+    "nord-female": [
+      [
+        46,
+        6
+      ],
+      [
+        80,
+        6
+      ],
+      [
+        80,
+        25
+      ],
+      [
+        77,
+        33
+      ],
+      [
+        72,
+        41
+      ],
+      [
+        68,
+        47
+      ],
+      [
+        57,
+        47
+      ],
+      [
+        49,
+        45
+      ],
+      [
+        47,
+        35
+      ],
+      [
+        45,
+        25
+      ]
+    ],
+    "breton-male": [
+      [
+        46,
+        6
+      ],
+      [
+        81,
+        6
+      ],
+      [
+        81,
+        24
+      ],
+      [
+        77,
+        34
+      ],
+      [
+        73,
+        41
+      ],
+      [
+        70,
+        47
+      ],
+      [
+        58,
+        47
+      ],
+      [
+        53,
+        41
+      ],
+      [
+        49,
+        34
+      ],
+      [
+        46,
+        25
+      ]
+    ],
+    "breton-female": [
+      [
+        46,
+        6
+      ],
+      [
+        81,
+        6
+      ],
+      [
+        81,
+        24
+      ],
+      [
+        78,
+        34
+      ],
+      [
+        74,
+        41
+      ],
+      [
+        70,
+        49
+      ],
+      [
+        58,
+        49
+      ],
+      [
+        52,
+        43
+      ],
+      [
+        48,
+        34
+      ],
+      [
+        45,
+        25
+      ]
+    ]
+  },
+  "files": [
+    {
+      "file": "nord-male-cloth-idle-alternate.webp",
+      "race": "nord",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "idle",
+      "bytes": 9256,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-male-cloth-sword-shield-alternate.webp",
+      "race": "nord",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "sword-shield",
+      "bytes": 10506,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-male-cloth-greatsword-alternate.webp",
+      "race": "nord",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "greatsword",
+      "bytes": 9074,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-male-cloth-bow-alternate.webp",
+      "race": "nord",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "bow",
+      "bytes": 9984,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-male-cloth-idle-veteran.webp",
+      "race": "nord",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "idle",
+      "bytes": 9506,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-male-cloth-sword-shield-veteran.webp",
+      "race": "nord",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "sword-shield",
+      "bytes": 10394,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-male-cloth-greatsword-veteran.webp",
+      "race": "nord",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "greatsword",
+      "bytes": 9052,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-male-cloth-bow-veteran.webp",
+      "race": "nord",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "bow",
+      "bytes": 10114,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-male-cloth-idle-wanderer.webp",
+      "race": "nord",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "idle",
+      "bytes": 8672,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-male-cloth-sword-shield-wanderer.webp",
+      "race": "nord",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "sword-shield",
+      "bytes": 9738,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-male-cloth-greatsword-wanderer.webp",
+      "race": "nord",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "greatsword",
+      "bytes": 8484,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-male-cloth-bow-wanderer.webp",
+      "race": "nord",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "bow",
+      "bytes": 9246,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-male-cloth-idle-warpaint.webp",
+      "race": "nord",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "idle",
+      "bytes": 9434,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-male-cloth-sword-shield-warpaint.webp",
+      "race": "nord",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "sword-shield",
+      "bytes": 10422,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-male-cloth-greatsword-warpaint.webp",
+      "race": "nord",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "greatsword",
+      "bytes": 9178,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-male-cloth-bow-warpaint.webp",
+      "race": "nord",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "bow",
+      "bytes": 9958,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-female-cloth-idle-alternate.webp",
+      "race": "nord",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "idle",
+      "bytes": 9266,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-female-cloth-sword-shield-alternate.webp",
+      "race": "nord",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "sword-shield",
+      "bytes": 9724,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-female-cloth-greatsword-alternate.webp",
+      "race": "nord",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "greatsword",
+      "bytes": 9262,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-female-cloth-bow-alternate.webp",
+      "race": "nord",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "bow",
+      "bytes": 10314,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-female-cloth-idle-veteran.webp",
+      "race": "nord",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "idle",
+      "bytes": 9146,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-female-cloth-sword-shield-veteran.webp",
+      "race": "nord",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "sword-shield",
+      "bytes": 10522,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-female-cloth-greatsword-veteran.webp",
+      "race": "nord",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "greatsword",
+      "bytes": 8900,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-female-cloth-bow-veteran.webp",
+      "race": "nord",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "bow",
+      "bytes": 10176,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-female-cloth-idle-wanderer.webp",
+      "race": "nord",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "idle",
+      "bytes": 9372,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-female-cloth-sword-shield-wanderer.webp",
+      "race": "nord",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "sword-shield",
+      "bytes": 9790,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-female-cloth-greatsword-wanderer.webp",
+      "race": "nord",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "greatsword",
+      "bytes": 8562,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-female-cloth-bow-wanderer.webp",
+      "race": "nord",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "bow",
+      "bytes": 9534,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-female-cloth-idle-warpaint.webp",
+      "race": "nord",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "idle",
+      "bytes": 9154,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-female-cloth-sword-shield-warpaint.webp",
+      "race": "nord",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "sword-shield",
+      "bytes": 10566,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-female-cloth-greatsword-warpaint.webp",
+      "race": "nord",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "greatsword",
+      "bytes": 8996,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "nord-female-cloth-bow-warpaint.webp",
+      "race": "nord",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "bow",
+      "bytes": 10146,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-male-cloth-idle-alternate.webp",
+      "race": "breton",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "idle",
+      "bytes": 9248,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-male-cloth-sword-shield-alternate.webp",
+      "race": "breton",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "sword-shield",
+      "bytes": 10328,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-male-cloth-greatsword-alternate.webp",
+      "race": "breton",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "greatsword",
+      "bytes": 9272,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-male-cloth-bow-alternate.webp",
+      "race": "breton",
+      "gender": "male",
+      "preset": "alternate",
+      "pose": "bow",
+      "bytes": 10844,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-male-cloth-idle-veteran.webp",
+      "race": "breton",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "idle",
+      "bytes": 9358,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-male-cloth-sword-shield-veteran.webp",
+      "race": "breton",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "sword-shield",
+      "bytes": 10448,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-male-cloth-greatsword-veteran.webp",
+      "race": "breton",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "greatsword",
+      "bytes": 9386,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-male-cloth-bow-veteran.webp",
+      "race": "breton",
+      "gender": "male",
+      "preset": "veteran",
+      "pose": "bow",
+      "bytes": 10842,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-male-cloth-idle-wanderer.webp",
+      "race": "breton",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "idle",
+      "bytes": 9368,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-male-cloth-sword-shield-wanderer.webp",
+      "race": "breton",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "sword-shield",
+      "bytes": 10506,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-male-cloth-greatsword-wanderer.webp",
+      "race": "breton",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "greatsword",
+      "bytes": 9374,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-male-cloth-bow-wanderer.webp",
+      "race": "breton",
+      "gender": "male",
+      "preset": "wanderer",
+      "pose": "bow",
+      "bytes": 10964,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-male-cloth-idle-warpaint.webp",
+      "race": "breton",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "idle",
+      "bytes": 9214,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-male-cloth-sword-shield-warpaint.webp",
+      "race": "breton",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "sword-shield",
+      "bytes": 10292,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-male-cloth-greatsword-warpaint.webp",
+      "race": "breton",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "greatsword",
+      "bytes": 9310,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-male-cloth-bow-warpaint.webp",
+      "race": "breton",
+      "gender": "male",
+      "preset": "warpaint",
+      "pose": "bow",
+      "bytes": 10766,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-female-cloth-idle-alternate.webp",
+      "race": "breton",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "idle",
+      "bytes": 8548,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-female-cloth-sword-shield-alternate.webp",
+      "race": "breton",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "sword-shield",
+      "bytes": 10038,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-female-cloth-greatsword-alternate.webp",
+      "race": "breton",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "greatsword",
+      "bytes": 8826,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-female-cloth-bow-alternate.webp",
+      "race": "breton",
+      "gender": "female",
+      "preset": "alternate",
+      "pose": "bow",
+      "bytes": 10492,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-female-cloth-idle-veteran.webp",
+      "race": "breton",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "idle",
+      "bytes": 8540,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-female-cloth-sword-shield-veteran.webp",
+      "race": "breton",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "sword-shield",
+      "bytes": 10052,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-female-cloth-greatsword-veteran.webp",
+      "race": "breton",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "greatsword",
+      "bytes": 8850,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-female-cloth-bow-veteran.webp",
+      "race": "breton",
+      "gender": "female",
+      "preset": "veteran",
+      "pose": "bow",
+      "bytes": 10470,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-female-cloth-idle-wanderer.webp",
+      "race": "breton",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "idle",
+      "bytes": 8558,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-female-cloth-sword-shield-wanderer.webp",
+      "race": "breton",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "sword-shield",
+      "bytes": 10022,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-female-cloth-greatsword-wanderer.webp",
+      "race": "breton",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "greatsword",
+      "bytes": 8796,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-female-cloth-bow-wanderer.webp",
+      "race": "breton",
+      "gender": "female",
+      "preset": "wanderer",
+      "pose": "bow",
+      "bytes": 10468,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-female-cloth-idle-warpaint.webp",
+      "race": "breton",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "idle",
+      "bytes": 8482,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-female-cloth-sword-shield-warpaint.webp",
+      "race": "breton",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "sword-shield",
+      "bytes": 9964,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-female-cloth-greatsword-warpaint.webp",
+      "race": "breton",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "greatsword",
+      "bytes": 8792,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    },
+    {
+      "file": "breton-female-cloth-bow-warpaint.webp",
+      "race": "breton",
+      "gender": "female",
+      "preset": "warpaint",
+      "pose": "bow",
+      "bytes": 10460,
+      "unchangedOutsideMask": true,
+      "alphaCorner": 0
+    }
+  ]
+}

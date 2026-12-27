@@ -1,0 +1,8 @@
+const A=require('node:assert/strict'),S=require('./setup');
+(async()=>{const {gm,H,code}=await S.setupSession({worldMode:'individual'}),read=()=>H.store['sessions/'+code].doc;try{
+ const p=await gm.evaluate(()=>{const p=MareNpcServices.profiles().find(p=>p.name==='Белетор');document.getElementById('merchant-hold-select').value=p.hold;renderMerchantTypeSelect();return p;});A(p);
+ const found=await gm.evaluate(key=>[...document.getElementById('merchant-type-select').options].find(o=>o.value===key)?.parentElement.label,p.key);A.equal(found,'Индивидуальные городские лавки');
+ await gm.evaluate(async key=>{document.getElementById('merchant-type-select').value=key;await refreshMerchantStock();},p.key);const dir=read().merchantDirectory,stock=H.store['sessions/'+code+'/npcMerchantStocks/'+p.npcId]?.doc;A.equal(Object.keys(dir).length,1);A(dir[p.key]);A(stock?.items?.length>0);A.equal(stock.npcId,p.npcId);const copy=structuredClone(stock);
+ await gm.evaluate(()=>openHoldMerchants());A.deepEqual(H.store['sessions/'+code+'/npcMerchantStocks/'+p.npcId].doc,copy);A(Object.keys(read().merchantDirectory).length>1);
+ const underground=await gm.evaluate(()=>{document.getElementById('merchant-hold-select').value='Рифт';renderMerchantTypeSelect();return [...document.getElementById('merchant-type-select').options].filter(o=>o.parentElement.label==='Подземные лавки (выставляет мастер)').map(o=>o.value);});A.equal(underground.length,6);A.deepEqual(H.issues,[]);console.log('PASS individual named shop selection, exactly one stock, no duplication/overwriting from whole hold, six manual underground choices');
+}finally{await H.close()}})().catch(e=>{console.error(e);process.exitCode=1;});

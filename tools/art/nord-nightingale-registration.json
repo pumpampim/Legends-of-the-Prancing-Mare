@@ -1,0 +1,264 @@
+{
+  "race": "nord",
+  "material": "nightingale",
+  "armorType": "Лёгкая",
+  "armor": {
+    "href": "img/scenes/actors/worn/nord-nightingale-poses.webp",
+    "width": 1585,
+    "height": 992
+  },
+  "targetAtlas": {
+    "href": "img/scenes/actors/worn/nord-iron-poses.webp",
+    "width": 1586,
+    "height": 992
+  },
+  "register": {
+    "nord-male": [
+      [
+        1.0021,
+        1.31,
+        -1.02
+      ],
+      [
+        1.0021,
+        1.6,
+        -2.02
+      ],
+      [
+        1.0021,
+        3.29,
+        -2.01
+      ],
+      [
+        1.0021,
+        2.78,
+        -4.02
+      ]
+    ],
+    "nord-female": [
+      [
+        1.0021,
+        2.03,
+        -1.02
+      ],
+      [
+        1.0021,
+        1.46,
+        -2.02
+      ],
+      [
+        1.0021,
+        0.99,
+        -2.02
+      ],
+      [
+        1.0021,
+        2.68,
+        -4.02
+      ]
+    ]
+  },
+  "cropRects": {
+    "nord-male": [
+      {
+        "x": 108,
+        "y": 5,
+        "width": 185,
+        "height": 474
+      },
+      {
+        "x": 467,
+        "y": 5,
+        "width": 256,
+        "height": 474
+      },
+      {
+        "x": 868,
+        "y": 6,
+        "width": 300,
+        "height": 472
+      },
+      {
+        "x": 1274,
+        "y": 5,
+        "width": 246,
+        "height": 474
+      }
+    ],
+    "nord-female": [
+      {
+        "x": 114,
+        "y": 504,
+        "width": 172,
+        "height": 473
+      },
+      {
+        "x": 470,
+        "y": 505,
+        "width": 245,
+        "height": 472
+      },
+      {
+        "x": 867,
+        "y": 505,
+        "width": 292,
+        "height": 472
+      },
+      {
+        "x": 1284,
+        "y": 505,
+        "width": 228,
+        "height": 472
+      }
+    ]
+  },
+  "headCutlines": {
+    "nord-male": {
+      "0": "M 133 -8 H 263 V 52 L 257 83 Q 230 90 220 100 Q 202 106 179 102 Q 164 92 139 84 L 133 52 Z",
+      "1": "M 135 -8 H 265 V 52 L 259 83 Q 232 90 222 100 Q 204 106 181 102 Q 166 92 141 84 L 135 52 Z",
+      "2": "M 120 -8 H 250 V 52 L 244 83 Q 217 90 207 100 Q 189 106 166 102 Q 151 92 126 84 L 120 52 Z",
+      "3": "M 119 -8 H 249 V 52 L 243 83 Q 216 90 206 100 Q 188 106 165 102 Q 150 92 125 84 L 119 52 Z"
+    },
+    "nord-female": {
+      "0": "M 133 -8 H 263 V 52 L 257 83 Q 230 90 220 100 Q 202 106 179 102 Q 164 92 139 84 L 133 52 Z",
+      "1": "M 129 -8 H 259 V 52 L 253 83 Q 226 90 216 100 Q 198 106 175 102 Q 160 92 135 84 L 129 52 Z",
+      "2": "M 121 -8 H 251 V 52 L 245 83 Q 218 90 208 100 Q 190 106 167 102 Q 152 92 127 84 L 121 52 Z",
+      "3": "M 123 -8 H 253 V 52 L 247 83 Q 220 90 210 100 Q 192 106 169 102 Q 154 92 129 84 L 123 52 Z"
+    }
+  },
+  "audit": {
+    "nord-male": [
+      {
+        "targetBounds": [
+          113,
+          7,
+          295,
+          476
+        ],
+        "sourceBounds": [
+          111,
+          8,
+          290,
+          476
+        ],
+        "footSamples": 38,
+        "verticalScale": 1.0021367521367521
+      },
+      {
+        "targetBounds": [
+          474,
+          7,
+          720,
+          475
+        ],
+        "sourceBounds": [
+          470,
+          8,
+          720,
+          476
+        ],
+        "footSamples": 38,
+        "verticalScale": 1.0021367521367521
+      },
+      {
+        "targetBounds": [
+          874,
+          8,
+          1169,
+          474
+        ],
+        "sourceBounds": [
+          871,
+          9,
+          1165,
+          475
+        ],
+        "footSamples": 38,
+        "verticalScale": 1.0021367521367521
+      },
+      {
+        "targetBounds": [
+          1280,
+          8,
+          1520,
+          473
+        ],
+        "sourceBounds": [
+          1277,
+          8,
+          1517,
+          476
+        ],
+        "footSamples": 37,
+        "verticalScale": 1.0021367521367521
+      }
+    ],
+    "nord-female": [
+      {
+        "targetBounds": [
+          118,
+          506,
+          285,
+          974
+        ],
+        "sourceBounds": [
+          117,
+          507,
+          283,
+          974
+        ],
+        "footSamples": 38,
+        "verticalScale": 1.0021413276231264
+      },
+      {
+        "targetBounds": [
+          476,
+          507,
+          710,
+          973
+        ],
+        "sourceBounds": [
+          473,
+          508,
+          712,
+          974
+        ],
+        "footSamples": 38,
+        "verticalScale": 1.0021413276231264
+      },
+      {
+        "targetBounds": [
+          872,
+          509,
+          1157,
+          973
+        ],
+        "sourceBounds": [
+          870,
+          508,
+          1156,
+          974
+        ],
+        "footSamples": 37,
+        "verticalScale": 1.0021413276231264
+      },
+      {
+        "targetBounds": [
+          1292,
+          506,
+          1511,
+          971
+        ],
+        "sourceBounds": [
+          1287,
+          508,
+          1509,
+          974
+        ],
+        "footSamples": 37,
+        "verticalScale": 1.0021413276231264
+      }
+    ]
+  },
+  "webpSha256": "1c7b83598800a07b9221c3005f228969e2cb6ced984065d9db08af33df2ff989"
+}

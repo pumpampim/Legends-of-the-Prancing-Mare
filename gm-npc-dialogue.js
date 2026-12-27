@@ -69,19 +69,21 @@
   if(busy)return;const sel=selected();if(!sel){status('Выберите жителя в открытой сессии.');return;}
   busy=true;$('gg-dialogue-form').hidden=true;
   try{
-   const ref=GmBridge.db().collection('sessions').doc(sel.code).collection('npcDialogues').doc(sel.npcId),snap=await ref.get({source:'server'}),doc=MareNpcDialogue.read(snap.exists?snap.data():null)||MareNpcDialogue.baseline(sel.npcId);
+   const C=MareNpcCatalog,collection=GmBridge.db().collection('sessions').doc(sel.code).collection('npcDialogues'),ids=[sel.npcId,...(C.canonicalId(sel.npcId)===sel.npcId?C.aliasesFor(sel.npcId):[])];
+   const snapshots=await Promise.all(ids.map(id=>collection.doc(id).get({source:'server'}))),found=snapshots.findIndex(s=>s.exists),contentId=found>=0?ids[found]:sel.npcId,ref=collection.doc(contentId),snap=found>=0?snapshots[found]:null,doc=MareNpcDialogue.read(snap?.exists?snap.data():null)||MareNpcDialogue.baseline(contentId);
    if(selected()?.code!==sel.code||selected()?.npcId!==sel.npcId)throw Error('Выбор жителя изменился.');
-   $('gg-dialogue-quest-ids')?.replaceChildren();current={...sel,rev:doc?.rev||0,ref};$('gg-dialogue-greeting').value=doc?.greeting||'';$('gg-dialogue-choices').replaceChildren(...(doc?.choices||[]).map(c=>row(c,0)));$('gg-dialogue-form').hidden=false;refreshQuestOptions();renderStoryStates();
-   status(MareNpcCatalog.get(sel.npcId).name+(doc?.rev?' · опубликован диалог':doc?' · исходные авторские реплики':' · пока без диалога'));
+   $('gg-dialogue-quest-ids')?.replaceChildren();current={...sel,contentId,rev:doc?.rev||0,ref};$('gg-dialogue-greeting').value=doc?.greeting||'';$('gg-dialogue-choices').replaceChildren(...(doc?.choices||[]).map(c=>row(c,0)));$('gg-dialogue-form').hidden=false;refreshQuestOptions();renderStoryStates();
+   status(MareNpcCatalog.get(sel.npcId).name+(doc?.rev?(contentId!==sel.npcId?' · сохранён прежний диалог':' · опубликован диалог'):doc?' · исходные авторские реплики':' · пока без диалога'));
   }catch(e){current=null;status('Не удалось загрузить: '+e.message);}finally{busy=false;}
  }
  function renderStoryStates(){
   if(!current)return;const party=GmBridge.data(),D=MareNpcDialogue;
   for(const node of $('gg-dialogue-choices').querySelectorAll('[data-story-state]')){
    const id=node.dataset.storyState,box=node.closest('fieldset'),scope=[...box.querySelectorAll('[data-field=questScope]')].find(e=>e.closest('fieldset')===box),kind=[...box.querySelectorAll('[data-field=questKind]')].find(e=>e.closest('fieldset')===box),available=scope?.value==='world'&&kind?.value==='story';
-   const r=D.sharedRecord(party,current.npcId,id),state=r?.state||'available';
-   node.hidden=!available;node.textContent=({available:'В мире: доступно',claimed:'В мире: взял '+(party?.participants?.[r?.uid]?.name||'герой'),done:'В мире: герой выполнил',closed:'В мире: уже решено без героя'})[state]||'';
-   const close=box.querySelector('[data-story-close="'+id+'"]'),reopen=box.querySelector('[data-story-reopen="'+id+'"]');close.hidden=reopen.hidden=!available;close.disabled=state==='done'||state==='closed';reopen.disabled=state!=='closed';
+   const r=D.sharedRecord(party,current.contentId||current.npcId,id),community=D.isCommunity(current.contentId||current.npcId,id),state=r?.state||(community?'dormant':'available');
+   const helper=r?.finishedByNpcId&&MareNpcCatalog.get(r.finishedByNpcId)?.name;
+   node.hidden=!available;node.textContent=({dormant:'Местная просьба: ещё не возникла',available:'В мире: доступно',claimed:'В мире: взял '+(party?.participants?.[r?.uid]?.name||'герой'),done:'В мире: герой выполнил',closed:'В мире: уже решено без героя'+(helper?' · помог(ла) '+helper:'')})[state]||'';
+   const close=box.querySelector('[data-story-close="'+id+'"]'),reopen=box.querySelector('[data-story-reopen="'+id+'"]');close.hidden=reopen.hidden=!available;close.disabled=state==='done'||state==='closed';reopen.disabled=state!=='closed'&&state!=='dormant';reopen.textContent=state==='dormant'?'Открыть просьбу сейчас':'Снова сделать доступным';
   }
  }
  async function storyStateChange(optionId,state){
@@ -90,17 +92,19 @@
   try{
    const db=GmBridge.db(),ref=db.collection('sessions').doc(ctx.code),uid=firebase.auth().currentUser?.uid;
    await db.runTransaction(async tx=>{
-    const pd=await tx.get(ref),dd=await tx.get(ctx.ref),party=pd.data(),doc=D.read(dd.data())||D.baseline(ctx.npcId);
+    const pd=await tx.get(ref),dd=await tx.get(ctx.ref),party=pd.data(),doc=D.read(dd.data())||D.baseline(ctx.contentId||ctx.npcId);
     if(!party||party.status!=='active'||party.gmUid!==uid||GmBridge.code()!==ctx.code||selected()?.npcId!==ctx.npcId)throw Error('Нет прав мастера активной сессии.');
     if(!doc||doc.rev!==ctx.rev||!D.sharedOptions(doc).some(c=>c.id===optionId))throw Error('Сначала опубликуйте общее сюжетное поручение.');
-    const key=D.sharedKey(ctx.npcId,optionId),old=party.npcStoryState?.[key],records={...(party.npcStoryState||{})};if(!old&&Object.keys(records).length>=1000)throw Error('Лимит общих поручений мира.');
+    const key=D.sharedKey(ctx.contentId||ctx.npcId,optionId),old=party.npcStoryState?.[key],records={...(party.npcStoryState||{})};if(!old&&Object.keys(records).length>=1000)throw Error('Лимит общих поручений мира.');
     if(old?.state==='done')throw Error('Герой уже выполнил это поручение. Для нового дела создайте новый вариант.');
-    if(state==='available'&&old?.state!=='closed')throw Error('Поручение не закрыто миром.');
+    const community=D.isCommunity(ctx.contentId||ctx.npcId,optionId);
+    if(state==='available'&&old?.state!=='closed'&&!(community&&!old))throw Error('Поручение не закрыто миром.');
     if(state==='closed'&&old?.state==='claimed'){
       const cref=db.collection('characters').doc(old.uid),cs=await tx.get(cref),sheet=cs.data(),q=sheet?.playerQuests?.find(x=>x.id===old.questId&&x.sharedStory?.key===key);
       if(q&&['active','review'].includes(q.status)){const write={playerQuests:sheet.playerQuests.map(x=>x.id===q.id?{...x,status:'abandoned',resolution:'Поручение уже решено другими жителями мира. Награда не начислена.'}:x),saveBy:'effect:story-world:'+optionId,saveSeq:(Number(sheet.saveSeq)||0)+1,saveBase:sheet.saveBy?(Number(sheet.saveSeq)||0)+':'+sheet.saveBy:null,saveHash:null};tx.update(cref,write);}
     }
-    records[key]={state,npcId:ctx.npcId,optionId};
+    const now=GameClock.now(party);
+    records[key]={state,npcId:ctx.contentId||ctx.npcId,optionId,...(community&&state==='available'&&Number.isSafeInteger(now)?{openedMinute:now}:{})};
     const patch={npcStoryState:records};
     if(state==='closed'&&old?.state==='claimed')patch.questClaims=(party.questClaims||[]).filter(c=>!(c.uid===old.uid&&c.questId===old.questId));
     tx.update(ref,patch);
@@ -135,7 +139,7 @@
     const party=await tx.get(session),snap=await tx.get(ctx.ref);
     if(!party.exists||party.data().gmUid!==uid||party.data().status!=='active'||selected()?.code!==ctx.code||selected()?.npcId!==ctx.npcId)throw Error('Нет прав мастера активной сессии.');
     if((snap.exists?snap.data().rev:0)!==ctx.rev)throw Error('Диалог уже изменён. Загрузите заново.');
-    const claimed=Object.values(party.data().npcStoryState||{}).filter(r=>r.npcId===ctx.npcId&&r.state==='claimed'),kept=new Set(MareNpcDialogue.sharedOptions(content||MareNpcDialogue.baseline(ctx.npcId)).map(c=>c.id));if(claimed.some(r=>!kept.has(r.optionId)))throw Error('Сначала завершите или закройте активное общее поручение; у героя оно ещё в журнале.');
+    const claimed=Object.values(party.data().npcStoryState||{}).filter(r=>r.npcId===(ctx.contentId||ctx.npcId)&&r.state==='claimed'),kept=new Set(MareNpcDialogue.sharedOptions(content||MareNpcDialogue.baseline(ctx.contentId||ctx.npcId)).map(c=>c.id));if(claimed.some(r=>!kept.has(r.optionId)))throw Error('Сначала завершите или закройте активное общее поручение; у героя оно ещё в журнале.');
     if(remove)tx.delete(ctx.ref);else tx.set(ctx.ref,content);
    });
    if(remove){current=null;$('gg-dialogue-form').hidden=true;status('Версия мастера снята; возвращены исходные реплики, если они есть.');}
@@ -155,7 +159,17 @@
   root.append(row({label:'Есть оплачиваемая работа?',reply:'Есть дело. Выполни условия смены, мастер подтвердит результат и оплату.',quest:{title:'Подработка у жителя',desc:'Работа на условиях, согласованных с мастером.',requirement:'Выполнить работу по условиям мастера.',reward:'Сюжетная выплата после подтверждения мастером.',kind:'paidWork',workMinutes:0}}));root.lastElementChild.querySelector('details').open=true;refreshQuestOptions();status('Уточните работу, длительность, сумму и повторяемость. Оплата — сюжетная выплата мастером; не из кассы NPC.');
  });
  $('gg-dialogue-story')?.addEventListener('click',()=>{
-  const root=$('gg-dialogue-choices');if(root.children.length>3||root.querySelectorAll('fieldset').length>27){status('Для сюжетного шаблона нужны пять свободных корневых вариантов.');return;}
+  const root=$('gg-dialogue-choices');
+  if(root.children.length>3||root.querySelectorAll('fieldset').length>27){
+   // Built-in offers are visible/editable; an original unclaimed draft can
+   // be replaced explicitly to retain room for the authored five-state
+   // template. Never silently remove active reservations or published work.
+   const builtins=[...root.children].filter(box=>box.dataset.optionId?.startsWith('opt-story-'));
+   const claimed=Object.values(GmBridge.data()?.npcStoryState||{}).filter(r=>r.npcId===current?.npcId&&r.state==='claimed');
+   const remaining=[...root.children].filter(box=>!builtins.includes(box));
+   if(!current?.rev&&builtins.length&&!claimed.some(r=>builtins.some(box=>[box,...box.querySelectorAll('fieldset')].some(x=>x.dataset.optionId===r.optionId)))&&remaining.length<=3&&remaining.reduce((n,box)=>n+1+box.querySelectorAll('fieldset').length,0)<=27&&confirm('Чтобы освободить место для нового шаблона, убрать из черновика встроенные сюжетные/местные просьбы? Игроки увидят замену только после публикации.'))for(const box of builtins)box.remove();
+  }
+  if(root.children.length>3||root.querySelectorAll('fieldset').length>27){status('Для сюжетного шаблона нужны пять свободных корневых вариантов.');return;}
   const id='opt-'+(crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
   const when=state=>({quest:{optionId:id,state}});
   root.append(row({id,label:'Есть дело, в котором я могу помочь?',reply:'Есть. Расскажу, что нужно сделать.',quest:{title:'Сюжетное поручение',desc:'Уточните историю и цель поручения.',requirement:'',reward:'Определяет мастер.',kind:'story'},when:when('absent')}));

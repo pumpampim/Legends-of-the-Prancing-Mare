@@ -35,7 +35,7 @@ const custom={
  'Амрен':['whiterun-amren'],'Брейт':['whiterun-amren'],'Саффир':['whiterun-amren'],
  'Алфильд Дочь Битвы':['whiterun-battle-born'],'Бергитта Дочь Битвы':['whiterun-battle-born'],'Идолаф Сын Битвы':['whiterun-battle-born'],'Йон Сын Битвы':['whiterun-battle-born'],'Ларс Сын Битвы':['whiterun-battle-born'],'Олфрид Сын Битвы':['whiterun-battle-born'],
  'Хеймскр':['whiterun-city','talos'],'Свен':['riverwood-sven'],'Хильде':['riverwood-sven'],'Фендрал':['riverwood-faendal'],
- 'Из-Самых-Глубин':['riften-shore','pier'],'Титис Улен':['riften-fishery'],'Нилува Хлаалу':['riften-meadery'],'Мадези':['riften-city','market']
+ 'Из-Самых-Глубин':['riften-shore','pier'],'Титис Улен':['riften-fishery'],'Нилува Хлаалу':['riften-meadery'],'Мадези':['riften-city','market'],'Уэйл':['markarth-nepos','entry']
 };
 const chosen=new Map(),positions=new Map(),gridCache=new Map();
 const unplaced=[],landmarks=[];function sceneOf(id){return MareCityMaps.get(id)||MareDungeonMaps.get(id);}

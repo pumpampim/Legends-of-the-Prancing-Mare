@@ -1,0 +1,264 @@
+{
+  "race": "imperial",
+  "material": "nightingale",
+  "armorType": "Лёгкая",
+  "armor": {
+    "href": "img/scenes/actors/worn/imperial-nightingale-poses.webp",
+    "width": 1585,
+    "height": 992
+  },
+  "targetAtlas": {
+    "href": "img/scenes/actors/worn/imperial-imperial-poses.webp",
+    "width": 1585,
+    "height": 992
+  },
+  "register": {
+    "imperial-male": [
+      [
+        0.998,
+        -0.21,
+        -1.99
+      ],
+      [
+        0.998,
+        0.74,
+        -1.99
+      ],
+      [
+        0.998,
+        0.85,
+        -1.99
+      ],
+      [
+        0.998,
+        -0.37,
+        -1.99
+      ]
+    ],
+    "imperial-female": [
+      [
+        1.0062,
+        -2.84,
+        -3.03
+      ],
+      [
+        1.0062,
+        -0.48,
+        -4.03
+      ],
+      [
+        1.0062,
+        -0.17,
+        -4.03
+      ],
+      [
+        1.0062,
+        -1.26,
+        -4.03
+      ]
+    ]
+  },
+  "cropRects": {
+    "imperial-male": [
+      {
+        "x": 75,
+        "y": 0,
+        "width": 222,
+        "height": 495
+      },
+      {
+        "x": 410,
+        "y": 0,
+        "width": 285,
+        "height": 495
+      },
+      {
+        "x": 806,
+        "y": 0,
+        "width": 303,
+        "height": 495
+      },
+      {
+        "x": 1211,
+        "y": 0,
+        "width": 267,
+        "height": 495
+      }
+    ],
+    "imperial-female": [
+      {
+        "x": 77,
+        "y": 498,
+        "width": 218,
+        "height": 493
+      },
+      {
+        "x": 407,
+        "y": 498,
+        "width": 278,
+        "height": 493
+      },
+      {
+        "x": 805,
+        "y": 497,
+        "width": 304,
+        "height": 494
+      },
+      {
+        "x": 1223,
+        "y": 499,
+        "width": 255,
+        "height": 492
+      }
+    ]
+  },
+  "headCutlines": {
+    "imperial-male": {
+      "0": "M 111 -8 H 249 V 52 L 243 84 Q 212 91 202 101 Q 184 107 161 103 Q 146 93 117 85 L 111 52 Z",
+      "1": "M 69 -8 H 207 V 52 L 201 84 Q 170 91 160 101 Q 142 107 119 103 Q 104 93 75 85 L 69 52 Z",
+      "2": "M 47 -8 H 185 V 52 L 179 84 Q 148 91 138 101 Q 120 107 97 103 Q 82 93 53 85 L 47 52 Z",
+      "3": "M 49 -8 H 187 V 52 L 181 84 Q 150 91 140 101 Q 122 107 99 103 Q 84 93 55 85 L 49 52 Z"
+    },
+    "imperial-female": {
+      "0": "M 106 -8 H 246 V 52 L 240 84 Q 208 91 198 101 Q 180 107 157 103 Q 142 93 112 85 L 106 52 Z",
+      "1": "M 66 -8 H 206 V 52 L 200 84 Q 168 91 158 101 Q 140 107 117 103 Q 102 93 72 85 L 66 52 Z",
+      "2": "M 45 -8 H 185 V 52 L 179 84 Q 147 91 137 101 Q 119 107 96 103 Q 81 93 51 85 L 45 52 Z",
+      "3": "M 54 -8 H 194 V 52 L 188 84 Q 156 91 146 101 Q 128 107 105 103 Q 90 93 60 85 L 54 52 Z"
+    }
+  },
+  "audit": {
+    "imperial-male": [
+      {
+        "targetBounds": [
+          81,
+          1,
+          291,
+          489
+        ],
+        "sourceBounds": [
+          78,
+          3,
+          294,
+          492
+        ],
+        "footSamples": 39,
+        "verticalScale": 0.9979550102249489
+      },
+      {
+        "targetBounds": [
+          414,
+          1,
+          689,
+          489
+        ],
+        "sourceBounds": [
+          413,
+          3,
+          692,
+          492
+        ],
+        "footSamples": 39,
+        "verticalScale": 0.9979550102249489
+      },
+      {
+        "targetBounds": [
+          811,
+          1,
+          1105,
+          489
+        ],
+        "sourceBounds": [
+          809,
+          3,
+          1106,
+          492
+        ],
+        "footSamples": 39,
+        "verticalScale": 0.9979550102249489
+      },
+      {
+        "targetBounds": [
+          1213,
+          1,
+          1472,
+          489
+        ],
+        "sourceBounds": [
+          1214,
+          3,
+          1475,
+          492
+        ],
+        "footSamples": 39,
+        "verticalScale": 0.9979550102249489
+      }
+    ],
+    "imperial-female": [
+      {
+        "targetBounds": [
+          82,
+          498,
+          291,
+          988
+        ],
+        "sourceBounds": [
+          80,
+          501,
+          292,
+          988
+        ],
+        "footSamples": 40,
+        "verticalScale": 1.0061601642710472
+      },
+      {
+        "targetBounds": [
+          413,
+          497,
+          680,
+          987
+        ],
+        "sourceBounds": [
+          410,
+          501,
+          682,
+          988
+        ],
+        "footSamples": 40,
+        "verticalScale": 1.0061601642710472
+      },
+      {
+        "targetBounds": [
+          808,
+          497,
+          1104,
+          987
+        ],
+        "sourceBounds": [
+          808,
+          500,
+          1106,
+          988
+        ],
+        "footSamples": 40,
+        "verticalScale": 1.0061601642710472
+      },
+      {
+        "targetBounds": [
+          1224,
+          498,
+          1472,
+          987
+        ],
+        "sourceBounds": [
+          1226,
+          502,
+          1475,
+          988
+        ],
+        "footSamples": 40,
+        "verticalScale": 1.0061601642710472
+      }
+    ]
+  },
+  "webpSha256": "6c0ed5581aa66c3649a38db28257a43c56920a95c40550a08adc1d73eeca6798"
+}

@@ -1,0 +1,891 @@
+{
+  "description": "Original overhead tactical miniature sprites. Sources generated from local existing top-down cloth, verified pilot tokens and full-figure Breton steel/Redguard lamellar pose atlases, not extracted game models. Packed 4×4 alpha atlas into 128×128 cells; preserve row-relative body scale/feet baseline and center head near x64. No foreground discarded; all source alpha>32 pixels accounted for by disjoint gutter crops. Q88 WebP, resized-cell alpha byte-exact preserved.",
+  "sources": {
+    "breton": {
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "sha256": "bd21a491ab09a63ad2b8d539478e50d2bdef8fbb1a78aa4e6d9acf7ef8fb8a82",
+      "rowCuts": [
+        0,
+        323,
+        627,
+        943,
+        1254
+      ],
+      "colCuts": [
+        0,
+        330,
+        640,
+        970,
+        1254
+      ],
+      "reference": [
+        "human-cloth.webp",
+        "human-cloth-female.webp"
+      ],
+      "originalMeaningfulAlphaPixels": 461713
+    },
+    "redguard": {
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "sha256": "0bd651d0d295d747bbeeceabe388b73e95014eada1a370edf3614926d5bf8802",
+      "rowCuts": [
+        0,
+        320,
+        625,
+        942,
+        1254
+      ],
+      "colCuts": [
+        0,
+        290,
+        630,
+        966,
+        1254
+      ],
+      "reference": [
+        "redguard-cloth.webp",
+        "redguard-cloth-female.webp"
+      ],
+      "originalMeaningfulAlphaPixels": 591884
+    }
+  },
+  "files": {
+    "breton-male-cloth-idle.webp": {
+      "bytes": 4402,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        32,
+        10,
+        96,
+        104
+      ],
+      "sourceBox": [
+        0,
+        0,
+        330,
+        323
+      ],
+      "meaningfulAlphaPixels": 26707,
+      "scale": 0.379,
+      "headAnchorX": 157.0,
+      "destination": [
+        31,
+        9
+      ]
+    },
+    "breton-male-cloth-sword-shield.webp": {
+      "bytes": 4954,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        24,
+        10,
+        101,
+        108
+      ],
+      "sourceBox": [
+        330,
+        0,
+        640,
+        323
+      ],
+      "meaningfulAlphaPixels": 30596,
+      "scale": 0.379,
+      "headAnchorX": 142.0,
+      "destination": [
+        23,
+        9
+      ]
+    },
+    "breton-male-cloth-greatsword.webp": {
+      "bytes": 4468,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        35,
+        10,
+        114,
+        104
+      ],
+      "sourceBox": [
+        640,
+        0,
+        970,
+        323
+      ],
+      "meaningfulAlphaPixels": 27094,
+      "scale": 0.379,
+      "headAnchorX": 144.0,
+      "destination": [
+        34,
+        9
+      ]
+    },
+    "breton-male-cloth-bow.webp": {
+      "bytes": 5214,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        30,
+        10,
+        102,
+        105
+      ],
+      "sourceBox": [
+        970,
+        0,
+        1254,
+        323
+      ],
+      "meaningfulAlphaPixels": 29721,
+      "scale": 0.379,
+      "headAnchorX": 131.0,
+      "destination": [
+        29,
+        9
+      ]
+    },
+    "breton-female-cloth-idle.webp": {
+      "bytes": 4110,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        35,
+        10,
+        94,
+        104
+      ],
+      "sourceBox": [
+        0,
+        323,
+        330,
+        627
+      ],
+      "meaningfulAlphaPixels": 25438,
+      "scale": 0.3672,
+      "headAnchorX": 156.0,
+      "destination": [
+        34,
+        9
+      ]
+    },
+    "breton-female-cloth-sword-shield.webp": {
+      "bytes": 4768,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        26,
+        10,
+        101,
+        107
+      ],
+      "sourceBox": [
+        330,
+        323,
+        640,
+        627
+      ],
+      "meaningfulAlphaPixels": 29750,
+      "scale": 0.3672,
+      "headAnchorX": 140.0,
+      "destination": [
+        25,
+        9
+      ]
+    },
+    "breton-female-cloth-greatsword.webp": {
+      "bytes": 4322,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        40,
+        10,
+        113,
+        105
+      ],
+      "sourceBox": [
+        640,
+        323,
+        970,
+        627
+      ],
+      "meaningfulAlphaPixels": 25284,
+      "scale": 0.3672,
+      "headAnchorX": 143.0,
+      "destination": [
+        39,
+        9
+      ]
+    },
+    "breton-female-cloth-bow.webp": {
+      "bytes": 5122,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        33,
+        10,
+        102,
+        104
+      ],
+      "sourceBox": [
+        970,
+        323,
+        1254,
+        627
+      ],
+      "meaningfulAlphaPixels": 28957,
+      "scale": 0.3672,
+      "headAnchorX": 127.0,
+      "destination": [
+        32,
+        9
+      ]
+    },
+    "breton-male-steel-idle.webp": {
+      "bytes": 4744,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        34,
+        12,
+        94,
+        104
+      ],
+      "sourceBox": [
+        0,
+        627,
+        330,
+        943
+      ],
+      "meaningfulAlphaPixels": 30229,
+      "scale": 0.3395,
+      "headAnchorX": 156.0,
+      "destination": [
+        33,
+        11
+      ]
+    },
+    "breton-male-steel-sword-shield.webp": {
+      "bytes": 5102,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        26,
+        12,
+        99,
+        106
+      ],
+      "sourceBox": [
+        330,
+        627,
+        640,
+        943
+      ],
+      "meaningfulAlphaPixels": 33932,
+      "scale": 0.3395,
+      "headAnchorX": 140.0,
+      "destination": [
+        25,
+        11
+      ]
+    },
+    "breton-male-steel-greatsword.webp": {
+      "bytes": 4866,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        38,
+        12,
+        114,
+        104
+      ],
+      "sourceBox": [
+        640,
+        627,
+        970,
+        943
+      ],
+      "meaningfulAlphaPixels": 29794,
+      "scale": 0.3395,
+      "headAnchorX": 143.0,
+      "destination": [
+        37,
+        11
+      ]
+    },
+    "breton-male-steel-bow.webp": {
+      "bytes": 5554,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        35,
+        12,
+        101,
+        104
+      ],
+      "sourceBox": [
+        970,
+        627,
+        1254,
+        943
+      ],
+      "meaningfulAlphaPixels": 32905,
+      "scale": 0.3395,
+      "headAnchorX": 127.0,
+      "destination": [
+        34,
+        11
+      ]
+    },
+    "breton-female-steel-idle.webp": {
+      "bytes": 4622,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        36,
+        12,
+        92,
+        104
+      ],
+      "sourceBox": [
+        0,
+        943,
+        330,
+        1254
+      ],
+      "meaningfulAlphaPixels": 25805,
+      "scale": 0.3407,
+      "headAnchorX": 156.0,
+      "destination": [
+        35,
+        11
+      ]
+    },
+    "breton-female-steel-sword-shield.webp": {
+      "bytes": 5092,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        29,
+        12,
+        99,
+        105
+      ],
+      "sourceBox": [
+        330,
+        943,
+        640,
+        1254
+      ],
+      "meaningfulAlphaPixels": 30834,
+      "scale": 0.3407,
+      "headAnchorX": 140.0,
+      "destination": [
+        28,
+        11
+      ]
+    },
+    "breton-female-steel-greatsword.webp": {
+      "bytes": 4726,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        40,
+        12,
+        110,
+        104
+      ],
+      "sourceBox": [
+        640,
+        943,
+        970,
+        1254
+      ],
+      "meaningfulAlphaPixels": 25494,
+      "scale": 0.3407,
+      "headAnchorX": 143.0,
+      "destination": [
+        39,
+        11
+      ]
+    },
+    "breton-female-steel-bow.webp": {
+      "bytes": 5470,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        35,
+        12,
+        98,
+        104
+      ],
+      "sourceBox": [
+        970,
+        943,
+        1254,
+        1254
+      ],
+      "meaningfulAlphaPixels": 29173,
+      "scale": 0.3407,
+      "headAnchorX": 128.0,
+      "destination": [
+        34,
+        11
+      ]
+    },
+    "redguard-male-cloth-idle.webp": {
+      "bytes": 4342,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        30,
+        10,
+        99,
+        104
+      ],
+      "sourceBox": [
+        0,
+        0,
+        290,
+        320
+      ],
+      "meaningfulAlphaPixels": 35463,
+      "scale": 0.3369,
+      "headAnchorX": 142.0,
+      "destination": [
+        29,
+        9
+      ]
+    },
+    "redguard-male-cloth-sword-shield.webp": {
+      "bytes": 4884,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        26,
+        10,
+        105,
+        109
+      ],
+      "sourceBox": [
+        290,
+        0,
+        630,
+        320
+      ],
+      "meaningfulAlphaPixels": 40319,
+      "scale": 0.3369,
+      "headAnchorX": 171.0,
+      "destination": [
+        25,
+        9
+      ]
+    },
+    "redguard-male-cloth-greatsword.webp": {
+      "bytes": 4588,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        38,
+        10,
+        119,
+        104
+      ],
+      "sourceBox": [
+        630,
+        0,
+        966,
+        320
+      ],
+      "meaningfulAlphaPixels": 34005,
+      "scale": 0.3369,
+      "headAnchorX": 138.0,
+      "destination": [
+        37,
+        9
+      ]
+    },
+    "redguard-male-cloth-bow.webp": {
+      "bytes": 5412,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        32,
+        10,
+        106,
+        104
+      ],
+      "sourceBox": [
+        966,
+        0,
+        1254,
+        320
+      ],
+      "meaningfulAlphaPixels": 39465,
+      "scale": 0.3369,
+      "headAnchorX": 123.0,
+      "destination": [
+        31,
+        9
+      ]
+    },
+    "redguard-female-cloth-idle.webp": {
+      "bytes": 4040,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        33,
+        10,
+        95,
+        104
+      ],
+      "sourceBox": [
+        0,
+        320,
+        290,
+        625
+      ],
+      "meaningfulAlphaPixels": 32730,
+      "scale": 0.331,
+      "headAnchorX": 141.0,
+      "destination": [
+        32,
+        9
+      ]
+    },
+    "redguard-female-cloth-sword-shield.webp": {
+      "bytes": 4756,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        28,
+        10,
+        106,
+        108
+      ],
+      "sourceBox": [
+        290,
+        320,
+        630,
+        625
+      ],
+      "meaningfulAlphaPixels": 38848,
+      "scale": 0.331,
+      "headAnchorX": 167.0,
+      "destination": [
+        27,
+        9
+      ]
+    },
+    "redguard-female-cloth-greatsword.webp": {
+      "bytes": 4440,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        39,
+        10,
+        118,
+        104
+      ],
+      "sourceBox": [
+        630,
+        320,
+        966,
+        625
+      ],
+      "meaningfulAlphaPixels": 31613,
+      "scale": 0.331,
+      "headAnchorX": 138.0,
+      "destination": [
+        38,
+        9
+      ]
+    },
+    "redguard-female-cloth-bow.webp": {
+      "bytes": 5264,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        35,
+        10,
+        106,
+        104
+      ],
+      "sourceBox": [
+        966,
+        320,
+        1254,
+        625
+      ],
+      "meaningfulAlphaPixels": 36863,
+      "scale": 0.331,
+      "headAnchorX": 118.0,
+      "destination": [
+        34,
+        9
+      ]
+    },
+    "redguard-male-lamellar-idle.webp": {
+      "bytes": 4706,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        31,
+        12,
+        95,
+        104
+      ],
+      "sourceBox": [
+        0,
+        625,
+        290,
+        942
+      ],
+      "meaningfulAlphaPixels": 37946,
+      "scale": 0.3067,
+      "headAnchorX": 143.0,
+      "destination": [
+        30,
+        11
+      ]
+    },
+    "redguard-male-lamellar-sword-shield.webp": {
+      "bytes": 5066,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        27,
+        12,
+        103,
+        107
+      ],
+      "sourceBox": [
+        290,
+        625,
+        630,
+        942
+      ],
+      "meaningfulAlphaPixels": 43376,
+      "scale": 0.3067,
+      "headAnchorX": 167.0,
+      "destination": [
+        26,
+        11
+      ]
+    },
+    "redguard-male-lamellar-greatsword.webp": {
+      "bytes": 4828,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        38,
+        12,
+        115,
+        104
+      ],
+      "sourceBox": [
+        630,
+        625,
+        966,
+        942
+      ],
+      "meaningfulAlphaPixels": 36670,
+      "scale": 0.3067,
+      "headAnchorX": 140.0,
+      "destination": [
+        37,
+        11
+      ]
+    },
+    "redguard-male-lamellar-bow.webp": {
+      "bytes": 5440,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        36,
+        12,
+        103,
+        104
+      ],
+      "sourceBox": [
+        966,
+        625,
+        1254,
+        942
+      ],
+      "meaningfulAlphaPixels": 41819,
+      "scale": 0.3067,
+      "headAnchorX": 119.0,
+      "destination": [
+        35,
+        11
+      ]
+    },
+    "redguard-female-lamellar-idle.webp": {
+      "bytes": 4516,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        35,
+        12,
+        92,
+        104
+      ],
+      "sourceBox": [
+        0,
+        942,
+        290,
+        1254
+      ],
+      "meaningfulAlphaPixels": 32906,
+      "scale": 0.3129,
+      "headAnchorX": 142.0,
+      "destination": [
+        34,
+        11
+      ]
+    },
+    "redguard-female-lamellar-sword-shield.webp": {
+      "bytes": 5082,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        29,
+        12,
+        104,
+        107
+      ],
+      "sourceBox": [
+        290,
+        942,
+        630,
+        1254
+      ],
+      "meaningfulAlphaPixels": 39965,
+      "scale": 0.3129,
+      "headAnchorX": 167.0,
+      "destination": [
+        28,
+        11
+      ]
+    },
+    "redguard-female-lamellar-greatsword.webp": {
+      "bytes": 4612,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        40,
+        12,
+        114,
+        104
+      ],
+      "sourceBox": [
+        630,
+        942,
+        966,
+        1254
+      ],
+      "meaningfulAlphaPixels": 32453,
+      "scale": 0.3129,
+      "headAnchorX": 140.0,
+      "destination": [
+        39,
+        11
+      ]
+    },
+    "redguard-female-lamellar-bow.webp": {
+      "bytes": 5490,
+      "size": [
+        128,
+        128
+      ],
+      "alphaBox": [
+        37,
+        12,
+        102,
+        104
+      ],
+      "sourceBox": [
+        966,
+        942,
+        1254,
+        1254
+      ],
+      "meaningfulAlphaPixels": 37443,
+      "scale": 0.3129,
+      "headAnchorX": 120.0,
+      "destination": [
+        36,
+        11
+      ]
+    }
+  }
+}

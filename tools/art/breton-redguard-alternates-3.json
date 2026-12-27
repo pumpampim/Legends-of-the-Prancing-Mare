@@ -1,0 +1,358 @@
+{
+  "description": "Original 1536×1024 alternate fitted pose atlases. Frames are 384×512. Transform [scale, dx, dy] maps each alternate cell into corresponding steel (Breton) or lamellar (Redguard) primary frame; all alpha masks verified. Use existing cloth atlases. All atlases generated with cells already separate; no resize, repaint or packing required. WebP Q88 native packed alpha verified lossless. Daedric is prepared visual-only for exact custom registry use; no smithing/items catalogue changes.",
+  "alternatives": {
+    "breton": {
+      "ebony": {
+        "armor": {
+          "href": "img/scenes/actors/worn/breton-ebony-poses.webp",
+          "width": 1536,
+          "height": 1024
+        },
+        "register": {
+          "breton-male": [
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              1,
+              -1,
+              0
+            ],
+            [
+              1,
+              3,
+              0
+            ],
+            [
+              1,
+              -1,
+              0
+            ]
+          ],
+          "breton-female": [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              1,
+              -1,
+              1
+            ]
+          ]
+        },
+        "headMask": {
+          "requiredHalfWidth": 66,
+          "upperY": 56,
+          "lowerHalfWidth": 66,
+          "description": "Compact pointed helmet uses upper cutline; preserve the primary neck seam."
+        }
+      },
+      "daedric": {
+        "armor": {
+          "href": "img/scenes/actors/worn/breton-daedric-poses.webp",
+          "width": 1536,
+          "height": 1024
+        },
+        "register": {
+          "breton-male": [
+            [
+              1,
+              -2,
+              2
+            ],
+            [
+              1,
+              -2,
+              1
+            ],
+            [
+              1,
+              6,
+              0
+            ],
+            [
+              1,
+              -1,
+              0
+            ]
+          ],
+          "breton-female": [
+            [
+              1,
+              -3,
+              3
+            ],
+            [
+              1,
+              -1,
+              3
+            ],
+            [
+              1,
+              3,
+              3
+            ],
+            [
+              1,
+              -3,
+              3
+            ]
+          ]
+        },
+        "headMask": {
+          "requiredHalfWidth": 70,
+          "upperY": 56,
+          "lowerHalfWidth": 66,
+          "description": "Compact pointed helmet uses upper cutline; preserve the primary neck seam."
+        }
+      }
+    },
+    "redguard": {
+      "elven": {
+        "armor": {
+          "href": "img/scenes/actors/worn/redguard-elven-poses.webp",
+          "width": 1536,
+          "height": 1024
+        },
+        "register": {
+          "redguard-male": [
+            [
+              1,
+              -4,
+              1
+            ],
+            [
+              1,
+              -4,
+              0
+            ],
+            [
+              1,
+              27,
+              0
+            ],
+            [
+              1,
+              10,
+              1
+            ]
+          ],
+          "redguard-female": [
+            [
+              1,
+              -3,
+              1
+            ],
+            [
+              1,
+              -4,
+              1
+            ],
+            [
+              1,
+              25,
+              1
+            ],
+            [
+              1,
+              8,
+              1
+            ]
+          ]
+        },
+        "headMask": {
+          "requiredHalfWidth": 66,
+          "upperY": 56,
+          "lowerHalfWidth": 61,
+          "description": "Compact pointed helmet uses upper cutline; preserve the primary neck seam."
+        },
+        "bootMasks": {
+          "redguard-male": [
+            "M 86 315 Q 125 321 166 315 L 166 512 L 80 512 Z M 181 315 Q 218 323 250 315 L 282 512 L 180 512 Z",
+            "M 49 315 Q 89 323 127 315 L 120 512 L 46 512 Z M 154 315 Q 188 323 220 315 L 248 512 L 151 512 Z",
+            "M 38 315 Q 78 323 124 315 L 89 512 L 12 512 Z M 180 315 Q 218 323 261 315 L 287 512 L 207 512 Z",
+            "M 39 315 Q 90 323 134 315 L 113 512 L 20 512 Z M 154 315 Q 197 323 242 315 L 272 512 L 178 512 Z"
+          ],
+          "redguard-female": [
+            "M 86 315 Q 125 321 166 315 L 166 512 L 80 512 Z M 181 315 Q 218 323 250 315 L 282 512 L 180 512 Z",
+            "M 49 315 Q 89 323 127 315 L 120 512 L 46 512 Z M 154 315 Q 188 323 220 315 L 248 512 L 151 512 Z",
+            "M 38 315 Q 78 323 124 315 L 89 512 L 12 512 Z M 180 315 Q 218 323 261 315 L 287 512 L 207 512 Z",
+            "M 39 315 Q 90 323 134 315 L 113 512 L 20 512 Z M 154 315 Q 197 323 242 315 L 272 512 L 178 512 Z"
+          ]
+        },
+        "bootMaskDescription": "Elven leaf-shaped shin guards are wider/higher than lamellar; widened and lifted shared boot cutlines to remove thin stray leg strips at mixed cutline. Bow tip can cross the boot cutline, slight mismatches remain on separately authored surfaces."
+      }
+    }
+  },
+  "alphaBounds": {
+    "breton-ebony": [
+      [
+        72,
+        3,
+        280,
+        507
+      ],
+      [
+        12,
+        2,
+        274,
+        507
+      ],
+      [
+        21,
+        3,
+        330,
+        507
+      ],
+      [
+        45,
+        3,
+        299,
+        507
+      ],
+      [
+        77,
+        2,
+        273,
+        507
+      ],
+      [
+        12,
+        2,
+        272,
+        507
+      ],
+      [
+        24,
+        2,
+        330,
+        507
+      ],
+      [
+        48,
+        2,
+        299,
+        507
+      ]
+    ],
+    "breton-daedric": [
+      [
+        71,
+        11,
+        279,
+        506
+      ],
+      [
+        15,
+        11,
+        274,
+        506
+      ],
+      [
+        20,
+        13,
+        300,
+        507
+      ],
+      [
+        41,
+        11,
+        299,
+        507
+      ],
+      [
+        76,
+        8,
+        276,
+        505
+      ],
+      [
+        12,
+        8,
+        276,
+        505
+      ],
+      [
+        25,
+        8,
+        303,
+        505
+      ],
+      [
+        45,
+        9,
+        299,
+        505
+      ]
+    ],
+    "redguard-elven": [
+      [
+        69,
+        7,
+        277,
+        507
+      ],
+      [
+        11,
+        7,
+        275,
+        507
+      ],
+      [
+        4,
+        8,
+        321,
+        507
+      ],
+      [
+        22,
+        8,
+        307,
+        507
+      ],
+      [
+        69,
+        7,
+        277,
+        507
+      ],
+      [
+        12,
+        7,
+        278,
+        507
+      ],
+      [
+        5,
+        8,
+        323,
+        507
+      ],
+      [
+        26,
+        9,
+        308,
+        507
+      ]
+    ]
+  },
+  "packingTranslations": {
+    "breton-ebony": [],
+    "breton-daedric": [],
+    "redguard-elven": []
+  }
+}

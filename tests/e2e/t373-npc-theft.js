@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),S=require('./setup');
+const assert=require('node:assert/strict'),path=require('node:path'),S=require('./setup');
 (async()=>{
  const {gm,players:[p,k],H,code}=await S.setupSession({worldMode:'individual',players:[{uid:'p1',name:'Вор',race:'nord'},{uid:'p2',name:'Спутник',race:'nord'}]});
  const party=()=>H.store['sessions/'+code].doc,sheet=u=>H.store['characters/'+u].doc,arc='npc-4bfef109ad68',resident=()=>H.store['sessions/'+code+'/npcWorldResidents/'+arc]?.doc;
@@ -13,7 +13,7 @@ const assert=require('node:assert/strict'),S=require('./setup');
   const c=await p.evaluate(id=>{const v=CloudSync.sceneSnapshot();return {npcId:id,sessionKey:v.sessionKey,id:v.id,rev:v.rev,positionRev:v.positionRev,sceneId:v.sceneId};},arc);
   const mk=(attemptId,roll=20)=>({...c,attemptId}),check=(roll=20)=>({roll,mod:0,boost:0,precision:0,rolls:[10,10,10],sleeperKeeps:false});
   await assert.rejects(p.evaluate(([c,check])=>CloudSync.requestNpcTheft(c,check),[{...mk('pocket-wrongscene-0000'),sceneId:'wrong'},check()]),/сцена|Позиция/i);
-  await p.locator('#scene-entry').click();const f=p.frameLocator('#scene-frame');await f.locator('[data-npc-id="'+arc+'"]').evaluate(e=>e.click());await f.locator('#scene-npc-theft:enabled').click();await p.locator('#skill-challenge').waitFor();
+  await p.setViewportSize({width:1920,height:1080});await p.locator('#scene-entry').click();const f=p.frameLocator('#scene-frame');await f.locator('[data-npc-id="'+arc+'"]').evaluate(e=>e.click());await f.locator('#scene-npc-theft:enabled').click();await p.locator('#skill-challenge').waitFor();const challenge=p.locator('#skill-challenge');assert.match(await challenge.locator('.skill-challenge-target').textContent(),/Аркадия/);assert.match(await challenge.locator('.skill-challenge-readout').textContent(),/Свидетели рядом/);await challenge.locator('.skill-theft-portrait').evaluate(i=>i.decode());await challenge.locator('.skill-theft-large-item').evaluate(i=>i.decode());await p.screenshot({path:path.join(__dirname,'out','npc-pickpocket-desktop.png')});
   await p.evaluate(()=>{const original=CloudSync.requestNpcTheft.bind(CloudSync);CloudSync.requestNpcTheft=(cmd,check)=>{window.savedNpcTheft=[cmd,check];return original(cmd,check);};Math.random=()=>.99;});
   await p.locator('#skill-challenge-plain').click();
   await S.until('pending request',()=>party().npcTheftRequests?.length===1);

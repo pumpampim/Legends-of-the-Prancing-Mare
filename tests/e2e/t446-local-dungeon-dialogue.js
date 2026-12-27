@@ -1,0 +1,13 @@
+const A=require('node:assert/strict'),H=require('./lib');
+(async()=>{await H.launch();try{const p=await H.openPage('index.html',{uid:'local-npc-guard',email:'guard@x',displayName:'Герой'});
+ const res=await p.evaluate(()=>{const D=MareNpcDialogue,S=MareSceneSession,C=MareNpcCatalog,G=GridCore,M=MareDungeonMaps,issues=[],scenes=new Set();let tested=0;
+  for(const n of C.active.filter(x=>x.sceneId?.startsWith('dungeon-local-'))){const d=M.get(n.sceneId),meta=M.list.find(x=>x.id===n.sceneId);if(!d||!meta?.citySceneId){issues.push([n.id,'no map']);continue;}const grid=MareSceneData.makeGrid(d).grid;
+   let pick=null;for(let minute=0;minute<1440&&!pick;minute+=60){const now=MareNpcSchedule.effective(n,minute,{});if(now.hidden||now.sceneId!==n.sceneId||!G.passable(grid,now.x,now.y))continue;for(let y=0;y<grid.h&&!pick;y++)for(let x=0;x<grid.w&&!pick;x++)if(G.passable(grid,x,y)&&G.feet({x,y},now)===5&&G.losFigures(grid,{x,y},now))pick={minute,x,y};}if(!pick){issues.push([n.id,'no adjacent cell']);continue;}
+   const party={worldMode:'individual',status:'active',participants:{a:{curHp:100,maxHp:100,speed:30},b:{curHp:100,maxHp:100,speed:30}},sceneControl:{enabled:true,mode:'battle',id:'local-proof',rev:1,templateId:d.id,entryRoster:['a'],activeUid:'a',fog:true,visionFt:15},clockMinute:pick.minute,gameDayCounter:0,sessionTickCounter:2,grid:{...grid,tokens:{p_a:{kind:'p',ref:'a',x:pick.x,y:pick.y,size:1}}},cityAssignments:{b:{cityId:'riften',rev:1}}};
+   const v=D.dungeonView(party,'a'),command={npcId:n.id,id:v?.id,rev:v?.rev,sceneId:v?.sceneId,positionRev:v?.positionRev};if(!v||v.mode!=='dungeon'){issues.push([n.id,'no view']);continue;}scenes.add(d.id);tested++;
+   const accepts=(party,uid,c,world=null)=>{try{return D.visit(party,uid,c,world).n.id===n.id;}catch{return false;}};
+   if(!accepts(party,'a',command)||accepts(party,'b',command)||accepts({...party,sceneControl:{...party.sceneControl,entryRoster:['b']}},'a',command)||accepts(party,'a',{...command,positionRev:'stale'})||accepts(party,'a',{...command,sceneId:'riften-city'})||accepts(party,'a',command,{version:1,overrides:{[n.id]:{hidden:true}}}))issues.push([n.id,'authorization']);
+   if(D.adjacent({...v,fog:{visible:[]}},MareNpcSchedule.effective(n,pick.minute,{})))issues.push([n.id,'hidden fog accepted']);
+   if(D.region(v)===null)issues.push([n.id,'unknown hold']);
+  }return {tested,scenes:[...scenes],issues};});A.equal(res.tested,35);A.equal(res.scenes.length,8);A.deepEqual(res.issues,[]);A.deepEqual(H.issues,[]);console.log('PASS 35 resident visits in 8 inhabited local dungeons, actual position, scoped roster, hidden fog, stale scene and GM hide');
+}finally{await H.close()}})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,0 +1,179 @@
+/* Northern workshop / barter menu. Original game map remains visible under
+   the glass; controls and validation are the ordinary live sheet controls. */
+#scene-sheet-dock[data-workshop]{
+ --work-ink:rgba(13,17,18,.89);--work-line:#b2b1a477;--work-light:#f2eee3;--work-dim:#babbb2;--work-brass:#e1c68e;
+ padding:0 clamp(12px,3vw,60px) 25px;color:var(--work-light);
+ background:linear-gradient(90deg,rgba(8,12,14,.91),rgba(9,13,16,.68) 52%,rgba(9,12,14,.90)),radial-gradient(ellipse at 68% 42%,#9b856623,transparent 58%);
+ backdrop-filter:blur(3px) saturate(.62);
+ font-family:inherit;scrollbar-color:#918169 #14191a;
+}
+#scene-sheet-dock[data-workshop]>header{max-width:1600px;top:0;padding:16px 0 12px;border-bottom:1px solid var(--work-line);background:#121719db;backdrop-filter:blur(12px);margin-bottom:10px}
+#scene-sheet-dock[data-workshop] #scene-sheet-dock-title{font:500 clamp(20px,2.1vw,32px) Georgia,serif;color:#f5f2e8;text-transform:uppercase;letter-spacing:.11em}
+#scene-sheet-dock[data-workshop] #scene-sheet-dock-title::before,#scene-sheet-dock[data-workshop] #scene-sheet-dock-title::after{content:"◆";color:#bbbdad;font-size:.42em;vertical-align:middle;margin:0 12px}
+#scene-sheet-dock[data-workshop] #scene-sheet-dock-body{max-width:1600px}
+#scene-sheet-dock[data-workshop] #scene-dock-intro{max-width:1600px;border:0;border-bottom:1px solid #939a9480;border-radius:0;background:transparent;padding:4px 0 10px;margin-bottom:12px;gap:14px}
+#scene-sheet-dock[data-workshop] #scene-dock-intro img{width:54px;height:54px;flex-basis:54px;border:1px solid #c8b99a66;border-radius:0;background:#0d121590}
+#scene-sheet-dock[data-workshop] #scene-dock-intro strong{font:500 17px Georgia,serif;color:var(--work-brass);letter-spacing:.04em}
+#scene-sheet-dock[data-workshop] #scene-dock-intro p{font-size:13px;color:var(--work-dim);margin:3px 0 0}
+#scene-sheet-dock[data-workshop] :is(#tab7,#tab12){border:none;background:none;box-shadow:none;padding:0;max-width:none;display:block}
+#scene-sheet-dock[data-workshop] :is(#tab7,#tab12)::before,#scene-sheet-dock[data-workshop] :is(#tab7,#tab12)::after,
+#scene-sheet-dock[data-workshop] :is(#tab7,#tab12)>.panel::before,#scene-sheet-dock[data-workshop] :is(#tab7,#tab12)>.panel::after{display:none!important}
+#scene-sheet-dock[data-workshop] :is(#tab7,#tab12)>.panel{background:transparent;box-shadow:none;border:0;border-radius:0;padding:0;margin:0;backdrop-filter:none}
+#scene-sheet-dock[data-workshop] :is(#npc-trade-visit,#station-visit){border:0;border-bottom:1px solid #aeb2aa45;padding:6px 0 10px;margin:0 0 12px;font-size:13px;color:var(--work-dim)}
+#scene-sheet-dock[data-workshop] #station-visit-message{font-size:13px;color:var(--work-brass);text-align:left}
+#scene-sheet-dock[data-workshop] #npc-trade-visit p{margin:0 0 4px;font-size:13px}
+#scene-sheet-dock[data-workshop] #scene-dock-trade-tabs:not([hidden]){display:flex;max-width:1600px;width:100%;margin:4px auto 10px;gap:22px;border-bottom:1px solid var(--work-line);background:transparent;justify-content:center}
+#scene-sheet-dock[data-workshop] #scene-dock-trade-tabs button{flex:0 1 270px;border:0;border-radius:0;border-bottom:2px solid transparent;background:none;color:var(--work-dim);font:500 18px Georgia,serif;text-transform:uppercase;letter-spacing:.1em;box-shadow:none}
+#scene-sheet-dock[data-workshop] #scene-dock-trade-tabs button[aria-pressed=true]{border-bottom-color:#dddac8;color:#fff;background:linear-gradient(0deg,#aeb3a223,transparent 70%)}
+#scene-sheet-dock[data-workshop=trade][data-market=buy] [data-dock-market=sell],#scene-sheet-dock[data-workshop=trade][data-market=sell] [data-dock-market=buy]{display:none!important}
+#scene-sheet-dock[data-workshop] .profession-body{padding:0;margin:0;border:none}
+#scene-sheet-dock[data-workshop] .workshop-grid{display:grid;grid-template-columns:minmax(190px,255px) minmax(300px,1fr) minmax(260px,400px);gap:clamp(12px,2vw,28px);align-items:start;min-width:0}
+#scene-sheet-dock[data-workshop] .workshop-grid>*{min-width:0}
+#scene-sheet-dock[data-workshop] .workshop-nav{padding:0 14px 6px 0;border-right:1px solid var(--work-line);max-height:calc(100dvh - 220px);overflow:auto;overscroll-behavior:contain}
+#scene-sheet-dock[data-workshop] .workshop-list{min-height:300px;max-height:calc(100dvh - 220px);overflow:auto;overscroll-behavior:contain;padding-right:6px}
+#scene-sheet-dock[data-workshop] .workshop-inspector{max-height:calc(100dvh - 220px);overflow:auto;overscroll-behavior:contain;padding:0 4px 4px}
+#scene-sheet-dock[data-workshop] .workshop-section-title{color:var(--work-light);font:500 15px Georgia,serif;text-transform:uppercase;letter-spacing:.13em;display:flex;align-items:center;gap:10px;margin:0 0 12px;line-height:1.4;padding-bottom:8px;border-bottom:1px solid var(--work-line)}
+#scene-sheet-dock[data-workshop] .workshop-section-title::before{content:"◆";font-size:10px;color:#c9c4ae}
+#scene-sheet-dock[data-workshop] .workshop-category-nav{display:flex;flex-direction:column;gap:2px;margin:4px 0 12px}
+#scene-sheet-dock[data-workshop] :is(.workshop-category,.workshop-ingredient){position:relative;width:100%;margin:0;min-height:38px;text-align:left;background:transparent;border:0;border-radius:0;border-left:2px solid transparent;color:#cbcfc8;box-shadow:none;font-size:14px;text-transform:uppercase;letter-spacing:.035em;white-space:normal;overflow-wrap:anywhere;padding:8px 10px;line-height:1.25;clip-path:none}
+#scene-sheet-dock[data-workshop] :is(.workshop-category,.workshop-ingredient):hover,#scene-sheet-dock[data-workshop] :is(.workshop-category,.workshop-ingredient)[aria-pressed=true]{border-left-color:#e4e6d9;color:#fff;background:linear-gradient(90deg,#c1c6b72e,transparent)}
+#scene-sheet-dock[data-workshop] :is(.workshop-category,.workshop-ingredient)[aria-pressed=true]::after{content:"◇";position:absolute;right:5px;top:50%;transform:translateY(-50%);color:#e4e6d9}
+#scene-sheet-dock[data-workshop] .workshop-market-controls{border-top:1px solid #b5baad55;padding-top:8px}
+#scene-sheet-dock[data-workshop] .workshop-market-controls h2{display:none}
+#scene-sheet-dock[data-workshop] label{font-size:13px;color:#d0d2c8;line-height:1.35}
+#scene-sheet-dock[data-workshop] :is(select,input:not([type=checkbox])){border:1px solid #aeb3a46b;border-radius:1px;background:#12181be0;color:#e8e8df;min-width:0;box-shadow:none;padding:9px 10px;font-size:14px}
+#scene-sheet-dock[data-workshop] input[type=checkbox]{accent-color:#c3b699}
+#scene-sheet-dock[data-workshop] select{width:100%;max-width:100%;line-height:1.4}
+#scene-sheet-dock[data-workshop] :is(button.btn-success,button.btn-secondary,button.btn-danger){box-shadow:none;border-radius:1px;border:1px solid #b6b9ab75;background:#1f2729a6;color:#f0ece1;clip-path:none;letter-spacing:.01em;text-shadow:none}
+#scene-sheet-dock[data-workshop] button.btn-success{border-color:#d6c69aab;background:linear-gradient(180deg,#454639c7,#282e2bd9);color:#fff3d4}
+#scene-sheet-dock[data-workshop] button.btn-danger{border-color:#c38d74;background:#3e2525;color:#ffdfcf}
+#scene-sheet-dock[data-workshop] button:focus-visible,#scene-sheet-dock[data-workshop] :is(select,input):focus-visible,#scene-sheet-dock[data-workshop] [data-workshop-buy]:focus-visible,#scene-sheet-dock[data-workshop] [data-workshop-sell]:focus-visible,#scene-sheet-dock[data-workshop] [data-workshop-forge]:focus-visible,#scene-sheet-dock[data-workshop] [data-workshop-smelt]:focus-visible{outline:2px solid #e5d7b6;outline-offset:1px}
+#scene-sheet-dock[data-workshop] button:disabled{opacity:.42}
+#scene-sheet-dock[data-workshop] :is(#buy-items-list,#sell-items-list,#smithing-list,#smelting-list,#kitchen-pot-list){max-height:none!important;margin:0!important;overflow:visible!important}
+#scene-sheet-dock[data-workshop] :is([data-workshop-buy],[data-workshop-sell],[data-workshop-forge],[data-workshop-smelt],[data-workshop-kitchen]){
+ background:#0b11157a;border:0;border-left:2px solid transparent;border-bottom:1px solid #a7ad9f32;border-radius:0;box-shadow:none;min-height:44px;color:#eee;font-size:15px;position:relative;padding:10px 12px!important;margin:0!important;line-height:1.3;min-width:0;cursor:default
+}
+#scene-sheet-dock[data-workshop] :is([data-workshop-buy],[data-workshop-sell],[data-workshop-forge],[data-workshop-smelt]):is(:hover,.workshop-selected){background:linear-gradient(90deg,#b4bcb633,#1a2426b8);border-left-color:#e4e6db}
+#scene-sheet-dock[data-workshop] .workshop-selected::before{content:"";position:absolute;inset:0 auto 0 0;box-shadow:0 0 8px #f4f4dc8c;width:1px;pointer-events:none}
+#scene-sheet-dock[data-workshop] .workshop-selected strong{color:#fff}
+#scene-sheet-dock[data-workshop] :is([data-workshop-buy],[data-workshop-sell]){display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:6px 10px!important}
+#scene-sheet-dock[data-workshop] :is([data-workshop-buy],[data-workshop-sell])>span:first-child{flex:1 1 170px!important;min-width:0!important;overflow-wrap:anywhere}
+#scene-sheet-dock[data-workshop] :is([data-workshop-buy],[data-workshop-sell])>span:nth-child(2){min-width:0!important;flex-basis:auto!important}
+#scene-sheet-dock[data-workshop] :is([data-workshop-buy],[data-workshop-sell]) button{min-height:34px;padding:4px 8px!important;margin:0!important;font-size:12px}
+#scene-sheet-dock[data-workshop] [data-workshop-sell] input{width:55px!important}
+#scene-sheet-dock[data-workshop] .scene-shop-item-art{width:36px;height:36px;margin:0 9px 1px 0;background:none;border:0;border-radius:0}
+#scene-sheet-dock[data-workshop] .workshop-preview{position:relative;margin:0 0 10px;padding:0;background:radial-gradient(ellipse at 50% 30%,#626e623b,transparent 74%)}
+#scene-sheet-dock[data-workshop] .workshop-art{position:relative;display:grid;place-items:center;min-height:170px;height:clamp(170px,25vh,260px);overflow:hidden}
+#scene-sheet-dock[data-workshop] .workshop-art::before{content:"";position:absolute;width:60%;height:78%;border:1px solid #aeb5a620;transform:rotate(45deg);border-radius:1px;pointer-events:none}
+#scene-sheet-dock[data-workshop] .workshop-art-image{position:relative;object-fit:contain;display:block;width:85%;height:94%;filter:drop-shadow(0 13px 15px rgba(0,0,0,.7));max-width:260px;max-height:245px}
+#scene-sheet-dock[data-workshop] .workshop-caption{border:1px solid #b5b9aa85;background:#101719b8;padding:12px 14px 13px;position:relative}
+#scene-sheet-dock[data-workshop] .workshop-caption::before,#scene-sheet-dock[data-workshop] .workshop-caption::after{content:"◇";position:absolute;font-size:14px;line-height:1;color:#d8dac9;background:#172023;left:-6px;top:-8px}
+#scene-sheet-dock[data-workshop] .workshop-caption::after{left:auto;top:auto;right:-6px;bottom:-7px}
+#scene-sheet-dock[data-workshop] .workshop-kicker{display:block;color:#b5bbaf;text-transform:uppercase;letter-spacing:.12em;font-size:10px;text-align:center;margin:0 0 6px}
+#scene-sheet-dock[data-workshop] .workshop-name{font:500 clamp(17px,1.3vw,24px) Georgia,serif;color:#f8f6ed;text-align:center;margin:0 0 9px;padding:0 0 9px;border-bottom:1px solid var(--work-line);overflow-wrap:anywhere}
+#scene-sheet-dock[data-workshop] .workshop-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;margin:0}
+#scene-sheet-dock[data-workshop] .workshop-stat{min-width:0;text-align:center}
+#scene-sheet-dock[data-workshop] .workshop-stat dt{font-size:10px;letter-spacing:.07em;color:#a6afa5;text-transform:uppercase}
+#scene-sheet-dock[data-workshop] .workshop-stat dd{font-size:16px;color:#f2f1e7;margin:2px 0 0;overflow-wrap:anywhere}
+#scene-sheet-dock[data-workshop] .workshop-detail{font-size:13px;line-height:1.5;text-align:center;color:#ddd9cc;margin:10px 0 0;overflow-wrap:anywhere}
+#scene-sheet-dock[data-workshop] .workshop-empty .workshop-art{height:80px;min-height:80px}
+#scene-sheet-dock[data-workshop] .merchant-cart{margin:12px 0 0;border:1px solid #969c8980;background:#101719b8;padding:10px;border-radius:0}
+#scene-sheet-dock[data-workshop] .merchant-cart h3{font:500 15px Georgia,serif;text-transform:uppercase;letter-spacing:.07em;color:#eee;border-bottom:1px solid #969c8980;padding-bottom:5px}
+#scene-sheet-dock[data-workshop] .merchant-cart-total{font-size:15px;color:#f5d894;border-top:1px solid #b7bcaa55;padding-top:8px}
+#scene-sheet-dock[data-workshop] .merchant-cart-actions button:first-child{border-color:#dfcca0;background:linear-gradient(#4b4d3e,#252d2b);color:white;min-height:40px}
+#scene-sheet-dock[data-workshop] .merchant-cart-row{gap:4px}
+#scene-sheet-dock[data-workshop] .merchant-cart-row input{width:55px;padding:5px}
+#scene-sheet-dock[data-workshop] .workshop-help,#scene-sheet-dock[data-workshop] .workshop-nav p{color:#c3c6b8;line-height:1.55;font-size:13px}
+#scene-sheet-dock[data-workshop] .workshop-nav h2,#scene-sheet-dock[data-workshop] .workshop-nav h3:not(.workshop-section-title){font:500 15px Georgia,serif;color:#e0e0d2;line-height:1.35;margin:12px 0 5px}
+#scene-sheet-dock[data-workshop] .workshop-skill{margin:12px 0 0;border-top:1px solid #8e9b9577;padding:12px 0;color:#e5d9bb;font:500 14px Georgia,serif;letter-spacing:.05em}
+#scene-sheet-dock[data-workshop] .workshop-nav :is(details,select,input[type=text]){margin:5px 0}
+#scene-sheet-dock[data-workshop] .workshop-nav details{background:#12191aa8;border:1px solid #a4ac9d60;padding:8px;border-radius:0;font-size:13px}
+#scene-sheet-dock[data-workshop] #smelting-box,#scene-sheet-dock[data-workshop] #temper-box{background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important}
+#scene-sheet-dock[data-workshop] #smelting-list h4{font:500 15px Georgia,serif;color:#d5d9cd}
+#scene-sheet-dock[data-workshop] :is([data-workshop-forge],[data-workshop-smelt]) .row-name{display:block;margin-bottom:6px}
+#scene-sheet-dock[data-workshop] [data-workshop-forge] .row-name strong{display:block;margin-bottom:3px}
+#scene-sheet-dock[data-workshop] :is([data-workshop-forge],[data-workshop-smelt]) button{width:auto!important;min-width:110px;margin:6px 0 0!important;min-height:35px}
+#scene-sheet-dock[data-workshop] :is(#temper-info,#enchant-calc-result,#staff-calc-result,#alch-brew-preview){border:1px solid #a9b0a070!important;background:#12191bc4!important;border-radius:0!important;padding:10px!important;line-height:1.6}
+#scene-sheet-dock[data-workshop] .workshop-ingredient-chooser{max-height:290px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+#scene-sheet-dock[data-workshop] .workshop-ingredient{display:flex;align-items:center;gap:7px;padding-right:17px;font-size:12px;min-height:38px}
+#scene-sheet-dock[data-workshop] .workshop-ingredient img{width:30px;height:30px;object-fit:contain}
+#scene-sheet-dock[data-workshop] .workshop-ingredient span{min-width:0;overflow-wrap:anywhere}
+#scene-sheet-dock[data-workshop] .workshop-enchant-section[hidden]{display:none!important}
+#scene-sheet-dock[data-workshop] .workshop-enchant-section h2,#scene-sheet-dock[data-workshop] .workshop-enchant-section h3{font:500 20px Georgia,serif;color:#e5e3d6;margin:0 0 8px}
+#scene-sheet-dock[data-workshop] .workshop-list>h3:not(.workshop-section-title){font:500 16px Georgia,serif}
+@media(min-width:1200px){
+ #scene-sheet-dock[data-workshop] .workshop-grid{grid-template-columns:minmax(230px,275px) minmax(340px,1fr) minmax(310px,420px)}
+ #scene-sheet-dock[data-workshop] .workshop-art{height:clamp(210px,30vh,310px)}
+ #scene-sheet-dock[data-workshop] :is([data-workshop-buy],[data-workshop-sell]){padding:11px 12px!important}
+}
+@media(max-width:850px){
+ #scene-sheet-dock[data-workshop]{padding:0 10px 16px}
+ #scene-sheet-dock[data-workshop]>header{padding:7px 0;gap:5px}
+ #scene-sheet-dock[data-workshop] #scene-sheet-dock-title{font-size:16px;letter-spacing:.04em}
+ #scene-sheet-dock[data-workshop] #scene-sheet-dock-title::before,#scene-sheet-dock[data-workshop] #scene-sheet-dock-title::after{display:none}
+ #scene-sheet-dock[data-workshop] #scene-dock-intro img{width:43px;height:43px;flex-basis:43px}
+ #scene-sheet-dock[data-workshop] #scene-dock-intro strong{font-size:14px}
+ #scene-sheet-dock[data-workshop] #scene-dock-intro p{font-size:12px}
+ #scene-sheet-dock[data-workshop] .workshop-grid{grid-template-columns:minmax(0,1fr) minmax(200px,300px);gap:12px;align-items:start}
+ #scene-sheet-dock[data-workshop] .workshop-nav{grid-column:1/-1;border-right:none;border-bottom:1px solid var(--work-line);padding:0 0 8px;max-height:none}
+ #scene-sheet-dock[data-workshop] .workshop-category-nav{flex-direction:row;flex-wrap:wrap;gap:4px}
+ #scene-sheet-dock[data-workshop] .workshop-category{flex:0 1 auto;width:auto;min-height:38px;border-left:0;border-bottom:1px solid transparent;padding:8px 12px;font-size:12px}
+ #scene-sheet-dock[data-workshop] .workshop-category[aria-pressed=true]::after{display:none}
+ #scene-sheet-dock[data-workshop] .workshop-list,#scene-sheet-dock[data-workshop] .workshop-inspector{max-height:none;padding:0;overflow:visible;min-height:0}
+}
+@media(max-width:560px){
+ #scene-sheet-dock[data-workshop]{padding:0 7px 18px;backdrop-filter:blur(2px)}
+ #scene-sheet-dock[data-workshop] #scene-sheet-dock-title{font-size:14px;overflow-wrap:anywhere}
+ #scene-sheet-dock[data-workshop]>header button{min-height:44px;padding:6px}
+ #scene-sheet-dock[data-workshop] #scene-dock-intro{margin-bottom:6px;padding:2px 0 5px}
+ #scene-sheet-dock[data-workshop] #scene-dock-trade-tabs button{font-size:14px;letter-spacing:.04em;min-height:36px}
+ #scene-sheet-dock[data-workshop] .workshop-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ #scene-sheet-dock[data-workshop] .workshop-nav{grid-column:1;max-height:none}
+ #scene-sheet-dock[data-workshop] .workshop-market-grid .workshop-category-nav{display:none}
+ #scene-sheet-dock[data-workshop] .workshop-market-grid .workshop-market-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;padding:0;border:0}
+ #scene-sheet-dock[data-workshop] .workshop-market-controls :is(label,.workshop-native-filter){margin:0}
+ #scene-sheet-dock[data-workshop] .workshop-grid .workshop-section-title{font-size:12px;padding-bottom:5px;margin-bottom:6px}
+ #scene-sheet-dock[data-workshop] .workshop-preview{display:grid;grid-template-columns:100px minmax(0,1fr);gap:5px;min-height:105px;margin-bottom:4px}
+ #scene-sheet-dock[data-workshop] .workshop-art{width:100%;height:100%;min-height:100px}
+ #scene-sheet-dock[data-workshop] .workshop-art-image{width:90%;height:100%;max-height:120px}
+ #scene-sheet-dock[data-workshop] .workshop-caption{padding:7px 8px}
+ #scene-sheet-dock[data-workshop] .workshop-name{font-size:15px;margin-bottom:4px;padding-bottom:4px}
+ #scene-sheet-dock[data-workshop] .workshop-kicker,#scene-sheet-dock[data-workshop] .workshop-stat dt{font-size:9px}
+ #scene-sheet-dock[data-workshop] .workshop-stat dd{font-size:13px}
+ #scene-sheet-dock[data-workshop] .workshop-detail{font-size:12px;line-height:1.35;margin-top:5px}
+ #scene-sheet-dock[data-workshop] .workshop-market-grid .workshop-inspector{grid-row:2}
+ #scene-sheet-dock[data-workshop] .workshop-market-grid .workshop-list{max-height:53dvh;overflow:auto;overscroll-behavior:contain}
+ #scene-sheet-dock[data-workshop] :is([data-workshop-buy],[data-workshop-sell]) button{min-height:44px}
+ #scene-sheet-dock[data-workshop] :is([data-workshop-buy],[data-workshop-sell])>span:first-child{flex-basis:100%!important}
+ #scene-sheet-dock[data-workshop] .scene-shop-item-art{width:30px;height:30px}
+ #scene-sheet-dock[data-workshop] .workshop-ingredient-chooser{max-height:180px}
+ #scene-sheet-dock[data-workshop] .workshop-nav>p{font-size:12px}
+}
+/* The sheet's ornamental clipped corners must not crop the full-screen menu. */
+#scene-sheet-dock[data-workshop] :is(#tab7,#tab12),#scene-sheet-dock[data-workshop] :is(#tab7,#tab12)>.panel{clip-path:none!important;overflow:visible}
+#scene-sheet-dock[data-workshop]{background:linear-gradient(90deg,rgba(8,12,14,.86),rgba(9,13,16,.52) 52%,rgba(9,12,14,.83)),radial-gradient(ellipse at 68% 42%,#9b856623,transparent 58%)}
+#scene-sheet-dock[data-workshop] .workshop-art-image[src^="img/items/"]{mask-image:radial-gradient(ellipse at center,#000 44%,#000b 67%,transparent 93%)}
+@media(min-width:561px){#scene-sheet-dock[data-workshop=trade] .workshop-native-filter,#scene-sheet-dock[data-workshop=trade] .workshop-native-filter-label{display:none!important}}
+#scene-sheet-dock[data-workshop] .workshop-nav>h2{display:none}
+#scene-sheet-dock[data-workshop] :is(.workshop-inspector,.workshop-enchant-section)>button{min-height:44px;padding:8px 10px!important;font-size:14px!important}
+#scene-sheet-dock[data-workshop] .workshop-aux>summary{cursor:pointer;color:#f0e5c7;line-height:1.5;padding:3px 0}
+@media(max-width:560px){
+ #scene-sheet-dock[data-workshop=station][data-station-type=forge] .workshop-category-nav,#scene-sheet-dock[data-workshop=station][data-station-type=anvil] .workshop-category-nav{display:none}
+ #scene-sheet-dock[data-workshop] .workshop-market-grid .workshop-inspector{display:contents}
+ #scene-sheet-dock[data-workshop] .workshop-market-grid .workshop-inspector>.workshop-section-title{grid-row:2;margin:0}
+ #scene-sheet-dock[data-workshop] .workshop-market-grid .workshop-inspector>.workshop-preview{grid-row:3}
+ #scene-sheet-dock[data-workshop] .workshop-market-grid .workshop-list{grid-row:4;max-height:43dvh}
+ #scene-sheet-dock[data-workshop] .workshop-market-grid .workshop-cart-area{grid-row:5}
+ #scene-sheet-dock[data-workshop] :is(#smithing-list,#kitchen-pot-list){max-height:43dvh!important;overflow:auto!important}
+ #scene-sheet-dock[data-workshop] .workshop-nav>p:not(.workshop-help){margin:4px 0}
+ #scene-sheet-dock[data-workshop] .workshop-skill{margin:6px 0 0;padding:7px 0;font-size:12px}
+}
+@media(max-width:560px){
+ #scene-sheet-dock[data-workshop] .workshop-market-grid .workshop-list{grid-row:2;max-height:34dvh}
+ #scene-sheet-dock[data-workshop] .workshop-market-grid .workshop-inspector>.workshop-section-title{grid-row:3}
+ #scene-sheet-dock[data-workshop] .workshop-market-grid .workshop-inspector>.workshop-preview{grid-row:4}
+}
+#scene-sheet-dock[data-workshop] .workshop-progress{width:100%;height:6px;border:0;border-radius:0;display:block;margin:8px 0 3px;background:#252d2c;accent-color:#c3b699}
+#scene-sheet-dock[data-workshop] .workshop-progress::-webkit-progress-bar{background:#252d2c}
+#scene-sheet-dock[data-workshop] .workshop-progress::-webkit-progress-value{background:linear-gradient(90deg,#918055,#e1d3ac)}
+#scene-sheet-dock[data-workshop] .workshop-skill small{font:12px sans-serif;color:#c3c6b8}

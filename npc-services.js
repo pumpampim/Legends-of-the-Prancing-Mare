@@ -15,7 +15,7 @@
  };
  const hold=v=>{const s=norm(v);return Object.hasOwn(holdAliases,s)?holdAliases[s]:s;};
  function identity(name,region,settlement,place){
-  const found=C().list.filter(n=>norm(n.name)===norm(name)&&n.locations.some(l=>hold(l.hold)===hold(region)&&(!settlement||norm(l.settlement)===norm(settlement))&&(!place||norm(l.place)===norm(place))));
+  const found=C().active.filter(n=>norm(n.name)===norm(name)&&n.locations.some(l=>hold(l.hold)===hold(region)&&(!settlement||norm(l.settlement)===norm(settlement))&&(!place||norm(l.place)===norm(place))));
   return found.length===1?found[0]:null;
  }
  function owner(stock){
@@ -41,6 +41,7 @@
   'npc-93e0a69f7b9f':'innkeeper','npc-7ee2e6a76acc':'innkeeper'
  };
  const specials={'npc-3f07fc88fb0b':'meat','npc-24fe330fc592':'drinks','npc-38f66c786c75':'fish','npc-ef6f1f1a941f':'flowers','npc-dc9a4614d6a6':'foodOnly','npc-93e0a69f7b9f':'drinks','npc-7ee2e6a76acc':'drinks'};
+ const flagon='dungeon-local-riften-canal-flagon',dungeonAnchors={'npc-92ee5bcddef7':[15,11],'npc-acd7053dbc84':[13,11],'npc-ba53e13f3d7b':[15,10],'npc-bcf8f844a59f':[14,9],'npc-d9680960b9b7':[15,9],'npc-f1a0e7366ad0':[13,9]};
  const conditionals=new Set(['npc-38f66c786c75','npc-34ac4365da63','npc-93e0a69f7b9f','npc-7ee2e6a76acc']);
  function profile(n){
   if(!n?.sceneId||n.child&&!['npc-ef6f1f1a941f','npc-dc9a4614d6a6'].includes(n.id)||n.defaultHidden||n.ghost||C().animal(n))return null;
@@ -62,14 +63,14 @@
    }else if(/барахоль|скупщик/.test(r))type='pawnbrokerLive';
   }
   if(!type)return null;
-  const city=window.MareCityMaps?.get(n.sceneId)?.cityId||null;
-  // Underground secret-guild stores need the later dungeon interaction
-  // layer; don't pretend these are accessible public city shops.
-  return {npcId:n.id,name:n.name,hold:reg,type,special,cityId:city,place:n.locations?.[0]?.place||'',settlement:n.locations?.[0]?.settlement||'',key:type+'@'+reg+'@'+n.id,conditional:conditionals.has(n.id)||/замещает|гильдии воров|скупщик краден/.test(r)&&!/барахоль/.test(r)};
+  const anchor=n.sceneId===flagon&&dungeonAnchors[n.id],city=anchor?'riften':window.MareCityMaps?.get(n.sceneId)?.cityId||null;
+  // Secret guild shops are explicitly published by the GM and scoped to
+  // their underground scene, never stocked by the public city economy.
+  return {npcId:n.id,name:n.name,hold:reg,type,special,cityId:city,...(anchor?{dungeonSceneId:flagon,dungeonAnchor:{x:anchor[0],y:anchor[1]}}:{}),place:n.locations?.[0]?.place||'',settlement:n.locations?.[0]?.settlement||'',key:type+'@'+reg+'@'+n.id,conditional:!!anchor||conditionals.has(n.id)||/замещает|гильдии воров|скупщик краден/.test(r)&&!/барахоль/.test(r)};
  }
- const profiles=()=>C().list.map(profile).filter(Boolean);
+ const profiles=()=>C().active.map(profile).filter(Boolean);
  function directoryStock(stock){
-  return {npcId:stock.npcId,type:stock.type,hold:stock.hold,label:stock.label,cityId:stock.cityId,disposition:stock.disposition||0,generatedOnDay:stock.generatedOnDay||0};
+  return {npcId:stock.npcId,type:stock.type,hold:stock.hold,label:stock.label,cityId:stock.cityId,disposition:stock.disposition||0,generatedOnDay:stock.generatedOnDay||0,...(stock.dungeonSceneId?{dungeonSceneId:stock.dungeonSceneId}:{})};
  }
  function stockIndex(d){
   const legacy=d?.merchantStocks||{},directory=d?.merchantDirectory||{};
@@ -82,13 +83,15 @@
   const out={};
   for(const [key,stock] of Object.entries(stocks||{})){
    const n=owner(stock);if(!n||!n.sceneId||stock.pets)continue;
-   (out[n.id]??=[]).push({key,label:String(stock.label||key),disposition:Number(stock.disposition)||0});
+   (out[n.id]??=[]).push({key,label:String(stock.label||key),disposition:Number(stock.disposition)||0,...(stock.dungeonSceneId?{dungeonSceneId:stock.dungeonSceneId}:{})});
   }return out;
  }
  function visit(view,n,options,status,selectedKey=null){
-  if(!options?.length)return {ok:false,reason:'Мастер ещё не выставил ассортимент этого торговца.'};
+  const dungeon=view?.mode==='dungeon'&&view.npcInteraction===true;
+  options=(options||[]).filter(o=>dungeon?o.dungeonSceneId===view.sceneId&&!!stockKey(o.key):!o.dungeonSceneId);
+  if(!options.length)return {ok:false,reason:'Мастер ещё не выставил ассортимент этого торговца.'};
   if(status!=='ready')return {ok:false,reason:'Синхронизация жителей недоступна.'};
-  if(view?.mode!=='city'||!view.pos||view.hero?.hp<=0||view.sceneId!==n.sceneId||n.hidden)return {ok:false,reason:'Житель находится в другом месте.'};
+  if(!view?.pos||view.hero?.hp<=0||view.sceneId!==n.sceneId||n.hidden||(!dungeon&&view.mode!=='city')||dungeon&&!window.MareNpcDialogue.adjacent(view,n))return {ok:false,reason:'Житель находится в другом месте или вне досягаемости.'};
   if(n.available===false||options.some(o=>stockKey(o.key))&&['walk','shop','tavern','play'].includes(n.routineKind))return {ok:false,reason:'Торговец сейчас не работает.'};
   if(n.schedule&&n.available===null)return {ok:false,reason:'Дождись общих часов сессии.'};
   if(G().feet(view.pos,n)>5||!G().losFigures(view.grid,view.pos,n))return {ok:false,reason:'Подойди к торговцу на 5 футов.'};
@@ -99,8 +102,9 @@
   return {ok:true,key:selected.key,options:allowed};
  }
  function verify(data,uid,command,doc){
-  if(!data?.participants?.[uid]||data.participants[uid].inTown===false||data.participants[uid].fallen)throw Error('Герой вне города или не может действовать.');
-  const view=window.MareCitySession.view(data,uid),n=C().get(command.npcId);
+  if(!data?.participants?.[uid]||data.participants[uid].fallen)throw Error('Герой не может действовать.');
+  const view=window.MareCitySession.view(data,uid)||window.MareNpcDialogue?.dungeonView(data,uid),n=C().get(command.npcId);
+  if(view?.mode==='city'&&data.participants[uid].inTown===false)throw Error('Герой вне города.');
   if(!view||!n||view.id!==command.id||view.rev!==command.rev||view.positionRev!==command.positionRev||view.sceneId!==command.sceneId)throw Error('Позиция или сцена изменилась. Подойди к торговцу снова.');
   const current=S().effective(n,GameClock.heroMinute(data,uid),S().read(doc));
   const result=visit(view,current,bindings(stockIndex(data))[n.id],'ready',command.key);

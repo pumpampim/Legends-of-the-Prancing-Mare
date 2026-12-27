@@ -68,9 +68,9 @@
  }
  function plan(party,overrides,minute){
   const C=window.MareNpcCatalog,S=window.MareNpcSchedule,M=window.MareCityMaps;
-  const m=minute%DAY,all=C.list.map(n=>S.effective(n,m,overrides)),byId=new Map(all.map(n=>[n.id,n]));
+  const m=minute%DAY,all=C.active.map(n=>S.effective(n,m,overrides)),byId=new Map(all.map(n=>[n.id,n]));
   const shops=Object.values(party.merchantDirectory||{}).map(v=>({v,n:byId.get(v.npcId)}))
-   .filter(({v,n})=>isOpen(n)&&M.get(n.sceneId)?.cityId===v.cityId);
+   .filter(({v,n})=>!v.dungeonSceneId&&isOpen(n)&&M.get(n.sceneId)?.cityId===v.cityId);
   const candidates=[],used=new Set();
   for(const seller of shops.sort((a,b)=>hash(a.v.npcId+'|'+minute)-hash(b.v.npcId+'|'+minute))){
    const {v,n}=seller,profile=window.MareNpcServices.profile(C.get(n.id));if(!profile||profile.conditional)continue;

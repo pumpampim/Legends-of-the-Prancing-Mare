@@ -674,12 +674,12 @@ function updateHungerPenalty() {
         // Арбалет: «1 ход на КД» — после выстрела следующий только через ход (перезарядка).
         if (actionVal === 'ranged' && !throwShot && inCombatNow() && (document.getElementById('wep-ranged-type') || {}).value === 'crossbow') {
             const lastX = combatMarks.xbow;
-            if (typeof lastX === 'number' && (gameTurn || 0) - lastX < 2) { alert('Арбалет перезаряжается — выстрелить можно через ход после прошлого выстрела.'); return; }
+            if (typeof lastX === 'number' && personalCombatTurnDistance(lastX,combatMarks.xbowTick) < 2) { alert('Арбалет перезаряжается — выстрелить можно через ход после прошлого выстрела.'); return; }
         }
         // Силовая атака: раз в два хода (отдыхает ход после удара).
         if ((actionVal === 'melee' || (actionVal === 'ranged' && !throwShot)) && inCombatNow() && (document.getElementById('chk-power-attack') || {}).checked) {
             const lastP = combatMarks.power;
-            if (typeof lastP === 'number' && (gameTurn || 0) - lastP < 2) { alert('Силовая атака: восстанавливаешь силы — следующая только через ход после прошлой. Сними галочку «Силовая» и бей обычным ударом.'); return; }
+            if (typeof lastP === 'number' && personalCombatTurnDistance(lastP,combatMarks.powerTick) < 2) { alert('Силовая атака: восстанавливаешь силы — следующая только через ход после прошлой. Сними галочку «Силовая» и бей обычным ударом.'); return; }
         }
         if (/^(spell|control|scroll|mstaff):/.test(actionVal || '')) { // посох-заклинатель тоже держат в руке
             const hb = castBlockReason(); if (hb) { alert(/^mstaff:/.test(actionVal) ? hb.replace('колдовать', 'пользоваться посохом') : hb); return; }
@@ -1315,8 +1315,8 @@ function updateHungerPenalty() {
         // Яд на оружии сработает на ближайшем попадании обычной атакой оружием (расходуется на один удар).
         const attackPoison = (hit && weaponPoison && (actionVal === 'melee' || actionVal === 'ranged')) ? weaponPoison : null; // яд на метательном тоже срабатывает (решение Никиты 2026-11-06)
         if (isSummonAct){markCombatAction(actionVal);if(summonReceipt)saveLocalStorage(true);} else if (quickShot || throwShot) markBonusAction(); else markCombatAction('attack'); // бросок атаки/каста — действие хода
-        if (actionVal === 'ranged' && !throwShot && inCombatNow() && (document.getElementById('wep-ranged-type') || {}).value === 'crossbow') combatMarks.xbow = gameTurn || 0;
-        if (isPowerAtkNow && inCombatNow()) combatMarks.power = gameTurn || 0;
+        if (actionVal === 'ranged' && !throwShot && inCombatNow() && (document.getElementById('wep-ranged-type') || {}).value === 'crossbow') {combatMarks.xbow=gameTurn||0;combatMarks.xbowTick=combatClockStamp();}
+        if (isPowerAtkNow && inCombatNow()) {combatMarks.power=gameTurn||0;combatMarks.powerTick=combatClockStamp();}
         if (hit && dmg > 0 && !aoeArea && !isSummonAct && !controlStatus && plActive('p2')) onHit = Object.assign({ name: 'Священная мощь' }, onHit || {}, { slow: Math.max((onHit && onHit.slow) || 0, 10) }); // паладин: замедление −10 фт
         if (hit && isPowerAtkNow) plAfterPowerAttack();
         if (hit && dmg > 0 && !isSummonAct && plHolyActive()) { const holy = Math.max(1, Math.round(dmg * 0.10 * (isDaedraTarget ? 2 : 1))); trueDmgNow += holy; actionLabel += ` (☀ святая магия круга Стендарра +${holy}${isDaedraTarget ? ', по даэдра вдвое' : ''})`; }
@@ -1796,8 +1796,7 @@ function updateHungerPenalty() {
     // Здоровье не лечится, Мудрость на свитки не возвращается — это даёт длительный отдых («Следующий день»).
     window.shortRest = function () {
         // Раньше отдых был бесплатным и бесконечным: кастуй → отдохни → мана полная, в бою и без счёта.
-        const sess = window.CloudSync ? window.CloudSync.getSessionData() : null;
-        if (sess && Array.isArray(sess.enemies) && sess.enemies.some(e => e && (e.curHp || 0) > 0)) { alert('Идёт бой — короткий отдых сейчас невозможен.'); return; }
+        if (inCombatNow()) { alert('Идёт бой — короткий отдых сейчас невозможен.'); return; }
         // Не больше двух коротких отдыхов до длительного (раньше 3–4 раза подряд — и мана полная, штраф Атронаха терялся).
         if ((shortRestsUsed || 0) >= SHORT_RESTS_PER_DAY) { alert(`Короткий отдых уже был ${SHORT_RESTS_PER_DAY} раза — дальше нужен длительный отдых («Следующий день»).`); return; }
         try { stopBalladIfMine(); } catch (e) { }

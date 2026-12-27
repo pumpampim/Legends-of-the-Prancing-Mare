@@ -1,0 +1,314 @@
+{
+  "description": "Original 1536×1024 alternate fitted pose atlases. Frames are 384×512. Transform [scale, dx, dy] maps each alternate cell into corresponding steel (Breton) or lamellar (Redguard) primary frame; all alpha masks verified. Use the existing cloth atlases. Helmet on Breton leather variant represents actual hide-helm; no different named materials. WebP Q88, native alpha losslessly preserved.",
+  "alternatives": {
+    "breton": {
+      "iron": {
+        "width": 1536,
+        "height": 1024,
+        "register": {
+          "breton-male": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              -1,
+              -1
+            ],
+            [
+              1,
+              0,
+              -1
+            ],
+            [
+              1,
+              -1,
+              -1
+            ]
+          ],
+          "breton-female": [
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              -1,
+              1
+            ]
+          ]
+        },
+        "headW": null
+      },
+      "leather": {
+        "width": 1536,
+        "height": 1024,
+        "register": {
+          "breton-male": [
+            [
+              1,
+              3,
+              1
+            ],
+            [
+              1,
+              -11,
+              0
+            ],
+            [
+              1,
+              -9,
+              0
+            ],
+            [
+              1,
+              -13,
+              -1
+            ]
+          ],
+          "breton-female": [
+            [
+              1,
+              2,
+              0
+            ],
+            [
+              1,
+              -13,
+              0
+            ],
+            [
+              1,
+              -7,
+              0
+            ],
+            [
+              1,
+              -13,
+              0
+            ]
+          ]
+        },
+        "headW": null
+      }
+    },
+    "redguard": {
+      "steel": {
+        "width": 1536,
+        "height": 1024,
+        "register": {
+          "redguard-male": [
+            [
+              1,
+              -2,
+              1
+            ],
+            [
+              1,
+              -2,
+              0
+            ],
+            [
+              1,
+              -2,
+              0
+            ],
+            [
+              1,
+              -4,
+              1
+            ]
+          ],
+          "redguard-female": [
+            [
+              1,
+              -2,
+              0
+            ],
+            [
+              1,
+              -1,
+              0
+            ],
+            [
+              1,
+              -3,
+              0
+            ],
+            [
+              1,
+              -4,
+              1
+            ]
+          ]
+        },
+        "headW": 66
+      }
+    }
+  },
+  "alphaBounds": {
+    "breton-iron": [
+      [
+        72,
+        4,
+        280,
+        508
+      ],
+      [
+        11,
+        4,
+        272,
+        508
+      ],
+      [
+        22,
+        5,
+        329,
+        508
+      ],
+      [
+        47,
+        4,
+        298,
+        508
+      ],
+      [
+        76,
+        3,
+        275,
+        507
+      ],
+      [
+        11,
+        3,
+        271,
+        507
+      ],
+      [
+        24,
+        3,
+        329,
+        507
+      ],
+      [
+        48,
+        3,
+        299,
+        507
+      ]
+    ],
+    "breton-leather": [
+      [
+        67,
+        8,
+        275,
+        507
+      ],
+      [
+        19,
+        8,
+        274,
+        507
+      ],
+      [
+        29,
+        8,
+        327,
+        507
+      ],
+      [
+        55,
+        8,
+        300,
+        508
+      ],
+      [
+        70,
+        10,
+        272,
+        508
+      ],
+      [
+        18,
+        10,
+        278,
+        508
+      ],
+      [
+        31,
+        10,
+        327,
+        508
+      ],
+      [
+        56,
+        10,
+        302,
+        508
+      ]
+    ],
+    "redguard-steel": [
+      [
+        70,
+        4,
+        279,
+        507
+      ],
+      [
+        11,
+        4,
+        279,
+        507
+      ],
+      [
+        22,
+        4,
+        324,
+        507
+      ],
+      [
+        46,
+        4,
+        310,
+        507
+      ],
+      [
+        71,
+        4,
+        279,
+        508
+      ],
+      [
+        12,
+        4,
+        279,
+        508
+      ],
+      [
+        22,
+        4,
+        326,
+        508
+      ],
+      [
+        47,
+        4,
+        309,
+        507
+      ]
+    ]
+  }
+}

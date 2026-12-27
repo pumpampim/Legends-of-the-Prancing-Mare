@@ -1,0 +1,946 @@
+{
+  "format": "tactical-authored-pilot-v1",
+  "spriteSize": [
+    128,
+    128
+  ],
+  "poseOrder": [
+    "idle",
+    "sword-shield",
+    "greatsword",
+    "bow"
+  ],
+  "camera": "steep overhead orthographic, facing bottom of screen; actual hand grips, cloth/armor independent original sprites",
+  "assetSources": "Original generated art using validated Nord and Khajiit overhead pilots, repository elf/Altmer overhead cloth bodies and matching authored Bosmer leather/Altmer elven wearable atlas. Each actor isolated via its connected alpha component, uniform scale within original source atlas, optical center x64 and crown y10; no neighbor artifact or per-pose rescaling. Female elven armor row corrected to include full fitted actual helmet using original reference.",
+  "sourceAtlases": [
+    {
+      "race": "bosmer",
+      "sourceSize": [
+        1246,
+        1262
+      ],
+      "uniformScale": 0.3287,
+      "cells": 16
+    },
+    {
+      "race": "altmer",
+      "sourceSize": [
+        1261,
+        1247
+      ],
+      "uniformScale": 0.3469,
+      "cells": 12
+    },
+    {
+      "race": "altmer",
+      "gender": "female",
+      "material": "elven",
+      "sourceSize": [
+        2170,
+        725
+      ],
+      "uniformScale": 0.1762,
+      "cells": 4,
+      "correction": "Originally generated female elven helmet missing; only corrected four female armor poses are included."
+    }
+  ],
+  "qa": "All 32 viewed on dark background in 128px contact sheets and as 62px tactical cell samples. All 128x128 true alpha, 4 transparent corners, exactly one major opaque silhouette component and no cropped weapon tips; actual grip checked. Distinct race/sex/cloth/material and pose representations.",
+  "sprites": [
+    {
+      "race": "bosmer",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/bosmer-male-cloth-idle.webp",
+      "sha256": "05a5cae80ce794593d8a80ff6c0ebae88aeb25bace3fb22c347fe5850e1fc3a2",
+      "bytes": 3574,
+      "opaqueBoundingBox": [
+        31,
+        10,
+        98,
+        100
+      ],
+      "alphaVeryLowFraction": 0.7627,
+      "sourceComponent": [
+        62,
+        16,
+        202,
+        273
+      ],
+      "alphaExtrema": [
+        0.0,
+        1.0
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "bosmer",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/bosmer-male-cloth-sword-shield.webp",
+      "sha256": "6f8f376393a1bcdc1ae4614907687bd4946e75344a6303091650220afb7c3119",
+      "bytes": 3846,
+      "opaqueBoundingBox": [
+        27,
+        10,
+        100,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7268,
+      "sourceComponent": [
+        360,
+        15,
+        221,
+        283
+      ],
+      "alphaExtrema": [
+        0.0,
+        0.996078
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "bosmer",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/bosmer-male-cloth-greatsword.webp",
+      "sha256": "ba7b03a46a061c08054d60225c9404fc650c5435c436f827e7a5936c971a62b9",
+      "bytes": 3420,
+      "opaqueBoundingBox": [
+        35,
+        10,
+        97,
+        114
+      ],
+      "alphaVeryLowFraction": 0.772,
+      "sourceComponent": [
+        686,
+        15,
+        187,
+        315
+      ],
+      "alphaExtrema": [
+        0.0,
+        1.0
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "bosmer",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/bosmer-male-cloth-bow.webp",
+      "sha256": "1afd12fbdb1357afedbd04a9dd211b4b61947fce18bdd44449d051eb276e023f",
+      "bytes": 4660,
+      "opaqueBoundingBox": [
+        18,
+        10,
+        102,
+        105
+      ],
+      "alphaVeryLowFraction": 0.7273,
+      "sourceComponent": [
+        942,
+        17,
+        254,
+        286
+      ],
+      "alphaExtrema": [
+        0.0,
+        1.0
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "bosmer",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/bosmer-female-cloth-idle.webp",
+      "sha256": "61ed2796202efb7800be97813868a45cfea1495b3f27bae297873ae80c3c21a9",
+      "bytes": 3274,
+      "opaqueBoundingBox": [
+        32,
+        10,
+        96,
+        102
+      ],
+      "alphaVeryLowFraction": 0.7533,
+      "sourceComponent": [
+        64,
+        329,
+        192,
+        278
+      ],
+      "alphaExtrema": [
+        0.0,
+        0.996078
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "bosmer",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/bosmer-female-cloth-sword-shield.webp",
+      "sha256": "9dfb92ae8784f4c734a1c81964364ec596ca1f149a9ea121615f9afe777b0d50",
+      "bytes": 4052,
+      "opaqueBoundingBox": [
+        26,
+        10,
+        103,
+        105
+      ],
+      "alphaVeryLowFraction": 0.7036,
+      "sourceComponent": [
+        355,
+        328,
+        231,
+        286
+      ],
+      "alphaExtrema": [
+        0.0,
+        1.0
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "bosmer",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/bosmer-female-cloth-greatsword.webp",
+      "sha256": "931e35a6b7307c8266f38b5c7db0aa2509d2428a3a284d8bbfc0edeaaaa87554",
+      "bytes": 3572,
+      "opaqueBoundingBox": [
+        34,
+        10,
+        98,
+        113
+      ],
+      "alphaVeryLowFraction": 0.7526,
+      "sourceComponent": [
+        677,
+        331,
+        194,
+        312
+      ],
+      "alphaExtrema": [
+        0.0,
+        0.996078
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "bosmer",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/bosmer-female-cloth-bow.webp",
+      "sha256": "cef5452fd855a48690aa5a3c44bd2250500afe169188cd48d7c01de631ce8060",
+      "bytes": 4562,
+      "opaqueBoundingBox": [
+        19,
+        10,
+        103,
+        105
+      ],
+      "alphaVeryLowFraction": 0.7214,
+      "sourceComponent": [
+        941,
+        331,
+        255,
+        288
+      ],
+      "alphaExtrema": [
+        0.0,
+        0.996078
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "bosmer",
+      "gender": "male",
+      "material": "leather",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/bosmer-male-leather-idle.webp",
+      "sha256": "0eaf4897bba3eda6919e27b6c38127887646dd302b5b66ef448f8d947725b64a",
+      "bytes": 3486,
+      "opaqueBoundingBox": [
+        30,
+        10,
+        98,
+        100
+      ],
+      "alphaVeryLowFraction": 0.7496,
+      "sourceComponent": [
+        57,
+        645,
+        206,
+        273
+      ],
+      "alphaExtrema": [
+        0.0,
+        1.0
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "bosmer",
+      "gender": "male",
+      "material": "leather",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/bosmer-male-leather-sword-shield.webp",
+      "sha256": "db14c2c3ab685ca727ea98a90bd573c85a8fcf58f8dadb74ef1ac72c94aaa71b",
+      "bytes": 3962,
+      "opaqueBoundingBox": [
+        26,
+        10,
+        102,
+        102
+      ],
+      "alphaVeryLowFraction": 0.7213,
+      "sourceComponent": [
+        358,
+        644,
+        228,
+        279
+      ],
+      "alphaExtrema": [
+        0.0,
+        1.0
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "bosmer",
+      "gender": "male",
+      "material": "leather",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/bosmer-male-leather-greatsword.webp",
+      "sha256": "8611f0a9d2aa5b34a32eca9ba104f6129ad498fcaf9b627a17214fdcf558c221",
+      "bytes": 3342,
+      "opaqueBoundingBox": [
+        36,
+        10,
+        98,
+        114
+      ],
+      "alphaVeryLowFraction": 0.7759,
+      "sourceComponent": [
+        691,
+        645,
+        186,
+        315
+      ],
+      "alphaExtrema": [
+        0.0,
+        1.0
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "bosmer",
+      "gender": "male",
+      "material": "leather",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/bosmer-male-leather-bow.webp",
+      "sha256": "97058ec6f4d7864b5a8eff5dc161f760d4243298952d378cbcfaae5085aa6c96",
+      "bytes": 4386,
+      "opaqueBoundingBox": [
+        18,
+        10,
+        102,
+        105
+      ],
+      "alphaVeryLowFraction": 0.7208,
+      "sourceComponent": [
+        945,
+        646,
+        255,
+        286
+      ],
+      "alphaExtrema": [
+        0.0,
+        0.996078
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "bosmer",
+      "gender": "female",
+      "material": "leather",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/bosmer-female-leather-idle.webp",
+      "sha256": "8794330b62b5bab79d71b4f6f777e33ceff54e50833e56bb80f9e14f3636bd65",
+      "bytes": 3412,
+      "opaqueBoundingBox": [
+        32,
+        10,
+        97,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7543,
+      "sourceComponent": [
+        63,
+        959,
+        197,
+        284
+      ],
+      "alphaExtrema": [
+        0.0,
+        0.996078
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "bosmer",
+      "gender": "female",
+      "material": "leather",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/bosmer-female-leather-sword-shield.webp",
+      "sha256": "3c97d392ffc986d03a8731e6e56e3d96accf449fe238f663f59fb2c472928e6a",
+      "bytes": 3928,
+      "opaqueBoundingBox": [
+        25,
+        10,
+        102,
+        103
+      ],
+      "alphaVeryLowFraction": 0.7211,
+      "sourceComponent": [
+        355,
+        960,
+        233,
+        282
+      ],
+      "alphaExtrema": [
+        0.0,
+        0.996078
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "bosmer",
+      "gender": "female",
+      "material": "leather",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/bosmer-female-leather-greatsword.webp",
+      "sha256": "b6c56e02015fc838c8956a57c751b33d525fbd823f889f25cd985a3a20464aa0",
+      "bytes": 3214,
+      "opaqueBoundingBox": [
+        36,
+        10,
+        96,
+        109
+      ],
+      "alphaVeryLowFraction": 0.772,
+      "sourceComponent": [
+        687,
+        960,
+        182,
+        300
+      ],
+      "alphaExtrema": [
+        0.0,
+        0.996078
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "bosmer",
+      "gender": "female",
+      "material": "leather",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/bosmer-female-leather-bow.webp",
+      "sha256": "53b304f8dab6d04878919d4c1d2dc752c18198195c1f9154512bb2ac1db40f2d",
+      "bytes": 4810,
+      "opaqueBoundingBox": [
+        19,
+        10,
+        104,
+        105
+      ],
+      "alphaVeryLowFraction": 0.7101,
+      "sourceComponent": [
+        948,
+        961,
+        257,
+        286
+      ],
+      "alphaExtrema": [
+        0.0,
+        1.0
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "altmer",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/altmer-male-cloth-idle.webp",
+      "sha256": "fd88dd69388dcb8b2b6b023c04a081e46add1ac4567545898c55cc3312e3123e",
+      "bytes": 3456,
+      "opaqueBoundingBox": [
+        29,
+        10,
+        99,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7435,
+      "sourceComponent": [
+        64,
+        20,
+        200,
+        268
+      ],
+      "alphaExtrema": [
+        0.0,
+        1.0
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "altmer",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/altmer-male-cloth-sword-shield.webp",
+      "sha256": "38fd74c5ea39b7803026103a110e102159311f15703871f05a756e4b62faf2c4",
+      "bytes": 4114,
+      "opaqueBoundingBox": [
+        22,
+        10,
+        104,
+        107
+      ],
+      "alphaVeryLowFraction": 0.7089,
+      "sourceComponent": [
+        357,
+        20,
+        233,
+        276
+      ],
+      "alphaExtrema": [
+        0.0,
+        0.996078
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "altmer",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/altmer-male-cloth-greatsword.webp",
+      "sha256": "ab9ee9a7c75df69b9b5955f9064b5de6695393bbb8df853f9874f9963e16f952",
+      "bytes": 3486,
+      "opaqueBoundingBox": [
+        30,
+        10,
+        103,
+        112
+      ],
+      "alphaVeryLowFraction": 0.755,
+      "sourceComponent": [
+        690,
+        24,
+        209,
+        291
+      ],
+      "alphaExtrema": [
+        0.0,
+        0.996078
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "altmer",
+      "gender": "male",
+      "material": "cloth",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/altmer-male-cloth-bow.webp",
+      "sha256": "d02f942962bcb609fab37503bfde30f767e3c1f48c98ce63b5d62d40193b6a19",
+      "bytes": 4380,
+      "opaqueBoundingBox": [
+        19,
+        10,
+        116,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7178,
+      "sourceComponent": [
+        978,
+        24,
+        277,
+        270
+      ],
+      "alphaExtrema": [
+        0.0,
+        0.996078
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "altmer",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/altmer-female-cloth-idle.webp",
+      "sha256": "401d840d021b34d9533897616e944c7c9f1331363d6316806c87af78f77618b5",
+      "bytes": 3596,
+      "opaqueBoundingBox": [
+        31,
+        10,
+        98,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7433,
+      "sourceComponent": [
+        66,
+        325,
+        191,
+        270
+      ],
+      "alphaExtrema": [
+        0.0,
+        0.996078
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "altmer",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/altmer-female-cloth-sword-shield.webp",
+      "sha256": "a78200acdb4c34904e3517bff13731acdcc0571558d3cde07e1f553d012720d5",
+      "bytes": 3764,
+      "opaqueBoundingBox": [
+        27,
+        10,
+        100,
+        103
+      ],
+      "alphaVeryLowFraction": 0.7349,
+      "sourceComponent": [
+        372,
+        326,
+        208,
+        266
+      ],
+      "alphaExtrema": [
+        0.0,
+        0.996078
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "altmer",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/altmer-female-cloth-greatsword.webp",
+      "sha256": "cd29379f8d5631d48949b51cc50ea14ebedd85ddae8432d026c9d2b85b67e300",
+      "bytes": 3378,
+      "opaqueBoundingBox": [
+        30,
+        10,
+        99,
+        110
+      ],
+      "alphaVeryLowFraction": 0.7781,
+      "sourceComponent": [
+        691,
+        327,
+        198,
+        287
+      ],
+      "alphaExtrema": [
+        0.0,
+        1.0
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "altmer",
+      "gender": "female",
+      "material": "cloth",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/altmer-female-cloth-bow.webp",
+      "sha256": "af145026ab36f7a3912b50f5bc8d071305b8c040edea3619d6bf8d04db4450d3",
+      "bytes": 4338,
+      "opaqueBoundingBox": [
+        20,
+        10,
+        114,
+        102
+      ],
+      "alphaVeryLowFraction": 0.7357,
+      "sourceComponent": [
+        981,
+        328,
+        268,
+        262
+      ],
+      "alphaExtrema": [
+        0.0,
+        0.996078
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "altmer",
+      "gender": "male",
+      "material": "elven",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/altmer-male-elven-idle.webp",
+      "sha256": "6a4a48d4a04fd01a40adb68a03df6cfdeb73f159ada20491b8bdbabbb31ae6dc",
+      "bytes": 3984,
+      "opaqueBoundingBox": [
+        30,
+        10,
+        98,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7444,
+      "sourceComponent": [
+        64,
+        633,
+        194,
+        270
+      ],
+      "alphaExtrema": [
+        0.0,
+        0.996078
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "altmer",
+      "gender": "male",
+      "material": "elven",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/altmer-male-elven-sword-shield.webp",
+      "sha256": "243a7c7f15d2fe37473dce719f2bbd09ea0593e793c16612dca1e61c65263196",
+      "bytes": 4384,
+      "opaqueBoundingBox": [
+        21,
+        10,
+        104,
+        105
+      ],
+      "alphaVeryLowFraction": 0.7095,
+      "sourceComponent": [
+        355,
+        633,
+        238,
+        271
+      ],
+      "alphaExtrema": [
+        0.0,
+        1.0
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "altmer",
+      "gender": "male",
+      "material": "elven",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/altmer-male-elven-greatsword.webp",
+      "sha256": "5ecde3e8ce8139139322d71ba806a909e4a87eced1bb3e1f7e221183db2871b4",
+      "bytes": 3596,
+      "opaqueBoundingBox": [
+        31,
+        10,
+        101,
+        113
+      ],
+      "alphaVeryLowFraction": 0.7668,
+      "sourceComponent": [
+        688,
+        633,
+        201,
+        296
+      ],
+      "alphaExtrema": [
+        0.0,
+        0.996078
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "altmer",
+      "gender": "male",
+      "material": "elven",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/altmer-male-elven-bow.webp",
+      "sha256": "37d3899c3bf45e33813d9201150f468ae27666763bd64221f29f2e209d09ddeb",
+      "bytes": 4616,
+      "opaqueBoundingBox": [
+        19,
+        10,
+        114,
+        105
+      ],
+      "alphaVeryLowFraction": 0.7288,
+      "sourceComponent": [
+        977,
+        632,
+        272,
+        273
+      ],
+      "alphaExtrema": [
+        0.0,
+        0.996078
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "altmer",
+      "gender": "female",
+      "material": "elven",
+      "pose": "idle",
+      "href": "img/scenes/actors/tactical/altmer-female-elven-idle.webp",
+      "sha256": "89da2e1a3c7cf32b78d4de6592be4046fe0c5600ba25ade7cec10762e3ec313f",
+      "bytes": 3786,
+      "opaqueBoundingBox": [
+        32,
+        10,
+        96,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7706,
+      "sourceComponent": [
+        70,
+        71,
+        355,
+        533
+      ],
+      "alphaExtrema": [
+        0.0,
+        1.0
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "altmer",
+      "gender": "female",
+      "material": "elven",
+      "pose": "sword-shield",
+      "href": "img/scenes/actors/tactical/altmer-female-elven-sword-shield.webp",
+      "sha256": "c3d909fabc390b09161e35627a94d2573d08713db503df4cdabeaa07e5867288",
+      "bytes": 4048,
+      "opaqueBoundingBox": [
+        25,
+        10,
+        99,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7513,
+      "sourceComponent": [
+        585,
+        71,
+        414,
+        533
+      ],
+      "alphaExtrema": [
+        0.0,
+        1.0
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "altmer",
+      "gender": "female",
+      "material": "elven",
+      "pose": "greatsword",
+      "href": "img/scenes/actors/tactical/altmer-female-elven-greatsword.webp",
+      "sha256": "81d5513026919cfa4dc712b9cedc068d33d9b1bc983e01b74e3638bf598109c6",
+      "bytes": 3556,
+      "opaqueBoundingBox": [
+        34,
+        10,
+        97,
+        109
+      ],
+      "alphaVeryLowFraction": 0.7892,
+      "sourceComponent": [
+        1170,
+        71,
+        353,
+        567
+      ],
+      "alphaExtrema": [
+        0.0,
+        1.0
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    },
+    {
+      "race": "altmer",
+      "gender": "female",
+      "material": "elven",
+      "pose": "bow",
+      "href": "img/scenes/actors/tactical/altmer-female-elven-bow.webp",
+      "sha256": "9d6f3ca1afd1327bb035037df1edd81713380fb7e5ceecdca7698ef4b0be762c",
+      "bytes": 4328,
+      "opaqueBoundingBox": [
+        22,
+        10,
+        110,
+        104
+      ],
+      "alphaVeryLowFraction": 0.7584,
+      "sourceComponent": [
+        1662,
+        71,
+        489,
+        534
+      ],
+      "alphaExtrema": [
+        0.0,
+        1.0
+      ],
+      "transparentCorners": true,
+      "majorAlphaComponents": 1
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),S=require('./setup');
 (async()=>{
  const {gm,players:[p],H,code}=await S.setupSession();
- const names=['Снежный медведь','Саблезуб','Снежный саблезуб','Снежная лиса','Олень (самец)','Олень (самка)','Пепельный прыгун'];
+ const names=['Снежный медведь','Саблезуб','Снежный саблезуб','Снежная лиса','Олень (самец)','Олень (самка)','Пиявка'];
  const slugs=['snow-bear','sabre-cat','snow-sabre-cat','snow-fox','stag','doe'];
  try{
   await p.evaluate(()=>{finishCreation();updateAll();saveLocalStorage(true);});
@@ -26,7 +26,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
     const portraits=[];for(const img of imgs){const slug=img.dataset.enemyActor;const n=Object.keys(ENEMY_ART).find(k=>ENEMY_ART[k]===slug);const a=new Image();a.src=enemyArtUrl(n);await a.decode();portraits.push({slug,width:a.naturalWidth,height:a.naturalHeight,updated:a.src.endsWith('?v=7.2')});}
     return {portraits,slugs:imgs.map(i=>i.dataset.enemyActor).sort(),bad,fallback:!!document.querySelector('[data-token-key="e_extra6"] img:not([data-enemy-actor])'),count:MareEnemyActor.ready.length};
   });
-  assert.deepEqual(actual.slugs,slugs.slice().sort());assert.deepEqual(actual.bad,[]);assert.ok(actual.fallback);assert.equal(actual.count,42);assert.equal(actual.portraits.length,6);assert.ok(actual.portraits.every(p=>p.width===320&&p.height===320&&p.updated));
+  assert.deepEqual(actual.slugs,slugs.slice().sort());assert.deepEqual(actual.bad,[]);assert.ok(actual.fallback);assert.equal(actual.count,108);assert.equal(actual.portraits.length,6);assert.ok(actual.portraits.every(p=>p.width===320&&p.height===320&&p.updated));
   await gm.waitForFunction(slugs=>slugs.every(s=>window.modelDraws.some(url=>url.includes('/enemy-'+s+'.webp'))),slugs);
   assert.deepEqual(H.store['sessions/'+code].doc.grid.tokens,expected);
   assert.equal(await p.evaluate(()=>CloudSync.sceneSnapshot().tokens.find(t=>t.key==='e_extra0').size),2);

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "changes": [
+    {
+      "id": "npc-b04b925b47e6",
+      "name": "Уэйл",
+      "genderFrom": "male",
+      "genderTo": "female",
+      "locationFrom": "Дом Эндона",
+      "locationTo": "Дом Непуса",
+      "sceneId": "markarth-nepos",
+      "position": [
+        5,
+        5
+      ],
+      "reference": "https://tamrielsaga.com/characters/uaile/",
+      "secondary": "https://www.elderscrollsportal.de/almanach/Skyrim%3AUaile",
+      "reason": "Uaile is Uraccen’s daughter and Nepos’s servant/agent, not a resident of Endon’s house; ID preserved.",
+      "sceneIdFrom": "markarth-endon",
+      "positionFrom": [
+        4,
+        3
+      ]
+    },
+    {
+      "id": "npc-d4915b00ed7e",
+      "name": "Легат Эммануэль Адман",
+      "raceFrom": "imperial",
+      "raceTo": "breton",
+      "reference": "https://skyrim-db.elderscrolls.top/people/cwfieldcoimperialreach/",
+      "secondary": "https://www.elderscrollsportal.de/almanach/Skyrim%3AKaiserliche_Legion",
+      "reason": "Imperial is his military faction, race is Breton. No reliable original portrait source."
+    },
+    {
+      "id": "npc-5e92978e76de",
+      "name": "Капитан Метиллий",
+      "raceFrom": "imperial",
+      "raceTo": "nord",
+      "reason": "Canonical correction already applied to runtime roster in previous checkpoint; align source so regeneration retains it."
+    }
+  ]
+}

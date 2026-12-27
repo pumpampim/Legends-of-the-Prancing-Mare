@@ -34,3 +34,35 @@
 @keyframes fx-arrival{from{opacity:0}to{opacity:1}}
 .fx-impact .fx-aura,.fx-impact .fx-ring,.fx-impact .fx-cut,.fx-impact .fx-spark,.fx-impact .fx-label,.fx-impact .fx-sprite{animation-delay:var(--impact-delay,0ms)}
 @media(prefers-reduced-motion:reduce){.fx-projectile{display:none}.fx-impact{animation:none}.fx-impact .fx-aura,.fx-impact .fx-ring,.fx-impact .fx-cut,.fx-impact .fx-label,.fx-impact .fx-sprite{animation-delay:0ms}}
+
+/* Weapon-family marks use a shaped silhouette and a small contact glint.
+   Magic keeps the authored paintings but gets distinct, low-cost geometry. */
+.fx-event{animation-duration:var(--fx-life,1.5s)}
+.fx-projectile{animation-delay:var(--launch,0ms)}
+@keyframes fx-flight{0%{transform:translate(var(--from-x),var(--from-y));opacity:0}6%{opacity:1}90%{opacity:1}100%{transform:translate(var(--to-x),var(--to-y));opacity:0}}
+.fx-impact .fx-streak,.fx-impact .fx-sweep,.fx-impact .fx-thrust,.fx-impact .fx-contact-flash,.fx-impact .fx-shock-ring,.fx-impact .fx-flame,.fx-impact .fx-poison-bubble,.fx-impact .fx-ward-mark,.fx-impact .fx-rise,.fx-impact .fx-ritual-ring{animation-delay:var(--impact-delay,0ms)}
+.fx-streak{animation:fx-streak .54s ease-out both}
+.fx-sweep{transform-box:fill-box;transform-origin:center;animation:fx-sweep .62s cubic-bezier(.15,.55,.3,1) both}
+.fx-secondary{animation-delay:calc(var(--impact-delay,0ms) + 82ms)!important}
+.fx-thrust{animation:fx-thrust .52s ease-out both}
+.fx-contact-flash{transform-box:fill-box;transform-origin:center;animation:fx-contact .46s ease-out both}
+.fx-shock-ring{transform-box:fill-box;transform-origin:center;animation:fx-shock-ring .58s ease-out both}
+.fx-poison-bubble{transform-box:fill-box;transform-origin:center;animation:fx-poison-bubble .78s ease-out both}
+.fx-ward-mark{animation:fx-ward .72s ease-out both}
+.fx-rise{transform-box:fill-box;transform-origin:center;animation:fx-rise .76s ease-out both}
+.fx-ritual-ring{transform-box:fill-box;transform-origin:center;animation:fx-ritual-ring .88s ease-out both}
+.fx-ray-group .fx-ray,.fx-ray-group .fx-ray-glow{animation-delay:var(--ray-delay,0ms)}
+@keyframes fx-streak{0%{opacity:.12}19%,48%{opacity:1}100%{opacity:0}}
+@keyframes fx-sweep{0%{opacity:0}15%,48%{opacity:.95}100%{opacity:0}}
+@keyframes fx-thrust{0%{opacity:.1}19%,46%{opacity:1}100%{opacity:0}}
+@keyframes fx-contact{0%{opacity:.92;transform:scale(.62)}100%{opacity:0;transform:scale(1.34)}}
+@keyframes fx-shock-ring{0%{opacity:.95;transform:scale(.55)}100%{opacity:0;transform:scale(1.45)}}
+@keyframes fx-poison-bubble{0%{opacity:.2;transform:scale(.75)}25%{opacity:.82}100%{opacity:0;transform:scale(1.3)}}
+@keyframes fx-ward{0%{opacity:.15}20%,48%{opacity:1}100%{opacity:0}}
+@keyframes fx-rise{0%{opacity:.2;transform:scale(.7)}25%,55%{opacity:.94}100%{opacity:0;transform:scale(1.5)}}
+@keyframes fx-ritual-ring{0%{opacity:.1;transform:scale(.67)}25%,55%{opacity:.85}100%{opacity:0;transform:scale(1.23)}}
+@media (max-width:760px),(pointer:coarse){.fx-ray-glow{filter:none}}
+@media(prefers-reduced-motion:reduce){
+ .fx-event,.fx-streak,.fx-sweep,.fx-thrust,.fx-contact-flash,.fx-shock-ring,.fx-flame,.fx-poison-bubble,.fx-ward-mark,.fx-rise,.fx-ritual-ring,.fx-ray-group .fx-ray,.fx-ray-group .fx-ray-glow{animation:none!important}
+ .fx-projectile{display:none}.fx-impact{animation:none}.fx-spark{display:none}
+}

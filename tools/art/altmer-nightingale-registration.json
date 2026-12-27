@@ -1,0 +1,264 @@
+{
+  "race": "altmer",
+  "material": "nightingale",
+  "armorType": "Лёгкая",
+  "armor": {
+    "href": "img/scenes/actors/worn/altmer-nightingale-poses.webp",
+    "width": 1536,
+    "height": 1024
+  },
+  "targetAtlas": {
+    "href": "img/scenes/actors/worn/altmer-elven-poses.webp",
+    "width": 1536,
+    "height": 1024
+  },
+  "register": {
+    "altmer-male": [
+      [
+        0.996,
+        0.34,
+        -0.99
+      ],
+      [
+        0.996,
+        2.22,
+        -0.99
+      ],
+      [
+        0.996,
+        17.69,
+        -0.99
+      ],
+      [
+        0.996,
+        3.41,
+        -0.99
+      ]
+    ],
+    "altmer-female": [
+      [
+        1.0061,
+        -2.48,
+        -4.04
+      ],
+      [
+        1.0061,
+        -0.99,
+        -4.04
+      ],
+      [
+        1.0061,
+        14.01,
+        -4.04
+      ],
+      [
+        1.0061,
+        0.43,
+        -4.04
+      ]
+    ]
+  },
+  "cropRects": {
+    "altmer-male": [
+      {
+        "x": 87,
+        "y": 0,
+        "width": 199,
+        "height": 503
+      },
+      {
+        "x": 424,
+        "y": 0,
+        "width": 252,
+        "height": 503
+      },
+      {
+        "x": 829,
+        "y": 0,
+        "width": 205,
+        "height": 503
+      },
+      {
+        "x": 1220,
+        "y": 0,
+        "width": 223,
+        "height": 503
+      }
+    ],
+    "altmer-female": [
+      {
+        "x": 88,
+        "y": 516,
+        "width": 196,
+        "height": 501
+      },
+      {
+        "x": 425,
+        "y": 516,
+        "width": 252,
+        "height": 501
+      },
+      {
+        "x": 833,
+        "y": 513,
+        "width": 210,
+        "height": 504
+      },
+      {
+        "x": 1224,
+        "y": 516,
+        "width": 220,
+        "height": 501
+      }
+    ]
+  },
+  "headCutlines": {
+    "altmer-male": {
+      "0": "M 125 -8 H 255 V 52 L 249 87 Q 222 94 212 104 Q 194 110 171 106 Q 156 96 131 88 L 125 52 Z",
+      "1": "M 104 -8 H 234 V 52 L 228 88 Q 201 95 191 105 Q 173 111 150 107 Q 135 97 110 89 L 104 52 Z",
+      "2": "M 103 -8 H 233 V 52 L 227 88 Q 200 95 190 105 Q 172 111 149 107 Q 134 97 109 89 L 103 52 Z",
+      "3": "M 105 -8 H 235 V 52 L 229 88 Q 202 95 192 105 Q 174 111 151 107 Q 136 97 111 89 L 105 52 Z"
+    },
+    "altmer-female": {
+      "0": "M 120 -8 H 250 V 52 L 244 90 Q 217 97 207 107 Q 189 113 166 109 Q 151 99 126 91 L 120 52 Z",
+      "1": "M 105 -8 H 235 V 52 L 229 91 Q 202 98 192 108 Q 174 114 151 110 Q 136 100 111 92 L 105 52 Z",
+      "2": "M 104 -8 H 234 V 52 L 228 91 Q 201 98 191 108 Q 173 114 150 110 Q 135 100 110 92 L 104 52 Z",
+      "3": "M 104 -8 H 234 V 52 L 228 91 Q 201 98 191 108 Q 173 114 150 110 Q 135 100 110 92 L 104 52 Z"
+    }
+  },
+  "audit": {
+    "altmer-male": [
+      {
+        "targetBounds": [
+          92,
+          2,
+          284,
+          497
+        ],
+        "sourceBounds": [
+          90,
+          3,
+          283,
+          500
+        ],
+        "footSamples": 40,
+        "verticalScale": 0.9959758551307847
+      },
+      {
+        "targetBounds": [
+          432,
+          1,
+          678,
+          497
+        ],
+        "sourceBounds": [
+          427,
+          3,
+          673,
+          500
+        ],
+        "footSamples": 40,
+        "verticalScale": 0.9959758551307847
+      },
+      {
+        "targetBounds": [
+          847,
+          1,
+          1063,
+          497
+        ],
+        "sourceBounds": [
+          832,
+          3,
+          1031,
+          500
+        ],
+        "footSamples": 40,
+        "verticalScale": 0.9959758551307847
+      },
+      {
+        "targetBounds": [
+          1232,
+          2,
+          1448,
+          497
+        ],
+        "sourceBounds": [
+          1223,
+          3,
+          1440,
+          500
+        ],
+        "footSamples": 40,
+        "verticalScale": 0.9959758551307847
+      }
+    ],
+    "altmer-female": [
+      {
+        "targetBounds": [
+          92,
+          515,
+          280,
+          1013
+        ],
+        "sourceBounds": [
+          91,
+          519,
+          281,
+          1014
+        ],
+        "footSamples": 40,
+        "verticalScale": 1.006060606060606
+      },
+      {
+        "targetBounds": [
+          435,
+          515,
+          677,
+          1013
+        ],
+        "sourceBounds": [
+          428,
+          519,
+          674,
+          1014
+        ],
+        "footSamples": 40,
+        "verticalScale": 1.006060606060606
+      },
+      {
+        "targetBounds": [
+          855,
+          515,
+          1065,
+          1013
+        ],
+        "sourceBounds": [
+          836,
+          516,
+          1040,
+          1014
+        ],
+        "footSamples": 40,
+        "verticalScale": 1.006060606060606
+      },
+      {
+        "targetBounds": [
+          1237,
+          515,
+          1447,
+          1013
+        ],
+        "sourceBounds": [
+          1227,
+          519,
+          1441,
+          1014
+        ],
+        "footSamples": 40,
+        "verticalScale": 1.006060606060606
+      }
+    ]
+  },
+  "webpSha256": "380b7778fcbc1ab847e99f5714f1c992623bd0a9153ef89aaca314ca885b2a82"
+}

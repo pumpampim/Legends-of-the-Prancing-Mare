@@ -1,0 +1,264 @@
+{
+  "race": "redguard",
+  "material": "nightingale",
+  "armorType": "Лёгкая",
+  "armor": {
+    "href": "img/scenes/actors/worn/redguard-nightingale-poses.webp",
+    "width": 1536,
+    "height": 1024
+  },
+  "targetAtlas": {
+    "href": "img/scenes/actors/worn/redguard-lamellar-poses.webp",
+    "width": 1536,
+    "height": 1024
+  },
+  "register": {
+    "redguard-male": [
+      [
+        1.004,
+        -2.56,
+        -1.02
+      ],
+      [
+        1.004,
+        22.81,
+        -1.02
+      ],
+      [
+        1.004,
+        20.04,
+        -1.02
+      ],
+      [
+        1.004,
+        16.55,
+        -1.02
+      ]
+    ],
+    "redguard-female": [
+      [
+        1.002,
+        -2.35,
+        0.99
+      ],
+      [
+        1.002,
+        21.81,
+        0.99
+      ],
+      [
+        1.002,
+        19.32,
+        0.99
+      ],
+      [
+        1.002,
+        17.89,
+        0.99
+      ]
+    ]
+  },
+  "cropRects": {
+    "redguard-male": [
+      {
+        "x": 64,
+        "y": 3,
+        "width": 219,
+        "height": 506
+      },
+      {
+        "x": 370,
+        "y": 3,
+        "width": 267,
+        "height": 506
+      },
+      {
+        "x": 773,
+        "y": 3,
+        "width": 301,
+        "height": 506
+      },
+      {
+        "x": 1173,
+        "y": 3,
+        "width": 265,
+        "height": 506
+      }
+    ],
+    "redguard-female": [
+      {
+        "x": 68,
+        "y": 512,
+        "width": 215,
+        "height": 509
+      },
+      {
+        "x": 370,
+        "y": 512,
+        "width": 269,
+        "height": 509
+      },
+      {
+        "x": 773,
+        "y": 512,
+        "width": 301,
+        "height": 509
+      },
+      {
+        "x": 1180,
+        "y": 512,
+        "width": 260,
+        "height": 509
+      }
+    ]
+  },
+  "headCutlines": {
+    "redguard-male": {
+      "0": "M 100 -8 H 248 V 52 L 242 98 Q 206 105 196 115 Q 178 121 155 117 Q 140 107 106 99 L 100 52 Z",
+      "1": "M 71 -8 H 219 V 52 L 213 98 Q 177 105 167 115 Q 149 121 126 117 Q 111 107 77 99 L 71 52 Z",
+      "2": "M 71 -8 H 219 V 52 L 213 98 Q 177 105 167 115 Q 149 121 126 117 Q 111 107 77 99 L 71 52 Z",
+      "3": "M 72 -8 H 220 V 52 L 214 98 Q 178 105 168 115 Q 150 121 127 117 Q 112 107 78 99 L 72 52 Z"
+    },
+    "redguard-female": {
+      "0": "M 100 -8 H 248 V 52 L 242 102 Q 206 109 196 119 Q 178 125 155 121 Q 140 111 106 103 L 100 52 Z",
+      "1": "M 71 -8 H 219 V 52 L 213 102 Q 177 109 167 119 Q 149 125 126 121 Q 111 111 77 103 L 71 52 Z",
+      "2": "M 71 -8 H 219 V 52 L 213 102 Q 177 109 167 119 Q 149 125 126 121 Q 111 111 77 103 L 71 52 Z",
+      "3": "M 72 -8 H 220 V 52 L 214 102 Q 178 109 168 119 Q 150 125 127 121 Q 112 111 78 103 L 72 52 Z"
+    }
+  },
+  "audit": {
+    "redguard-male": [
+      {
+        "targetBounds": [
+          71,
+          5,
+          278,
+          507
+        ],
+        "sourceBounds": [
+          67,
+          6,
+          280,
+          506
+        ],
+        "footSamples": 41,
+        "verticalScale": 1.004
+      },
+      {
+        "targetBounds": [
+          397,
+          5,
+          658,
+          507
+        ],
+        "sourceBounds": [
+          373,
+          6,
+          634,
+          506
+        ],
+        "footSamples": 41,
+        "verticalScale": 1.004
+      },
+      {
+        "targetBounds": [
+          791,
+          5,
+          1089,
+          507
+        ],
+        "sourceBounds": [
+          776,
+          6,
+          1071,
+          506
+        ],
+        "footSamples": 41,
+        "verticalScale": 1.004
+      },
+      {
+        "targetBounds": [
+          1199,
+          5,
+          1459,
+          507
+        ],
+        "sourceBounds": [
+          1176,
+          6,
+          1435,
+          506
+        ],
+        "footSamples": 41,
+        "verticalScale": 1.004
+      }
+    ],
+    "redguard-female": [
+      {
+        "targetBounds": [
+          72,
+          516,
+          277,
+          1020
+        ],
+        "sourceBounds": [
+          71,
+          515,
+          280,
+          1018
+        ],
+        "footSamples": 41,
+        "verticalScale": 1.0019880715705765
+      },
+      {
+        "targetBounds": [
+          399,
+          516,
+          660,
+          1020
+        ],
+        "sourceBounds": [
+          373,
+          515,
+          636,
+          1018
+        ],
+        "footSamples": 41,
+        "verticalScale": 1.0019880715705765
+      },
+      {
+        "targetBounds": [
+          792,
+          516,
+          1089,
+          1020
+        ],
+        "sourceBounds": [
+          776,
+          515,
+          1071,
+          1018
+        ],
+        "footSamples": 41,
+        "verticalScale": 1.0019880715705765
+      },
+      {
+        "targetBounds": [
+          1200,
+          516,
+          1459,
+          1020
+        ],
+        "sourceBounds": [
+          1183,
+          515,
+          1437,
+          1018
+        ],
+        "footSamples": 41,
+        "verticalScale": 1.0019880715705765
+      }
+    ]
+  },
+  "webpSha256": "651b888775c1663abf629713cba5a1e0d17f929472581471754c997d9ecf6658"
+}

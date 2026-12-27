@@ -122,6 +122,62 @@
    el('path',{d:`M 37 139 L ${cx-26} 139 L ${cx-36} 254 L 37 254 Z M ${cx+26} 139 L 283 139 L 283 254 L ${cx+36} 254 Z`,fill:'url(#'+id+'-mail)'},sleeves);
   }
  }
+ // Piecewise-affine fit shared by the new leg surfaces and the existing
+ // worn gloves/boots. Each measured cross-section follows the actual body
+ // instead of using one rectangle sized from shoulder width.
+ function fittedSurface(parent,defs,id,href,src,dst,attrs={},mirror=false,maskId=null){
+  const group=el('g',{'data-worn-surface':id},parent),[sw,sh]=src.size,[sl,,sr]=src.bounds;
+  const midpoint=q=>(q[0]+q[1])/2,width=q=>Math.max(1,q[1]-q[0]),sy=src.ys,dy=dst.ys;
+  const point=(i,x)=>[midpoint(dst.rows[i])+(mirror?-1:1)*(x-midpoint(src.rows[i]))*width(dst.rows[i])/width(src.rows[i]),dy[i]];
+  let count=0;
+  function patch(P,Q,R,p,q,r){
+   const ux=Q[0]-P[0],uy=Q[1]-P[1],vx=R[0]-P[0],vy=R[1]-P[1],det=ux*vy-uy*vx;if(!det)return;
+   const U=[q[0]-p[0],q[1]-p[1]],V=[r[0]-p[0],r[1]-p[1]],a=(U[0]*vy-V[0]*uy)/det,c=(V[0]*ux-U[0]*vx)/det,b=(U[1]*vy-V[1]*uy)/det,d=(V[1]*ux-U[1]*vx)/det,e=p[0]-a*P[0]-c*P[1],f=p[1]-b*P[0]-d*P[1];
+   const clipId=id+'-p'+count,clip=el('clipPath',{id:clipId,clipPathUnits:'userSpaceOnUse'},defs),cx=(p[0]+q[0]+r[0])/3,cy=(p[1]+q[1]+r[1])/3;
+   el('polygon',{points:[p,q,r].map(([x,y])=>{const n=Math.hypot(x-cx,y-cy)||1;return [x+.35*(x-cx)/n,y+.35*(y-cy)/n].join(',');}).join(' ')},clip);
+   const clipped=el('g',{'clip-path':'url(#'+clipId+')'},group);
+   const paint={preserveAspectRatio:'none',transform:`matrix(${a} ${b} ${c} ${d} ${e} ${f})`,...(maskId?{mask:'url(#'+maskId+')'}:{})};
+   if(count===0)Object.assign(paint,attrs);layer(clipped,href,0,0,sw,sh,paint);count++;
+  }
+  for(let i=0;i<sy.length-1;i++){const L=[sl,sy[i]],R=[sr,sy[i]],B=[sl,sy[i+1]],C=[sr,sy[i+1]],l=point(i,sl),r=point(i,sr),b=point(i+1,sl),c=point(i+1,sr);patch(L,R,B,l,r,b);patch(R,C,B,r,c,b);}
+  return group;
+ }
+ function armorLegMaterial(s){
+  const m=s.chestPiece?.material||'',heavy=s.armor==='heavy';
+  if(/orcish|dragonscale|falmer|glass/.test(m))return 'scale';
+  if(/dwarven|bonemold|elven|lamellar|chitin/.test(m))return 'bronze';
+  if(/ebony|daedric|nightingale|stalhrim/.test(m))return 'ebony';
+  if(/leather|hide|forsworn|imperial|stormcloak/.test(m))return 'leather';
+  if(/fur|cloth/.test(m)||!heavy)return 'cloth';return 'steel';
+ }
+ function fittedLeggings(body,defs,host,key,s){
+  const fit=window.MareFullActorFit?.bodies[key],m=armorLegMaterial(s),src=window.MareFullActorFit?.legAtlas?.[m];
+  if(!fit?.legs||!src||!s.chestPiece||s.robePiece)return;
+  const g=el('g',{'data-fitted-leggings':m},body);
+  const tint={chitin:[1.25,.95,.62],glass:[.69,1.19,1.08],elven:[1.17,1.04,.78],bonemold:[1.23,1,.68],daedric:[1.10,.80,.78],stalhrim:[.78,1.05,1.25],dragonbone:[1.18,1.05,.82],falmer:[1.18,1.03,.72]}[s.chestPiece.material];
+  if(tint){const id='full-leg-hue-'+host.id,f=el('filter',{id,colorInterpolationFilters:'sRGB'},defs);el('feColorMatrix',{type:'matrix',values:`${tint[0]} 0 0 0 0 0 ${tint[1]} 0 0 0 0 0 ${tint[2]} 0 0 0 0 0 1 0`},f);g.setAttribute('filter','url(#'+id+')');}
+  // The atlas is a single compressed texture, shared by both legs. Mirror
+  // the view around the leg-specific centerline without swapping item art.
+  for(let i=0;i<2;i++){const rows=fit.legs[i].map(([l,r],n)=>[l-(n===0?2:1.5),r+(n===0?2:1.5)]);fittedSurface(g,defs,'full-leggings-'+host.id+'-'+i,base+'worn-leg-materials.webp',src,{ys:fit.legYs,rows},{'data-full-leg':i},i===1);}
+ }
+ function fittedLimb(body,defs,host,key,part,kind,index,colors){
+  const glove=part.id==='gloves',name=kind+'-'+(index?'right':'left'),rig=window.MareFullActorFit,src=rig?.limbs?.[name],target=rig?.bodies[key]?.[glove?'arms':'boots']?.[index];
+  if(!src||!target)return null;
+  const id='full-limb-'+host.id+'-'+part.id+'-'+index,[sw,sh]=src.size;
+  // Make the upper cuff fit the calf/forearm, but do not inflate the hands
+  // or shoes to the width of the torso. A few seam pixels are intentional.
+  const rows=target.rows.map(([l,r],n)=>[l-(glove?4:n===0?4:2),r+(glove?4:n===0?4:2)]);
+  const maskId=id+'-aperture',mask=el('mask',{id:maskId,maskUnits:'userSpaceOnUse',x:0,y:0,width:sw,height:sh},defs);
+  if(src.outline?.length>3){el('path',{d:'M '+src.outline.map(p=>p.join(' ')).join(' L ')+' Z',fill:'white'},mask);}
+  else el('rect',{x:0,y:0,width:sw,height:sh,fill:'white'},mask);
+  if(!glove&&src.hole?.length>3){el('path',{d:'M '+src.hole.map(p=>p.join(' ')).join(' L ')+' Z',fill:'black'},mask);}
+  // The earliest atlas had a sliver of the adjacent shoe at its cut edge.
+  // Remove only those known fragments, never the main sculpted boot.
+  if(name==='steel-boots-right')el('rect',{x:0,y:0,width:6,height:sh*.70,fill:'black'},mask);
+  if(name==='leather-boots-left')el('rect',{x:sw*.87,y:sh*.72,width:sw*.13,height:sh*.28,fill:'black'},mask);
+  const g=fittedSurface(body,defs,id,base+name+'.webp',src,{ys:target.ys,rows},{'data-actor-worn':part.id,'data-actor-material':part.material||'','data-full-layer':part.id,'data-fitted-limb':index},false,maskId);
+  if(colors.filter)g.setAttribute('filter',colors.filter);return g;
+ }
  function neckInFront(body,defs,host,key){
   const a=MareFullActorAnchors[key],fit=window.MareFullActorFit?.bodies[key];if(!fit)return;
   const x=a.head[0]+1,half=(fit.neck[1]-fit.neck[0])*.28,id='full-neck-front-'+host.id;
@@ -133,10 +189,12 @@
  function build(host,hero){
   if(!host||!window.MareActorVisual)return;
   const s=MareActorVisual.spec(hero),key=pick(hero),a=MareFullActorAnchors[key];
-  const signature=JSON.stringify([key,s]);if(host.dataset.fullActorSignature===signature)return;
+  if(window.MareWornActorVisual?.build(host,hero,s,key))return;
+  if(host.dataset.authoredRigSignature){delete host.dataset.authoredRigSignature;delete host.dataset.fullActorSignature;}
+  const signature=JSON.stringify([key,s,window.MareActorAppearance?.normalize(hero?.appearanceId,hero?.raceId,hero?.gender)]);if(host.dataset.fullActorSignature===signature)return;
   host.dataset.fullActorSignature=signature;host.replaceChildren();
   const long=s.hands.some(q=>['pike','spear','staff','greatsword','warhammer','battleaxe','bow','crossbow'].includes(q.kind));
-  const svg=el('svg',{viewBox:long?'-52 -12 424 549':'0 0 320 525',class:'full-actor-figure','aria-hidden':'true','data-full-actor-race':key},host);
+  const svg=el('svg',{viewBox:long?'-52 -28 424 565':s.head&&s.head!=='circlet'?'0 -26 320 551':'0 0 320 525',class:'full-actor-figure','aria-hidden':'true','data-full-actor-race':key},host);
   const defs=el('defs',{},svg),floor=el('radialGradient',{id:'full-floor-'+host.id},defs);
   el('stop',{offset:'0%', 'stop-color':'#bd9b61','stop-opacity':'.25'},floor);
   el('stop',{offset:'100%','stop-color':'#695334','stop-opacity':'0'},floor);
@@ -144,6 +202,7 @@
   const g=el('g',{},svg),c=a.cx,h=a.h,t=a.top,w=a.shoulder,body=el('g',{},g);
   const two=s.hands.length===1&&['greatsword','warhammer','battleaxe','pike','crossbow'].includes(s.hands[0].kind)?s.hands[0]:null;
   const twoGrips=two?(two.kind==='pike'?[[c-32,t+h*.49],[c+27,t+h*.45]]:two.kind==='crossbow'?[[c-22,t+h*.47],[c+40,t+h*.43]]:[[c-18,t+h*.475],[c+17,t+h*.475]]):null;
+  const face=window.MareActorAppearance?.fallbackHead(hero,key,s,a);
   const baseMask='full-base-'+host.id,mask=el('mask',{id:baseMask,maskUnits:'userSpaceOnUse',x:-40,y:-20,width:400,height:560},defs);
   el('rect',{x:-40,y:-20,width:400,height:560,fill:'white'},mask);
   if(s.boots)for(const [x,bottom,fw] of a.feet||[]){el('rect',{x:x-fw/2-5,y:bottom-82,width:fw+10,height:87,rx:4,fill:'black'},mask);}
@@ -170,14 +229,18 @@
    el('stop',{offset:'0%', 'stop-color':'black'},fade);el('stop',{offset:'75%','stop-color':'black'},fade);el('stop',{offset:'100%','stop-color':'white'},fade);
    el('rect',{x:bodyFit.hem[0]-4,y:271,width:bodyFit.hem[1]-bodyFit.hem[0]+8,height:38,fill:'url(#full-hem-fade-'+host.id+')'},mask);
   }
+  if(face)el('path',{d:face.mask,fill:'black'},mask);
   layer(body,base+key+'.webp',0,0,320,525,{'data-actor-body':s.bodyKey,'data-full-actor-body':key,mask:'url(#'+baseMask+')'});
   const torsoW=w*1.56,torsoH=h*.46,gloveLayers=[];
+  // Robes hang over boots, unlike a metal skirt with exposed greaves.
+  const robeBoots=s.robePiece?el('g',{'data-robe-boot-layer':'behind'},body):null;
   if(s.robePiece?.variant?.startsWith('robe-')){
    const kind=s.robePiece.variant,href=base+kind+'.webp';
    if(!fittedGarment(body,defs,host,key,kind,href,'cloth',false))layer(body,href,c-w*.83,t+h*.12,w*1.66,h*.805,{preserveAspectRatio:'none','data-actor-worn':'robe','data-actor-material':'cloth','data-full-layer':'robe'});
   }else if(s.chestPiece){
    const material=s.chestPiece.variant?.endsWith('-chest')?s.chestPiece.variant.slice(0,-6):s.armor==='heavy'?'steel':'leather',kind='armor-'+material,href=base+kind+'.webp';
    fittedUnderlayer(body,defs,host,key,kind,s.armor==='heavy');
+   fittedLeggings(body,defs,host,key,s);
    if(!fittedGarment(body,defs,host,key,kind,href,s.chestPiece.material,s.armor==='heavy'))layer(body,href,c-torsoW/2,t+h*.139,torsoW,torsoH,{'data-actor-worn':'chest','data-actor-material':s.chestPiece.material||'','data-full-layer':'chest','data-full-fallback':String(!s.chestPiece.variant?.endsWith('-chest'))});
   }
   if(s.chestPiece||s.robePiece)neckInFront(body,defs,host,key);
@@ -200,8 +263,9 @@
     const fw=glove?w*.35:Math.max(foot[2]+3,w*.42),fh=glove?h*.164:h*.233;
     const x=glove?hx-fw/2:foot[0]-fw/2,y=glove?hy-h*.105:foot[1]-fh+2;
     const src=base+kind+'-'+(i?'right':'left')+'.webp';
-    layer(body,src,x,y,fw,fh,{'data-actor-worn':part.id,'data-actor-material':family||'', 'data-full-layer':part.id,...colors,preserveAspectRatio:'none'});
-    if(glove)gloveLayers[i]=[src,x,y,fw,fh,{...colors,preserveAspectRatio:'none'}];
+    const target=!glove&&robeBoots?robeBoots:body,fit=fittedLimb(target,defs,host,key,part,kind,i,colors);
+    if(!fit){const node=layer(target,src,x,y,fw,fh,{'data-actor-worn':part.id,'data-actor-material':family||'', 'data-full-layer':part.id,...colors,preserveAspectRatio:'none'});if(glove)gloveLayers[i]=node;}
+    else if(glove)gloveLayers[i]=fit;
    }
   }
   const armTransforms=[];
@@ -213,7 +277,7 @@
    const originals=[...body.children];
    for(let i=0;i<2;i++){
     const [hx,hy]=a.grips[i],ex=hx+(i?-9:9),ey=hy-54,[tx,ty]=twoGrips[i];
-    const path=`M ${ex-18} ${ey-7} L ${ex+18} ${ey-7} L ${hx+23} ${hy+39} L ${hx-23} ${hy+39} Z`;
+    const path=`M ${ex-18} ${ey-5} Q ${ex} ${ey-16} ${ex+18} ${ey-5} L ${hx+22} ${hy+26} Q ${hx+18} ${hy+41} ${hx} ${hy+41} Q ${hx-23} ${hy+41} ${hx-23} ${hy+26} Z`;
     // The erase region extends to the outside of the frame: cuff/pauldron
     // pixels can otherwise remain detached at the original wrist position.
     const erase=i?`M ${ex-19} ${ey+7} L 355 ${ey+7} L 355 ${hy+43} L ${hx-23} ${hy+43} Z`:`M -35 ${ey+7} L ${ex+19} ${ey+7} L ${hx+23} ${hy+43} L -35 ${hy+43} Z`;
@@ -222,10 +286,11 @@
     const from=Math.atan2(hy-ey,hx-ex),to=Math.atan2(ty-ey,tx-ex),angle=(to-from)*180/Math.PI,scale=Math.hypot(tx-ex,ty-ey)/Math.hypot(hx-ex,hy-ey);
     const transform=`translate(${ex} ${ey}) rotate(${angle}) scale(${scale}) translate(${-ex} ${-ey})`;armTransforms[i]=transform;
     const moved=el('g',{transform,'data-full-arm-pose':i},g),clipped=el('g',{'clip-path':'url(#'+clipId+')'},moved);
-    for(const original of originals){if(original.getAttribute('data-full-layer')==='boots')continue;const copy=original.cloneNode(true);for(const node of [copy,...copy.querySelectorAll('*')])for(const attr of [...node.attributes])if(attr.name.startsWith('data-'))node.removeAttribute(attr.name);clipped.append(copy);}
+    for(const original of originals){if(original.hasAttribute('data-fitted-leggings')||original.hasAttribute('data-robe-boot-layer')||original.getAttribute('data-full-layer')==='boots'||original.querySelector('[data-actor-worn=boots]'))continue;const copy=original.cloneNode(true);for(const node of [copy,...copy.querySelectorAll('*')])for(const attr of [...node.attributes])if(attr.name.startsWith('data-'))node.removeAttribute(attr.name);clipped.append(copy);}
    }
    body.setAttribute('mask','url(#'+id+')');
   }
+  if(face)layer(g,face.src,face.x,face.y,face.width,face.height,{'data-appearance-preset':face.preset,'data-full-layer':'appearance',preserveAspectRatio:'none'});
   if(s.head){
    const [face,headTop,headBottom]=a.head,variant=s.headPiece?.variant||'';
    // Fit the cranial part to the head, not the much wider shoulders.
@@ -234,15 +299,17 @@
    const regional=uniqueOpen||/^(?:ancient-nord|imperial|nordic|nightingale|lamellar|bonemold|chitin|dragonscale|falmer|forsworn|stormcloak|fur)-helm$/.test(variant);
    const horned=/^named-(?:yngol|wild-hunt)-helm$/.test(variant)||/^(?:steel|dragonbone|daedric|stalhrim|forsworn|falmer|bonemold)-helm$/.test(variant)||!variant&&s.head==='helm';
    const beast=/^(?:khajiit|argonian)-/.test(key);
-   const size=s.head==='circlet'?64:s.head==='hood'?(beast?110:102):horned?(beast?108:104):(beast?96:regional?94:82);
-   const x=face-size*(s.head==='circlet'?.50:s.head==='hood'?.59:.55), y=s.head==='circlet'?headTop+9:headTop-(s.head==='hood'?12:horned?20:variant==='iron-helm'||uniqueOpen?15:7);
+   const cranial=window.MareFullActorFit?.bodies[key]?.headSpan,headScale=cranial?Math.max(.88,Math.min(1.12,(cranial[1]-cranial[0])/52)):1;
+   const size=(s.head==='circlet'?64:s.head==='hood'?(beast?110:102):horned?(beast?108:104):(beast?96:regional?94:82))*headScale;
+   const ordinaryOpen=/^(?:steel|iron|hide|imperial|orcish|chitin|ancient-nord|nordic|lamellar|bonemold|dragonscale|falmer|forsworn|stormcloak|fur|elven|glass|stalhrim|dragonbone)-helm$/.test(variant),open=!closedMask&&(ordinaryOpen||regional||s.head==='hood');
+   const openings=window.MareFullActorFit?.helmets?.[variant],openingTop={ 'iron-helm':.56,'steel-helm':.61,'hide-helm':.54,'imperial-helm':.51,'orcish-helm':.55,'chitin-helm':.50,'fur-helm':.38,'nightingale-helm':.39}[variant]??(uniqueOpen&&openings?.length?Math.max(.43,Math.min(.62,Math.min(...openings.flatMap(p=>p.map(q=>q[1]))))):.50);
+   const x=face-size*(s.head==='circlet'?.50:s.head==='hood'?.59:.55)+(open&&s.head==='helm'?3:0), y=s.head==='circlet'?headTop+9:s.head==='hood'?headTop-12:open?Math.max(-25,48-openingTop*size*(beast?1.06:1)):headTop-(horned?20:7);
    const attrs={'data-actor-head':s.head,'data-actor-material':s.headPiece?.material||'','data-full-layer':'head','data-head-anchor':face+','+headTop};
-   if(!closedMask&&(variant==='iron-helm'||variant==='hide-helm'||s.head==='hood'||beast&&s.head==='helm'||regional)){
+   if(!closedMask&&(open||beast&&s.head==='helm')){
     // The catalog art includes a shaded interior. Remove only the open
     // facial aperture so the actual face (including its complexion) shows.
-    const maskId='full-helmet-'+host.id,mask=el('mask',{id:maskId,maskUnits:'userSpaceOnUse',x:0,y:0,width:320,height:525},defs);
-    el('rect',{width:320,height:525,fill:'white'},mask);
-    const openings=uniqueOpen?window.MareFullActorFit?.helmets?.[variant]:null;
+    const maskId='full-helmet-'+host.id,mask=el('mask',{id:maskId,maskUnits:'userSpaceOnUse',x:-52,y:-40,width:424,height:580},defs);
+    el('rect',{x:-52,y:-40,width:424,height:580,fill:'white'},mask);
     if(openings?.length&&s.head!=='hood'){for(const hole of openings)el('path',{d:'M '+hole.map(p=>p.join(' ')).join(' L ')+' Z',transform:'translate('+x+' '+y+') scale('+size+' '+(size*(beast?1.06:1))+')',fill:'black'},mask);}
     else el('path',{d:s.head==='hood'&&/^argonian-/.test(key)?'M .30 .37 Q .55 .24 .83 .38 L .98 .56 .91 .79 .72 .92 .28 .78 Z':regional?(/^(?:nightingale|fur|stormcloak|forsworn)-helm$/.test(variant)?'M .38 .44 Q .56 .30 .75 .44 L .83 .65 .75 .91 .39 .89 Z':'M .37 .54 Q .53 .45 .76 .51 L .83 .72 .72 .93 .36 .91 Z'):s.head==='hood'?'M .39 .41 Q .51 .26 .72 .30 Q .83 .40 .79 .53 L .76 .70 .59 .77 .36 .67 Z':beast?'M .28 .43 Q .53 .36 .77 .46 L .92 .74 .76 .91 .28 .87 Z':variant==='iron-helm'?'M .32 .66 Q .39 .49 .60 .51 L .64 .68 .72 .72 .76 .87 .33 .90 Z':'M .28 .60 Q .43 .53 .62 .59 L .61 .82 .30 .90 Z',transform:'translate('+x+' '+y+') scale('+size+' '+(size*(beast?1.06:1))+')',fill:'black'},mask);
     attrs.mask='url(#'+maskId+')';
@@ -274,7 +341,15 @@
    if(two&&hand.kind==='pike'){size=h*.53;gx=.43;gy=.57;rot=25;}
    if(two&&hand.kind==='crossbow'){size=h*.42;gx=.25;gy=.59;rot=-6;}
    if(two&&['warhammer','battleaxe'].includes(hand.kind)){size=h*.46;const modern=tableArt||/^(steel|stalhrim)-warhammer$|^artifact-(wuuthrad|volendrung)$/.test(variant);gx=modern?.31:.74;gy=modern?.69:.73;rot=modern?45:135;}
-   layer(g,href,hx-gx*size,hy-gy*size,size,size,{transform:'rotate('+rot+' '+hx+' '+hy+')','data-actor-held':hand.id,'data-actor-gear':hand.kind,'data-full-layer':'weapon','data-grip-anchor':hx+','+hy,...(hand.bound?{'data-actor-bound':'true'}:{})});
+   // Use measured solid handle pixels of this particular item rather than
+   // aligning the bounding box of an icon. Preserve the previous nominal
+   // point for assets that lack a reliable ridge measurement.
+   const stem=href.split('/').pop()?.replace(/\.webp(?:\?.*)?$/,''),guess=gx.toFixed(2)+','+gy.toFixed(2),fit=!['shield','gauntlets'].includes(hand.kind)?window.MareFullActorFit?.weaponGrips?.[stem]?.[guess]:null;
+   if(fit){gx=fit[0];gy=fit[1];if(two&&Number.isFinite(fit[2])&&hand.kind!=='crossbow'){
+    const [p,q]=twoGrips,want=Math.atan2(q[1]-p[1],q[0]-p[0])*180/Math.PI;const delta=((want-(fit[2]+rot)+270)%180+180)%180-90;
+    if(Math.abs(delta)<25)rot+=delta;
+   }}
+   layer(g,href,hx-gx*size,hy-gy*size,size,size,{transform:'rotate('+rot+' '+hx+' '+hy+')','data-actor-held':hand.id,'data-actor-gear':hand.kind,'data-full-layer':'weapon','data-grip-anchor':hx+','+hy,'data-grip-source':gx+','+gy,'data-grip-measured':String(!!fit),...(hand.bound?{'data-actor-bound':'true'}:{})});
    if(!['shield','gauntlets'].includes(hand.kind)){
     // Repaint both physical palms on top of a two-handed weapon, and only
     // the actual active hand for normal one-handed gear.
@@ -282,7 +357,7 @@
      const [px,py]=a.grips[i],gripId='full-grip-'+host.id+'-'+i,clip=el('clipPath',{id:gripId,clipPathUnits:'userSpaceOnUse'},defs);
      el('ellipse',{cx:px,cy:py+1,rx:9,ry:12,transform:'rotate('+(i?12:-12)+' '+px+' '+py+')'},clip);
      const palm=el('g',{'data-full-grip':i===index?hand.id:'support',...(two?{transform:armTransforms[i]}:{})},g),grip=el('g',{'clip-path':'url(#'+gripId+')'},palm);
-     if(gloveLayers[i])layer(grip,...gloveLayers[i]);else layer(grip,base+key+'.webp',0,0,320,525);
+     if(gloveLayers[i]){const copy=gloveLayers[i].cloneNode(true);for(const n of [copy,...copy.querySelectorAll('*')])for(const attr of [...n.attributes])if(attr.name.startsWith('data-'))n.removeAttribute(attr.name);grip.append(copy);}else layer(grip,base+key+'.webp',0,0,320,525);
     }
    }
   }

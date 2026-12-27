@@ -37,3 +37,32 @@ for(const mode of ['classic','individual']) test(`${mode}: ordinary turns/rounds
  const d=(await getDocFromServer(ref('gm'))).data();
  assert.deepEqual([d.sessionTurnCounter,d.sessionRoundCounter,d.sessionTickCounter],[4,2,6]);
 });
+test('individual split battle: city player cannot advance, scoped history is immutable and bounded',async()=>{
+ const path='sessions/combat-step-split',ref=uid=>doc(as(uid),path);
+ const scope={roster:['a'],tokens:['p_a','e_bandit'],city:['a','b'],road:[]};
+ await env.withSecurityRulesDisabled(c=>setDoc(doc(c.firestore(),path),{
+  gmUid:'gm',status:'active',joinMode:'approval',worldMode:'individual',participants:{a:{name:'A'},b:{name:'B'}},
+  cityAssignments:{a:{cityId:'whiterun',rev:1},b:{cityId:'falkreath',rev:1}},
+  sceneControl:{enabled:true,mode:'battle',activeUid:'a',entryRoster:['a']},sessionTurnCounter:0,sessionRoundCounter:0,sessionTickCounter:0,
+  combatLog:[],grid:{w:16,h:16,cells:{},tokens:{p_a:{kind:'p',ref:'a',x:3,y:3},e_bandit:{kind:'e',ref:'bandit',x:4,y:3}}}
+ }));
+ const one={tick:1,kind:'turn',scope},run={from:1,to:1,kind:'turn',scope},first={...step(1,0,1,'turn'),combatStepHistory:[one],combatScopeRuns:[run]};
+ await deny(updateDoc(ref('b'),first));
+ await deny(updateDoc(ref('b'),step(1,0,1,'turn')));
+ await deny(updateDoc(ref('a'),{...first,combatStepHistory:[{...one,scope:null}]}));
+ await deny(updateDoc(ref('a'),{...first,combatStepHistory:[{...one,scope:{...scope,roster:['a','b']}}]}));
+ await deny(updateDoc(ref('a'),{...first,combatStepHistory:[{...one,scope:{...scope,tokens:['p_a','e_bandit','p_b']}}]}));
+ await deny(updateDoc(ref('a'),{...first,combatStepHistory:[{...one,scope:{...scope,tokens:['p_a','e_bandit','p_a']}}]}));
+ await deny(updateDoc(ref('a'),{...first,combatScopeRuns:[{...run,from:0}]}));
+ await deny(updateDoc(ref('a'),{...first,combatScopeRuns:[{...run,scope:{...scope,roster:['a','b']}}]}));
+ await updateDoc(ref('a'),first);
+ await deny(updateDoc(ref('a'),{combatStepHistory:[]}));
+ await deny(updateDoc(ref('a'),{combatScopeRuns:[]}));
+ let history=[one];
+ for(let i=2;i<=12;i++){
+  const next={tick:i,kind:'turn',scope},valid=history.slice(-9).concat(next);
+  if(i===2)await deny(updateDoc(ref('a'),{...step(i,0,i,'turn'),combatStepHistory:[{...one,kind:'round'},next]}));
+  await updateDoc(ref('a'),{...step(i,0,i,'turn'),combatStepHistory:valid,combatScopeRuns:[{...run,to:i}]});history=valid;
+ }
+ const saved=(await getDocFromServer(ref('gm'))).data();assert.equal(saved.combatStepHistory.length,10);assert.equal(saved.combatStepHistory[0].tick,3);assert.equal(saved.combatStepHistory.at(-1).tick,12);assert.deepEqual(saved.combatScopeRuns,[{...run,to:12}]);
+});
