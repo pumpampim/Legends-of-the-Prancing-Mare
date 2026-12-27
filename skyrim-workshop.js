@@ -140,7 +140,24 @@
    const eatNodes=originals.filter(n=>n!==filter&&!n.closest('.workshop-grid')&&!n.hasAttribute('data-scene-dock-hide'));moveMany(eatNodes,auxiliary);
    const slots=[0,1,2].map(i=>$('alch-ing-'+i)),mode=$('alch-brew-mode');
    let sig='',inspect='';function update(){
-    const choices=Array.from(slots[0]?.options||[]).filter(o=>o.value),next=JSON.stringify(choices.map(o=>[o.value,o.textContent]));if(next!==sig){sig=next;chooser.replaceChildren();for(const option of choices){const b=add(chooser,'button','workshop-ingredient');b.type='button';b.dataset.id=option.value;const img=add(b,'img','');img.alt='';img.src=safeArt(originalItem(option.value));add(b,'span','',option.textContent);}}
+    const choices=Array.from(slots[0]?.options||[]).filter(o=>o.value),next=JSON.stringify(choices.map(o=>[o.value,o.textContent]));
+    if(next!==sig){
+     sig=next;const previousScroll=chooser.scrollTop;
+     // Keep the original ingredient stacks and knowledge as the authority.
+     // Do not expose unknown effects or rely on splitting a localized option label.
+     const stacks=new Map(getAlchemyIngredientsInInventory().map(i=>[i.itemId,i]));chooser.replaceChildren();
+     for(const option of choices){
+      const stack=stacks.get(option.value),known=getKnownPropNames(option.value),name=stack?.name||option.value;
+      const b=add(chooser,'button','workshop-ingredient');b.type='button';b.dataset.id=option.value;
+      b.title=option.textContent;b.setAttribute('aria-label',option.textContent);
+      const img=add(b,'img','');img.alt='';img.src=safeArt(originalItem(option.value));
+      const copy=add(b,'span','workshop-ingredient-copy'),head=add(copy,'span','workshop-ingredient-head');
+      add(head,'span','workshop-ingredient-name',name);
+      if(stack)add(head,'span','workshop-ingredient-count','×'+stack.count);
+      if(known.length)add(copy,'span','workshop-ingredient-effects',known.join(' · '));
+     }
+     chooser.scrollTop=previousScroll;
+    }
     const selected=slots.map(s=>s.value).filter(Boolean);for(const b of chooser.children)b.setAttribute('aria-pressed',String(selected.includes(b.dataset.id)));
     if(inspect&&!choices.some(o=>o.value===inspect))inspect='';const it=inspect?originalItem(inspect):null;
     const known=it&&typeof getKnownPropNames==='function'?getKnownPropNames(inspect):[];

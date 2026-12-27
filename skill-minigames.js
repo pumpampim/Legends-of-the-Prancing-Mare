@@ -182,9 +182,11 @@
    if(done)return;done=true;cancelAnimationFrame(raf);active=null;try{modal.close();}catch{}modal.remove();previous?.focus?.();
    if(use)commit(modifier(precision));else options.onCancel?.();
   }
-  go.addEventListener('click',()=>finish(true,grade(positionAt(performance.now()-started,p.period),center,p.half)));
+  // Judge the position actually shown, not a mathematically newer one that
+  // has not yet been rendered (especially on a slow phone or a busy frame).
+  go.addEventListener('click',()=>finish(true,lastGrade));
   plain.addEventListener('click',()=>finish(true,0));x.addEventListener('click',()=>finish(false,0));modal.addEventListener('cancel',e=>{e.preventDefault();finish(false,0);});
-  modal.showModal();go.focus();raf=requestAnimationFrame(render);return true;
+  modal.showModal();go.focus();render(started);return true;
  }
  root.MareSkillChallenge={open,modifier,profile,grade,positionAt,active:()=>!!active};
 })(window);
