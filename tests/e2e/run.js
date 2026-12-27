@@ -30,6 +30,13 @@ function runOne(f) {
       const failLine = out.split('\n').find(l => /^FAIL/.test(l));
       const ok = code === 0 && !failLine && out.trim().length > 0;
       console.log((ok ? 'ok   ' : 'FAIL ') + f + (ok ? '' : '  — ' + (failLine || 'exit ' + code)));
+      if(!ok){
+        // Keep actionable failure details in Actions output; the complete
+        // per-scenario log remains in the artifact.
+        const lines=out.trim().split(/\r?\n/),first=lines.findIndex(l=>/AssertionError|TimeoutError|Error:|exceeded|^FAIL/.test(l));
+        const detail=(first<0?lines.slice(-12):lines.slice(first,first+12)).join('\n').slice(0,2000);
+        if(detail)console.log(detail);
+      }
       results.push({ f, ok }); res();
     });
   });
