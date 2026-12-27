@@ -7,6 +7,29 @@ const assert=require('node:assert/strict'),path=require('node:path'),H=require('
  assert(model.b.half>model.a.half);assert.deepEqual(model.grades,[2,1,0,-1,-2]);assert.deepEqual(model.bounded,[-2,2,0]);
  const snapshot=()=>p.evaluate(()=>({picks:countInInventory('Отмычка'),gold:Number(document.getElementById('char-gold').value),last:diceHistory[0],history:diceHistory.length}));
  const start=await snapshot();assert.equal(start.picks,3);
+ // Model a delayed presentation frame without changing the app's difficulty:
+ // the later mathematical position would be perfect, but the display still
+ // shows the original miss. Commit must score the frame the player saw.
+ const delayed=await p.evaluate(()=>{const random=Math.random,now=performance.now.bind(performance),descriptor=Object.getOwnPropertyDescriptor(performance,'now');let score=null;try{Math.random=()=>.5;MareSkillChallenge.open('lock',{skill:0,dex:0,difficulty:0},v=>score=v);const arena=document.querySelector('.skill-challenge-arena'),shown=+arena.dataset.grade;Object.defineProperty(performance,'now',{configurable:true,value:()=>now()+MareSkillChallenge.profile(0,0,0).period/4});document.getElementById('skill-challenge-commit').click();return {shown,score};}finally{Math.random=random;if(descriptor)Object.defineProperty(performance,'now',descriptor);else delete performance.now;}});
+ assert.deepEqual(delayed,{shown:-2,score:-2});assert.deepEqual(await snapshot(),start);
+ // Use Playwright virtual animation time for precision assertions. A real
+ // Chromium frame can otherwise skip the narrow +2 interval under CI load.
+ await p.clock.install();
+ async function seekAccurate(commit=false){
+  const next=await p.evaluate(()=>Date.now()+5000);
+  await p.clock.pauseAt(next);
+  try{
+   for(let i=0;i<270;i++){
+    const grade=await p.evaluate(()=>Number(document.querySelector('.skill-challenge-arena')?.dataset.grade));
+    if(grade===2){
+     if(commit)await p.evaluate(()=>document.getElementById('skill-challenge-commit').click());
+     return;
+    }
+    await p.clock.runFor(16);
+   }
+   assert.fail('Rendered pointer never reached +2 in a full animation period');
+  }finally{await p.clock.resume();}
+ }
  const lock=p.locator('button[onclick="stOpenLockChallenge()"]'),theft=p.locator('button[onclick="stOpenTheftChallenge()"]'),box=p.locator('#skill-challenge');
  await lock.click();await box.waitFor();
  const inspectVisual=async(kind,width,height)=>{
@@ -17,21 +40,21 @@ const assert=require('node:assert/strict'),path=require('node:path'),H=require('
  await inspectVisual('lock',1920,1080);
  assert.equal(await box.locator('svg.skill-lock-dial .skill-lock-tension').count(),1);
  assert.equal(await box.locator('svg.skill-lock-dial .skill-pick').count(),1);
- await p.waitForFunction(()=>+document.querySelector('.skill-challenge-arena').dataset.grade===2);
+ await seekAccurate();
  await p.screenshot({path:path.join(__dirname,'out','lock-minigame-desktop.png')});
  await box.locator('.skill-challenge-close').click();assert.equal(await box.count(),0);assert.deepEqual(await snapshot(),start);
  async function accurate(){
-  await p.waitForFunction(()=>{const a=document.querySelector('#skill-challenge .skill-challenge-arena'),button=document.querySelector('#skill-challenge-commit');if(!a||!button||!a.dataset.position)return false;const {position,center,half}=a.dataset;if(Math.abs(+position-+center)<=+half*.20){button.click();return true;}return false;},{},{timeout:10000});
+  await seekAccurate(true);
   await box.waitFor({state:'detached'});
  }
- await p.setViewportSize({width:390,height:844});await p.locator('#lock-tier').selectOption('0');await lock.click();await box.waitFor();await inspectVisual('lock',390,844);await p.screenshot({path:path.join(__dirname,'out','lock-minigame-mobile.png')});await p.setViewportSize({width:1920,height:1080});await p.evaluate(()=>Math.random=()=>.99);await accurate();const won=await snapshot();assert.equal(won.picks,3);assert.equal(won.last.roll,20);assert.equal(won.last.verdict,true);assert.match(await p.locator('#lock-result').innerText(),/точность мини-игры/);
- await p.locator('#lock-tier').selectOption('3');await lock.click();await box.waitFor();await p.evaluate(()=>Math.random=()=>0);await accurate();const failed=await snapshot();assert.equal(failed.picks,2);assert.equal(failed.last.roll,1);assert.equal(failed.last.verdict,false);assert.equal(failed.last.dc,17);assert.match(await p.locator('#lock-result').innerText(),/Отмычка сломалась/);
+ await p.setViewportSize({width:390,height:844});await p.locator('#lock-tier').selectOption('0');await lock.click();await box.waitFor();await inspectVisual('lock',390,844);await p.screenshot({path:path.join(__dirname,'out','lock-minigame-mobile.png')});await p.setViewportSize({width:1920,height:1080});await p.evaluate(()=>Math.random=()=>.99);await accurate();const won=await snapshot();assert.equal(won.picks,3);assert.equal(won.last.roll,20);assert.equal(won.last.verdict,true);assert.match(await p.locator('#lock-result').innerText(),/\+ 2 \(точность мини-игры\)/);
+ await p.locator('#lock-tier').selectOption('3');await lock.click();await box.waitFor();await p.evaluate(()=>Math.random=()=>0);await accurate();const failed=await snapshot();assert.equal(failed.picks,2);assert.equal(failed.last.roll,1);assert.equal(failed.last.verdict,false);assert.equal(failed.last.dc,17);assert.match(await p.locator('#lock-result').innerText(),/\+ 2 \(точность мини-игры\)/);assert.match(await p.locator('#lock-result').innerText(),/Отмычка сломалась/);
  await p.setViewportSize({width:390,height:844});await p.locator('#theft-victim').selectOption('beggar');await p.locator('#theft-victim-name').fill('Бренуин');await p.locator('#theft-what').selectOption('purse');await p.locator('#theft-town').uncheck();
  await theft.click();await box.waitFor();await p.locator('.skill-theft-large-item').evaluate(i=>i.decode());await inspectVisual('theft',390,844);
  assert.match(await box.locator('.skill-theft-item-name').textContent(),/Кошелёк/);
  assert.match(await box.locator('.skill-theft-large-item').getAttribute('src'),/img\/ui\/pocket-purse\.svg$/);
  await p.screenshot({path:path.join(__dirname,'out','pickpocket-minigame-mobile.png')});
- const before=await snapshot();await p.evaluate(()=>Math.random=()=>.99);await accurate();const stolen=await snapshot();assert(stolen.gold>before.gold);assert.equal(stolen.last.roll,20);assert.equal(stolen.last.verdict,true);assert.match(await p.locator('#theft-result').innerText(),/точность мини-игры/);
+ const before=await snapshot();await p.evaluate(()=>Math.random=()=>.99);await accurate();const stolen=await snapshot();assert(stolen.gold>before.gold);assert.equal(stolen.last.roll,20);assert.equal(stolen.last.verdict,true);assert.match(await p.locator('#theft-result').innerText(),/точность мини-игры \+2/);
  // Explicit ordinary tabletop roll remains available (no extra modifier).
  await p.locator('#lock-tier').selectOption('0');await lock.click();await box.waitFor();await p.locator('#skill-challenge-plain').click();assert.doesNotMatch(await p.locator('#lock-result').innerText(),/точность мини-игры/);
  assert.equal(await p.evaluate(()=>MareSkillChallenge.active()),false);assert.deepEqual(H.issues,[]);

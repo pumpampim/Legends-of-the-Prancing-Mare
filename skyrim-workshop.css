@@ -94,10 +94,18 @@
 #scene-sheet-dock[data-workshop] [data-workshop-forge] .row-name strong{display:block;margin-bottom:3px}
 #scene-sheet-dock[data-workshop] :is([data-workshop-forge],[data-workshop-smelt]) button{width:auto!important;min-width:110px;margin:6px 0 0!important;min-height:35px}
 #scene-sheet-dock[data-workshop] :is(#temper-info,#enchant-calc-result,#staff-calc-result,#alch-brew-preview){border:1px solid #a9b0a070!important;background:#12191bc4!important;border-radius:0!important;padding:10px!important;line-height:1.6}
-#scene-sheet-dock[data-workshop] .workshop-ingredient-chooser{max-height:290px;overflow:auto;display:flex;flex-direction:column;gap:2px}
-#scene-sheet-dock[data-workshop] .workshop-ingredient{display:flex;align-items:center;gap:7px;padding-right:17px;font-size:12px;min-height:38px}
-#scene-sheet-dock[data-workshop] .workshop-ingredient img{width:30px;height:30px;object-fit:contain}
-#scene-sheet-dock[data-workshop] .workshop-ingredient span{min-width:0;overflow-wrap:anywhere}
+/* Ingredients must keep their natural height; a constrained flex column
+   otherwise shrinks long multi-effect buttons until their lines overlap. */
+#scene-sheet-dock[data-workshop] .workshop-ingredient-chooser{max-height:290px;max-width:100%;min-width:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:3px;overscroll-behavior:contain}
+#scene-sheet-dock[data-workshop] .workshop-ingredient{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:start;gap:8px;flex:0 0 auto;box-sizing:border-box;min-width:0;max-width:100%;height:auto;min-height:44px;padding:8px 18px 8px 8px;font-size:13px;font-weight:400;text-transform:none;letter-spacing:0;line-height:1.35}
+#scene-sheet-dock[data-workshop] .workshop-ingredient img{width:30px;height:30px;object-fit:contain;align-self:start;margin-top:1px}
+#scene-sheet-dock[data-workshop] .workshop-ingredient span{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#scene-sheet-dock[data-workshop] .workshop-ingredient-copy{display:grid;gap:4px;text-align:left}
+#scene-sheet-dock[data-workshop] .workshop-ingredient-head{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:5px;align-items:start}
+#scene-sheet-dock[data-workshop] .workshop-ingredient-name{font-weight:600;color:#f1eee4}
+#scene-sheet-dock[data-workshop] .workshop-ingredient-count{color:#e1c68e;font-size:12px;white-space:nowrap;line-height:1.45}
+#scene-sheet-dock[data-workshop] .workshop-ingredient-effects{display:block;color:#bbc2b3;font-size:12px;line-height:1.38}
+#scene-sheet-dock[data-station-type=alchemy] :is(.workshop-detail,.workshop-kicker,#alch-brew-preview,#alch-gear-info){overflow-wrap:anywhere}
 #scene-sheet-dock[data-workshop] .workshop-enchant-section[hidden]{display:none!important}
 #scene-sheet-dock[data-workshop] .workshop-enchant-section h2,#scene-sheet-dock[data-workshop] .workshop-enchant-section h3{font:500 20px Georgia,serif;color:#e5e3d6;margin:0 0 8px}
 #scene-sheet-dock[data-workshop] .workshop-list>h3:not(.workshop-section-title){font:500 16px Georgia,serif}
@@ -177,3 +185,7 @@
 #scene-sheet-dock[data-workshop] .workshop-progress::-webkit-progress-bar{background:#252d2c}
 #scene-sheet-dock[data-workshop] .workshop-progress::-webkit-progress-value{background:linear-gradient(90deg,#918055,#e1d3ac)}
 #scene-sheet-dock[data-workshop] .workshop-skill small{font:12px sans-serif;color:#c3c6b8}
+/* Keep these after the responsive workshop rules: the mobile layout resets
+   padding/overflow on the columns and must not reintroduce the preview bar. */
+#scene-sheet-dock[data-station-type=alchemy] :is(.workshop-nav,.workshop-list,.workshop-inspector){overflow-x:hidden}
+#scene-sheet-dock[data-station-type=alchemy] .workshop-inspector{padding-inline:8px}

@@ -30,8 +30,11 @@ async function scenario(browser){
       document.getElementById('gm-attack-target-select').value=uid;document.getElementById('gm-attack-action-select').value='weapon';
       const orig=Math.random,dice=[.99,0];Math.random=()=>dice.length?dice.shift():orig();
       try{rollGmAttack();}finally{Math.random=orig;}
-      if(!/Попадание/.test(document.getElementById('gm-attack-roll-text').innerText))throw Error('промах в контрольной атаке');applyGmAttackDamage();
+      if(!/Попадание/.test(document.getElementById('gm-attack-roll-text').innerText))throw Error('промах в контрольной атаке');return applyGmAttackDamage();
     },[id,uid]);
+    // A hit receipt may reach the hero before the GM finishes mirroring HP.
+    // Do not roll the next attack while the previous confirmation is open.
+    await gm.waitForFunction(()=>getComputedStyle(document.getElementById('gm-attack-roll-result')).display==='none');
     await until('hit '+id+' '+n,async()=>Number((await read(char)).counterHits?.[id])===n);
   }
   await hit('a',1);await hit('a',2);await hit('b',1);

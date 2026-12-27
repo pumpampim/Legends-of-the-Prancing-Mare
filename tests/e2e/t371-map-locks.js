@@ -19,15 +19,29 @@ try{
  await gm.locator('[data-container-unlock=open]').evaluate(b=>b.click());await S.until('master unlock',()=>read().currentDungeon.unlocked?.includes('open'));
  await assert.rejects(p.evaluate(()=>CloudSync.takeFromDungeon('locked')),/заперт/);
  await p.setViewportSize({width:1920,height:1080});const modal=p.locator('#skill-challenge');await p.locator('#scene-entry').click();const f=p.frameLocator('#scene-frame');const btn=f.locator('[data-loot-container=locked]');await btn.waitFor();assert.match(await btn.textContent(),/Взломать/);
+ // Drive the real rendered dial with Playwright's virtual animation clock.
+ // A busy Chromium runner may skip the narrow real-time interval entirely.
+ await p.clock.install();
  // Failed actual d20, even perfect timing cannot make low roll into success.
  await btn.click();await modal.waitFor();assert.match(await modal.locator('.skill-challenge-target').textContent(),/Сундук/);assert.match(await modal.locator('.skill-challenge-readout').textContent(),/Отмычки3/);await p.screenshot({path:path.join(__dirname,'out','map-lock-minigame.png')});await p.evaluate(()=>Math.random=()=>0);
- const perfect=async()=>{await p.waitForFunction(()=>{const a=document.querySelector('#skill-challenge .skill-challenge-arena'),b=document.querySelector('#skill-challenge-commit');if(!a||!b||!a.dataset.position)return false;const {position,center,half}=a.dataset;if(Math.abs(+position-+center)<=+half*.20){b.click();return true;}return false;},{},{timeout:10000});};
- await perfect();await S.until('failed receipt',()=>read().currentDungeon.lockAttempts?.length===1);assert.equal(picks('p1'),2);assert.equal(read().currentDungeon.lockAttempts[0].success,false);assert.equal(read().currentDungeon.lockAttempts[0].roll,1);assert.equal(read().currentDungeon.unlocked?.includes('locked')||false,false);
+ const perfect=async()=>{
+  const next=await p.evaluate(()=>Date.now()+5000);
+  await p.clock.pauseAt(next);
+  try{
+   for(let i=0;i<270;i++){
+    const grade=await p.evaluate(()=>Number(document.querySelector('#skill-challenge .skill-challenge-arena')?.dataset.grade));
+    if(grade===2){await p.evaluate(()=>document.getElementById('skill-challenge-commit').click());return;}
+    await p.clock.runFor(16);
+   }
+   assert.fail('Rendered map-lock dial never reached +2 in a full animation period');
+  }finally{await p.clock.resume();}
+ };
+ await perfect();await S.until('failed receipt',()=>read().currentDungeon.lockAttempts?.length===1);assert.equal(picks('p1'),2);assert.equal(read().currentDungeon.lockAttempts[0].success,false);assert.equal(read().currentDungeon.lockAttempts[0].roll,1);assert.equal(read().currentDungeon.lockAttempts[0].precision,2);assert.equal(read().currentDungeon.unlocked?.includes('locked')||false,false);
  await btn.waitFor({state:'visible'});await p.waitForFunction(()=>!MareSkillChallenge.active());await f.locator('#scene-message').filter({hasText:'Отмычка сломалась'}).waitFor();
  // Open with ordinary rules plus the bounded two-point accuracy bonus.
  await p.evaluate(()=>{const orig=CloudSync.attemptMapLock.bind(CloudSync);CloudSync.attemptMapLock=(cmd,roll)=>{window.savedLockRequest=[cmd,roll];return orig(cmd,roll);};});
  await btn.click();await modal.waitFor();await p.evaluate(()=>Math.random=()=>.99);await perfect();
- await S.until('successful shared unlock',()=>read().currentDungeon.unlocked?.includes('locked'));assert.equal(read().currentDungeon.lockAttempts.length,2);assert.equal(picks('p1'),2);assert.equal(read().currentDungeon.lockAttempts[1].success,true);
+ await S.until('successful shared unlock',()=>read().currentDungeon.unlocked?.includes('locked'));assert.equal(read().currentDungeon.lockAttempts.length,2);assert.equal(picks('p1'),2);assert.equal(read().currentDungeon.lockAttempts[1].success,true);assert.equal(read().currentDungeon.lockAttempts[1].roll,20);assert.equal(read().currentDungeon.lockAttempts[1].precision,2);
  assert.equal(sheet('p1').skillProgress._practice.c['Взлом'],1);
  const receipt=read().currentDungeon.lockAttempts[1],before=JSON.stringify(sheet('p1').skillProgress);
  const retry=await p.evaluate(()=>CloudSync.attemptMapLock(...window.savedLockRequest));assert.deepEqual(retry,receipt);assert.equal(read().currentDungeon.lockAttempts.length,2);assert.equal(JSON.stringify(sheet('p1').skillProgress),before);

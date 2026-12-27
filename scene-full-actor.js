@@ -186,10 +186,36 @@
   el('path',{d:`M ${x-half} 84 Q ${x-half-2} 94 ${x-half+1} 104 Q ${x} 115 ${x+half-2} 104 L ${x+half} 84 Z`},clip);
   layer(body,base+key+'.webp',0,0,320,525,{'clip-path':'url(#'+id+')','data-full-neck-front':'true'});
  }
+ // The robe-and-mace grips below are independently painted complete figures.
+ // Never swap them onto another material, robe, face, boot or glove; the
+ // compatibility renderer remains authoritative for unpainted combinations.
+ function authoredRobeGrip(host,hero,s,key){
+  if(key!=='imperial-male'||hero?.child===true||window.MareActorAppearance?.normalize(hero?.appearanceId,'imperial','male')!=='default'||
+   s.robePiece?.variant!=='robe-common'||s.robePiece?.material!=='cloth'||s.head!=='hood'||s.headPiece?.variant!=='hood'||
+   s.chestPiece||s.gloves||s.boots||s.hands.some(h=>h.bound)||s.hands.length>2)return false;
+  const main=s.hands.find(h=>h.id==='meleeWeapon'),off=s.hands.find(h=>h.id==='meleeWeaponOffhand');
+  if(s.hands.length!==Number(!!main)+Number(!!off))return false;
+  // Only the ordinary, shared mace illustration represented by the source
+  // art. A unique or material-specific mace with its own variant is excluded.
+  const mace=h=>h?.kind==='mace'&&h.material==='steel'&&!h.variant;
+  const master=h=>h?.kind==='gauntlets'&&h.variant==='artifact-table-a33';
+  const pose=mace(off)&&master(main)?'kastet-mace':mace(off)&&!main?'offhand-mace':mace(main)&&master(off)?'mace-kastet':mace(main)&&!off?'main-mace':null;
+  if(!pose)return false;
+  const signature=JSON.stringify(['authored-robe-grip',key,pose,s,hero.appearanceId||'default']);
+  if(host.dataset.authoredRigSignature===signature)return true;
+  host.dataset.authoredRigSignature=signature;delete host.dataset.fullActorSignature;host.replaceChildren();
+  const svg=el('svg',{viewBox:'0 0 384 576',class:'full-actor-figure','aria-hidden':'true','data-full-actor-race':key,'data-authored-robe-grip':pose},host);
+  layer(svg,base+'imperial-male-robe-hood-'+pose+'.webp',0,0,384,576,{'data-actor-body':s.bodyKey,'data-full-actor-body':key,'data-full-layer':'authored-robe','data-authored-surface':'robe-common',preserveAspectRatio:'none'});
+  el('g',{'data-worn-part':'head','data-actor-head':'hood','data-actor-material':'cloth'},svg);
+  el('g',{'data-worn-part':'robe','data-actor-worn':'robe','data-actor-material':'cloth'},svg);
+  for(const hand of s.hands)el('g',{'data-authored-grip':pose,'data-actor-held':hand.id,'data-actor-gear':hand.kind},svg);
+  return true;
+ }
+
  function build(host,hero){
   if(!host||!window.MareActorVisual)return;
   const s=MareActorVisual.spec(hero),key=pick(hero),a=MareFullActorAnchors[key];
-  if(window.MareWornActorVisual?.build(host,hero,s,key))return;
+  if(authoredRobeGrip(host,hero,s,key)||window.MareWornActorVisual?.build(host,hero,s,key))return;
   if(host.dataset.authoredRigSignature){delete host.dataset.authoredRigSignature;delete host.dataset.fullActorSignature;}
   const signature=JSON.stringify([key,s,window.MareActorAppearance?.normalize(hero?.appearanceId,hero?.raceId,hero?.gender)]);if(host.dataset.fullActorSignature===signature)return;
   host.dataset.fullActorSignature=signature;host.replaceChildren();
