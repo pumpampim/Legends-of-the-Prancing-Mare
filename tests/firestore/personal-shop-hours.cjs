@@ -41,7 +41,17 @@ run(async browser=>{
  // A still-open dock immediately explains closing, without a failed purchase.
  await p.waitForFunction(()=>document.getElementById('buy-merchant-info').textContent.includes('Лавка закрыта'));
  assert.equal(await p.locator('#buy-items-list button').count(),0);
- assert.equal(await p.locator('#sell-items-list').isVisible(),true);assert.match(await p.locator('#sell-items-list').textContent(),/Лавка закрыта/);
+ assert.equal(await p.locator('[data-dock-market=buy]').isVisible(),true);
+ // The Skyrim-style dock deliberately shows only the selected Buy/Sell panel.
+ await p.locator('[data-market-tab=sell]').click();
+ await p.locator('#sell-items-list').waitFor({state:'visible'});
+ assert.match(await p.locator('#sell-items-list').textContent(),/Лавка закрыта/);
+ assert.equal(await p.locator('#sell-items-list button').count(),0);
+ assert.equal(await p.locator('[data-dock-market=buy]').isVisible(),false);
+ const refusedSale=await p.evaluate(()=>{const item=playerInventory.find(i=>i.name==='Кожа');if(!item)throw Error('Missing purchased leather');MareCartUi.addSell(item.itemId,1);return MareCartUi.submit('sell');});
+ assert.equal(refusedSale,false);assert.equal(await time(uid),1201*60);assert.deepEqual(await read(stockPath),first);assert.equal((await read('characters/'+uid)).gold,hero.gold);
+ await p.locator('[data-market-tab=buy]').click();
+ await p.locator('[data-dock-market=buy]').waitFor({state:'visible'});
  // The server independently rejects a new quote, even from a stale UI.
  await assert.rejects(p.evaluate(q=>CloudSync.commitMerchantCart({...q,id:'cart-'+crypto.randomUUID()}),quote),/Житель|Торговец/);
  const second=await p.evaluate(key=>{MareCartUi.addBuy(key,0);return MareCartUi.submit('buy');},merchant.key);
